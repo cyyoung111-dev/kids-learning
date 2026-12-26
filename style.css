@@ -48,3 +48,7 @@ body{background:#f1f8f5}header{background:#245d58}nav{gap:5px;margin:12px 0}nav 
 .photo-art figcaption,.asset-credit{font-size:12px;color:#506675;line-height:1.5}
 .asset-credit{text-align:center;margin:16px 0}
 #apply-update{background:#25785c;color:#fff;font-weight:700}
+.learning-table{border-collapse:collapse;width:100%;background:#f4fbf7;border:2px solid #9cc5b6;border-radius:12px;overflow:hidden}
+.learning-table caption{font-weight:700;background:#e1f1e8;padding:8px}
+.learning-table th,.learning-table td{padding:9px;text-align:center;border:1px solid #bdd9ce}
+.learning-table thead{background:#d2eadf}

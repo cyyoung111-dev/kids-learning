@@ -16,6 +16,30 @@ const artThemes={
 function questionArt(q,s){
  if(s==='문해력'&&Object.hasOwn(photoArt,q.contentId)){const [file,title,credit,url]=photoArt[q.contentId];return '<figure class="photo-art question-art"><img src="assets/'+file+'.webp" alt="'+title+'"><figcaption>'+title+' · <a href="https://commons.wikimedia.org/wiki/File:'+url+'" target="_blank" rel="noopener noreferrer">'+credit+'</a></figcaption></figure>'}
 
+ if(s==='수학'&&q.art&&typeof q.art==='object'){
+  const x=q.art;
+  if(x.kind==='fraction'&&Number.isInteger(x.total)&&x.total>=2&&x.total<=10&&Number.isInteger(x.filled)&&x.filled>0&&x.filled<x.total){
+   const width=280/x.total;
+   return '<svg class="question-art" viewBox="0 0 320 118" role="img" aria-label="똑같이 나눈 '+x.total+'칸 중 색칠한 '+x.filled+'칸"><rect x="0" y="0" width="320" height="118" rx="15" fill="#f4faf5"/>'+Array.from({length:x.total},(_,i)=>'<rect x="'+(20+i*width)+'" y="32" width="'+width+'" height="54" fill="'+(i<x.filled?'#f0a34d':'#fff')+'" stroke="#43695e" stroke-width="1.4"/>').join('')+'</svg>';
+  }
+  if(x.kind==='shape'&&[0,1,2].includes(x.shape)){
+   const paths=['<polygon points="160,17 65,105 255,105"','<rect x="83" y="20" width="154" height="86" rx="0"','<circle cx="160" cy="60" r="47"'];
+   return '<svg class="question-art" viewBox="0 0 320 120" role="img" aria-label="도형 그림">'+paths[x.shape]+' fill="#f4ce77" stroke="#2f655d" stroke-width="4"/></svg>';
+  }
+  if(x.kind==='angle'&&typeof x.right==='boolean'){
+   return '<svg class="question-art" viewBox="0 0 320 130" role="img" aria-label="각의 모습"><path d="M90 105 H250 M90 105 L'+(x.right?'90 17':'160 30')+'" fill="none" stroke="#2f655d" stroke-width="5" stroke-linecap="round"/><circle cx="90" cy="105" r="5" fill="#eaa452"/></svg>';
+  }
+  if(x.kind==='circle-radius'&&Number.isInteger(x.radius)&&x.radius>=2&&x.radius<=9){
+   return '<svg class="question-art" viewBox="0 0 320 140" role="img" aria-label="중심에서 원 둘레까지 이어진 반지름 그림"><circle cx="160" cy="70" r="61" fill="#e7f5da" stroke="#2f655d" stroke-width="3"/><path d="M160 70 H221" stroke="#e9904d" stroke-width="4"/><circle cx="160" cy="70" r="4" fill="#2f655d"/><text x="190" y="58" text-anchor="middle" font-size="14">'+x.radius+'cm</text></svg>';
+  }
+  if(x.kind==='clock'&&Number.isInteger(x.hour)&&x.hour>=1&&x.hour<=12&&x.minute===0){
+   const angle=x.hour*Math.PI/6,ex=160+31*Math.sin(angle),ey=68-31*Math.cos(angle);
+   return '<svg class="question-art" viewBox="0 0 320 136" role="img" aria-label="시계 그림"><circle cx="160" cy="68" r="62" fill="#fff" stroke="#2f655d" stroke-width="3"/>'+Array.from({length:12},(_,i)=>'<text x="'+(160+49*Math.sin((i+1)*Math.PI/6))+'" y="'+(73-49*Math.cos((i+1)*Math.PI/6))+'" text-anchor="middle" font-size="12">'+(i+1)+'</text>').join('')+'<path d="M160 68 L160 22" stroke="#3875a5" stroke-width="4" stroke-linecap="round"/><path d="M160 68 L'+ex+' '+ey+'" stroke="#dd8752" stroke-width="6" stroke-linecap="round"/><circle cx="160" cy="68" r="4" fill="#315f9e"/></svg>';
+  }
+  if(x.kind==='data'&&Array.isArray(x.values)&&x.values.length===3&&x.values.every(v=>Number.isInteger(v)&&v>0&&v<=20)){
+   return '<figure class="question-art"><table class="learning-table"><caption>간식 투표</caption><thead><tr><th scope="col">간식</th><th scope="col">사람 수</th></tr></thead><tbody>'+['사과','바나나','당근'].map((name,i)=>'<tr><th scope="row">'+name+'</th><td>'+x.values[i]+'명</td></tr>').join('')+'</tbody></table></figure>';
+  }
+ }
  // Numeric labels are taken from the question stem only, never the solution.
  const ns=(q.q.replace(/(\d),(?=\d{3}\b)/g,'$1').match(/\d+/g)||[]).slice(0,2).map(Number).filter(n=>Number.isFinite(n)&&n>=0&&n<=100000000);
  let left,right,caption,labels=[];
