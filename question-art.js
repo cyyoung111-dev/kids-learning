@@ -1,5 +1,9 @@
 // Real educational photographs where appropriate; numeric diagrams are original.
 const photoArt={
+ jeju:['jeju','제주도의 화산 지형','Justin De La Ornellas · CC BY 2.0','Seongsan_Ilchulbong,_Jeju_Island.jpg'],
+ cheomseongdae:['cheomseongdae','경주의 옛 돌 건축물','ProjectManhattan · CC0','Gyeongju_Cheomseongdae.jpg'],
+ bees:['bees','꽃에 날아온 벌','Insects Unlocked · CC0','Honey_bee_(Apis_mellifera)_in_flower_(25928090920).jpg'],
+ seasons:['earth','우주에서 본 지구','NASA · 퍼블릭 도메인','The_Blue_Marble,_AS17-148-22726.jpg'],
  hwaseong:['hwaseong','수원 화성 성벽','Andrew Rutherford · 퍼블릭 도메인','Suwon,_Hwaseong_Fortress.jpg'],
  kimjang:['kimjang','김치를 담그는 모습','USAG-Humphreys · CC BY 2.0','Kimchi_making.jpg'],
  water:['water','유리 표면의 물방울','Dreamora96x · CC BY 4.0','Condensation_droplets_on_glass_surface.jpg'],
@@ -8,6 +12,7 @@ const photoArt={
  'legacy-fact-2':['hunminjeongeum','훈민정음 해례본 복제본','조선 원저작 · 퍼블릭 도메인','Hunminjeongeum_Haerye_06.jpg']
 };
 const artThemes={
+ tides:['🌊','🌙','바다 탐험'],lava:['🌋','🪨','지구 탐험'],'save-goal':['🐷','🎯','저축 목표'],compound:['🪙','📈','돈의 시간'],
  water:['💧','☁️','물과 날씨'],hands:['🧼','🫧','건강 생활'],hwaseong:['🏯','🧱','우리 역사'],kimjang:['🥬','🥣','생활 문화'],
  reuse:['🛍️','🌿','환경 보호'],eclipse:['🌙','✨','우주 탐험'],artemis:['🪐','🌌','우주 탐사'],budget:['👛','🛍️','생활 경제'],
  stock:['🏢','📚','자산 공부'],bond:['🏦','📒','자산 공부'],property:['🏘️','🌳','자산 공부'],risk:['🧭','📘','경제 탐험'],diversify:['🧩','📚','경제 탐험'],

@@ -20,3 +20,19 @@ content.js의 factualTopics에 주제별 공식 원문 URL, 자체 작성한 지
 - [EBS 2022개정 만점왕 수학 3-1](https://primary.ebs.co.kr/course/view?courseId=100006149): 덧셈/뺄셈, 도형, 곱셈, 나눗셈, 길이/시간, 분수/소수 강좌 범위를 확인. [EBSMath 3학년 2학기 목록](https://primary.ebs.co.kr/course/series/list?seriesId=S00086): 곱셈/나눗셈, 원, 분수, 들이/무게, 자료 정리 확인.
 - 앱 문제 및 도식은 개념에 맞게 직접 설계한 연습이며 교재 문항 복제 없음. 1·2·3학년 기초 우선, 3학년 1학기 분수/소수·길이/시간·직각, 2학기 원·들이/무게·자료 읽기 추가. 전체 세부 성취기준 및 4~6학년 학기별 매핑은 미완료; 4~6학년은 현재 3학년 기초 복습 제공.
 - 영어는 일상 인사·감사·사과·물건 요청·가격·길 안내 등 16개 자체 상황을 도입. 1~2학년은 흥미/선행 학습, 3학년부터는 듣기·말하기·표현 연습으로 구분. 영어 공식 성취기준 전체 검증은 미완료.
+
+## v0.28 문해력 확장
+기존 16개 주제의 선택형/주관식 문항은 보존하고, 새 계획(v11)에서는 주관식 해설을 실제 질문에 맞게 구분. 새 사실 지문 8개는 각 3종(사실 확인·이유/관계·핵심 단답)으로 작성하여 총 24개 주제, 56개 문항 유형. 지문과 문항은 원문 정보를 어린이 수준으로 새로 정리한 자체 작성물이며, 외부 원문을 그대로 복제하지 않음. 문항 출처 표시·정답·보기·해설·별칭을 은행 대조로 확인. 개별 실제 아동 학습 성과는 미검증.
+
+| 주제 | 근거 |
+|---|---|
+| 계절과 지구 | [NASA Earth Facts](https://science.nasa.gov/earth/facts/) — 자전축 기울기와 계절 |
+| 벌과 식물 | [USDA NRCS](https://www.nrcs.usda.gov/conservation-basics/animals/insects-pollinators) — 꽃가루 운반, 열매·씨앗 |
+| 밀물·썰물 | [NOAA](https://noaa.gov/education/resource-collections/ocean-coasts/tides) — 달·태양과 물높이 |
+| 첨성대 | [국가유산청](https://my.heritage.go.kr/public/commentary/culSelectDetail.do?ccbaAsno=0000310000000&ccbaCpno=1113700310000&ccbaCtcd=37&ccbaKdcd=11) — 신라, 선덕여왕 추정, 천문 관측 |
+| 제주 자연유산 | [UNESCO](https://whc.unesco.org/en/list/1264) — 성산일출봉·한라산·거문오름 |
+| 마그마와 용암 | [USGS](https://www.usgs.gov/faqs/what-difference-between-magma-and-lava?page=1&qt-news_science_products=3) — 위치에 따른 명칭 |
+| 저축 목표 | [CFPB](https://www.consumerfinance.gov/consumer-tools/money-as-you-grow/school-age-children-preteens/explore-saving/) — 목표와 계획 |
+| 복리 | [Investor.gov](https://www.investor.gov/introduction-investing/investing-basics/glossary/compound-interest) — 원금과 이전 이자로 계산 |
+
+사진 3종은 ASSET_CREDITS.md에 별도로 이용 권한과 저작자를 기록.
