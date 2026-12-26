@@ -1,4 +1,4 @@
-const PREFIX='kids-learning:'+self.registration.scope+':',CACHE=PREFIX+'v16';
+const PREFIX='kids-learning:'+self.registration.scope+':',CACHE=PREFIX+'v17';
 const ASSETS=['./','./index.html','./manifest.webmanifest','./style.css','./content.js','./engine.js','./storage.js','./history.js','./app.js','./practice.js','./questions.js','./games.js','./parent.js','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith(PREFIX)&&k!==CACHE).map(k=>caches.delete(k))))));

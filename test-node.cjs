@@ -18,3 +18,27 @@ for(const expr of ["avatarArt(1)==='🐰'","avatarArt(99)==='🌱'","(shop(),$('
 const disk=new Map();ctx.localStorage={getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,String(v)),removeItem:k=>disk.delete(k)};
 for(const expr of ["(persistProfile('primary',freshProfile()),loadProfile('primary').stars===0)","(()=>{try{persistProfile('primary',{...freshProfile(),stars:-1});return false}catch{return loadProfile('primary').stars===0}})()","(persistProfile('secondary',{...freshProfile(),stars:4}),localStorage.setItem(pendingFamilyKey,JSON.stringify(familyIds.map(id=>localStorage.getItem(profileKey(id))))),persistProfile('primary',{...freshProfile(),stars:99}),loadProfile('primary').stars===0&&loadProfile('secondary').stars===4)","localStorage.getItem(pendingFamilyKey)===null","(f=familyBackup('primary',{...freshProfile(),stars:7}),replaceFamily(f),loadProfile('primary').stars===7&&loadProfile('secondary').stars===4)","localStorage.getItem(pendingFamilyKey)===null"])assert(vm.runInContext(expr,ctx),expr);console.log('6 v15 persistent storage assertions passed');
 for(const expr of ["(loadProfile('primary'),localStorage.setItem(profileKey('primary'),JSON.stringify({...freshProfile(),stars:12})),(()=>{try{persistProfile('primary',freshProfile());return false}catch{return true}})())","loadProfile('primary').stars===12","(persistProfile('primary',{...freshProfile(),stars:13}),loadProfile('primary').stars===13)"])assert(vm.runInContext(expr,ctx),expr);console.log('3 v16 stale snapshot assertions passed');
+// v17 source/current plan, storage failure, and safe backup text rendering.
+for(const expr of [
+ "(()=>{const p={version:6,grade:2,levels:{문해력:1}};return [0,1,2].every(i=>{let q=makeQuestion({date:'2026-12-26',subject:'문해력',plan:p},i);return isVerifiedReadingSource(q)&&q.verified===false})})()",
+ "(()=>{const p={version:5,grade:2,levels:{문해력:1}};return !isVerifiedReadingSource(makeQuestion({date:'2026-12-26',subject:'문해력',plan:p},0))})()",
+ "!isVerifiedReadingSource({q:'거짓',answer:'거짓',src:'https://example.invalid',sourceVerified:true})"
+])assert(vm.runInContext(expr,ctx),expr);
+const nodes17={},disk17=new Map();let reloads17=0,quota17=false;
+const c17=vm.createContext({document:{getElementById:id=>nodes17[id]??={}},localStorage:{getItem:k=>disk17.get(k)??null,setItem:(k,v)=>{if(quota17)throw Error('quota');disk17.set(k,String(v))},removeItem:k=>disk17.delete(k)},location:{protocol:'file:',reload(){reloads17++}},navigator:{},console,alert(){}});
+vm.runInContext(['content.js','engine.js','history.js','storage.js','questions.js','games.js','parent.js','practice.js','app.js'].map(f=>fs.readFileSync(__dirname+'/'+f,'utf8')).join('\n'),c17);
+vm.runInContext("start('수학');",c17);
+const previous17=disk17.get('learning-v1');quota17=true;
+vm.runInContext("submit(current.answer)",c17);
+assert.equal(disk17.get('learning-v1'),previous17);
+assert.match(nodes17.feedback.textContent,/저장 실패/);assert.equal(nodes17.next.disabled,true);
+const history17=vm.runInContext("state.history.length",c17);
+vm.runInContext("submit(current.answer);switchProfile()",c17);
+assert.equal(vm.runInContext("state.history.length",c17),history17);assert.equal(reloads17,0);
+assert.equal(disk17.get('learning-active-profile'),undefined);
+quota17=false;
+vm.runInContext("state=loadProfile('primary');saveFailed=false;date='2026-12-24';subject='문해력';state.records[date]={version:6,grade:2,level:1,levels:{문해력:1},targets:[1,0,0],answers:{},questions:{'문해력:0':{q:'q',answer:'<img src=x onerror=alert(1)>',ex:'e',opts:['<img src=x onerror=alert(1)>'],src:'<svg onload=alert(1)>',sourceVerified:true}}};show(0)",c17);
+assert(!nodes17.app.innerHTML.includes('<img src=x'));assert(!nodes17.app.innerHTML.includes('<svg onload='));
+assert.equal(nodes17['choice-0'].textContent,'<img src=x onerror=alert(1)>');
+assert.match(nodes17['question-source'].textContent,/원문 대조 전/);
+console.log('13 v17 assertions passed (verified sources, storage failure, safe text)');

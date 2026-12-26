@@ -1,0 +1,25 @@
+name: learning-app checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: |
+          node test-node.cjs
+          for file in *.js *.cjs; do node --check "$file"; done
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.58.2
+      - name: Real runner Chrome (no browser download)
+        run: |
+          CHROME_BIN="$(command -v google-chrome || command -v chromium)"
+          test -n "$CHROME_BIN"
+          CHROME_BIN="$CHROME_BIN" node test-browser.cjs
