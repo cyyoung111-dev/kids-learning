@@ -546,6 +546,25 @@ const server=http.createServer((req,res)=>{
   await fp.getByRole('button',{name:'학습 시작 / 이어 풀기',exact:true}).click();assert.equal(await fp.locator('#work-note').inputValue(),'두 번째 문제 메모');assert.equal(await fp.locator('#study-focus-toggle').getAttribute('aria-pressed'),'true');
   await fp.getByRole('button',{name:'메뉴 보기',exact:true}).click();assert(await fp.locator('#child-nav').isVisible());assert.equal(await fp.evaluate(()=>state.history.length),1);assert.deepEqual(focusErrors,[]);await fc.close();
   console.log('Actual Chrome v41: compact focus toolbar at four sizes, profile preference isolation, content and draft preserved, composing Enter blocked and numeric Enter accepted once, next question and leave/resume, no academic mutation from focus toggle.');
+  // v42: actual v3 placement -> frozen personalized plan -> child / parent screens.
+  const dc42=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
+  await dc42.addInitScript(()=>{const d=new Date(),year=d.getFullYear()-(d.getMonth()<2?1:0)-1;if(!localStorage.getItem('learning-v1'))localStorage.setItem('learning-v1',JSON.stringify({records:{},config:{weekday:25,weekend:20,entryYear:year,difficulty:'auto',days:Array(7).fill(12)},stars:0}))});
+  const d42=await dc42.newPage(),errors42=[];d42.on('pageerror',e=>errors42.push(e.message));await d42.goto(url);
+  await d42.getByRole('button',{name:'기초 진단 시작',exact:true}).click();
+  for(let i=0;i<15;i++){const answer=(i===3||i===4)?'테스트 오답':await d42.evaluate(()=>current.answer);await d42.locator('#answer').fill(answer);await d42.getByRole('button',{name:'답 확인하고 다음',exact:true}).click()}
+  await d42.getByRole('button',{name:'학습 시작',exact:true}).click();assert.match(await d42.locator('.daily-overview').innerText(),/남은 학습 12문항/);
+  assert.match(await d42.locator('.daily-overview').innerText(),/문해력 연습: 이유·관계 생각하기/);
+  assert.equal(await d42.evaluate(()=>plan().readingFocus),'이유·관계 생각하기');assert.equal(await d42.evaluate(()=>plan().questions['문해력:0'].readingSkill),'이유·관계 생각하기');
+  await d42.getByRole('button',{name:'남은 학습 이어가기',exact:true}).click();assert.match(await d42.locator('#app h2').innerText(),/문해력/);
+  await d42.locator('#answer').fill(await d42.evaluate(()=>current.answer));await d42.getByRole('button',{name:'확인',exact:true}).click();
+  await d42.getByRole('button',{name:'학습 나가기',exact:true}).click();assert.match(await d42.locator('.daily-overview').innerText(),/신규 1\/12문항/);
+  const frozen42=await d42.evaluate(()=>JSON.stringify(state.records));await openParent(d42);
+  assert.match(await d42.locator('.parent-plan-overview').innerText(),/오늘 확정 계획 · 1\/12문항/);
+  assert.match(await d42.locator('.parent-plan-overview').innerText(),/내일 새 계획 추천: 기본 · 기초 진단/);
+  assert.equal(await d42.evaluate(()=>JSON.stringify(state.records)),frozen42);
+  for(const [width,height] of [[320,640],[390,844],[768,1024],[1024,768]]){await d42.setViewportSize({width,height});const size=await d42.evaluate(()=>({w:document.documentElement.scrollWidth,v:innerWidth}));assert(size.w<=size.v+1,JSON.stringify(size))}
+  assert.deepEqual(errors42,[]);await dc42.close();
+  console.log('Actual Chrome v42: 15-question v3 diagnosis, reading weakness feeds first plan, 12-question route and one answered item, frozen plan vs tomorrow recommendation, parent report does not write plans, four mobile/tablet views.');
   // Browser-reported manifest and installability, plus isolated install UI events.
   const nativeDir=fs.mkdtempSync(path.join(os.tmpdir(),'kids-install-'));
   const native=await chromium.launchPersistentContext(nativeDir,{headless:true,viewport:{width:800,height:900},...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});

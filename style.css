@@ -259,3 +259,13 @@ main.study-focus-on:has(#app>.study-screen) .study-screen{margin-top:8px}
 }
 @media(max-width:350px){main:has(#app>.study-screen) #child-nav{grid-template-columns:repeat(3,minmax(0,1fr))}#study-toolbar{padding:5px;gap:5px}.study-tools{gap:4px;justify-content:flex-start}.study-tools button{font-size:13px;padding:6px 8px}}
 @media(max-width:480px){#study-toolbar{padding:6px;justify-content:flex-start}.study-tools{justify-content:flex-start}.study-tools button{padding:7px 9px}#study-context{font-size:14px}.study-screen h2{font-size:20px}}
+
+/* v42 daily route and transparent parent recommendation */
+.daily-overview{background:#f0faf4;border-color:#b9dbcd}
+.daily-overview-count{font-weight:800;color:#285d53;font-size:clamp(18px,4vw,26px);margin:7px 0}
+.plan-levels{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.plan-levels span{background:#fff;border:1px solid #c7ddcf;border-radius:12px;padding:7px;font-size:14px;overflow-wrap:anywhere}
+.daily-continue{width:100%;background:#285d53;color:white;min-height:46px;font-weight:700}
+.parent-plan-overview{padding:12px;background:#f5f8ff;border:1px solid #bdcde7;border-radius:14px;margin:12px 0}
+.plan-decision{margin:7px 0;padding:9px;border-radius:10px;background:white;border:1px solid #d9e3f1}
+.plan-decision p{margin:4px 0;overflow-wrap:anywhere}
