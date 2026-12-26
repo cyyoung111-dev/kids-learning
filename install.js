@@ -9,13 +9,13 @@
   function render(){
     btn.hidden=installed();
     btn.disabled=busy;
-    if(installed()){status.hidden=false;status.textContent='앱 모드로 설치했어요.'}
+    if(installed()){status.hidden=true;status.textContent='앱 모드로 설치했어요.'}
   }
   function message(text){status.hidden=false;status.textContent=text}
   window.addEventListener('beforeinstallprompt',event=>{
     event.preventDefault();
     pending=event;
-    if(!installed()){message('이 기기에 배움탐험을 설치할 수 있어요.');render()}
+    if(!installed())render()
   });
   window.addEventListener('appinstalled',()=>{
     installedThisPage=true;pending=null;busy=false;render();
