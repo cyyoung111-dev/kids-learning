@@ -2,7 +2,7 @@
 const units=[{id:'reading-economy',subject:'문해력',name:'경제와 자산'},{id:'reading-facts',subject:'문해력',name:'사실과 근거'},{id:'math-add',subject:'수학',name:'덧셈'},{id:'math-sub',subject:'수학',name:'뺄셈'},{id:'math-money',subject:'수학',name:'생활 속 돈 계산'},{id:'math-mul',subject:'수학',name:'곱셈'},{id:'math-div',subject:'수학',name:'나눗셈'},{id:'math-time',subject:'수학',name:'시간 계산'},{id:'english-words',subject:'영어',name:'단어와 표현'},{id:'math-shape',subject:'수학',name:'도형'},{id:'math-length',subject:'수학',name:'길이'},{id:'math-fraction',subject:'수학',name:'분수'},{id:'math-decimal',subject:'수학',name:'소수'},{id:'math-mass',subject:'수학',name:'들이와 무게'},{id:'math-data',subject:'수학',name:'자료 읽기'},{id:'english-dialogue',subject:'영어',name:'생활 영어 회화'},{id:'math-big-number',subject:'수학',name:'큰 수와 자릿값'},{id:'math-angle',subject:'수학',name:'각도'},{id:'math-pattern',subject:'수학',name:'규칙과 대응'},{id:'math-transform',subject:'수학',name:'평면도형 이동'},{id:'math-polygon',subject:'수학',name:'다각형'},{id:'math-mixed',subject:'수학',name:'혼합 계산'},{id:'math-factors',subject:'수학',name:'약수와 배수'},{id:'math-equivalent',subject:'수학',name:'약분과 통분'},{id:'math-area',subject:'수학',name:'둘레와 넓이'},{id:'math-rounding',subject:'수학',name:'수의 범위와 어림'},{id:'math-solid',subject:'수학',name:'입체도형'},{id:'math-average',subject:'수학',name:'평균'},{id:'math-probability',subject:'수학',name:'가능성'},{id:'math-ratio',subject:'수학',name:'비와 비율'},{id:'math-volume',subject:'수학',name:'겉넓이와 부피'},{id:'math-proportion',subject:'수학',name:'비례 배분'},{id:'math-circle',subject:'수학',name:'원의 둘레와 넓이'}];
 function questionUnit(s,q){if(s==='문해력')return q.unit==='reading-economy'?'reading-economy':'reading-facts';if(s==='영어')return q.unit==='english-dialogue'?'english-dialogue':'english-words';if(units.some(u=>u.subject===s&&u.id===q.unit))return q.unit;return q.ex.includes('×')?'math-mul':q.q.includes('원')?'math-money':q.ex.includes(' - ')?'math-sub':'math-add'}
 function validQuestion(q){return !!q&&(q.story17==null||validStory17(q.story17))&&(q.place20==null||validPlace20(q.place20)&&q.unit===math20Unit(place20Skill(q.place20))&&q.answer===String(q.place20.op==='+'?q.place20.a+q.place20.b:q.place20.a-q.place20.b))&&['q','answer','ex'].every(k=>typeof q[k]==='string'&&q[k].trim())&&(!q.opts||(Array.isArray(q.opts)&&q.opts.every(x=>typeof x==='string')&&q.opts.includes(q.answer)))&&(q.aliases==null||(Array.isArray(q.aliases)&&q.aliases.length<=12&&q.aliases.every(x=>typeof x==='string'&&!!x.trim()&&x.length<=100)))}
-function makeQuestion(context,index){const v=context.plan.version,level=context.plan.levels?.[context.subject]??1;let q=context.subject==='문해력'&&v>=18?makeReading14(context.plan.grade,context.date,index,level,context.plan.readingOrder,context.plan.readingFocus):context.subject==='문해력'&&v>=13?makeReading13(context.plan.grade,context.date,index,level,context.plan.readingOrder,context.plan.readingFocus):context.subject==='문해력'&&v>=12?makeReading12(context.plan.grade,context.date,index,level,context.plan.readingOrder,context.plan.readingFocus):context.subject==='문해력'&&v>=11?makeReading11(readingGradeForLevel(context.plan.grade,level),context.date,index,level):context.subject==='문해력'&&v>=7?factualQuestion(v>=9?readingGradeForLevel(context.plan.grade,level):context.plan.grade,context.date,index):context.subject==='수학'&&v>=20?generateMath20(context,index):context.subject==='수학'&&v>=17?generateMath17(context,index):context.subject==='수학'&&v>=15?generateMath15(context,index):context.subject==='수학'&&v>=14?generateMath14(context,index):context.subject==='수학'&&v>=10?generateMath10(context,index):context.subject==='수학'&&v>=9?generateMath9(context,index):context.subject==='영어'&&v>=19?generateEnglish19(context,index):context.subject==='영어'&&v>=16?generateEnglish16(context,index):context.subject==='영어'&&v>=10?generateEnglish10(context,index):generateLegacy(context,index);if(context.subject==='문해력'&&v<11&&(v===8&&index%2===1||v>=9&&(level===1&&index%2===1||level===2&&index%4!==0)))q=toShortReading(q);if(!validQuestion(q))throw Error('Invalid question');const source=context.subject==='문해력'&&context.plan.version>=6?readingSources[reading.findIndex(r=>q.q===r[0]+'\n'+r[1])]:null;return {...q,schema:1,id:`${context.date}:${context.subject}:${index}`,unit:questionUnit(context.subject,q),grade:context.plan.grade,level:context.plan.levels?.[context.subject]??context.plan.level??1,term:Number(context.date.slice(5,7))>=3&&Number(context.date.slice(5,7))<=8?1:2,verified:false,...(source?{src:source.label+': '+source.url,sourceVerified:true,sourceReviewed:source.reviewed}:{})}}
+function makeQuestion(context,index){const v=context.plan.version,level=context.plan.levels?.[context.subject]??1;let q=context.subject==='문해력'&&v>=18?makeReading14(context.plan.grade,context.date,index,level,context.plan.readingOrder,context.plan.readingFocus):context.subject==='문해력'&&v>=13?makeReading13(context.plan.grade,context.date,index,level,context.plan.readingOrder,context.plan.readingFocus):context.subject==='문해력'&&v>=12?makeReading12(context.plan.grade,context.date,index,level,context.plan.readingOrder,context.plan.readingFocus):context.subject==='문해력'&&v>=11?makeReading11(readingGradeForLevel(context.plan.grade,level),context.date,index,level):context.subject==='문해력'&&v>=7?factualQuestion(v>=9?readingGradeForLevel(context.plan.grade,level):context.plan.grade,context.date,index):context.subject==='수학'&&v>=21?generateMath21(context,index):context.subject==='수학'&&v>=20?generateMath20(context,index):context.subject==='수학'&&v>=17?generateMath17(context,index):context.subject==='수학'&&v>=15?generateMath15(context,index):context.subject==='수학'&&v>=14?generateMath14(context,index):context.subject==='수학'&&v>=10?generateMath10(context,index):context.subject==='수학'&&v>=9?generateMath9(context,index):context.subject==='영어'&&v>=19?generateEnglish19(context,index):context.subject==='영어'&&v>=16?generateEnglish16(context,index):context.subject==='영어'&&v>=10?generateEnglish10(context,index):generateLegacy(context,index);if(context.subject==='문해력'&&v<11&&(v===8&&index%2===1||v>=9&&(level===1&&index%2===1||level===2&&index%4!==0)))q=toShortReading(q);if(!validQuestion(q))throw Error('Invalid question');const source=context.subject==='문해력'&&context.plan.version>=6?readingSources[reading.findIndex(r=>q.q===r[0]+'\n'+r[1])]:null;return {...q,schema:1,id:`${context.date}:${context.subject}:${index}`,unit:questionUnit(context.subject,q),grade:context.plan.grade,level:context.plan.levels?.[context.subject]??context.plan.level??1,term:Number(context.date.slice(5,7))>=3&&Number(context.date.slice(5,7))<=8?1:2,verified:false,...(source?{src:source.label+': '+source.url,sourceVerified:true,sourceReviewed:source.reviewed}:{})}}
 
 function generateLegacy(context,i){let {date,subject,plan:p}=context;let h=hash(date+subject),a=10+(h+i*7)%40,b=10+(h+i*13)%40;if(p.version>=5){let level=p.levels[subject];if(subject==='수학'){let x=level===0?1+a%9:level===2?20+a: a,y=level===0?1+b%9:b;if(p.grade>=3&&level===2&&i%4===0){let q=2+b%8;return {q:`연필 ${q}자루씩 ${x}묶음이 있어요. 모두 몇 자루인가요?`,answer:String(q*x),ex:`${q} × ${x} = ${q*x}`}}if(level>0&&i%4===0){let price=x*100;return {q:`${(x+y)*100}원 중 ${price}원을 썼어요. 얼마 남았나요?`,answer:String(y*100),ex:`${(x+y)*100} - ${price} = ${y*100}원`}}if(i%2)return {q:`사과 ${x+y}개 중 ${y}개를 팔았어요. 몇 개 남았나요?`,answer:String(x),ex:`${x+y} - ${y} = ${x}`};return {q:`사과 ${x}개와 배 ${y}개는 모두 몇 개일까요?`,answer:String(x+y),ex:`${x} + ${y} = ${x+y}`}}if(subject==='영어'){let bank=english.concat(englishExtra),[w,k]=bank[(h+i)%bank.length];if(level===2)return {q:`'${k}'을 영어로 말해 보세요.`,audio:w,lang:'en-US',answer:w,ex:`${w} = ${k}`};let opts=level===0?[k,bank[(h+i+1)%bank.length][1],bank[(h+i+2)%bank.length][1]]:null;if(opts&&h%2)opts.reverse();return {q:`${w}의 뜻은 무엇일까요?`,audio:w,opts,answer:k,ex:`${w} = ${k}`}}}if(subject==='수학'&&p.version>=4&&i%5===4){let price=100*(2+a%8),qty=2+b%4;return {q:`빵 한 개가 ${price}원이에요. ${qty}개를 사면 얼마인가요?`,answer:String(price*qty),ex:`${price} × ${qty} = ${price*qty}원`}}if(subject==='수학'&&p.version>=4&&i%5===0){let hour=1+a%10,mins=10+10*(b%4);return {q:`오후 ${hour}시부터 ${mins}분 동안 책을 읽었어요. 오후 ${hour}시 몇 분에 끝났나요?`,answer:String(mins),ex:`${hour}시 ${mins}분`}}if(subject==='수학' && p.version>=3 && i%4===3){return {q:`용돈 ${a+b}백 원 중 ${b}백 원을 썼어요. 남은 돈은 몇 원인가요?`,answer:String(a*100),ex:`${(a+b)*100} - ${b*100} = ${a*100}`}}if(subject==='수학' && p.level===2 && i%2===1)return {q:`마트에 사과 ${a+b}개가 있었는데 ${b}개를 팔았어요. 몇 개 남았나요?`,answer:String(a),ex:`${a+b} - ${b} = ${a}`};if(subject==='수학' && p.level===0){a=a%10;b=b%10}if(subject==='수학'&&p.version>=3&&i%4===2)return {q:`책 ${a+b}권 중 ${b}권을 읽었어요. 남은 책은 몇 권인가요?`,answer:String(a),ex:`${a+b} - ${b} = ${a}`};if(subject==='수학')return {q:`마트에서 사과 ${a}개와 배 ${b}개를 진열했어요. 모두 몇 개일까요?`,answer:String(a+b),ex:`${a} + ${b} = ${a+b}`};if(subject==='영어'){let bank=p.version>=4?english.concat(englishExtra):english;let [w,k]=bank[(h+i)%bank.length];return {q:`${w}의 뜻은 무엇일까요?`,audio:w,answer:k,ex:`${w} = ${k}`}}let [pass,q,opts,c,src]=reading[(h+i)%reading.length];return {q:pass+'\n'+q,opts,answer:opts[c],ex:pass,src}}
 // Version 9 only: bounded grade/level arithmetic for the initial learning path.
@@ -488,4 +488,90 @@ function generateMath20(context,i,forcedUnit){
  const cycle=focus===story?[story,easy,story,hard,story]:focus===easy?[story,easy,hard,easy,easy]:focus===hard?[story,hard,easy,hard,hard]:[story,easy,hard,story,hard];
  const idx=forcedUnit?i:Math.floor(i/math15Units(g,term,level).length)+hash(context.date+':math20:'+unit)%cycle.length,skill=cycle[idx%cycle.length];
  return skill===story?base:makePlace20(context.date,i,unit,level,skill===hard)
+}
+
+// v21: grade 3 core units at every level. Preserve all v20 snapshots and
+// other-grade generators; these are representative grade-band exercises.
+function math21Units(g,term,level){
+ if(g!==3)return math15Units(g,term,level);
+ return term===1?['math-add','math-sub','math-shape','math-div','math-mul','math-length','math-time','math-fraction','math-decimal']:['math-mul','math-div','math-shape','math-fraction','math-mass','math-data'];
+}
+function math21PracticeUnits(g,term,level){
+ return g===3?[...math21Units(g,term,level),'math-money',...(term===2?['math-decimal']:[])]:math21Units(g,term,level)
+}
+function generateMath21(context,i,forcedUnit){
+ const p=context.plan,g=diagnosticGrade(p.grade),level=p.levels?.['수학']??1,term=Number(context.date.slice(5,7))>=3&&Number(context.date.slice(5,7))<=8?1:2;
+ if(g!==3||forcedUnit)return generateMath21Raw(context,i,forcedUnit);
+ const pool=math21Units(g,term,level),seen=new Set();let q;
+ // Replay only this unit's earlier positions to choose a stable, unique daily
+ // question even when loading a single index from an old unsnapshotted plan.
+ for(let j=i%pool.length;j<=i;j+=pool.length){
+  for(let attempt=0;attempt<64;attempt++){q=generateMath21Raw(context,j,undefined,attempt);const key=q.q+JSON.stringify(q.art||{});if(!seen.has(key)){seen.add(key);break}}
+ }
+ return q
+}
+function generateMath21Raw(context,i,forcedUnit,attempt=0){
+ const p=context.plan,g=diagnosticGrade(p.grade),level=p.levels?.['수학']??1,term=Number(context.date.slice(5,7))>=3&&Number(context.date.slice(5,7))<=8?1:2;
+ if(g!==3)return generateMath20(context,i,forcedUnit);
+ const pool=math21Units(g,term,level),unit=forcedUnit||pool[(hash(context.date+':grade3-units')+i)%pool.length];
+ if(unit==='math-money')return generateMath20(context,i,unit);
+ const variant=(forcedUnit?i:Math.floor(i/pool.length))+hash(context.date+':grade3:'+unit)+attempt,h=hash(context.date+':grade3:'+unit+':'+i+':'+level+(attempt?':retry:'+attempt:'')),n=(a,b,d=1)=>a+Math.floor(h/d)%(b-a+1);
+ const pack=(q,answer,ex,standard,skill,data,extra={})=>({q,answer:String(answer),ex,unit,grade3:{standard,skill,...data},...extra});
+ const mixed=items=>items.slice().sort((a,b)=>hash(a+':'+h)-hash(b+':'+h));
+ switch(unit){
+ case 'math-add':case 'math-sub':{
+  const plus=unit==='math-add';let a=n(100,999),b=n(100,999,19);
+  if(level===0){const x=n(1,4),y=n(1,4,17),z=n(1,4,31);a=100*x+10*y+z;b=plus?100*n(1,4,47)+10*n(0,4,61)+n(0,4,79):100*n(1,x,47)+10*n(0,y,61)+n(0,z,79)}
+  if(!plus&&a<b)[a,b]=[b,a];
+  const ans=plus?a+b:a-b,op=plus?'+':'−';
+  if(level===2&&variant%4===0){const r=x=>Math.round(x/100)*100,ans=r(a)+(plus?r(b):-r(b));return pack(a+'와 '+b+'를 각각 가장 가까운 백의 자리 수로 어림한 뒤 '+(plus?'더하면':'빼면')+' 얼마인가요?',ans,a+' ≈ '+r(a)+', '+b+' ≈ '+r(b)+'. '+r(a)+' '+op+' '+r(b)+' = '+ans+'.','4수01-08',plus?'estimate-add':'estimate-sub',{a,b})}
+  return pack(variant%2===0?a+' '+op+' '+b+' = ?':plus?'도서관에 과학책 '+a+'권, 역사책 '+b+'권이 있어요. 모두 몇 권인가요?':'도서관 책 '+a+'권 중 '+b+'권이 대출되었어요. 남은 책은 몇 권인가요?',ans,'백, 십, 일의 자리끼리 '+(plus?'더하고 10개가 되면 윗자리로 올려요.':'빼고 모자란 자리는 윗자리에서 받아내려요.')+' '+a+' '+op+' '+b+' = '+ans+'.','4수01-03',plus?'add':'sub',{a,b});
+ }
+ case 'math-mul':{
+  const a=term===2&&variant%2===0?n(100,level===0?299:999):n(10,level===0?29:99),b=term===2&&variant%2===1?n(10,level===0?19:49,19):n(2,level===0?5:9,19);
+  return pack(variant%3===0?'스티커가 한 묶음에 '+a+'장씩 '+b+'묶음 있어요. 모두 몇 장인가요?':a+' × '+b+' = ?',a*b,a+'를 '+b+'번 더한 수예요. '+a+' × '+b+' = '+a*b+'.','4수01-04','mul',{a,b});
+ }
+ case 'math-div':{
+  const b=n(2,level===0?5:9),q=n(2,term===1?9:level===0?19:level===1?49:99,19),r=term===1||variant%3===0?0:n(1,b-1,37),a=b*q+r,rem=term===2&&variant%3===1;
+  return pack(rem?a+'개를 '+b+'개씩 묶으면 남는 것은 몇 개인가요?':term===1?a+'개를 '+b+'명에게 똑같이 나누면 한 명에 몇 개인가요?':a+' ÷ '+b+'의 몫은 얼마인가요?',rem?r:q,a+' = '+b+' × '+q+' + '+r+'. 몫은 '+q+', 나머지는 '+r+'예요.',term===1?'4수01-05':'4수01-06',rem?'remainder':'quotient',{a,b});
+ }
+ case 'math-shape':{
+  if(term===2){const radius=n(2,9);if(variant%3===0)return pack('원에서 지름은 반지름의 몇 배인가요?',2,'지름은 중심을 지나 반지름 두 개를 이어 놓은 길이예요.','4수03-06','circle-ratio',{}, {art:{kind:'circle-radius',radius}});
+   const d=variant%3===1;return pack(d?'그림 속 원의 반지름은 몇 cm인가요?':'그림 속 원의 지름은 몇 cm인가요?',d?radius:radius*2,d?'지름 '+radius*2+'cm를 2로 나누면 '+radius+'cm예요.':'반지름 '+radius+'cm의 두 배는 '+radius*2+'cm예요.','4수03-06',d?'radius':'diameter',{radius},{answerUnit:'cm',art:d?{kind:'circle-diameter',diameter:radius*2}:{kind:'circle-radius',radius}})}
+  if(variant%3===0){const shape=n(0,2),names=['선분','반직선','직선'];return pack('그림에 나타낸 선의 이름은 무엇인가요?',names[shape],['두 끝점 사이만 이은 곧은 선이에요.','한 끝점에서 한쪽으로 끝없이 뻗어요.','양쪽으로 끝없이 뻗는 곧은 선이에요.'][shape],'4수03-01','line',{shape},{opts:mixed(names),art:{kind:'grade3-line',shape}})}
+  const right=n(0,1)===1;return pack(variant%3===1?'그림의 각은 직각인가요?':'그림은 직각삼각형인가요?',right?'예':'아니요',right?'두 변이 직각으로 만나요.':'두 변이 직각으로 만나지 않아요.',variant%3===1?'4수03-02':'4수03-09','right',{right},{opts:['예','아니요'],art:{kind:variant%3===1?'angle':'triangle-right',right}})
+ }
+ case 'math-length':{
+  const a=n(2,level===0?9:49),b=n(1,9,19),km=variant%2===0,m=km?1000:10,large=km?'km':'cm',small=km?'m':'mm',x=level===0?0:b;
+  return pack(a+large+' '+x+small+'는 모두 몇 '+small+'인가요?',a*m+x,'1'+large+' = '+m+small+'. '+a+' × '+m+' + '+x+' = '+(a*m+x)+small+'.','4수03-16','length',{a,b:x,m},{answerUnit:small});
+ }
+ case 'math-time':{
+  const a=n(1,level===0?5:19),b=n(1,59,19);
+  if(variant%3!==0){const c=n(15,level===0?45:125,37),sum=variant%3===1,base=a*60+b,d=sum?c:Math.min(c,base-1),ans=sum?base+d:base-d;return pack('타이머에 '+a+'분 '+b+'초가 '+(sum?'걸렸어요. 이어서 '+d+'초가 더 걸렸다면 총':'남았어요. '+d+'초가 지났다면 남은')+' 시간은 몇 초인가요?',ans,a+'분 '+b+'초는 '+base+'초예요. '+base+(sum?' + ':' − ')+d+' = '+ans+'초.','4수03-14',sum?'seconds-add':'seconds-sub',{a,b,c:d},{answerUnit:'초'})}
+  return pack(a+'분 '+b+'초는 모두 몇 초인가요?',a*60+b,'1분은 60초예요. '+a+' × 60 + '+b+' = '+(a*60+b)+'초.','4수03-13','seconds',{a,b},{answerUnit:'초'});
+ }
+ case 'math-fraction':{
+  const d=n(3,level===0?5:9),a=n(1,d-1,19);
+  if(term===2&&variant%4===0){const m=n(2,level===0?5:12,47);return pack(d*m+'개의 '+a+'/'+d+'는 몇 개인가요?',a*m,'전체를 '+d+'등분하면 한 부분은 '+m+'개예요. '+a+'부분은 '+a*m+'개예요.','4수01-09','fraction-of',{a,d,m});}
+  if(term===2&&variant%4===1){const num=variant%2===0?d+a:a;return pack(num+'/'+d+'는 어떤 분수인가요?',num<d?'진분수':'가분수',num<d?'분자가 분모보다 작으면 진분수예요.':'분자가 분모보다 크거나 같으면 가분수예요.','4수01-10','fraction-type',{num,d},{opts:mixed(['진분수','가분수','대분수'])});}
+  if(term===2&&variant%4===2){const whole=n(1,level===0?2:5,37),num=whole*d+a,ans=whole+'와 '+a+'/'+d;return pack(num+'/'+d+'를 대분수로 나타낸 것은?',ans,num+'를 '+d+'로 나누면 몫 '+whole+', 나머지 '+a+'예요. 따라서 '+ans+'입니다.','4수01-10','mixed-fraction',{whole,a,d},{opts:mixed([ans,(whole+1)+'와 '+a+'/'+d,whole+'와 '+(a===1?2:a-1)+'/'+d])})}
+  if(level===0||variant%2===0)return pack('그림에서 색칠한 부분은 전체의 얼마인가요?',a+'/'+d,d+'등분 중 '+a+'칸을 색칠했으므로 '+a+'/'+d+'예요.','4수01-09','fraction-picture',{a,d},{responseType:'fraction',art:{kind:'fraction',total:d,filled:a}});
+  const b=a===d-1?a-1:a+1,ans=Math.max(a,b);return pack(a+'/'+d+'와 '+b+'/'+d+' 중 더 큰 분수는 무엇인가요?',ans+'/'+d,'분모가 같으면 분자가 큰 분수가 더 커요.','4수01-11','fraction-compare',{a,b,d},{opts:mixed([a+'/'+d,b+'/'+d]),art:{kind:'fraction-compare',total:d,first:a,second:b}});
+ }
+ case 'math-decimal':{
+  const a=n(1,9),b=n(0,level===0?1:9,19);
+  if(variant%2===0){const c=a===9?8:a+1,ans=b+'.'+Math.max(a,c);return pack(b+'.'+a+'와 '+b+'.'+c+' 중 더 큰 소수는 무엇인가요?',ans,'일의 자리가 같으면 소수 첫째 자리의 수가 큰 쪽이 더 커요.','4수01-14','decimal-compare',{a,b,c},{responseType:'decimal-value',opts:mixed([b+'.'+a,b+'.'+c])})}
+  return pack(b+'와 0.1이 '+a+'개인 수를 소수로 쓰세요.',b+'.'+a,'0.1이 '+a+'개면 0.'+a+'예요. '+b+'를 더하면 '+b+'.'+a+'입니다.','4수01-12','tenths',{a,b},{responseType:'decimal-value'});
+ }
+ case 'math-mass':{
+  const a=n(1,level===0?5:12),b=n(1,9,19)*100,liquid=n(0,1,73)===0,large=liquid?'L':'kg',small=liquid?'mL':'g';
+  if(variant%4>=2){const c=n(1,9,47)*100,add=variant%4===2,ans=a*1000+b+(add?c:-c);return pack(a+large+' '+b+small+'에서 '+c+small+'를 '+(add?'더하면':'빼면')+' 몇 '+small+'인가요?',ans,a+large+' '+b+small+'는 '+(a*1000+b)+small+'예요. '+(a*1000+b)+(add?' + ':' − ')+c+' = '+ans+small+'.',liquid?'4수03-19':'4수03-23',add?'measure-add':'measure-sub',{a,b,c},{answerUnit:small})}
+  return pack(a+large+' '+b+small+'는 모두 몇 '+small+'인가요?',a*1000+b,'1'+large+' = 1000'+small+'. '+a+' × 1000 + '+b+' = '+(a*1000+b)+small+'.',liquid?'4수03-18':'4수03-21','measure',{a,b},{answerUnit:small});
+ }
+ case 'math-data':{
+  const values=[n(2,4),n(5,7,19),n(1,4,37)],scale=level===0?1:level===1?2:5,diff=variant%2===0,ans=(diff?values[1]-values[0]:values.reduce((a,b)=>a+b,0))*scale;
+  return pack(diff?'그림그래프에서 화요일에 월요일보다 몇 권 더 읽었나요?':'그림그래프에서 월~수요일에 모두 몇 권을 읽었나요?',ans,'그림 하나는 '+scale+'권이에요. '+(diff?'('+values[1]+' − '+values[0]+')': '('+values.join(' + ')+')')+' × '+scale+' = '+ans+'권.','4수04-01',diff?'picture-difference':'picture-total',{values,scale},{answerUnit:'권',art:{kind:'grade3-picture',values,scale}});
+ }
+ default:return generateMath20(context,i,unit);
+ }
 }

@@ -93,7 +93,7 @@ const checks21=[
 ];for(const e of checks21)assert(vm.runInContext(e,ctx),e);console.log(checks21.length+' v21 assertions passed');
 const checks22=[
  "(()=>{const old=state;try{state=freshProfile();state.records[today()]={version:8,targets:[1,0,0],answers:{},questions:{}};return diagnosticOfferNeeded()}finally{state=old}})()",
- "(()=>{const old=state;try{state=freshProfile();let d=today();state.diagnostic=scoreDiagnostic(grade(d),Array(15).fill(false),d);state.records[d]={version:8,targets:[1,0,0],answers:{},questions:{}};return refreshDiagnosticPlan(d,true)&&state.records[d].version===20&&Object.values(state.records[d].levels).every(x=>x===0)&&Object.keys(state.records[d].answers).length===0}finally{state=old}})()",
+ "(()=>{const old=state;try{state=freshProfile();let d=today();state.diagnostic=scoreDiagnostic(grade(d),Array(15).fill(false),d);state.records[d]={version:8,targets:[1,0,0],answers:{},questions:{}};return refreshDiagnosticPlan(d,true)&&state.records[d].version===21&&Object.values(state.records[d].levels).every(x=>x===0)&&Object.keys(state.records[d].answers).length===0}finally{state=old}})()",
  "(()=>{let p={targets:[1,0,0],answers:{'문해력:0':{first:true}},questions:{}};return !canRebuildUntouched(today(),p)})()",
  "(()=>{const old=state;try{state=freshProfile();state.history=[{mode:'daily',assigned:today()}];return !canRebuildUntouched(today(),{targets:[1,0,0],answers:{}})}finally{state=old}})()",
  "(()=>{const d=today(),p={targets:[1,0,0],answers:{}};writeDraft(activeProfile,'daily:'+d+':문해력:0',{answer:'작성중'});let x=canRebuildUntouched(d,p);removeDraft(activeProfile,'daily:'+d+':문해력:0');return !x})()",
@@ -514,3 +514,38 @@ for(const expr of [
 "(()=>{let p={preschoolDays:['2027-02-01','2027-02-02','2027-02-03'],preschoolParticipation:{'2027-02-02':{daily:['number'],free:['korean']},'2027-02-03':{daily:['number','english']},'2027-02-04':{free:['number']}}};let r=preschoolParticipationSummary(p,'2027-02-01','2027-02-03');return r.daily===3&&r.free===1&&r.legacy===1&&r.areas.find(a=>a.category==='number').daily===2&&r.areas.find(a=>a.category==='number').free===0})()",
 "(()=>{const p={...freshProfile(),preschoolDays:['2027-02-01'],preschoolParticipation:{'2027-02-01':{daily:['number'],free:['english']}}};return validProfile(p,'secondary')&&validProfile({...p,preschoolParticipation:undefined},'secondary')&&!validProfile({...p,preschoolParticipation:{'2027-02-01':{daily:['invalid']}}},'secondary')})()"
 ])assert(vm.runInContext(expr,c17),expr);console.log('v46 preschool: 6 categories x 12; 392 day/profile/mode draft cases, legacy and category summary, backup validity.');
+const grade3Audit=vm.runInContext(`(()=>{
+ const old=state;state=freshProfile();try{
+ const skills={},standards=new Set(),core=new Set();let newCount=0,unchanged=0,practice=0,uniqueSessions=0;
+ const expected=m=>{const {a,b,c,d,num,whole,radius,shape,right,values,scale,skill}=m;switch(skill){
+ case 'add':return a+b;case 'sub':return a-b;case 'estimate-add':return Math.round(a/100)*100+Math.round(b/100)*100;case 'estimate-sub':return Math.round(a/100)*100-Math.round(b/100)*100;
+ case 'mul':return a*b;case 'quotient':return Math.floor(a/b);case 'remainder':return a%b;
+ case 'circle-ratio':return 2;case 'radius':return radius;case 'diameter':return 2*radius;
+ case 'line':return ['선분','반직선','직선'][shape];case 'right':return right?'예':'아니요';
+ case 'length':return a*m.m+b;case 'seconds':return a*60+b;case 'seconds-add':return a*60+b+c;case 'seconds-sub':return a*60+b-c;
+ case 'fraction-of':return a*m.m;case 'fraction-type':return num<d?'진분수':'가분수';case 'mixed-fraction':return whole+'와 '+a+'/'+d;case 'fraction-picture':return a+'/'+d;case 'fraction-compare':return Math.max(a,b)+'/'+d;
+ case 'tenths':return b+'.'+a;case 'decimal-compare':return b+'.'+Math.max(a,c);
+ case 'measure':return a*1000+b;case 'measure-add':return a*1000+b+c;case 'measure-sub':return a*1000+b-c;
+ case 'picture-difference':return (values[1]-values[0])*scale;case 'picture-total':return values.reduce((x,y)=>x+y,0)*scale;
+ default:throw Error(skill)}};
+ for(let g=1;g<=6;g++)for(let term=1;term<=2;term++)for(let level=0;level<=2;level++){
+  const date='2027-'+(term===1?'03':'09')+'-16',context={date,subject:'수학',plan:{version:21,grade:g,levels:{수학:level}}};
+  const seen=new Set();for(let i=0;i<60;i++){const q=makeQuestion(context,i),prior=makeQuestion({...context,plan:{...context.plan,version:20}},i);
+   if(g!==3){if(JSON.stringify(q)!==JSON.stringify(prior))throw Error('other grade '+g);unchanged++;continue}
+   seen.add(q.unit);if(!validQuestion(q)||!q.grade3)throw Error('invalid '+JSON.stringify(q));
+   if(String(expected(q.grade3))!==q.answer||!matchesQuestion(q.answer,q)||q.opts?.some(x=>x!==q.answer&&matchesQuestion(x,q)))throw Error('answer '+JSON.stringify(q));
+   if(q.art&&!questionArt(q,'수학').includes('<svg'))throw Error('missing visual '+JSON.stringify(q));
+   newCount++;skills[q.grade3.skill]=(skills[q.grade3.skill]||0)+1;standards.add(q.grade3.standard);
+  }
+  if(g===3){for(const unit of math21Units(g,term,level)){if(!seen.has(unit))throw Error('missing '+unit);core.add(term+':'+unit);const qs=unitQuestions(unit,date,g,level);if(qs.length!==5||qs.some(q=>String(expected(q.grade3))!==q.answer))throw Error('practice '+term+' '+level+' '+unit);practice+=qs.length}}
+ }
+ // Multiple dates and selectors exercise every subtype and arithmetic boundary.
+ for(let term=1;term<=2;term++)for(let level=0;level<=2;level++)for(let day=1;day<=28;day++){
+ const date='2027-'+(term===1?'04':'10')+'-'+String(day).padStart(2,'0'),context={date,subject:'수학',plan:{version:21,grade:3,levels:{수학:level}}};
+ const daySeen=new Set();for(let i=0;i<60;i++){const q=makeQuestion(context,i),m=q.grade3;if(i<24){const k=q.q+JSON.stringify(q.art||{});if(daySeen.has(k))throw Error('daily duplicate '+date+' '+level+' '+JSON.stringify(q));daySeen.add(k)}if(!validQuestion(q)||!matchesQuestion(q.answer,q)||String(expected(m))!==q.answer||q.opts?.some(x=>x!==q.answer&&matchesQuestion(x,q)))throw Error('boundary '+JSON.stringify(q));if(q.art&&!questionArt(q,'수학').includes('<svg'))throw Error('visual');skills[m.skill]=(skills[m.skill]||0)+1;standards.add(m.standard);newCount++}uniqueSessions++
+ }
+ const legacy={version:20,grade:3,targets:[0,1,0],answers:{'수학:0':{first:false,last:false}},questions:{'수학:0':makeQuestion({date:'2027-03-01',subject:'수학',plan:{version:20,grade:3,levels:{수학:0}}},0)}};
+ const saved={...freshProfile(),records:{'2027-03-01':legacy}};if(!validProfile(saved,'primary'))throw Error('legacy record');
+ return {newCount,unchanged,practice,uniqueSessions,skills:Object.keys(skills).length,standards:standards.size,core:core.size,distribution:skills};
+ }finally{state=old}
+})()`,c17);console.log('v58 grade3 curriculum audit:',JSON.stringify(grade3Audit));assert.equal(grade3Audit.unchanged,1800);assert.equal(grade3Audit.core,15);
