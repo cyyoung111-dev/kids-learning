@@ -161,12 +161,22 @@ const server=http.createServer((req,res)=>{
   await pp.getByRole('heading',{name:'오늘의 놀이 끝! 🌟'}).waitFor();
   assert.deepEqual(await pp.evaluate(()=>({days:state.preschoolDays.length,records:Object.keys(state.records).length,history:state.history?.length||0,diagnostic:!!state.diagnostic})),{days:1,records:0,history:0,diagnostic:false});
   await pp.getByRole('button',{name:'놀이 홈'}).click();await pp.getByRole('button',{name:'그림 놀이터',exact:true}).click();await pp.getByRole('heading',{name:'그림 놀이터 🎮'}).waitFor();
-  await pp.getByRole('button',{name:'영어 그림 카드 시작'}).click();assert.match(await pp.locator('#app h2').innerText(),/자유 그림 놀이 1 \/ 3/);
+  await pp.getByRole('button',{name:'영어 그림 카드 시작'}).click();await pp.getByRole('button',{name:'소리가 안 들려요'}).click();assert.match(await pp.locator('#pre-cue').innerText(),/영어 글자:/);assert.match(await pp.locator('#app h2').innerText(),/자유 그림 놀이 1 \/ 3/);
   await pp.getByRole('button',{name:await pp.evaluate(()=>preschoolCurrent().opts[preschoolCurrent().answer]),exact:true}).click();await pp.getByRole('button',{name:'다음 놀이'}).click();
   await pp.getByRole('button',{name:'쉬기',exact:true}).click();await pp.getByRole('button',{name:'영어 그림 카드 이어하기'}).click();assert.equal(await pp.evaluate(()=>preschoolSession.index),1);
   await pp.getByRole('button',{name:'건너뛰기'}).click();await pp.getByRole('button',{name:'건너뛰기'}).click();await pp.getByRole('heading',{name:'오늘의 놀이 끝! 🌟'}).waitFor();
   assert.deepEqual(await pp.evaluate(()=>({days:state.preschoolDays.length,history:state.history?.length||0,stars:state.stars})),{days:1,history:0,stars:0});
-  await openParent(pp);assert.match(await pp.locator('#app').innerText(),/놀이한 날짜 1일/);await pc.close();
+  assert.deepEqual(await pp.evaluate(()=>state.preschoolParticipation[today()]),{daily:['number'],free:['english']});
+  await pp.getByRole('button',{name:'놀이 홈'}).click();
+  for(const name of ['모양·색깔 놀이 시작','한글 그림 카드 시작','생활 탐험 놀이 시작']){
+   await pp.getByRole('button',{name,exact:true}).click();await pp.getByRole('button',{name:'보기 듣기'}).click();
+   for(let j=0;j<3;j++)await pp.getByRole('button',{name:'건너뛰기'}).click();
+   await pp.getByRole('button',{name:'놀이 홈'}).click();
+  }
+  assert.deepEqual(await pp.evaluate(()=>state.preschoolParticipation[today()]),{daily:['number'],free:['english']});
+  await openParent(pp);assert.match(await pp.locator('#app').innerText(),/놀이한 날짜 1일/);assert.match(await pp.locator('.pre-report').innerText(),/숫자 그림 놀이[\s\S]*일일 1일 · 자유 0일/);
+  await pp.getByRole('button',{name:'최근 30일'}).click();assert.match(await pp.locator('#app').innerText(),/최근 30일/);
+  assert.equal(await pp.evaluate(()=>validProfile(state,'secondary')),true);await pc.close();
   console.log('Mandatory initial gate, untouched existing plan regeneration and preschool play participation proven in isolated Chromium.');
   console.log('Actual Chrome placement: initial 15 checks, resumed draft, score 5/2/3 -> levels 2/0/1, no false learning history, first version 20 plan and parent report confirmed.');
   // Simulated OS TTS voices exercise real Chrome selectors, persistence, preview and fallback.

@@ -6,6 +6,7 @@ if(s.reflections!=null&&!validReflections(s.reflections))return false;
 if(s.profileCharacter!=null&&(!Number.isInteger(s.profileCharacter)||s.profileCharacter<0||s.profileCharacter>5))return false;
 if(s.profileAccessory!=null&&(!Number.isInteger(s.profileAccessory)||s.profileAccessory<0||s.profileAccessory>3))return false;
 if(s.preschoolDays!=null&&(!Array.isArray(s.preschoolDays)||new Set(s.preschoolDays).size!==s.preschoolDays.length||!s.preschoolDays.every(d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d))))return false;
+if(s.preschoolParticipation!=null&&!validPreschoolParticipation(s.preschoolParticipation))return false;
 if(s.diagnostic!=null&&!validDiagnostic(s.diagnostic))return false;
 if(s.allowance!=null&&!validAllowance(s.allowance))return false;
 if(s.history!=null&&(!Array.isArray(s.history)||!s.history.every(validAttempt)))return false;

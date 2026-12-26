@@ -271,3 +271,5 @@ main.study-focus-on:has(#app>.study-screen) .study-screen{margin-top:8px}
 .plan-decision p{margin:4px 0;overflow-wrap:anywhere}
 
 .math-focus-card{padding:12px;border:1px solid #b9dbcd;border-radius:14px;background:#eaf8f0;margin:8px 0 15px}.math-focus-card h3{margin:0 0 5px}.math-focus-card button{background:#285d53;color:white;min-height:46px}
+
+.pre-report{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}.pre-report article{padding:10px;background:#eef7ff;border-radius:12px}.pre-report p{margin:5px 0}#pre-cue{padding:12px;background:#fff5d8;border-radius:12px;font-size:1.15rem}
