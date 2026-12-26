@@ -17,7 +17,7 @@ async function kidsCloudAuth(email,password,signup=false,fetcher=fetch){
  // A signup which needs confirmation does not create a usable app session.
  if(signup&&!obj.access_token)return null;
  if(typeof obj.access_token!=='string'||typeof obj.user?.id!=='string'||!/^[0-9a-f-]{36}$/i.test(obj.user.id))throw Error('invalid auth');
- return {token:obj.access_token,id:obj.user.id,expires:Date.now()+Math.max(0,(Number(obj.expires_in)||0)-30)*1000}
+ return {token:obj.access_token,refresh:typeof obj.refresh_token==='string'?obj.refresh_token:null,id:obj.user.id,expires:Date.now()+Math.max(0,(Number(obj.expires_in)||0)-30)*1000}
 }
 function kidsCloudLocal(){
  if(storageBlocked||saveFailed||localStorage.getItem(pendingFamilyKey)!==null)throw Error('local storage blocked');
@@ -30,7 +30,7 @@ function kidsCloudTransport(session){
 }
 function kidsCloudCard(){
  const connected=!!kidsCloudSession&&kidsCloudSession.expires>Date.now();
- return '<article class="storage-health"><h3>☁️ 가족 기기 동기화</h3><p>같은 부모 이메일 계정으로 두 기기를 연결합니다. 첫째·둘째 기록과 임시 입력을 클라우드에 보관할 수 있습니다. PIN·복구 코드는 전송하지 않습니다.</p><p class="muted">아직 자동 동기화는 하지 않습니다. 기록이 서로 달라지면 자동 덮어쓰지 않고 사용자 선택을 기다립니다.</p><div id="kids-cloud-auth" '+(connected?'hidden':'')+'><label>부모 이메일 <input id="kids-cloud-email" type="email" autocomplete="username"></label><label>부모 계정 비밀번호 <input id="kids-cloud-password" type="password" autocomplete="current-password"></label><button type="button" id="kids-cloud-login" onclick="kidsCloudLogin(false)">로그인</button><button type="button" id="kids-cloud-signup" onclick="kidsCloudLogin(true)">부모 계정 만들기</button></div><div id="kids-cloud-controls" '+(!connected?'hidden':'')+'><button id="kids-cloud-sync" onclick="kidsCloudSync()">기록 비교·동기화</button><button id="kids-cloud-restore" onclick="kidsCloudRestore()">서버 기록 적용</button><button id="kids-cloud-export" onclick="kidsCloudExport()">서버 백업 내려받기</button><button id="kids-cloud-signout" onclick="kidsCloudLogout()">로그아웃</button></div><p id="kids-cloud-status" role="status">'+(connected?'부모 계정 연결됨':'아직 연결하지 않았습니다.')+'</p></article>'
+ return '<article class="storage-health"><h3>☁️ 가족 기기 동기화</h3><p>같은 부모 이메일 계정으로 두 기기를 연결합니다. 첫째·둘째 기록과 임시 입력을 클라우드에 보관할 수 있습니다. PIN·복구 코드는 전송하지 않습니다.</p><p class="muted">자동 동기화는 부모가 기기별로 선택할 수 있습니다. 동시에 달라진 기록은 덮어쓰지 않습니다.</p><div id="kids-cloud-auth" '+(connected?'hidden':'')+'><label>부모 이메일 <input id="kids-cloud-email" type="email" autocomplete="username"></label><label>부모 계정 비밀번호 <input id="kids-cloud-password" type="password" autocomplete="current-password"></label><button type="button" id="kids-cloud-login" onclick="kidsCloudLogin(false)">로그인</button><button type="button" id="kids-cloud-signup" onclick="kidsCloudLogin(true)">부모 계정 만들기</button></div><div id="kids-cloud-controls" '+(!connected?'hidden':'')+'><button id="kids-cloud-sync" onclick="kidsCloudSync()">기록 비교·동기화</button><button id="kids-cloud-restore" onclick="kidsCloudRestore()">서버 기록 적용</button><button id="kids-cloud-export" onclick="kidsCloudExport()">서버 백업 내려받기</button><button id="kids-cloud-signout" onclick="kidsCloudLogout()">로그아웃</button></div><button id="kids-cloud-auto" onclick="kidsAutoToggle()">기기 자동 동기화 '+(typeof kidsAutoDevice==='function'&&kidsAutoDevice()?'중지':'시작')+'</button><p id="kids-cloud-auto-status" role="status">'+(typeof kidsAutoNotice==='string'?kidsAutoNotice:'자동 동기화 꺼짐')+'</p><p id="kids-cloud-status" role="status">'+(connected?'부모 계정 연결됨':'아직 연결하지 않았습니다.')+'</p></article>'
 }
 function kidsCloudStatus(msg){
  kidsCloudMessage=msg;const e=$('kids-cloud-status');if(e&&parentMode)e.textContent=msg;
@@ -45,11 +45,11 @@ async function kidsCloudLogin(signup){
  const email=e.value.trim(),password=p.value;p.value='';
  if(signup&&!confirm('배움탐험 전용 부모 계정을 만드시겠어요? 인증 이메일을 받을 수 있습니다. 자녀의 이메일은 필요하지 않습니다.'))return;
  kidsCloudBusy=true;kidsCloudStatus('연결 확인 중');
- try{const s=await kidsCloudAuth(email,password,signup);if(!parentMode||$('kids-cloud-email')!==e)return;kidsCloudSession=s;kidsCloudStatus(s?'부모 계정 로그인 완료. 기록 비교 버튼을 눌러 주세요.':'계정 확인 이메일을 완료한 뒤 로그인해 주세요.')}
+ try{const s=await kidsCloudAuth(email,password,signup);if(!parentMode||$('kids-cloud-email')!==e)return;if(s&&typeof kidsAutoDevice==='function'&&kidsAutoDevice()&&kidsAutoDevice().session.id!==s.id)kidsAutoForget();kidsCloudSession=s;if(s&&typeof kidsAutoDevice==='function'&&kidsAutoDevice()?.session.id===s.id&&s.refresh)kidsAutoStore(s);kidsCloudStatus(s?'부모 계정 로그인 완료. 기록 비교 버튼을 눌러 주세요.':'계정 확인 이메일을 완료한 뒤 로그인해 주세요.')}
  catch{kidsCloudStatus('로그인 또는 계정 생성 실패. 이메일·비밀번호·인터넷을 확인하세요.')}
  finally{kidsCloudBusy=false;kidsCloudStatus(kidsCloudMessage)}
 }
-function kidsCloudLogout(){if(!parentOnly()||kidsCloudBusy)return;kidsCloudSession=null;const e=$('kids-cloud-password');if(e)e.value='';kidsCloudStatus('로그아웃했습니다. 기존 기기 기록은 유지됩니다.')}
+function kidsCloudLogout(){if(!parentOnly()||kidsCloudBusy)return;try{if(typeof kidsAutoForget==='function')kidsAutoForget()}catch{kidsCloudStatus('기기 연결 해제를 확인하지 못했습니다. 다시 시도하세요.');return}kidsCloudSession=null;const e=$('kids-cloud-password');if(e)e.value='';kidsCloudStatus('로그아웃했습니다. 기존 기기 기록은 유지됩니다.')}
 async function kidsCloudSync(){
  if(!parentOnly()||kidsCloudBusy)return;const session=kidsCloudSession,screen=$('kids-cloud-status');
  kidsCloudBusy=true;kidsCloudStatus('기기 및 서버 기록 비교 중');
