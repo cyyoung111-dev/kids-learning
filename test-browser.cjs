@@ -697,14 +697,26 @@ const server=http.createServer((req,res)=>{
    const guide=gp.locator('.math-principle');await guide.waitFor();assert.match(await guide.innerText(),/내 말로 설명하기/);
    assert.equal(await gp.locator('#answer-explanation').isDisabled(),true);
    const note=term===1?'점과 방향을 비교하고 설명해요.':'그림 하나가 몇 권인지 확인해요.';
+   const ccheck=await gp.evaluate(()=>mathConceptCheck(current)),unchangedConcept=await gp.evaluate(()=>JSON.stringify(state));
+   if(!await gp.locator('.concept-check').evaluate(x=>x.open))await gp.locator('.concept-check summary').click();
+   assert.equal(await gp.locator('#concept-choice-0 .choice-number').textContent(),'1');
+   await gp.locator('#concept-choice-'+(1-ccheck.correct)).click();
+   assert.match(await gp.locator('#concept-feedback').innerText(),/다시 생각/);
+   assert.equal(await gp.evaluate(()=>JSON.stringify(state)),unchangedConcept);
+
    await gp.locator('#work-note').fill(note);await gp.getByRole('button',{name:'잠시 쉬기',exact:true}).click();await gp.getByRole('button',{name:label+' 이어 하기',exact:true}).click();
    assert.equal(await gp.locator('#work-note').inputValue(),note);
+   assert.equal(await gp.evaluate(()=>mathConceptDraft(current).first),false);assert.equal(await gp.evaluate(()=>mathConceptDraft(current).solved),false);
+   await gp.locator('#concept-choice-'+ccheck.correct).click();assert.match(await gp.locator('#concept-feedback').innerText(),/원리를 확인/);
+   assert.equal(await gp.evaluate(()=>JSON.stringify(state)),unchangedConcept);
+   assert.equal(await gp.locator('#concept-choice-0').isDisabled(),true);assert.equal(await gp.locator('#concept-choice-1').isDisabled(),true);
+
    const voice=await gp.evaluate(()=>{let spoken='';const old=speak;try{speak=x=>{spoken=x;return true};readMathPrinciple();return spoken}finally{speak=old}});assert.match(voice,/생각|그림|끝점|각/);
 
    if(before.opts)await gp.locator('#choices button').filter({hasText:before.answer}).first().click();
    else{await gp.locator('#answer').fill(before.answer);await gp.getByRole('button',{name:'확인',exact:true}).click()}
    assert.equal(await gp.evaluate(()=>practiceSession.correct),1);
-   assert.equal(await gp.evaluate(()=>state.history.at(-1).ok),true);assert.equal(await gp.evaluate(()=>state.history.at(-1).workNote),note);
+   assert.equal(await gp.evaluate(()=>state.history.at(-1).ok),true);assert.equal(await gp.evaluate(()=>state.history.at(-1).workNote),note);assert.deepEqual(await gp.evaluate(()=>state.history.at(-1).conceptCheck),{id:ccheck.id,first:false,solved:true});assert.equal(await gp.evaluate(()=>state.stars),0);
    await gp.locator('#next').click();await gp.getByRole('button',{name:'잠시 쉬기',exact:true}).click();await gp.getByRole('button',{name:label+' 이어 하기',exact:true}).click();
    assert.equal(await gp.evaluate(()=>practiceSession.i),1);
    assert.equal(await gp.evaluate(()=>Object.values(state.records).flatMap(p=>Object.keys(p.answers)).length),0);
@@ -717,9 +729,10 @@ const server=http.createServer((req,res)=>{
     assert.match(await gp.locator('#feedback').innerText(),/백의 자리/);assert.match(await gp.locator('#feedback').innerText(),/십의 자리/);assert.equal(await gp.evaluate(()=>state.history.at(-1).workNote),'같은 자리끼리 묶어서 더해요.');
     assert(await gp.locator('#work-note').evaluate(e=>e.readOnly));
    }
+   if(term===2){await openParent(gp);assert.match(await gp.locator('.concept-report').innerText(),/첫 선택 0회 성공/);assert.match(await gp.locator('.concept-report').innerText(),/뒤까지 1회 성공/)}
    await gc.close();
   }
-  console.log('Actual Chrome v58: grade3 term1 geometry and term2 picture graph, grade-level basic coverage, answer, history, resume and 390/800px layout verified; v59 visible principle, voice text and independent work note preserved.');
+  console.log('Actual Chrome v58: grade3 term1 geometry and term2 picture graph, grade-level basic coverage, answer, history, resume and 390/800px layout verified; v59 visible principle, voice text and independent work note preserved. v60 wrong→retry correct, concept draft resume, separate history/parent report, answer score unchanged.');
   // Browser-reported manifest and installability, plus isolated install UI events.
   const nativeDir=fs.mkdtempSync(path.join(os.tmpdir(),'kids-install-'));
   const native=await chromium.launchPersistentContext(nativeDir,{headless:true,viewport:{width:800,height:900},...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});

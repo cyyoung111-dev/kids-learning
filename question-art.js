@@ -304,7 +304,7 @@ function mathPrincipleControls(q,s){
  // Worked examples intentionally use different values and omit an example
  // whenever its stated outcome equals the currently scored answer.
  const showExample=example&&!result.split('|').some(a=>matchesQuestion(a,q));
- return '<section class="math-principle" aria-label="수학 원리 공부" data-principle="'+key+'"><h3>🧩 원리부터 알아봐요 · '+learningEscape(title)+'</h3><ol><li><strong>생각하기</strong> '+learningEscape(understand)+'</li><li><strong>적용하기</strong> '+learningEscape(apply)+'</li></ol>'+(showExample?'<details class="principle-example"><summary>다른 예로 원리 살펴보기</summary><p>'+learningEscape(example)+'</p></details>':'')+'<p class="principle-prompt"><strong>내 말로 설명하기:</strong> '+learningEscape(prompt)+'</p><button type="button" class="principle-read" onclick="readMathPrinciple()">원리 듣기</button></section>'
+ return '<section class="math-principle" aria-label="수학 원리 공부" data-principle="'+key+'"><h3>🧩 원리부터 알아봐요 · '+learningEscape(title)+'</h3><ol><li><strong>생각하기</strong> '+learningEscape(understand)+'</li><li><strong>적용하기</strong> '+learningEscape(apply)+'</li></ol>'+(showExample?'<details class="principle-example"><summary>다른 예로 원리 살펴보기</summary><p>'+learningEscape(example)+'</p></details>':'')+'<p class="principle-prompt"><strong>내 말로 설명하기:</strong> '+learningEscape(prompt)+'</p><button type="button" class="principle-read" onclick="readMathPrinciple()">원리 듣기</button>'+mathConceptControls(q,s)+'</section>'
 }
 function mathWorkControls(q,s){return s==='수학'&&mathWorkEligible(q)?'<label class="work-note-label" for="work-note">✏️ 풀이 생각 (선택)</label><textarea id="work-note" maxlength="500" rows="2" placeholder="그림이나 식을 생각하며 왜 그렇게 푸는지 적어 보세요."></textarea><p class="muted">말로 먼저 설명해도 좋아요. 적은 풀이 글은 부모님이 볼 수 있으며 자동 정답률에는 반영하지 않아요.</p>':''}
 function mathWorkEntry(q){
@@ -364,4 +364,127 @@ function place20Art(m){
  const block=(x,y,n,ten)=>Array.from({length:n},(_,i)=>ten?'<rect x="'+(x+i*10)+'" y="'+y+'" width="7" height="30" rx="2" fill="#83b5d7" stroke="#4c809e"/>':'<rect x="'+(x+(i%5)*10)+'" y="'+(y+Math.floor(i/5)*10)+'" width="8" height="8" rx="2" fill="#f6cb75" stroke="#bd9252"/>').join('');
  const row=(n,y)=>{const [t,o]=digits(n);return text(50,y+21,n,24,700)+block(88,y,t,true)+block(220,y+4,o,false)};
  return '<svg class="question-art place-model" data-place-skill="'+place20Skill(m)+'" viewBox="0 0 320 168" role="img" aria-label="'+learningEscape('십의 자리와 일의 자리: '+m.a+' '+m.op+' '+m.b+' = ?')+'"><rect width="320" height="168" rx="16" fill="#f0f9f4"/>'+text(130,20,'십의 자리',13)+text(247,20,'일의 자리',13)+row(m.a,30)+text(25,93,m.op,24,700)+row(m.b,72)+'<path d="M25 111h270" stroke="#8eaaa0" stroke-width="2"/><rect x="83" y="120" width="100" height="32" rx="8" fill="#fff5d4" stroke="#bda55f"/><rect x="205" y="120" width="84" height="32" rx="8" fill="#fff5d4" stroke="#bda55f"/>'+text(133,143,'?',23,700)+text(247,143,'?',23,700)+'</svg>';
+}
+
+// v0.60: separate, optional formative reasoning. No stars, diagnosis,
+// daily score or review scheduling changes. Choices are original mini-examples.
+const mathConceptBank={
+ add:[
+ ['낱개 10개를 십 묶음 하나로 바꾸면 전체 양은 어떻게 될까요?','전체 양은 그대로예요.','전체 양이 늘어나요.','같은 낱개를 묶었을 뿐이에요. 묶음 하나가 낱개 10개를 나타내요.'],
+ ['십 묶음과 낱개를 더할 때 왜 같은 자리끼리 모을까요?','묶음 크기가 같은 것끼리 모으기 위해서예요.','숫자 모양이 비슷해서예요.','자릿값은 묶음의 크기를 나타내므로 같은 단위끼리 합해요.']],
+ sub:[
+ ['십 묶음 1개를 낱개 10개로 풀었어요. 처음 양과 비교하면?','처음 양과 같아요.','처음보다 낱개 10개가 늘었어요.','묶음을 풀어 놓았을 뿐 전체 양은 같아요.'],
+ ['일의 자리 낱개가 모자랄 때 먼저 무엇을 할까요?','윗자리 묶음을 하나 풀어요.','부족한 낱개를 새로 만들어요.','윗자리에서 묶음을 옮겨 풀면 처음 양은 유지돼요.']],
+ multi:[
+ ['한 봉지에 구슬 4개씩 있어요. 여러 봉지의 전체 양을 알려면 무엇이 필요할까요?','한 봉지의 양과 봉지의 개수','구슬의 색깔과 크기','같은 양이 몇 묶음 있는지 알면 모두 모아 계산할 수 있어요.'],
+ ['묶음의 수가 두 배가 되고 한 묶음의 양은 같으면 전체는 어떻게 될까요?','전체도 두 배가 돼요.','전체는 그대로예요.','똑같은 묶음이 두 배로 늘어나므로 전체 양도 두 배예요.']],
+ div:[
+ ['사탕을 같은 크기로 묶었는데 남은 사탕이 한 묶음 크기보다 많아요. 무엇을 할까요?','한 묶음을 더 만들 수 있는지 살펴봐요.','그대로 모두 나머지라고 해요.','나머지는 더 이상 온전한 묶음을 만들 수 없는 양이에요.'],
+ ['나눗셈이 제대로 되었는지 확인하는 방법은?','나눈 묶음을 다시 모아 처음 양과 비교해요.','묶음 크기만 보고 끝내요.','몫 만큼 묶음을 모으고 나머지를 더하면 처음 양이 돼요.']],
+ estimate:[
+ ['어림한 값은 무엇을 알려 줄까요?','정확한 답이 있을 만한 대략의 크기','언제나 정확한 답과 같은 값','어림은 규모를 알아보기 위한 것이고 정확한 계산과는 달라요.'],
+ ['백의 자리로 어림할 때 두 가까운 백 단위 수 중 무엇을 고르나요?','원래 수에 더 가까운 쪽','항상 더 큰 쪽','양쪽 후보와의 거리를 비교하면 어림값을 정할 수 있어요.']],
+ line:[
+ ['선 그림에서 화살표는 무슨 뜻일까요?','그 방향으로 계속 뻗는다는 뜻','그곳에서 선이 끝난다는 뜻','화살표는 선이 그 방향으로 끝없이 이어짐을 나타내요.'],
+ ['선을 구별할 때 어떤 부분을 먼저 살펴볼까요?','끝점과 뻗는 방향','색깔과 종이 크기','끝점의 위치와 뻗는 방향으로 선을 구별해요.']],
+ angle:[
+ ['종이 모서리처럼 맞닿은 각을 다른 방향으로 돌리면 각의 크기는?','같아요.','돌린 방향만큼 커져요.','방향은 달라져도 두 변이 벌어진 정도는 같아요.'],
+ ['각의 크기를 비교할 때 살펴볼 것은?','두 변이 벌어진 정도','그려진 선의 길이만','변이 길다고 각이 더 큰 것은 아니에요.']],
+ circle:[
+ ['같은 원 위에서 중심과 여러 가장자리 점을 이어 보았어요. 무엇을 비교하면 좋을까요?','중심에서 각 점까지의 길이','그 점들의 색깔','원에서는 중심에서 가장자리까지의 길이가 같아요.'],
+ ['원을 다룰 때 중심을 찾아두면 좋은 이유는?','중심을 기준으로 길이 관계를 생각할 수 있어요.','중심을 지우면 더 커져요.','반지름과 지름이 중심을 기준으로 정해져요.']],
+ length:[
+ ['서로 다른 길이 단위의 수를 비교하려면 어떻게 할까요?','같은 단위로 바꿔요.','숫자 크기만 비교해요.','단위가 다르면 숫자가 커도 실제 길이가 더 길다고 할 수 없어요.'],
+ ['길이 단위를 더 작게 바꿔 표시하면 실제 물건 길이는?','바뀌지 않아요.','물건이 더 길어져요.','표시하는 단위만 바뀌고 실제 길이는 유지돼요.']],
+ time:[
+ ['분과 초가 함께 있을 때 초 단위로 합하려면?','분을 초로 바꾸고 더해요.','분 숫자와 초 숫자를 그대로 더해요.','1분은 60초이므로 같은 단위로 바꾸어 계산해요.'],
+ ['같은 출발 시각에서 더 오래 걸린 두 사람은?','더 오래 걸린 사람이 나중에 도착해요.','누구나 같은 시각에 도착해요.','지나간 시간과 도착 시각의 관계를 생각해요.']],
+ frac:[
+ ['한 케이크를 나눈 부분을 분수로 표현할 때 필요한 조건은?','조각의 크기가 똑같아야 해요.','조각의 모양만 같으면 돼요.','전체를 같은 크기로 나눠야 조각 수로 양을 표현할 수 있어요.'],
+ ['분모가 나타내는 것은 무엇일까요?','전체를 똑같이 나눈 조각 수','선택한 조각의 색깔','분모는 전체를 몇 등분했는지 나타내요.']],
+ fracCompare:[
+ ['같은 크기의 두 케이크를 똑같은 조각 크기로 잘랐어요. 더 많은 조각을 가진 쪽은?','더 많은 양을 가진 쪽이에요.','항상 같은 양이에요.','조각 하나의 크기가 같다면 조각 개수가 많을수록 양도 많아요.'],
+ ['분수의 크기를 비교하기 전에 무엇을 확인해야 할까요?','같은 크기의 전체를 비교하는지','분수 글자의 길이','전체가 다르면 같은 분수라도 실제 양이 달라요.']],
+ fracOf:[
+ ['전체 구슬을 똑같이 나눠 그중 두 묶음을 가져가려면 먼저?','전체를 같은 크기의 묶음으로 나눠요.','전체에 구슬 두 개를 더해요.','먼저 한 부분의 크기를 찾고 필요한 부분 수를 모아요.'],
+ ['전체의 일정한 분수를 찾을 때 한 부분의 크기가 필요한 이유는?','같은 크기의 부분을 모아야 하기 때문이에요.','전체를 바꿔야 하기 때문이에요.','한 부분의 양에 필요한 부분 수를 곱하면 원하는 양이에요.']],
+ fracType:[
+ ['똑같은 조각을 모아 온전한 전체를 만들었어요. 남은 조각이 있다면?','완성된 전체와 남은 부분으로 나타낼 수 있어요.','남은 조각을 없애야 해요.','전체 묶음과 남은 조각을 함께 표현할 수 있어요.'],
+ ['온전한 전체 하나를 분수의 조각으로 만들려면?','전체를 나눈 만큼의 조각을 모아요.','조각 하나만 항상 모아요.','분모는 전체 하나를 만드는 같은 조각의 개수예요.']],
+ decimal:[
+ ['하나의 전체를 똑같이 10조각으로 나누면 각 조각은?','전체보다 작은 같은 크기예요.','원래 전체와 같은 크기예요.','소수 한 자리의 0.1은 전체 1을 10등분한 양이에요.'],
+ ['소수점은 무엇을 구분할까요?','일의 자리와 그보다 작은 자리','숫자의 예쁜 부분과 아닌 부분','소수점으로 자릿값의 경계를 알 수 있어요.']],
+ decimalCompare:[
+ ['소수의 크기를 비교할 때 먼저 어느 자리를 볼까요?','크기가 가장 큰 자리','글자가 더 많은 쪽','가장 큰 자리부터 같은 자리끼리 비교해요.'],
+ ['1.2와 1.20은 어떤 관계일까요?','같은 양을 나타내요.','뒤에 숫자가 더 많으니 두 번째가 커요.','뒤에 작은 단위 0개를 더 표시했을 뿐 양은 같아요.']],
+ measure:[
+ ['들이나 무게 단위를 바꿀 때 변하지 않는 것은?','실제 들어 있는 양 또는 무게','표시하는 숫자 자체','단위 크기가 달라지면 숫자는 변해도 실제 양은 같아요.'],
+ ['서로 다른 들이 단위의 수를 더하기 전에?','같은 단위로 바꿔요.','숫자만 더해요.','같은 크기의 단위끼리 더해야 실제 양을 알 수 있어요.']],
+ graph:[
+ ['그림 그래프에서 그림 하나가 무엇을 뜻하는지 어디서 확인할까요?','범례','그래프의 색깔만','범례는 그림 하나가 나타내는 실제 양을 알려 줘요.'],
+ ['두 그림 그래프의 그림 개수만 같은데 실제 수가 다를 수 있나요?','한 그림의 양이 다르면 그럴 수 있어요.','항상 실제 양이 같아요.','범례가 다르면 같은 그림 개수도 다른 실제 양을 표현해요.']],
+ money:[
+ ['물건을 여러 개 살 때 총가격을 알기 위해 필요한 것은?','한 개의 가격과 개수','물건의 이름만','한 개 가격을 개수만큼 모으면 총가격이에요.']],
+ shape:[['도형을 돌렸어요. 같은 도형인지 어떻게 확인할까요?','변과 각의 성질을 비교해요.','방향만 비교해요.','방향이 달라도 변과 각의 성질은 그대로예요.']],
+ big:[['숫자 3이 서로 다른 자리에 있으면 나타내는 양은?','자리 크기에 따라 달라요.','항상 같은 양이에요.','자릿값은 숫자가 나타내는 묶음의 크기예요.']],
+ pattern:[['규칙을 찾았다고 생각했어요. 다음에 무엇을 할까요?','다른 항목들과도 같은 규칙인지 확인해요.','처음 두 항목만 보고 결정해요.','여러 항목에서 같은 규칙이 성립하는지 확인해야 해요.']],
+ transform:[['도형이 평행하게 이동했어요. 변의 길이는?','그대로예요.','이동한 칸만큼 늘어나요.','위치만 달라지고 도형의 크기와 모양은 유지돼요.']],
+ polygon:[['대각선과 변을 구별할 때 확인할 것은?','이웃하지 않는 꼭짓점을 잇는지','선의 색깔','대각선은 이웃하지 않은 두 꼭짓점을 이어요.']],
+ mixed:[['색종이 몇 장과 여러 묶음을 합해야 해요. 무엇부터 생각할까요?','한 묶음의 양과 묶음 전체의 양','숫자 중 가장 큰 것만','묶음 전체를 계산하여 낱개와 합하는 상황이에요.']],
+ factors:[['공통 묶음 크기를 찾을 때 필요한 조건은?','두 양 모두 남김없이 나누어져야 해요.','한 양만 나누어지면 돼요.','공약수는 두 양의 약수에 모두 들어 있어야 해요.']],
+ equivalent:[['전체와 선택한 부분을 각각 같은 비율로 더 잘게 나누었어요. 선택한 양은?','그대로예요.','조각 수가 늘어 양도 늘어요.','조각 크기가 작아졌지만 선택한 전체 양은 변하지 않아요.']],
+ fracAdd:[['크기가 다른 두 조각을 분수로 합할 때 먼저?','조각의 크기를 같게 맞춰요.','분모와 분자를 각각 무조건 더해요.','같은 단위 조각이 되어야 몇 조각인지 합할 수 있어요.']],
+ fracMul:[['전체의 일부 중에서 다시 일부를 고르면?','처음 선택한 부분을 다시 나누어 생각해요.','전체에 선택한 부분을 더해요.','일부분의 일부분은 그 부분을 다시 등분하는 방식이에요.']],
+ fracDiv:[['어떤 양을 분수 크기의 묶음으로 나눌 때 몫의 뜻은?','그 묶음이 몇 번 들어가는지','분자의 크기만','전체를 같은 단위 조각으로 비교해 묶음의 수를 구할 수 있어요.']],
+ decimalAdd:[['소수점을 맞추어 더하는 이유는?','같은 자릿값끼리 묶기 위해서예요.','숫자의 글자 수를 같게 만들기 위해서예요.','소수점은 일의 자리와 더 작은 자리의 경계예요.']],
+ decimalMul:[['아주 작은 같은 양을 여러 번 모으는 계산은?','작은 단위의 묶음 수를 늘리는 계산','작은 단위 자체를 크게 바꾸는 계산','한 단위의 크기는 그대로이고 그 묶음 개수가 달라져요.']],
+ decimalDiv:[['1보다 작은 단위를 사용하면 나눗셈을 설명하기 쉬운 이유는?','작은 묶음의 개수로 똑같이 나눌 수 있어요.','실제 전체 양이 늘어나요.','표시 단위만 작게 바꿔도 전체 양은 그대로예요.']],
+ area:[['울타리의 길이와 잔디가 덮는 넓이는 어떻게 다른가요?','가장자리 길이와 안쪽 크기예요.','항상 같은 양이에요.','둘레는 길이 단위, 넓이는 단위 넓이로 측정해요.']],
+ solid:[['입체 도형에서 모서리는 무엇일까요?','두 면이 만나는 선','평평한 면 전체','모서리와 면과 꼭짓점을 따로 구별해요.']],
+ average:[['평균은 무엇을 나타낼까요?','전체 양을 항목 수만큼 고르게 나눈 값','항상 가장 큰 값','전체 합을 유지하며 모두 같은 양으로 나눈 값이에요.']],
+ probability:[['가능성이 같은 여러 결과 중 원하는 결과가 하나 더 늘어나면?','전체 경우가 같다면 가능성이 커져요.','가능성이 무조건 작아져요.','전체 경우가 같다는 조건에서 원하는 경우가 늘면 비율이 커져요.']],
+ ratio:[['두 양의 비율을 비교할 때 필요한 것은?','비교하는 양과 기준 양','두 양의 차이만','기준 양에 대해 비교하는 양이 어느 정도인지 표현해요.']],
+ proportion:[['전체를 비의 두 부분으로 나눌 때 먼저 알아낼 것은?','비 전체에 해당하는 단위 수','더 큰 부분의 색깔','비의 각 수를 합하면 전체가 몇 단위인지 알 수 있어요.']],
+ volume:[['부피와 겉넓이를 구별하는 방법은?','안쪽을 채우는 양과 바깥 면의 넓이를 구별해요.','단위 숫자만 비교해요.','서로 다른 양과 단위를 나타내므로 구별해야 해요.']],
+ circleUpper:[['원 안쪽 넓이와 원둘레의 차이는?','안쪽을 채우는 양과 가장자리 길이','모두 같은 길이','넓이와 둘레는 서로 다른 양이에요.']],
+ chart:[['막대나 꺾은선 그래프를 읽기 전에 무엇을 확인할까요?','제목, 단위와 눈금','그림의 색깔만','눈금과 단위를 알아야 정확한 값과 변화를 읽을 수 있어요.']]
+};
+function mathConceptCheck(q){
+ if(!mathWorkEligible(q))return null;
+ const key=mathPrincipleKey(q),bank=mathConceptBank[key];if(!bank)return null;
+ const seed=hash(String(q.id||'')+':'+q.q+':concept-v1'),start=seed%bank.length;
+ for(let i=0;i<bank.length;i++){
+  const idx=(start+i)%bank.length,[prompt,right,wrong,why]=bank[idx];
+  if([right,wrong].some(x=>matchesQuestion(x,q)))continue;
+  const opts=Math.floor(seed/13)%2===0?[right,wrong]:[wrong,right],correct=opts.indexOf(right);
+  return {id:'math-v1:'+key+':'+idx,key,prompt,opts,correct,why};
+ }
+ return null
+}
+function mathConceptControls(q,s){
+ if(s!=='수학')return '';const c=mathConceptCheck(q);if(!c)return '';
+ return '<details class="concept-check" '+(q.grade<=3&&(q.i===0||String(q.id).endsWith(':0'))?'open':'')+'><summary>🔍 원리 확인 한 문제 (연습)</summary><p class="muted">정답률이나 별에는 반영하지 않아요. 이유를 생각하고 골라요.</p><p class="concept-prompt">'+learningEscape(c.prompt)+'</p><div class="concept-options">'+c.opts.map((x,i)=>'<button type="button" id="concept-choice-'+i+'" onclick="chooseMathConcept('+i+')" aria-pressed="false">'+learningEscape(x)+'</button>').join('')+'</div><p id="concept-feedback" aria-live="polite"></p><input type="hidden" id="math-concept-draft" value=""></details>'
+}
+function validConceptDraft(d,c){
+ return !!d&&!!c&&d.id===c.id&&[0,1].includes(d.picked)&&typeof d.first==='boolean'&&typeof d.solved==='boolean'&&d.solved===(d.picked===c.correct)&&(!d.first||d.solved)
+}
+function mathConceptDraft(q){
+ const c=mathConceptCheck(q);try{const d=JSON.parse(document.getElementById('math-concept-draft')?.value||'null');return validConceptDraft(d,c)?d:null}catch{return null}
+}
+function mathConceptEntry(q){
+ if(current?.attemptSaved)return {};const d=mathConceptDraft(q);return d?{conceptCheck:{id:d.id,first:d.first,solved:d.solved}}:{}
+}
+function renderMathConcept(frozen=false,entry=null){
+ const c=mathConceptCheck(current),panel=document.getElementById('concept-feedback'),input=document.getElementById('math-concept-draft');if(!c||!panel||!input)return;
+ const d=mathConceptDraft(current),saved=entry?.conceptCheck,locked=frozen||current.attemptSaved||!!d?.solved;
+ for(let i=0;i<2;i++){const b=document.getElementById('concept-choice-'+i);if(b){b.disabled=locked;b.setAttribute?.('aria-pressed',String(d?.picked===i))}}
+ if(d){panel.textContent=d.solved?'원리를 확인했어요! '+c.why:frozen?'저장한 원리 확인: 다시 생각해 볼 부분이에요.':'다시 생각해 보세요. 위의 원리 그림과 설명을 살펴보세요.';if(panel.closest?.('details'))panel.closest('details').open=true}
+ else if(saved?.id===c.id){panel.textContent=saved.solved?'저장한 원리 확인: '+c.why:'저장한 원리 확인: 다시 생각해 볼 부분이에요.';if(panel.closest?.('details'))panel.closest('details').open=true}
+ else panel.textContent=frozen?'본 문제 풀이를 저장했어요. 다음 문제에서 원리를 확인할 수 있어요.':'';
+}
+function chooseMathConcept(i){
+ const c=mathConceptCheck(current),input=document.getElementById('math-concept-draft');if(!c||!input||current.attemptSaved||parentMode||![0,1].includes(i)||holdLearning())return false;
+ const old=mathConceptDraft(current);if(old?.solved)return false;
+ const ok=i===c.correct,d={id:c.id,picked:i,first:old?old.first:ok,solved:ok},previous=input.value;
+ input.value=JSON.stringify(d);if(draftSaveId('math-concept-draft')!==true){input.value=previous;return false}renderMathConcept();return true
 }
