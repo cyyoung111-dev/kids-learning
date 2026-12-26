@@ -38,6 +38,20 @@ function questionArt(q,s){
    const paths=['<polygon points="160,17 65,105 255,105"','<rect x="83" y="20" width="154" height="86" rx="0"','<circle cx="160" cy="60" r="47"'];
    return '<svg class="question-art" viewBox="0 0 320 120" role="img" aria-label="도형 그림">'+paths[x.shape]+' fill="#f4ce77" stroke="#2f655d" stroke-width="4"/></svg>';
   }
+  if(x.kind==='triangle-right'&&typeof x.right==='boolean'){
+   return '<svg class="question-art" viewBox="0 0 320 140" role="img" aria-label="삼각형 그림"><polygon points="65,118 250,118 '+(x.right?'65,22':'140,22')+'" fill="#f6d98b" stroke="#31665e" stroke-width="4" stroke-linejoin="round"/></svg>';
+  }
+  if(x.kind==='circle-diameter'&&Number.isInteger(x.diameter)&&x.diameter>=4&&x.diameter<=18){
+   return '<svg class="question-art" viewBox="0 0 320 140" role="img" aria-label="원의 지름 그림"><circle cx="160" cy="70" r="61" fill="#e7f5da" stroke="#2f655d" stroke-width="3"/><path d="M99 70 H221" stroke="#e9904d" stroke-width="4"/><circle cx="160" cy="70" r="4" fill="#2f655d"/><text x="160" y="58" text-anchor="middle" font-size="14">'+x.diameter+'cm</text></svg>';
+  }
+  if(x.kind==='fraction-compare'&&Number.isInteger(x.total)&&x.total>=2&&x.total<=10&&[x.first,x.second].every(v=>Number.isInteger(v)&&v>0&&v<x.total)&&x.first!==x.second){
+   const w=240/x.total;
+   return '<svg class="question-art" viewBox="0 0 320 145" role="img" aria-label="같은 크기로 나눈 '+x.total+'칸의 위·아래 그림, 위 '+x.first+'칸, 아래 '+x.second+'칸 색칠"><rect width="320" height="145" rx="15" fill="#f4faf5"/>'+[x.first,x.second].map((n,j)=>'<text x="12" y="'+(40+j*56)+'" font-size="13">'+(j?'아래':'위')+'</text>'+Array.from({length:x.total},(_,i)=>'<rect x="'+(52+i*w)+'" y="'+(16+j*56)+'" width="'+w+'" height="40" fill="'+(i<n?'#eea759':'#fff')+'" stroke="#32655d"/>').join('')).join('')+'</svg>';
+  }
+  if(x.kind==='bar-chart'&&Array.isArray(x.values)&&x.values.length===3&&x.values.every(v=>Number.isInteger(v)&&v>0&&v<=20)){
+   const max=Math.max(...x.values);
+   return '<figure class="question-art"><svg viewBox="0 0 320 180" role="img" aria-label="간식 투표, 사과 '+x.values[0]+'명, 바나나 '+x.values[1]+'명, 당근 '+x.values[2]+'명"><rect width="320" height="180" rx="15" fill="#edf8f1"/>'+['사과','바나나','당근'].map((name,i)=>'<text x="8" y="'+(43+i*48)+'" font-size="15" fill="#325e52">'+name+'</text><rect x="80" y="'+(22+i*48)+'" width="'+(190*x.values[i]/max)+'" height="28" fill="'+['#ef9f92','#f4d477','#91c5ab'][i]+'" rx="6"/><text x="'+(86+190*x.values[i]/max)+'" y="'+(42+i*48)+'" font-size="13">'+x.values[i]+'명</text>').join('')+'</svg><figcaption>간식 투표 막대그래프</figcaption></figure>';
+  }
   if(x.kind==='angle'&&typeof x.right==='boolean'){
    return '<svg class="question-art" viewBox="0 0 320 130" role="img" aria-label="각의 모습"><path d="M90 105 H250 M90 105 L'+(x.right?'90 17':'160 30')+'" fill="none" stroke="#2f655d" stroke-width="5" stroke-linecap="round"/><circle cx="90" cy="105" r="5" fill="#eaa452"/></svg>';
   }
