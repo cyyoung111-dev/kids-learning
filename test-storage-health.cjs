@@ -2,7 +2,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const disk=new Map(),nodes={};let loseTarget=false;
 const ls={get length(){return disk.size},key:i=>[...disk.keys()][i]??null,getItem:k=>disk.get(k)??null,setItem:(k,v)=>{if(loseTarget&&k==='learning-v1-secondary'&&String(v).includes('"stars":999')){loseTarget=false;return}disk.set(k,String(v))},removeItem:k=>disk.delete(k)};
 const ctx=vm.createContext({document:{getElementById:k=>nodes[k]??={}},localStorage:ls,location:{protocol:'file:'},navigator:{},alert(){},console});
-vm.runInContext(['question-art.js','drafts.js','content.js','engine.js','history.js','allowance.js','parent-lock.js','voice.js','preschool.js','diagnostic.js','storage.js','questions.js','games.js','parent.js','practice.js','reflection.js','app.js'].map(f=>fs.readFileSync(__dirname+'/'+f,'utf8')).join('\n'),ctx);
+vm.runInContext(['question-art.js','drafts.js','content.js','engine.js','history.js','allowance.js','parent-lock.js','voice.js','preschool.js','diagnostic.js','storage.js','longterm.js','questions.js','games.js','parent.js','practice.js','reflection.js','app.js'].map(f=>fs.readFileSync(__dirname+'/'+f,'utf8')).join('\n'),ctx);
 const run=s=>vm.runInContext(s,ctx);
 run("localStorage.setItem(profileKey('primary'),JSON.stringify({...freshProfile(),stars:8}));localStorage.setItem(profileKey('secondary'),JSON.stringify({...freshProfile(),stars:2}));writeDraft('secondary','market',{change:'둘째 임시'});");
 disk.set('learning-parent-lock-v1','PIN SECRET');disk.set('unrelated-site-key','not part of app');

@@ -226,8 +226,8 @@ const server=http.createServer((req,res)=>{
   await qp.getByRole('button',{name:'용돈기입장'}).click();await qp.locator('#allowance-amount').fill('1200');await qp.getByRole('button',{name:'기록 추가'}).click();
   await qp.evaluate(()=>{writeDraft('secondary','market',{change:'둘째 임시'});});
   await parentSettings(qp);
-  assert.match(await qp.locator('.storage-health').innerText(),/전체 기록 추정 크기/);
-  assert.match(await qp.locator('.storage-health').innerText(),/복원 전 원본 복구본/);
+  assert.match(await qp.locator('.storage-health').filter({hasText:'학습 기록 보관 상태'}).innerText(),/전체 기록 추정 크기/);
+  assert.match(await qp.locator('.storage-health').filter({hasText:'학습 기록 보관 상태'}).innerText(),/복원 전 원본 복구본/);
   const emergencyDownload=qp.waitForEvent('download');await qp.getByRole('button',{name:'원본 긴급 백업'}).click();
   const emergency=JSON.parse(fs.readFileSync(await (await emergencyDownload).path(),'utf8'));assert.equal(emergency.format,'kids-learning-emergency');
   assert(!emergency.records.some(([k])=>k==='learning-parent-lock-v1'));assert(!JSON.stringify(emergency).includes('pinHash'));
@@ -651,6 +651,35 @@ const server=http.createServer((req,res)=>{
   await a48.locator('.profile-card[data-profile="primary"]').click();await a48.locator('.profile-card[data-profile="primary"][aria-pressed="true"]').waitFor({state:'visible'});
   assert.equal(await a48.evaluate(()=>Object.keys(plan().answers).length),1);
   await dc48.close();console.log('Actual Chrome v48: competing draft and submission blocked, reloaded newest draft, completed answer not recreated by sibling switch, recorded result preserved.');
+  // v50 native IndexedDB stage 1, with actual browser persistence well above
+  // localStorage's typical capacity. All data is synthetic in a separate origin context.
+  const lt50=await browser.newContext({viewport:{width:390,height:844}});const lp50=await lt50.newPage();lp50.on('dialog',d=>d.accept());await lp50.goto(url);await parentSettings(lp50);
+  await lp50.getByText('아직 검증 복사본이 없습니다.',{exact:true}).waitFor();
+  await lp50.evaluate(()=>{writeDraft('primary','market',{change:'첫째 장기 보관'});writeDraft('secondary','market',{change:'둘째 장기 보관'})});
+  const original50=await lp50.evaluate(()=>JSON.stringify(rawRecoveryKeys().map(k=>[k,localStorage.getItem(k)])));
+  await lp50.getByRole('button',{name:'현재 저장 기록 복사'}).click();await lp50.getByText('복사 및 재조회 검증 완료',{exact:false}).waitFor();
+  assert.equal(await lp50.evaluate(()=>JSON.stringify(rawRecoveryKeys().map(k=>[k,localStorage.getItem(k)]))),original50);
+  const small50=await lp50.evaluate(async()=>{const x=await readLongtermCopy();return {revision:x.revision,aux:x.data.auxiliary}});assert.equal(small50.aux.length,2);
+  const down50=lp50.waitForEvent('download');await lp50.getByRole('button',{name:'검증 복사본 내려받기'}).click();
+  const exported50=JSON.parse(fs.readFileSync(await (await down50).path(),'utf8'));assert.equal(exported50.version,2);assert.equal(exported50.auxiliary.length,2);assert(!JSON.stringify(exported50).includes('pinHash'));
+  const large50=await lp50.evaluate(async()=>{
+   const data=familyBackupLatest(),p=buildLearningPlan('2027-03-01'),count=Math.ceil(10*1024*1024/(new TextEncoder().encode(JSON.stringify(p)).length));
+   for(let i=0;i<count;i++){const d=new Date(Date.UTC(2027,2,1+i)).toISOString().slice(0,10);data.profiles.primary.records[d]={...p,questions:Object.fromEntries(Object.entries(p.questions).map(([k,q])=>[k,{...q,id:d+':'+k}]))}}
+   const raw=JSON.stringify(data),old=await readLongtermCopy(),big=await writeLongtermCopy(data,old.revision),prev=await readLongtermCopy('previous');
+   let conflict=false;try{await writeLongtermCopy(old.data,old.revision)}catch(e){conflict=String(e).includes('revision conflict')}
+   const latest=await readLongtermCopy();
+   return {utf8:new TextEncoder().encode(raw).length,days:count,verified:JSON.stringify(latest.data)===raw,revision:big.revision,previous:prev.revision,conflict}
+  });
+  assert(large50.utf8>=9*1024*1024&&large50.verified&&large50.conflict&&large50.previous===small50.revision);
+  await lp50.reload();
+  const after50=await lp50.evaluate(async()=>{const x=await readLongtermCopy();return {revision:x.revision,days:Object.keys(x.data.profiles.primary.records).length,raw:JSON.stringify(rawRecoveryKeys().map(k=>[k,localStorage.getItem(k)]))}});
+  assert.equal(after50.revision,large50.revision);assert.equal(after50.days,large50.days);assert.equal(after50.raw,original50);
+  const corrupt50=await lp50.evaluate(async()=>{
+   const rec=await longtermEnvelope('latest'),db=await longtermOpen();const tx=db.transaction(longtermStore,'readwrite'),done=txDone(tx);tx.objectStore(longtermStore).put({...rec,raw:'{}'},'latest');await done;db.close();
+   let rejected=false;try{await readLongtermCopy()}catch{rejected=true}return {rejected,previous:(await readLongtermCopy('previous')).revision}
+  });assert(corrupt50.rejected&&corrupt50.previous===small50.revision);
+  assert.equal(await lp50.evaluate(()=>JSON.stringify(rawRecoveryKeys().map(k=>[k,localStorage.getItem(k)]))),original50);
+  await lt50.close();console.log('Actual Chromium IndexedDB v50: '+JSON.stringify(large50)+'; reload exact, stale revision aborted, damaged copy rejected, previous copy valid, source untouched.');
   // Browser-reported manifest and installability, plus isolated install UI events.
   const nativeDir=fs.mkdtempSync(path.join(os.tmpdir(),'kids-install-'));
   const native=await chromium.launchPersistentContext(nativeDir,{headless:true,viewport:{width:800,height:900},...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});
