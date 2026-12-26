@@ -197,14 +197,15 @@ function readingPool12(g){return readingBank12.filter(r=>r.min<=Math.max(1,g))}
 // last assigned/attempted, with deterministic date-based tie-breaking.
 function readingSchedule12(s,g,level,day,bank=readingBank12){
  const pool=bank.filter(r=>r.min<=Math.max(1,readingGradeForLevel(g,level))),last=new Map(),tallies=new Map(),rows=[];
+ const dx=s.diagnostic,usable=validDiagnostic(dx)&&dx.grade===diagnosticGrade(g)&&dx.day<=day;
  for(const [d,r] of Object.entries(s.records||{}).filter(([d])=>d<day).sort(([a],[b])=>a.localeCompare(b))){
   for(const [k,q] of Object.entries(r.questions||{})){if(!k.startsWith('문해력:')||!q?.contentId)continue;last.set(q.contentId,d);
-   const ans=r.answers?.[k];if(ans&&typeof ans.first==='boolean'&&['글 속 단서 찾기','핵심 내용 짧게 답하기','이유·관계 생각하기'].includes(q.readingSkill))rows.push([q.readingSkill,ans.first])
+   const ans=r.answers?.[k];if(ans&&typeof ans.first==='boolean'&&(!usable||d>dx.day)&&(r.grade==null||diagnosticGrade(r.grade)===diagnosticGrade(g))&&['글 속 단서 찾기','핵심 내용 짧게 답하기','이유·관계 생각하기'].includes(q.readingSkill))rows.push([q.readingSkill,ans.first])
   }
  }
  for(const [skill,ok] of rows.slice(-30)){const t=tallies.get(skill)||{n:0,correct:0};t.n++;t.correct+=Number(ok);tallies.set(skill,t)}
  let focus=[...tallies.entries()].filter(([,t])=>t.n>=3&&t.correct/t.n<.6).sort((a,b)=>a[1].correct/a[1].n-b[1].correct/b[1].n||a[0].localeCompare(b[0]))[0]?.[0]||null;
- if(!focus&&validDiagnostic(s.diagnostic)&&s.diagnostic.version===2&&s.diagnostic.grade===diagnosticGrade(g)&&s.diagnostic.day<=day){
+ if(!focus&&usable&&dx.version>=2){
   focus=Object.entries(s.diagnostic.readingSkills).filter(([k,t])=>(tallies.get(k)?.n||0)<3&&t.total>=2&&t.correct/t.total<.6).sort((a,b)=>a[1].correct/a[1].total-b[1].correct/b[1].total)[0]?.[0]||null
  }
  const order=pool.slice().sort((a,b)=>(last.get(a.id)||'').localeCompare(last.get(b.id)||'')||hash(day+a.id)-hash(day+b.id)).map(r=>r.id);
