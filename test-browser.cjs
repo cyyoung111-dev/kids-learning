@@ -130,7 +130,7 @@ const server=http.createServer((req,res)=>{
   }
   await dp.getByRole('heading',{name:'기초 진단 완료!'}).waitFor();
   const placement=await dp.evaluate(()=>({d:state.diagnostic,records:Object.keys(state.records).length,history:state.history?.length||0,stars:state.stars}));
-  assert.deepEqual(Object.values(placement.d.scores).map(s=>s.level),[2,0,1]);assert.equal(placement.records,0);assert.equal(placement.history,0);assert.equal(placement.stars,0);
+  assert.deepEqual(Object.values(placement.d.scores).map(s=>s.level),[2,0,1]);assert.equal(placement.d.version,2);assert.equal(placement.d.readingSkills['이유·관계 생각하기'].correct,2);assert.equal(placement.records,0);assert.equal(placement.history,0);assert.equal(placement.stars,0);
   await dp.getByRole('button',{name:'학습 시작',exact:true}).click();
   const firstPlan=await dp.evaluate(()=>plan());assert.equal(firstPlan.version,12);assert.deepEqual(firstPlan.levels,{'문해력':2,'수학':0,'영어':1});
   await openParent(dp);assert.match(await dp.locator('#app').innerText(),/기초 진단.*추천 시작 수준/);
@@ -294,6 +294,13 @@ const server=http.createServer((req,res)=>{
   await ap.locator('.profile-card[data-profile="primary"]').click();await ap.waitForFunction(()=>activeProfile==='primary');
   assert.equal(await ap.evaluate(()=>state.history.length),1);assert.equal(await ap.evaluate(()=>plan().levels['문해력']),0);
   await ac.close();console.log('Actual Chrome individualized reading: same grade and topic, diagnostic 1/5 vs 5/5 gives short factual vs extended inference; child histories isolated.');
+  // Old partially completed v1 diagnostic resumes the identical v1 problem and draft.
+  const oldDx=await browser.newContext();
+  await oldDx.addInitScript(()=>{const d=new Date(),g=2,year=d.getFullYear()-(d.getMonth()<2?1:0)-1;localStorage.setItem('learning-v1',JSON.stringify({records:{},config:{weekday:25,weekend:20,entryYear:year},stars:0}));localStorage.setItem('learning-draft-v1:primary:'+encodeURIComponent('diagnostic-progress'),JSON.stringify({progress:JSON.stringify({grade:g,results:[true,false]})}));localStorage.setItem('learning-draft-v1:primary:'+encodeURIComponent('diagnostic-answer:'+g+':2'),JSON.stringify({answer:'구 진단 임시 입력'}))});
+  const ox=await oldDx.newPage();await ox.goto(url);await ox.getByRole('button',{name:'기초 진단 이어하기'}).click();
+  assert.equal(await ox.evaluate(()=>diagnosticSession.version),1);assert.equal(await ox.evaluate(()=>current.q),await ox.evaluate(()=>diagnosticBank(2,1)[2].q));assert.equal(await ox.locator('#answer').inputValue(),'구 진단 임시 입력');assert.deepEqual(await ox.evaluate(()=>diagnosticSession.results),[true,false]);
+  await oldDx.close();
+  console.log('Actual Chrome old diagnostic v1 resumes identical question/result/draft; new v2 diagnostic stores per-skill evidence.');
   // Browser-reported manifest and installability, plus isolated install UI events.
   const nativeDir=fs.mkdtempSync(path.join(os.tmpdir(),'kids-install-'));
   const native=await chromium.launchPersistentContext(nativeDir,{headless:true,viewport:{width:800,height:900},...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});
