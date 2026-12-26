@@ -141,7 +141,7 @@ function makeReading11(g,day,i,level){
  const pool=readingPool11(g),r=pool[(hash(day+'reading-v11')+i)%pool.length];
  if(!r)throw Error('No reading topic');
  const variants=r.variants;
- let n=0;if(level===1)n=variants.length===3?i%3:i%2;else if(level===2)n=variants.length===3?(i%2===0?2:1):1;
+ let n=0;if(level===1)n=variants.length===3?[0,2,1][i%3]:i%2;else if(level===2)n=variants.length===3?(i%2===0?2:1):1;
  const v=variants[n],base={q:r.passage+'\n'+v.prompt,answer:v.answer,ex:v.ex,src:r.source,sourceVerified:true,sourceReviewed:'2026-12-26',readingBank:11,readingSkill:v.skill,contentId:r.id,topic:r.topic,unit:r.topic.startsWith('경제')?'reading-economy':'reading-facts'};
  if(v.opts){const k=hash(day+r.id+v.prompt)%v.opts.length;return {...base,opts:v.opts.slice(k).concat(v.opts.slice(0,k))}}
  return {...base,responseType:'short',aliases:v.aliases.slice()}
