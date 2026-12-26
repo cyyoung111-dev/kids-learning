@@ -28,15 +28,15 @@ function reflectionScreen(day=today()){
  if(!r){if(day!==today()||holdLearning())return false;const sourceQ=reflectionQuestion(day);if(!sourceQ)return false;state.reflections??={};r={day,sourceQ,attempts:[]};state.reflections[day]=r;if(!save())return false}
  reflectionDay=day;current=r.sourceQ;
  const last=reflectionLast(r),editable=!last||last.review?.choice==='revise';
- $('app').innerHTML='<section><h2>✏️ 생각 쓰기</h2><p>'+day+' · '+reflectionLabel(r)+'</p><div id="question-art"></div><p id="q"></p><button onclick="speak(current.q)">지문과 질문 듣기</button><p>내 생각을 한두 문장으로 설명해요. 글에서 찾은 단서를 함께 쓰면 좋아요. 이 활동은 자동으로 정답·오답을 매기지 않아요.</p><div id="reflection-history"></div>'+
+ $('app').innerHTML='<section class="study-screen" data-study-kind="reflection"><h2>✏️ 생각 쓰기</h2><p>'+day+' · '+reflectionLabel(r)+'</p><div id="question-art"></div><div id="q"></div><button onclick="speak(current.q)">지문과 질문 듣기</button><p>내 생각을 한두 문장으로 설명해요. 글에서 찾은 단서를 함께 쓰면 좋아요. 이 활동은 자동으로 정답·오답을 매기지 않아요.</p><div id="reflection-history"></div>'+
  (editable&&r.attempts.length<20?'<label for="answer">내 생각</label><textarea id="answer" rows="4" maxlength="500" placeholder="내 말로 설명해 보세요"></textarea><button onclick="listen()">말로 쓰기</button><button id="submit-reflection" onclick="submitReflection()">부모님에게 보여주기</button>':'<p>부모님의 확인 결과를 여기서 볼 수 있어요. 다음 학습은 달력에서 이어 하세요.</p>')+
  '<p id="feedback" role="status"></p><p class="muted" id="reflection-source"></p><button onclick="navigate(home)">학습 화면으로</button><h3>이전 생각 쓰기</h3><div id="reflection-days"></div></section>';
- $('q').textContent=current.q;renderQuestionArt(current,'문해력');$('reflection-source').textContent='사실 출처: '+current.src;
+ renderLearningText(current,'문해력');renderQuestionArt(current,'문해력');$('reflection-source').textContent='사실 출처: '+current.src;
  const history=$('reflection-history');
  for(const [i,a] of r.attempts.entries()){const box=document.createElement('article');box.className='reflection-note';const h=document.createElement('strong');h.textContent='나의 설명 '+(i+1);const p=document.createElement('p');p.textContent=a.text;box.append(h,p);if(a.review){const f=document.createElement('p');f.textContent=(a.review.choice==='encourage'?'부모님: 잘 확인했어요':'부모님: 한 번 더 생각해 볼까요?')+(a.review.feedback?' · '+a.review.feedback:'');box.append(f)}history.append(box)}
  for(const d of Object.keys(state.reflections||{}).filter(x=>x!==day).sort().reverse().slice(0,14)){const b=document.createElement('button');b.type='button';b.textContent=d+' · '+reflectionLabel(state.reflections[d]);b.onclick=()=>reflectionScreen(d);$('reflection-days').append(b)}
  if(editable&&r.attempts.length<20)draftBind({key:'reflection:'+day+':'+r.attempts.length,ids:['answer']});
- return true
+ syncStudyLayout(current,'문해력');return true
 }
 function submitReflection(){
  if(parentMode||preschoolActive()||holdLearning()||!validReflectionDay(reflectionDay))return false;

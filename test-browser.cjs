@@ -524,6 +524,28 @@ const server=http.createServer((req,res)=>{
   await openParent(rev);assert.match(await rev.locator('#app').innerText(),/오답·간격복습 3회/);assert.match(await rev.locator('#app').innerText(),/오늘 복습 1문항 · 향후 예정 2문항/);
   const back40=await rev.evaluate(()=>familyBackup(activeProfile,state));assert.equal(back40.profiles.primary.history.filter(e=>e.mode==='review').length,3);assert.deepEqual(err40,[]);await rc40.close();
   console.log('Actual Chrome v40: due/future/missing originals separated, reload draft, review-only three-question queue, duplicate submit blocked, no new daily progress, five-stage schedule completion, one-time stars, parent and family backup, 4 mobile/tablet views.');
+  // v41: compact focus UI uses profile-local preferences; actual input and IME behavior.
+  const fc=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
+  await fc.addInitScript(()=>{const d=new Date(),year=d.getFullYear()-(d.getMonth()<2?1:0)-1,day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');for(const k of ['learning-v1','learning-v1-secondary'])if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify({records:{},config:{weekday:25,weekend:20,entryYear:year,difficulty:'auto'},stars:0,diagnostic:{version:1,grade:2,day,scores:Object.fromEntries(['문해력','수학','영어'].map(s=>[s,{total:5,correct:3,skipped:0,level:1}]))}}))});
+  const fp=await fc.newPage(),focusErrors=[];fp.on('pageerror',e=>focusErrors.push(e.message));await fp.goto(url);
+  await fp.evaluate(()=>{const p=plan(),q=i=>generateMath17({date:today(),subject:'수학',plan:p},i,'math-add');p.targets=[0,2,0];p.answers={};p.questions={'수학:0':q(0),'수학:1':q(1)};save();home()});
+  await fp.getByRole('button',{name:'학습 시작 / 이어 풀기',exact:true}).click();
+  assert(await fp.locator('#study-toolbar').isVisible());assert.equal(await fp.locator('#answer').getAttribute('inputmode'),'numeric');
+  await fp.locator('#answer').fill('123');await fp.locator('#work-note').fill('먼저 수를 모아요.');
+  const initialFocus=await fp.evaluate(()=>JSON.stringify(state));
+  await fp.getByRole('button',{name:'문제만 보기',exact:true}).click();
+  assert(await fp.locator('main>header').isHidden());assert(await fp.locator('#child-nav').isHidden());assert(await fp.locator('#profile-picker').isHidden());assert.equal(await fp.locator('#study-focus-toggle').getAttribute('aria-pressed'),'true');
+  assert.equal(await fp.locator('#answer').inputValue(),'123');assert.equal(await fp.locator('#work-note').inputValue(),'먼저 수를 모아요.');assert.equal(await fp.evaluate(()=>JSON.stringify(state)),initialFocus);
+  for(const [width,height] of [[320,640],[390,844],[768,1024],[1024,768]]){await fp.setViewportSize({width,height});const bounds=await fp.evaluate(()=>({w:document.documentElement.scrollWidth,v:innerWidth,t:document.querySelector('#study-toolbar').getBoundingClientRect().height}));assert(bounds.w<=bounds.v+1,JSON.stringify(bounds));assert(bounds.t<180,JSON.stringify(bounds))}
+  await fp.locator('#answer').evaluate(e=>e.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',isComposing:true,bubbles:true})));assert.equal(await fp.evaluate(()=>JSON.stringify(state)),initialFocus);
+  await fp.locator('#answer').fill(await fp.evaluate(()=>current.answer));await fp.locator('#answer').press('Enter');assert.match(await fp.locator('#feedback').innerText(),/정답!/);assert.equal(await fp.evaluate(()=>state.history.length),1);
+  await fp.getByRole('button',{name:'다음 문제',exact:true}).click();assert.equal(await fp.locator('#study-focus-toggle').getAttribute('aria-pressed'),'true');
+  await fp.locator('#work-note').fill('두 번째 문제 메모');await fp.getByRole('button',{name:'학습 나가기',exact:true}).click();assert(await fp.locator('#child-nav').isVisible());
+  await fp.locator('.profile-card[data-profile="secondary"]').click();await fp.locator('.profile-card[data-profile="secondary"][aria-pressed="true"]').waitFor({state:'visible'});assert.equal(await fp.evaluate(()=>studyFocusPreference()),false);
+  await fp.locator('.profile-card[data-profile="primary"]').click();await fp.locator('.profile-card[data-profile="primary"][aria-pressed="true"]').waitFor({state:'visible'});
+  await fp.getByRole('button',{name:'학습 시작 / 이어 풀기',exact:true}).click();assert.equal(await fp.locator('#work-note').inputValue(),'두 번째 문제 메모');assert.equal(await fp.locator('#study-focus-toggle').getAttribute('aria-pressed'),'true');
+  await fp.getByRole('button',{name:'메뉴 보기',exact:true}).click();assert(await fp.locator('#child-nav').isVisible());assert.equal(await fp.evaluate(()=>state.history.length),1);assert.deepEqual(focusErrors,[]);await fc.close();
+  console.log('Actual Chrome v41: compact focus toolbar at four sizes, profile preference isolation, content and draft preserved, composing Enter blocked and numeric Enter accepted once, next question and leave/resume, no academic mutation from focus toggle.');
   // Browser-reported manifest and installability, plus isolated install UI events.
   const nativeDir=fs.mkdtempSync(path.join(os.tmpdir(),'kids-install-'));
   const native=await chromium.launchPersistentContext(nativeDir,{headless:true,viewport:{width:800,height:900},...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});
