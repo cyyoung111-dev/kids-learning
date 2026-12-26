@@ -55,3 +55,6 @@ body{background:#f1f8f5}header{background:#245d58}nav{gap:5px;margin:12px 0}nav 
 textarea{display:block;font:inherit;width:100%;box-sizing:border-box;padding:12px;line-height:1.6;border:1px solid #a9cabe;border-radius:12px;max-width:100%;resize:vertical}
 .reflection-note{background:#f3faf6;border:1px solid #c6e2d2;border-radius:12px;padding:10px;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 #reflection-days,#parent-reflection-list{display:grid;gap:6px}
+.pre-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:7px}
+.pre-choices button{min-height:64px;background:#eef7ff;border-color:#aac9db;font-size:clamp(17px,4vw,23px);padding:9px}
+#pre-q{font-size:clamp(20px,5vw,26px);line-height:1.55;font-weight:650;text-align:center}

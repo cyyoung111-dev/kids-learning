@@ -243,3 +243,9 @@ try{
  recoverPendingFamily();return m.get(k1)===JSON.stringify({answer:'원본 아이 입력'})&&m.has(pk)&&!m.has(pendingFamilyKey)
 }finally{localStorage=original;state=old;storageBlocked=oldBlocked;loadedRaw.clear()}
 })()`,c17));console.log('v33 synthetic family transaction: both profiles, draft + practice, simulated quota failure rollback, v1 import undo, crash recovery pointer and PIN exclusion verified.');
+for(const expr of [
+"preschoolBank2.length===36&&new Set(preschoolBank2.map(q=>q.id)).size===36&&preschoolBank2.every(q=>q.opts.length>=2&&q.answer>=0&&q.answer<q.opts.length)",
+"(()=>{const seen=new Set();for(let d=1;d<=9;d++){const ids=preschoolIds('2027-03-0'+d,'secondary','daily');if(ids.length!==5||new Set(ids).size!==5)return false;ids.forEach(id=>seen.add(id))}return seen.size===36})()",
+"(()=>{for(let d=1;d<=9;d++)for(const mode of preschoolModes){const day='2027-03-0'+d,ids=preschoolIds(day,'secondary',mode);if(ids.length!==(mode==='daily'?5:3)||new Set(ids).size!==ids.length||!validPreschoolSession({version:2,day,mode,ids,index:0,answered:false,interacted:false},day,mode))return false}return true})()",
+"(()=>{const old=preschoolSession;try{for(let d=1;d<=9;d++){const day='2027-03-0'+d,ids=preschoolIds(day,'secondary','daily');for(let i=0;i<ids.length;i++){preschoolSession={day,mode:'daily',ids,index:i};const q=preschoolCurrent(),base=preschoolBank2.find(x=>x.id===ids[i]);if(q.opts[q.answer]!==base.opts[base.answer]||new Set(q.opts).size!==q.opts.length)return false}}return true}finally{preschoolSession=old}})()"
+])assert(vm.runInContext(expr,c17),expr);console.log('4 v34 checks: 36 preschool activities, all topics encountered within nine-day rotation, choice rotation correctness, stable resumable session.');
