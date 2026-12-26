@@ -15,16 +15,18 @@ jobs:
         with:
           node-version: '24'
       - run: |
+          node release-check.cjs
+          node test-update-state.cjs
           node test-node.cjs
           for file in *.js *.cjs; do node --check "$file"; done
       - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.58.2
       - uses: actions/checkout@v4
         with:
-          ref: f92924cad0cc343f43202636ef07d81c5aefcce5
-          path: baseline-v45
+          ref: bad1dad178100499c6b681ab105ba986ecf8ae60
+          path: baseline-v46
       - name: Real runner Chrome (no browser download)
         run: |
           CHROME_BIN="$(command -v google-chrome || command -v chromium)"
           test -n "$CHROME_BIN"
           CHROME_BIN="$CHROME_BIN" node test-browser.cjs
-          CHROME_BIN="$CHROME_BIN" node test-upgrade.cjs baseline-v45
+          CHROME_BIN="$CHROME_BIN" node test-upgrade.cjs baseline-v46
