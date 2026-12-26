@@ -1,11 +1,23 @@
 // Automatic sync is disabled by default. A parent must first verify a common
 // baseline, then consent to retain this device's account session.
 const kidsCloudDeviceKey='learning-cloud-device-v1';
-let kidsAutoTimer=null,kidsAutoLast=0,kidsAutoBusy=false,kidsAutoNotice='자동 동기화 꺼짐',kidsAutoPresence=false;
+let kidsAutoTimer=null,kidsAutoLast=0,kidsAutoBusy=false,kidsAutoNotice='자동 동기화 꺼짐',kidsAutoPresence=false,kidsAutoBlockedGeneration=null,kidsAutoRetryAt=0,kidsAutoFailures=0;
 const kidsAutoPresenceName='kids-learning-app-presence-v1';
 function kidsAutoDevice(){try{const d=JSON.parse(localStorage.getItem(kidsCloudDeviceKey)||'null');if(d?.project===kidsCloudProject&&typeof d.generation==='string'&&typeof d.session?.id==='string'&&typeof d.session.token==='string'&&typeof d.session.refresh==='string'&&Number.isFinite(d.session.expires))return d}catch{}return null}
-function kidsAutoStore(session){if(!session?.refresh)throw Error('refresh unavailable');const old=kidsAutoDevice();localStorage.setItem(kidsCloudDeviceKey,JSON.stringify({project:kidsCloudProject,generation:old?.session.id===session.id?old.generation:crypto.randomUUID(),session}));if(kidsAutoDevice()?.session.id!==session.id)throw Error('device storage failed')}
-function kidsAutoForget(){localStorage.removeItem(kidsCloudDeviceKey);if(localStorage.getItem(kidsCloudDeviceKey)!==null)throw Error('device still linked');clearTimeout(kidsAutoTimer);kidsAutoNotice='자동 동기화 꺼짐'}
+function kidsAutoAuthPaused(d=kidsAutoDevice()){return !!d&&(d.authRequired===true||d.generation===kidsAutoBlockedGeneration)}
+function kidsAutoReady(){const d=kidsAutoDevice();return !!d&&!kidsAutoAuthPaused(d)}
+function kidsAutoResetRetry(){kidsAutoRetryAt=0;kidsAutoFailures=0}
+function kidsAutoPauseAuth(d){
+ const current=kidsAutoDevice();
+ if(!current||current.generation!==d.generation||current.session.token!==d.session.token)return false;
+ // Retain consent and baseline, but remove unusable credentials. A storage
+ // failure also blocks retries in this tab without touching learning data.
+ kidsAutoBlockedGeneration=d.generation;clearTimeout(kidsAutoTimer);kidsAutoResetRetry();
+ try{localStorage.setItem(kidsCloudDeviceKey,JSON.stringify({...current,authRequired:true,session:{id:d.session.id,token:'',refresh:'',expires:0}}))}catch{}
+ kidsCloudSession=null;kidsCloudStatus('부모 계정이 만료되었습니다. 다시 로그인해 주세요.');return true
+}
+function kidsAutoStore(session){if(!session?.refresh)throw Error('refresh unavailable');const old=kidsAutoDevice();localStorage.setItem(kidsCloudDeviceKey,JSON.stringify({project:kidsCloudProject,generation:old?.session.id===session.id&&!kidsAutoAuthPaused(old)?old.generation:crypto.randomUUID(),session}));const saved=kidsAutoDevice();if(saved?.session.id!==session.id||saved.session.token!==session.token||saved.session.refresh!==session.refresh||saved.authRequired)throw Error('device storage failed');kidsAutoBlockedGeneration=null;kidsAutoResetRetry()}
+function kidsAutoForget(){localStorage.removeItem(kidsCloudDeviceKey);if(localStorage.getItem(kidsCloudDeviceKey)!==null)throw Error('device still linked');clearTimeout(kidsAutoTimer);kidsAutoBlockedGeneration=null;kidsAutoResetRetry();kidsAutoNotice='자동 동기화 꺼짐'}
 function kidsAutoStatus(msg){kidsAutoNotice=msg;const e=$('kids-cloud-auto-status');if(e)e.textContent=msg;const b=$('kids-cloud-auto');if(b){b.textContent=kidsAutoDevice()?'기기 자동 동기화 중지':'기기 자동 동기화 시작';b.disabled=kidsCloudBusy||kidsAutoBusy}const home=$('kids-cloud-child-status');if(home){home.hidden=!kidsAutoDevice();home.textContent=msg}}
 function kidsAutoSafeHome(){
  return !parentMode&&!!$('kids-cloud-idle-home')&&!current&&!practiceSession&&!draftGroups.length&&!activeRecognition&&!document.hidden&&document.activeElement?.tagName!=='INPUT'&&document.activeElement?.tagName!=='TEXTAREA'
@@ -14,7 +26,7 @@ async function kidsAutoNoOtherTab(){try{if(!kidsAutoPresence||!navigator.locks?.
 async function kidsAutoRenew(session,fetcher=fetch){
  if(session.expires>Date.now()+15000)return session;
  const r=await fetcher(kidsCloudProject+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:kidsCloudPublicKey,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:session.refresh}),cache:'no-store'});
- if(!r.ok)throw Error(r.status===401||r.status===400?'reauth':'refresh failed');
+ if(!r.ok){const err=Error(r.status===401||r.status===400?'reauth':'refresh failed');err.status=r.status;throw err}
  const x=await r.json();if(x?.user?.id!==session.id||!x.access_token||!x.refresh_token)throw Error('reauth');
  return {id:session.id,token:x.access_token,refresh:x.refresh_token,expires:Date.now()+Math.max(0,(Number(x.expires_in)||0)-30)*1000}
 }
@@ -35,25 +47,26 @@ async function kidsAutoToggle(){
  }catch{kidsAutoStatus('자동 연결 확인 실패. 수동 동기화를 먼저 확인해 주세요.')}
  finally{kidsAutoBusy=false;kidsAutoStatus(kidsAutoNotice);kidsAutoSchedule()}
 }
-function kidsAutoSchedule(delay=4000){if(!kidsAutoDevice())return;clearTimeout(kidsAutoTimer);kidsAutoTimer=setTimeout(()=>kidsAutoTick(),delay)}
+function kidsAutoSchedule(delay=4000){if(!kidsAutoReady())return;clearTimeout(kidsAutoTimer);kidsAutoTimer=setTimeout(()=>kidsAutoTick(),Math.max(delay,kidsAutoRetryAt-Date.now()))}
 async function kidsAutoTick(){
- if(!kidsAutoDevice()||document.hidden||navigator.onLine===false||kidsAutoBusy||kidsCloudBusy||!navigator.locks)return;
+ if(!kidsAutoReady()||Date.now()<kidsAutoRetryAt||document.hidden||navigator.onLine===false||kidsAutoBusy||kidsCloudBusy||!navigator.locks)return;
  try{await navigator.locks.request('kids-learning-cloud-device-sync-v1',{ifAvailable:true},async lock=>{
-  if(!lock||kidsAutoBusy||kidsCloudBusy)return;const d=kidsAutoDevice();if(!d)return;kidsAutoBusy=true;kidsCloudBusy=true;kidsAutoLast=Date.now();
+  if(!lock||kidsAutoBusy||kidsCloudBusy)return;const d=kidsAutoDevice();if(!d||kidsAutoAuthPaused(d)||Date.now()<kidsAutoRetryAt)return;kidsAutoBusy=true;kidsCloudBusy=true;kidsAutoLast=Date.now();
+  let attempted=d;
   try{
    const session=await kidsAutoRenew(d.session);
    if(kidsAutoDevice()?.generation!==d.generation||kidsAutoDevice()?.session.token!==d.session.token)return;
-   if(session!==d.session)kidsAutoStore(session);kidsCloudSession=session;
+   if(session!==d.session){kidsAutoStore(session);attempted=kidsAutoDevice()}kidsCloudSession=session;
    const t=kidsCloudTransport(session),baseline=kidsCloudReadBaseline(session.id),local=kidsCloudLocal(),finger=kidsCloudFingerprint(local);
    const assert=()=>{if(document.hidden||kidsAutoDevice()?.generation!==d.generation||kidsAutoDevice()?.session.token!==session.token||kidsCloudFingerprint(kidsCloudLocal())!==finger)throw Error('source changed')};
    const m=cloudManifest((await prepareSegmented(local)).entries),remote=await t.head();assert();
-   if(!baseline){kidsAutoStatus('부모 모드에서 첫 동기화가 필요해요.');return}
+   if(!baseline){kidsAutoResetRetry();kidsAutoStatus('부모 모드에서 첫 동기화가 필요해요.');return}
    const choice=cloudReconcile(m,remote,baseline);
-   if(choice==='identical'){if(remote.revision!==baseline.revision||!cloudSameManifest(m,baseline.manifest))kidsCloudSetBaseline(session.id,remote.revision,m);kidsAutoStatus('☁️ 기기 기록 동기화 완료');return}
-   if(choice==='upload'){const r=await cloudUpload(t,local,remote.revision,assert);if(kidsAutoDevice()?.generation===d.generation)kidsCloudSetBaseline(session.id,r.revision,m);kidsAutoStatus('☁️ 새 학습 기록 저장 확인');return}
+   if(choice==='identical'){kidsAutoResetRetry();if(remote.revision!==baseline.revision||!cloudSameManifest(m,baseline.manifest))kidsCloudSetBaseline(session.id,remote.revision,m);kidsAutoStatus('☁️ 기기 기록 동기화 완료');return}
+   if(choice==='upload'){const r=await cloudUpload(t,local,remote.revision,assert);kidsAutoResetRetry();if(kidsAutoDevice()?.generation===d.generation)kidsCloudSetBaseline(session.id,r.revision,m);kidsAutoStatus('☁️ 새 학습 기록 저장 확인');return}
    if(choice==='download'){
-    if(!kidsAutoSafeHome()||!(await kidsAutoNoOtherTab())){kidsAutoStatus('☁️ 다른 기기 기록이 있어요. 학습 홈에서 적용됩니다.');return}
-    const copy=await cloudDownload(t);const h=await t.head();assert();if(!kidsAutoSafeHome()||!copy||h?.revision!==copy.revision||!(await kidsAutoNoOtherTab()))throw Error('source changed');assert();
+    if(!kidsAutoSafeHome()||!(await kidsAutoNoOtherTab())){kidsAutoResetRetry();kidsAutoStatus('☁️ 다른 기기 기록이 있어요. 학습 홈에서 적용됩니다.');return}
+    const copy=await cloudDownload(t);const h=await t.head();assert();if(!kidsAutoSafeHome()||!copy||h?.revision!==copy.revision||!(await kidsAutoNoOtherTab()))throw Error('source changed');assert();kidsAutoResetRetry();
     replaceFamily(copy.data);try{kidsCloudSetBaseline(session.id,copy.revision,copy.manifest)}catch{}location.reload();return
    }
    if(choice==='conflict'){
@@ -64,27 +77,38 @@ async function kidsAutoTick(){
      if(cloudSameManifest(combinedManifest,m)){
       // Local already contains both independently edited profiles. Publish
       // only if the exact server revision and local source still match.
-      const result=await cloudUpload(t,local,copy.revision,assert);if(kidsAutoDevice()?.generation===d.generation)kidsCloudSetBaseline(session.id,result.revision,m);kidsAutoStatus('☁️ 두 자녀 기록 병합·저장 확인');return
+      const result=await cloudUpload(t,local,copy.revision,assert);kidsAutoResetRetry();if(kidsAutoDevice()?.generation===d.generation)kidsCloudSetBaseline(session.id,result.revision,m);kidsAutoStatus('☁️ 두 자녀 기록 병합·저장 확인');return
      }
-     if(!kidsAutoSafeHome()||!(await kidsAutoNoOtherTab())){kidsAutoStatus('☁️ 두 자녀 기록을 합칠 수 있어요. 학습 홈에서 적용됩니다.');return}
+     if(!kidsAutoSafeHome()||!(await kidsAutoNoOtherTab())){kidsAutoResetRetry();kidsAutoStatus('☁️ 두 자녀 기록을 합칠 수 있어요. 학습 홈에서 적용됩니다.');return}
      const h=await t.head();assert();
      if(!kidsAutoSafeHome()||h?.revision!==copy.revision||!(await kidsAutoNoOtherTab()))throw Error('source changed');
-     assert();replaceFamily(combined); // recovery journal saves the entire previous local family
+     assert();kidsAutoResetRetry();replaceFamily(combined); // recovery journal saves the entire previous local family
      // Retain the old common baseline until the combined family is verified
      // on the server. Reload prevents stale in-memory state after replacement.
      location.reload();return
     }
    }
-   kidsAutoStatus('기기와 서버 기록이 달라요. 부모 모드에서 확인해 주세요.')
-  }catch(e){kidsAutoStatus(e?.message==='reauth'?'부모 계정 로그인이 필요해요.':'동기화 미확인 · 기기 기록은 유지합니다.')}
-  finally{kidsCloudBusy=false;kidsAutoBusy=false;kidsAutoStatus(kidsAutoNotice)}
+   kidsAutoResetRetry();kidsAutoStatus('기기와 서버 기록이 달라요. 부모 모드에서 확인해 주세요.')
+  }catch(e){
+   if(e?.message==='reauth'||e?.status===401){
+    if(kidsAutoPauseAuth(attempted))kidsAutoStatus('부모 계정 로그인이 필요해요. 자동 동기화를 잠시 멈췄습니다.')
+   }else if(kidsAutoReady()){
+    // Network/server failures must not generate an attempt on every keystroke.
+    // A source/revision race is not an authentication failure.
+    if(e?.status===429||e?.status>=500||e instanceof TypeError||e?.message==='refresh failed'){
+     kidsAutoRetryAt=Date.now()+Math.min(300000,45000*2**Math.min(kidsAutoFailures++,3));kidsAutoSchedule(500)
+    }
+    kidsAutoStatus('동기화 미확인 · 기기 기록은 유지합니다.')
+   }
+  }
+  finally{kidsCloudBusy=false;kidsAutoBusy=false;kidsAutoStatus(kidsAutoNotice);if(kidsAutoAuthPaused())kidsCloudStatus(kidsCloudMessage)}
  })}catch{kidsAutoStatus('자동 동기화 보호 장치 확인 실패 · 수동 동기화 가능')}
 }
 if(typeof window!=='undefined'&&window.addEventListener){
- window.addEventListener('load',()=>{if(navigator.locks)navigator.locks.request(kidsAutoPresenceName,{mode:'shared'},()=>{kidsAutoPresence=true;return new Promise(()=>{})}).catch(()=>{});const d=kidsAutoDevice();if(d){kidsCloudSession=d.session;kidsAutoStatus('자동 동기화 연결 확인 중');kidsAutoSchedule(500)}});
+ window.addEventListener('load',()=>{if(navigator.locks)navigator.locks.request(kidsAutoPresenceName,{mode:'shared'},()=>{kidsAutoPresence=true;return new Promise(()=>{})}).catch(()=>{});const d=kidsAutoDevice();if(d){if(kidsAutoAuthPaused(d)){kidsCloudSession=null;kidsAutoStatus('부모 계정 로그인이 필요해요. 자동 동기화를 잠시 멈췄습니다.')}else{kidsCloudSession=d.session;kidsAutoStatus('자동 동기화 연결 확인 중');kidsAutoSchedule(500)}}});
  window.addEventListener('online',()=>kidsAutoSchedule(500));
- window.addEventListener('storage',e=>{if(e.key===kidsCloudDeviceKey){const d=kidsAutoDevice();if(!d){kidsCloudSession=null;kidsAutoStatus('자동 동기화 중지')}else kidsAutoSchedule(1500)}else if(e.key===null||journalKey(e.key))kidsAutoSchedule()});
+ window.addEventListener('storage',e=>{if(e.key===kidsCloudDeviceKey){const d=kidsAutoDevice();if(!d){kidsCloudSession=null;kidsAutoStatus('자동 동기화 중지')}else if(kidsAutoAuthPaused(d)){clearTimeout(kidsAutoTimer);kidsCloudSession=null;kidsCloudStatus('부모 계정이 만료되었습니다. 다시 로그인해 주세요.');kidsAutoStatus('부모 계정 로그인이 필요해요. 자동 동기화를 잠시 멈췄습니다.')}else{kidsAutoBlockedGeneration=null;kidsAutoResetRetry();kidsCloudSession=d.session;kidsCloudStatus('부모 계정 연결 확인 중');kidsAutoStatus('자동 동기화 연결 확인 중');kidsAutoSchedule(1500)}}else if(e.key===null||journalKey(e.key))kidsAutoSchedule()});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)kidsAutoSchedule(500)});
  document.addEventListener('input',()=>kidsAutoSchedule());
- setInterval(()=>{if(kidsAutoDevice()&&Date.now()-kidsAutoLast>40000)kidsAutoTick()},45000)
+ setInterval(()=>{if(kidsAutoReady()&&Date.now()>=kidsAutoRetryAt&&Date.now()-kidsAutoLast>40000)kidsAutoTick()},45000)
 }

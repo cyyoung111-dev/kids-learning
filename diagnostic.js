@@ -58,7 +58,7 @@ function diagnosticRecommendation(subject,g){const d=state.diagnostic;return val
 function diagnosticOfferNeeded(){if(preschoolActive())return false;return !validDiagnostic(state.diagnostic)||state.diagnostic.grade!==diagnosticGrade(grade(today()))}
 function diagnosticHasPending(){const g=diagnosticGrade(grade(today()));return !!(readDraft(activeProfile,'diagnostic-progress')||readDraft(activeProfile,'diagnostic-answer:'+g+':0')||readDraft(activeProfile,'diagnostic-answer:v2:'+g+':0')||readDraft(activeProfile,'diagnostic-answer:v3:'+g+':0'))}
 function diagnosticOffer(){
- draftReset();current=null;$('app').innerHTML='<span id="kids-cloud-idle-home" hidden></span><p id="kids-cloud-child-status" role="status" hidden></p><section><h2>학습 시작 전 기초 진단</h2><p>문해력, 수학, 영어를 조금씩 풀어 보고 알맞은 난이도로 시작해요. 점수 경쟁이 아니라 나에게 맞는 문제를 고르기 위한 15문항입니다. 모르는 문제는 모르겠어요를 누르고 넘어갈 수 있어요.</p><button onclick="startDiagnostic()">'+(diagnosticHasPending()?'기초 진단 이어하기':'기초 진단 시작')+'</button></section>'
+ draftReset();current=null;$('app').innerHTML='<span id="kids-cloud-idle-home" hidden></span><p id="kids-cloud-child-status" role="status" hidden></p><section><h2>학습 시작 전 기초 진단</h2><p>문해력, 수학, 영어를 조금씩 풀어 보고 알맞은 난이도로 시작해요. 점수 경쟁이 아니라 나에게 맞는 문제를 고르기 위한 15문항입니다. 모르는 문제는 모르겠어요를 누르고 넘어갈 수 있어요.</p><button onclick="startDiagnostic()">'+(diagnosticHasPending()?'기초 진단 이어하기':'기초 진단 시작')+'</button></section>';if(typeof kidsAutoStatus==='function')kidsAutoStatus(kidsAutoNotice)
 }
 
 let diagnosticSession=null;
