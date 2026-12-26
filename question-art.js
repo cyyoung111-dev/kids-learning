@@ -38,6 +38,51 @@ function questionArt(q,s){
    const paths=['<polygon points="160,17 65,105 255,105"','<rect x="83" y="20" width="154" height="86" rx="0"','<circle cx="160" cy="60" r="47"'];
    return '<svg class="question-art" viewBox="0 0 320 120" role="img" aria-label="도형 그림">'+paths[x.shape]+' fill="#f4ce77" stroke="#2f655d" stroke-width="4"/></svg>';
   }
+  if(x.kind==='supplementary'&&Number.isInteger(x.given)&&x.given>=30&&x.given<=150){
+   const rad=x.given*Math.PI/180,ex=160+93*Math.cos(rad),ey=117-93*Math.sin(rad);
+   const ax=160+42*Math.cos(rad/2),ay=117-42*Math.sin(rad/2);
+   return '<svg class="question-art" viewBox="0 0 320 145" role="img" aria-label="일직선 위 오른쪽 각 '+x.given+'도"><rect width="320" height="145" rx="13" fill="#f6faf7"/><path d="M25 117 H295 M160 117 L'+ex+' '+ey+'" fill="none" stroke="#35645b" stroke-width="4" stroke-linecap="round"/><circle cx="160" cy="117" r="4" fill="#ed9b4b"/><text x="'+ax+'" y="'+ay+'" font-size="14">'+x.given+'°</text><text x="106" y="95" font-size="18" fill="#35645b">?</text></svg>';
+  }
+  if(x.kind==='grid-shift'&&Number.isInteger(x.dist)&&x.dist>=2&&x.dist<=4&&typeof x.left==='boolean'){
+   const from=x.left?5:1,to=x.left?from-x.dist:from+x.dist;const mark=(v,label,color)=>'<polygon points="'+(32+v*38)+',46 '+(21+v*38)+',69 '+(43+v*38)+',69" fill="'+color+'" stroke="#355e56"/><text x="'+(32+v*38)+'" y="40" text-anchor="middle" font-size="13">'+label+'</text>';
+   return '<svg class="question-art" viewBox="0 0 320 112" role="img" aria-label="가로 격자에 그려진 같은 두 모양 A와 B"><rect x="13" y="13" width="294" height="86" fill="#fff" stroke="#a2c3b6"/>'+Array.from({length:8},(_,i)=>'<path d="M'+(13+i*38)+' 13 V99" stroke="#bfd7cd"/>').join('')+'<path d="M13 56 H307" stroke="#bfd7cd"/>'+mark(from,'A','#efc15e')+mark(to,'B','#82beb8')+'</svg>';
+  }
+  if(x.kind==='fraction-add'&&Number.isInteger(x.total)&&x.total>=4&&x.total<=20&&[x.first,x.second].every(Number.isInteger)&&x.first>0&&x.second>0&&x.first+x.second<=x.total){
+   const w=270/x.total;return '<svg class="question-art" viewBox="0 0 320 108" role="img" aria-label="전체 '+x.total+'칸, 첫 부분 '+x.first+'칸과 두 번째 부분 '+x.second+'칸"><rect width="320" height="108" rx="14" fill="#f0f7ed"/>'+Array.from({length:x.total},(_,i)=>'<rect x="'+(25+i*w)+'" y="31" width="'+w+'" height="48" fill="'+(i<x.first?'#f0a25b':i<x.first+x.second?'#7dbbb7':'white')+'" stroke="#43695e"/>').join('')+'</svg>'
+  }
+  if(['upper-bars','line-chart','pie-chart'].includes(x.kind)&&Array.isArray(x.values)&&x.values.length===4&&x.values.every(v=>Number.isInteger(v)&&v>=1&&v<=100)){
+   const labels=['월','화','수','목'],max=Math.max(...x.values),colors=['#efaa82','#8bc6b6','#f6d36b','#92b8ef'];
+   let art='<svg class="question-art" viewBox="0 0 320 176" role="img" aria-label="'+labels.map((v,i)=>v+'요일 '+x.values[i]+(x.kind==='pie-chart'?'%':'명')).join(', ')+'"><rect width="320" height="176" rx="12" fill="#f2faf5"/>';
+   if(x.kind==='pie-chart'&&x.values.reduce((a,b)=>a+b,0)===100){let start=-Math.PI/2;for(let i=0;i<4;i++){const end=start+Math.PI*2*x.values[i]/100,sx=88+61*Math.cos(start),sy=88+61*Math.sin(start),ex=88+61*Math.cos(end),ey=88+61*Math.sin(end);art+='<path d="M88 88 L'+sx+' '+sy+' A61 61 0 '+(x.values[i]>50?1:0)+' 1 '+ex+' '+ey+' Z" fill="'+colors[i]+'" stroke="#fff"/><rect x="165" y="'+(22+i*33)+'" width="15" height="15" fill="'+colors[i]+'"/><text x="185" y="'+(35+i*33)+'" font-size="15">'+labels[i]+' '+x.values[i]+'%</text>';start=end}}
+   else if(x.kind==='upper-bars'){art+='<path d="M32 12 V143 H305" fill="none" stroke="#40665e"/>';for(let i=0;i<4;i++){const v=x.values[i],height=110*v/max,xx=49+i*67;art+='<rect x="'+xx+'" y="'+(143-height)+'" width="42" height="'+height+'" fill="'+colors[i]+'"/><text x="'+(xx+21)+'" y="'+(137-height)+'" text-anchor="middle" font-size="13">'+v+'</text><text x="'+(xx+21)+'" y="161" text-anchor="middle" font-size="13">'+labels[i]+'</text>'}}
+   else{const pts=x.values.map((v,i)=>[47+i*79,139-105*v/max]);art+='<path d="M30 13 V143 H303" fill="none" stroke="#40665e"/><polyline points="'+pts.map(x=>x.join(',')).join(' ')+'" fill="none" stroke="#2f8c80" stroke-width="4"/>';for(let i=0;i<4;i++)art+='<circle cx="'+pts[i][0]+'" cy="'+pts[i][1]+'" r="5" fill="#f0a25b"/><text x="'+pts[i][0]+'" y="'+(pts[i][1]-10)+'" text-anchor="middle" font-size="14">'+x.values[i]+'</text><text x="'+pts[i][0]+'" y="161" text-anchor="middle" font-size="13">'+labels[i]+'</text>'}
+   return art+'</svg>'
+  }
+  if(x.kind==='triangle-lengths'&&[x.a,x.b,x.c].every(v=>Number.isInteger(v)&&v>=2&&v<=12)){
+   return '<svg class="question-art" viewBox="0 0 320 145" role="img" aria-label="삼각형 세 변 '+x.a+'cm, '+x.b+'cm, '+x.c+'cm"><polygon points="75,119 245,119 160,'+(x.b===x.a?'12':'35')+'" fill="#f8df99" stroke="#38665a" stroke-width="3"/><text x="113" y="63" font-size="15">'+x.a+'cm</text><text x="207" y="63" font-size="15">'+x.c+'cm</text><text x="160" y="139" text-anchor="middle" font-size="15">'+x.b+'cm</text></svg>';
+  }
+  if(x.kind==='polygon'&&Number.isInteger(x.sides)&&x.sides>=3&&x.sides<=10){
+   const pts=Array.from({length:x.sides},(_,i)=>[160+55*Math.cos(-Math.PI/2+i*2*Math.PI/x.sides),70+55*Math.sin(-Math.PI/2+i*2*Math.PI/x.sides)]);
+   return '<svg class="question-art" viewBox="0 0 320 140" role="img" aria-label="'+x.sides+'각형"><polygon points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="#e4f4d7" stroke="#2f655d" stroke-width="3"/>'+pts.map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3.5" fill="#246762"/>').join('')+'</svg>'
+  }
+  if(['rectangle-dimensions','triangle-area'].includes(x.kind)&&[x.w,x.t].every(v=>Number.isInteger(v)&&v>0&&v<=30)){
+   const triangle=x.kind==='triangle-area';return '<svg class="question-art" viewBox="0 0 320 150" role="img" aria-label="'+(triangle?'삼각형 밑변':'직사각형 가로')+' '+x.w+'m, '+(triangle?'높이':'세로')+' '+x.t+'m">'+(triangle?'<polygon points="57,115 263,115 135,18" fill="#f7d98a" stroke="#35645b" stroke-width="3"/><path d="M135 18 V115" stroke="#67928a" stroke-dasharray="4 3"/><text x="145" y="76" font-size="14">'+x.t+'m</text>':'<rect x="57" y="18" width="206" height="97" fill="#d8eed2" stroke="#35645b" stroke-width="3"/><text x="40" y="70" text-anchor="end" font-size="14">'+x.t+'m</text>')+'<text x="160" y="137" text-anchor="middle" font-size="14">'+x.w+'m</text></svg>'
+  }
+  if(x.kind==='rectangular-box'&&[x.w,x.t,x.height].every(v=>Number.isInteger(v)&&v>0&&v<=15)){
+   return '<svg class="question-art" viewBox="0 0 320 160" role="img" aria-label="직육면체 가로 '+x.w+'cm, 세로 '+x.t+'cm, 높이 '+x.height+'cm"><path d="M62 52 L210 52 L256 23 L108 23 Z" fill="#d8eede" stroke="#35645b" stroke-width="3"/><path d="M62 52 H210 V134 H62 Z" fill="#bde4d2" stroke="#35645b" stroke-width="3"/><path d="M210 52 L256 23 V105 L210 134 Z" fill="#85c7b9" stroke="#35645b" stroke-width="3"/><text x="136" y="151" text-anchor="middle" font-size="14">'+x.w+'cm</text><text x="268" y="75" font-size="14">'+x.height+'cm</text><text x="235" y="35" font-size="14">'+x.t+'cm</text></svg>'
+  }
+  if(x.kind==='solid-faces'&&['직육면체','정육면체','삼각기둥','삼각뿔','원기둥','원뿔','구'].includes(x.shape)){
+   const diagrams={
+    직육면체:'<path d="M65 52 L205 52 L250 23 L110 23 Z" fill="#e7f1dd" stroke="#35645b" stroke-width="3"/><path d="M65 52 H205 V132 H65 Z" fill="#c9e6b9" stroke="#35645b" stroke-width="3"/><path d="M205 52 L250 23 V103 L205 132 Z" fill="#96c9ac" stroke="#35645b" stroke-width="3"/>',
+    정육면체:'<path d="M85 52 L175 52 L225 20 L135 20 Z" fill="#e7f1dd" stroke="#35645b" stroke-width="3"/><path d="M85 52 H175 V142 H85 Z" fill="#c9e6b9" stroke="#35645b" stroke-width="3"/><path d="M175 52 L225 20 V110 L175 142 Z" fill="#96c9ac" stroke="#35645b" stroke-width="3"/>',
+    삼각기둥:'<polygon points="70,45 135,16 215,94 150,123" fill="#efdca4" stroke="#35645b" stroke-width="3"/><polygon points="70,45 150,123 70,123" fill="#f5e7b9" stroke="#35645b" stroke-width="3"/><polygon points="70,123 150,123 215,94 135,94" fill="#cfba80" stroke="#35645b" stroke-width="3"/><path d="M135 16 V94" stroke="#58776b" stroke-width="2" stroke-dasharray="5 4"/>',
+    삼각뿔:'<path d="M160 15 L69 134 L244 134 Z M160 15 L180 100 M69 134 L180 100 L244 134" fill="#e9d795" stroke="#35645b" stroke-width="3"/>',
+    원기둥:'<path d="M100 35 V115 A60 18 0 0 0 220 115 V35" fill="#c1e5db" stroke="#35645b" stroke-width="3"/><ellipse cx="160" cy="35" rx="60" ry="18" fill="#d8f2e3" stroke="#35645b" stroke-width="3"/>',
+    원뿔:'<path d="M160 12 L95 120 A65 19 0 0 0 225 120 Z" fill="#f6d385" stroke="#35645b" stroke-width="3"/><ellipse cx="160" cy="120" rx="65" ry="19" fill="none" stroke="#35645b" stroke-width="2"/>',
+    구:'<circle cx="160" cy="78" r="61" fill="#bbdfe8" stroke="#35645b" stroke-width="3"/><ellipse cx="160" cy="78" rx="61" ry="17" fill="none" stroke="#669b98" stroke-dasharray="4 3"/>'
+   };
+   return '<svg class="question-art" viewBox="0 0 320 160" role="img" aria-label="입체도형 그림">'+diagrams[x.shape]+'</svg>'
+  }
   if(x.kind==='triangle-right'&&typeof x.right==='boolean'){
    return '<svg class="question-art" viewBox="0 0 320 140" role="img" aria-label="삼각형 그림"><polygon points="65,118 250,118 '+(x.right?'65,22':'140,22')+'" fill="#f6d98b" stroke="#31665e" stroke-width="4" stroke-linejoin="round"/></svg>';
   }

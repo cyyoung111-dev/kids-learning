@@ -4,7 +4,7 @@ for(const expr of ["allocate(25).reduce((a,b)=>a+b,0)===25","allocate(0).every(n
 
 for(const expr of ["curriculum.length===6","profileKey('primary')!==profileKey('secondary')","loadProfile('secondary').stars===0","(activeProfile='secondary',grade('2028-03-01')===1)"])assert(vm.runInContext(expr,ctx),expr);console.log("4 architecture assertions passed");
 
-for(const expr of ["units.length===16","validQuestion({q:'q',answer:'a',ex:'e'})","!validQuestion({q:'q',answer:'a',ex:'e',opts:['b']})","(activeProfile='primary',date=today(),subject='수학',generate(0).schema===1)","generate(0).id===generate(0).id","units.some(u=>u.id===generate(0).unit)"])assert(vm.runInContext(expr,ctx),expr);console.log('6 question contract assertions passed');
+for(const expr of ["units.length===33","validQuestion({q:'q',answer:'a',ex:'e'})","!validQuestion({q:'q',answer:'a',ex:'e',opts:['b']})","(activeProfile='primary',date=today(),subject='수학',generate(0).schema===1)","generate(0).id===generate(0).id","units.some(u=>u.id===generate(0).unit)"])assert(vm.runInContext(expr,ctx),expr);console.log('6 question contract assertions passed');
 
 for(const expr of ["(s={stars:0},awardMission(s,'market','change')&&s.stars===1)","!awardMission(s,'market','change')&&s.stars===1","!awardMission(s,'unknown','x')","!awardMission(s,'travel','9')","(s={stars:4,visited:[0]},!awardMission(s,'travel',0)&&s.stars===4)","awardMission(s,'travel',1)&&gameProgress(s,'travel').length===2","avatarUnlocked(s,1)&&!avatarUnlocked(s,3)","growth({stars:20}).level===3","(shop(),$('apple').value='1',$('milk').value='1',$('change').value='2000',before=state.stars,shopCheck(),state.stars===before+1)","(shopCheck(),state.stars===before+1)"])assert(vm.runInContext(expr,ctx),expr);console.log('10 game assertions passed');
 for(const expr of ["(r=learningSummary({},'2026-01-01','2026-01-07'),r.active===0&&r.planned===0)","percent(0,0)==='—'","periodStart('2027-01-03',7)==='2026-12-28'","validDailyTargets([0,1,2,3,4,5,60])","!validDailyTargets([0,1,2,3,4,5,61])","!validDailyTargets([0,1,2,3,4,5,NaN])","(r=learningSummary({'2026-01-01':{targets:[1,0,0],answers:{'문해력:0':{first:false,last:true}}},'2026-01-02':{targets:[0,0,0],answers:{}}},'2026-01-01','2026-01-02'),r.completed===1&&r.rest===1&&r.correct===0&&r.active===1)","(r=learningSummary({'2026-01-01':{targets:[1,0,0],answers:{'문해력:0':{first:true}}}},'2026-01-02','2026-01-03'),r.attempted===0)","(before=JSON.stringify(state),parentMode=true,parentDashboard(7),parentMode=false,JSON.stringify(state)===before)","(r=learningSummary({'2026-01-01':{targets:[1,0,0],answers:{'문해력:9':{first:true}}}},'2026-01-01','2026-01-01'),r.attempted===0)"])assert(vm.runInContext(expr,ctx),expr);console.log('10 parent assertions passed');
@@ -93,7 +93,7 @@ const checks21=[
 ];for(const e of checks21)assert(vm.runInContext(e,ctx),e);console.log(checks21.length+' v21 assertions passed');
 const checks22=[
  "(()=>{const old=state;try{state=freshProfile();state.records[today()]={version:8,targets:[1,0,0],answers:{},questions:{}};return diagnosticOfferNeeded()}finally{state=old}})()",
- "(()=>{const old=state;try{state=freshProfile();let d=today();state.diagnostic=scoreDiagnostic(grade(d),Array(15).fill(false),d);state.records[d]={version:8,targets:[1,0,0],answers:{},questions:{}};return refreshDiagnosticPlan(d,true)&&state.records[d].version===14&&Object.values(state.records[d].levels).every(x=>x===0)&&Object.keys(state.records[d].answers).length===0}finally{state=old}})()",
+ "(()=>{const old=state;try{state=freshProfile();let d=today();state.diagnostic=scoreDiagnostic(grade(d),Array(15).fill(false),d);state.records[d]={version:8,targets:[1,0,0],answers:{},questions:{}};return refreshDiagnosticPlan(d,true)&&state.records[d].version===15&&Object.values(state.records[d].levels).every(x=>x===0)&&Object.keys(state.records[d].answers).length===0}finally{state=old}})()",
  "(()=>{let p={targets:[1,0,0],answers:{'문해력:0':{first:true}},questions:{}};return !canRebuildUntouched(today(),p)})()",
  "(()=>{const old=state;try{state=freshProfile();state.history=[{mode:'daily',assigned:today()}];return !canRebuildUntouched(today(),{targets:[1,0,0],answers:{}})}finally{state=old}})()",
  "(()=>{const d=today(),p={targets:[1,0,0],answers:{}};writeDraft(activeProfile,'daily:'+d+':문해력:0',{answer:'작성중'});let x=canRebuildUntouched(d,p);removeDraft(activeProfile,'daily:'+d+':문해력:0');return !x})()",
@@ -249,3 +249,58 @@ for(const expr of [
 "(()=>{for(let d=1;d<=9;d++)for(const mode of preschoolModes){const day='2027-03-0'+d,ids=preschoolIds(day,'secondary',mode);if(ids.length!==(mode==='daily'?5:3)||new Set(ids).size!==ids.length||!validPreschoolSession({version:2,day,mode,ids,index:0,answered:false,interacted:false},day,mode))return false}return true})()",
 "(()=>{const old=preschoolSession;try{for(let d=1;d<=9;d++){const day='2027-03-0'+d,ids=preschoolIds(day,'secondary','daily');for(let i=0;i<ids.length;i++){preschoolSession={day,mode:'daily',ids,index:i};const q=preschoolCurrent(),base=preschoolBank2.find(x=>x.id===ids[i]);if(q.opts[q.answer]!==base.opts[base.answer]||new Set(q.opts).size!==q.opts.length)return false}}return true}finally{preschoolSession=old}})()"
 ])assert(vm.runInContext(expr,c17),expr);console.log('4 v34 checks: 36 preschool activities, all topics encountered within nine-day rotation, choice rotation correctness, stable resumable session.');
+// v35 independent upper-grade computations, per-grade/semester unit set, answer representations.
+assert(vm.runInContext(`(()=>{let checked=0;const styles=new Set(),simp=(n,d)=>{let f=1;for(let i=1;i<=Math.min(n,d);i++)if(n%i===0&&d%i===0)f=i;return d/f===1?String(n/f):n/f+'/'+d/f};
+for(let g=4;g<=6;g++)for(let level=0;level<3;level++)for(const day of ['2027-03-01','2027-09-01'])for(let i=0;i<180;i++){
+const q=makeQuestion({date:day,subject:'수학',plan:{version:15,grade:g,levels:{수학:level}}},i);
+if(!validQuestion(q)||!matchesQuestion(q.answer,q)||!math15Units(g,day.slice(5,7)==='03'?1:2,level).includes(q.unit)||q.opts&&(new Set(q.opts).size!==q.opts.length||q.opts.filter(a=>matchesQuestion(a,q)).length!==1))return false;
+const nums=(q.q.replace(/(\\d),(?=\\d{3})/g,'$1').match(/\\d+(?:\\.\\d+)?/g)||[]).map(Number);let expected;
+switch(q.upperStyle){
+case 'place-value':expected=nums[0]*10000+nums[1];break;
+case 'supplementary':expected=180-nums[0];break;
+case 'long-multiply':expected=nums[0]*nums[1];break;
+case 'long-divide':expected=Math.floor(nums[0]/nums[1]);break;
+case 'grid-shift':expected=(q.art.left?'왼쪽':'오른쪽')+' '+q.art.dist+'칸';break;
+case 'chart-difference':expected=q.art.values[2]-q.art.values[1];break;
+case 'pie-largest':expected=['월','화','수','목'][q.art.values.indexOf(Math.max(...q.art.values))];break;
+case 'arithmetic-pattern':expected=nums[3]+nums[1]-nums[0];break;
+case 'same-denominator':expected=(nums[0]+nums[2])+'/'+nums[1];break;
+case 'fraction-add':expected=simp(nums[0]*nums[3]+nums[2]*nums[1],nums[1]*nums[3]);break;
+case 'fraction-multiply':expected=simp(nums[0]*nums[2],nums[1]*nums[3]);break;
+case 'fraction-divide':expected=simp(nums[0]*(nums[3]||1),nums[1]*nums[2]);break;
+case 'decimal-add':expected=nums[0]+nums[1];break;
+case 'decimal-multiply':expected=nums[0]*nums[1];break;
+case 'decimal-divide':expected=nums[0]/nums[1];break;
+case 'triangle-classify':expected=q.art.a===q.art.b&&q.art.b===q.art.c?'정삼각형':'이등변삼각형';break;
+case 'one-vertex-diagonal':expected=nums[0]-3;break;
+case 'mixed-operations':expected=nums[0]+nums[1]*nums[2];break;
+case 'gcd':{expected=1;for(let d=1;d<=Math.min(nums[0],nums[1]);d++)if(nums[0]%d===0&&nums[1]%d===0)expected=d;break}
+case 'reduce-fraction':expected=simp(nums[0],nums[1]);break;
+case 'area':expected=nums[0]*nums[1];break;
+case 'triangle-area':expected=nums[0]*nums[1]/2;break;
+case 'perimeter':expected=2*(nums[0]+nums[1]);break;
+case 'round-hundred':expected=Math.floor((nums[0]+50)/100)*100;break;
+case 'solid-faces':expected={'직육면체':6,'정육면체':6,'삼각기둥':5,'삼각뿔':4}[q.art.shape];break;
+case 'solid-edges':expected=12;break;
+case 'solid-classify':expected=q.art.shape;break;
+case 'average':expected=nums.reduce((a,b)=>a+b,0)/4;break;
+case 'probability-compare':expected=nums[0]>nums[1]?'빨강':'파랑';break;
+case 'percentage':expected=nums[1]*100/nums[0];break;
+case 'volume':expected=nums[0]*nums[1]*nums[2];break;
+case 'surface-area':expected=2*(nums[0]*nums[1]+nums[0]*nums[2]+nums[1]*nums[2]);break;
+case 'proportional-share':expected=nums[0]*nums[1]/(nums[1]+nums[2]);break;
+case 'circle-area':expected=nums[1]*nums[0]*nums[0];break;
+case 'circumference':expected=nums[1]*nums[0]*2;break;
+default:return false
+}if(typeof expected==='number'){if(!Number.isFinite(Number(q.answer))||Math.abs(expected-Number(q.answer))>1e-8)return false}else if(expected!==q.answer)return false;
+styles.add(q.upperStyle);checked++
+}return checked===3240&&styles.size===35})()`,c17));console.log('v35: 3,240 generated upper-grade math examples, 35 representative subtypes, independent computations and options verified.');
+for(const expr of [
+"matchesQuestion('2.50',{responseType:'decimal-value',answer:'2.5'})&&matchesQuestion('이점오',{responseType:'decimal-value',answer:'2.5'})&&!matchesQuestion('25',{responseType:'decimal-value',answer:'2.5'})",
+"matchesQuestion('십이분의오',{responseType:'fraction',answer:'5/12'})&&!matchesQuestion('십이분의육',{responseType:'fraction',answer:'5/12'})",
+"matchesQuestion('오십 퍼센트',{answer:'50',answerUnit:'%'})&&matchesQuestion('24 세제곱센티미터',{answer:'24',answerUnit:'cm³'})&&!matchesQuestion('24cm²',{answer:'24',answerUnit:'cm³'})",
+"!matchesQuestion('1,2',{answer:'12'})&&matchesQuestion('12,000원',{answer:'12000',answerUnit:'원'})",
+"math15Units(4,1,1).includes('math-angle')&&math15Units(5,1,1).includes('math-factors')&&math15Units(6,2,1).includes('math-circle')&&!math15Units(2,2,1).includes('math-circle')",
+"unitQuestions('math-ratio','2027-03-01',6,1).length===5&&unitQuestions('math-ratio','2027-03-01',3,1).length===0",
+"(()=>{const q=makeQuestion({date:'2027-03-01',subject:'수학',plan:{version:14,grade:6,levels:{수학:1}}},0);return q.upperStyle==null})()"
+])assert(vm.runInContext(expr,c17),expr);console.log('7 v35 checks: Korean fraction and decimal input, units and strict numeric separators, grade/semester unit rules and earlier v14 preserved.');
