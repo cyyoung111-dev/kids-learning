@@ -14,6 +14,8 @@ const server=http.createServer((req,res)=>{
 (async()=>{
  await new Promise((r,j)=>{server.once('error',j);server.listen(0,r)});
  const url='http://localhost:'+server.address().port+'/';
+ const openParent=async p=>{const b=p.getByRole('button',{name:'부모 모드',exact:true});if(await b.isVisible())await b.click()};
+ const parentSettings=async p=>{await openParent(p);await p.getByRole('button',{name:'부모 설정',exact:true}).click()};
  const browser=await chromium.launch({headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});
  let passed=0;
  try{
@@ -25,8 +27,12 @@ const server=http.createServer((req,res)=>{
    p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
    await p.goto(url);await p.getByRole('heading',{name:'우리들의 배움탐험'}).waitFor();
    assert(await p.getByRole('heading',{name:'학습 달력'}).isVisible());passed++;
+   assert(await p.locator('#parent-nav').isHidden());assert.equal(await p.getByRole('button',{name:'마트 게임',exact:true}).count(),0);assert.equal(await p.getByRole('button',{name:'부모 설정',exact:true}).count(),0);passed++;
    // Select the first actual daily math question and answer through the UI.
    await p.getByRole('button',{name:'학습 시작 / 이어 풀기'}).nth(1).click();
+   assert(await p.locator('.question-art').isVisible());passed++;
+   await p.locator('#answer').fill('임시 답안');await p.getByRole('button',{name:'탐험 놀이터',exact:true}).click();assert(await p.getByRole('button',{name:'탐험 도감'}).isVisible());assert(await p.getByRole('button',{name:'탐험 마을'}).isVisible());await p.getByRole('button',{name:'오늘의 학습',exact:true}).click();await p.getByRole('button',{name:'학습 시작 / 이어 풀기'}).nth(1).click();assert.equal(await p.locator('#answer').inputValue(),'임시 답안');passed++;
+   await p.reload();await p.getByRole('button',{name:'학습 시작 / 이어 풀기'}).nth(1).click();assert.equal(await p.locator('#answer').inputValue(),'임시 답안');passed++;
    const answer=await p.evaluate(()=>current.answer);
    const countBeforeVoice=await p.evaluate(()=>state.history?.length||0);await p.getByRole('button',{name:'말로 답하기'}).click();assert.match(await p.locator('#feedback').innerText(),/지원하지 않습니다/);assert.equal(await p.evaluate(()=>state.history?.length||0),countBeforeVoice);passed++;
    await p.locator('#answer').fill(answer);await p.getByRole('button',{name:'확인',exact:true}).click();
@@ -35,17 +41,20 @@ const server=http.createServer((req,res)=>{
    assert(before.history.some(e=>e.subject==='수학'&&e.ok));passed++;
    await p.reload();await p.getByRole('heading',{name:'학습 달력'}).waitFor();
    assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).history.length),before.history.length);passed++;
-   await p.getByRole('button',{name:'부모 설정'}).click();await p.getByRole('button',{name:'다른 자녀로 전환'}).click();
+   await parentSettings(p);assert(await p.locator('#child-nav').isHidden());assert(await p.locator('#parent-nav').isVisible());passed++;
+   await p.locator('#entryYear').fill('2024');await p.getByRole('button',{name:'학습 리포트',exact:true}).click();await p.getByRole('button',{name:'부모 설정',exact:true}).click();
+   assert.equal(await p.locator('#entryYear').inputValue(),'2024');assert.notEqual(await p.evaluate(()=>state.config.entryYear),2024);passed++;
+   await p.getByRole('button',{name:'다른 자녀로 전환'}).click();
    await p.waitForFunction(()=>localStorage.getItem('learning-active-profile')==='secondary'&&document.querySelector('#grade').textContent.includes('둘째'));
    const primary=await p.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')));
    assert.deepEqual(primary.history,before.history);passed++;
-   await p.getByRole('button',{name:'부모 설정'}).click();await p.getByRole('button',{name:'다른 자녀로 전환'}).click();
+   await parentSettings(p);await p.getByRole('button',{name:'다른 자녀로 전환'}).click();
    await p.waitForFunction(()=>document.querySelector('#grade').textContent.includes('첫째'));
    assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).history.length),before.history.length);passed++;
    // Parent read-only report and non-persistent voice failure path.
-   await p.getByRole('button',{name:'학습 리포트'}).click();
+   await openParent(p);await p.getByRole('button',{name:'학습 리포트'}).click();
    assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).history.length),before.history.length);passed++;
-   await p.getByRole('button',{name:'마트 게임'}).click();
+   await p.getByRole('button',{name:'아이 화면으로',exact:true}).click();await p.getByRole('button',{name:'탐험 놀이터',exact:true}).click();await p.getByRole('button',{name:'마트 게임',exact:true}).click();
    await p.locator('#apple').fill('1');await p.locator('#milk').fill('1');await p.locator('#change').fill('2000');
    await p.locator('button[onclick="shopCheck()"]').click();assert.match(await p.locator('#shopresult').innerText(),/정답/);passed++;
    // Allowance ledger uses a dedicated field in the same profile, not learning history or stars.
@@ -53,6 +62,8 @@ const server=http.createServer((req,res)=>{
    await p.locator('#allowance-type').selectOption('income');
    await p.locator('#allowance-amount').fill('5000');
    await p.locator('#allowance-note').fill('<b>테스트 메모</b>');
+   await p.getByRole('button',{name:'오늘의 학습',exact:true}).click();await p.getByRole('button',{name:'용돈기입장'}).click();
+   assert.equal(await p.locator('#allowance-amount').inputValue(),'5000');assert.equal(await p.locator('#allowance-note').inputValue(),'<b>테스트 메모</b>');assert.equal(await p.evaluate(()=>state.allowance?.entries.length||0),0);passed++;
    await p.getByRole('button',{name:'기록 추가'}).click();
    assert.match(await p.locator('#allowance-summary').innerText(),/5,000원/);
    assert.equal(await p.locator('#allowance-history b').count(),0);passed++;
@@ -68,10 +79,10 @@ const server=http.createServer((req,res)=>{
    await p.locator('#allowance-goal').fill('10000');await p.getByRole('button',{name:'목표 저장'}).click();
    assert.match(await p.locator('#allowance-progress').innerText(),/8,000원/);passed++;
    const storedBook=await p.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).allowance);
-   await p.getByRole('button',{name:'부모 설정'}).click();await p.getByRole('button',{name:'다른 자녀로 전환'}).click();
+   await parentSettings(p);await p.getByRole('button',{name:'다른 자녀로 전환'}).click();
    await p.waitForFunction(()=>localStorage.getItem('learning-active-profile')==='secondary'&&document.querySelector('#grade').textContent.includes('둘째'));
    await p.getByRole('button',{name:'용돈기입장'}).click();assert.match(await p.locator('#allowance-summary').innerText(),/쓸 수 있는 돈 0원/);passed++;
-   await p.getByRole('button',{name:'부모 설정'}).click();await p.getByRole('button',{name:'다른 자녀로 전환'}).click();
+   await parentSettings(p);await p.getByRole('button',{name:'다른 자녀로 전환'}).click();
    await p.waitForFunction(()=>localStorage.getItem('learning-active-profile')==='primary'&&document.querySelector('#grade').textContent.includes('첫째'));
    assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).allowance),storedBook);
    assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).history),before.history);passed++;
@@ -83,6 +94,9 @@ const server=http.createServer((req,res)=>{
    assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).history.length),before.history.length);assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).allowance),storedBook);passed++;
    await c.setOffline(false);
    assert.deepEqual(errors,[]);passed++;
+   await p.getByRole('button',{name:'학습 시작 / 이어 풀기'}).first().click();await p.locator('#answer').fill(await p.evaluate(()=>current.answer));await p.getByRole('button',{name:'확인',exact:true}).click();await p.locator('#next').click();
+   assert(await p.getByText('주관식 · 짧게 답하기',{exact:true}).isVisible());assert.equal(await p.locator('button[id^=choice-]').count(),0);
+   await p.locator('#answer').fill(await p.evaluate(()=>current.aliases?.[0]||current.answer));await p.getByRole('button',{name:'확인',exact:true}).click();assert.match(await p.locator('#feedback').innerText(),/정답!/);passed++;
    await c.close();
   }
   // Browser-reported manifest and installability, plus isolated install UI events.
@@ -110,5 +124,5 @@ const server=http.createServer((req,res)=>{
   const sp=await si.newPage();await sp.goto(url);assert(await sp.locator('#install-app').isHidden());await si.close();
   console.log('Chrome manifest and installability: zero errors; fallback, prompt dismissed/accepted, installed and standalone UI checks passed (events simulated; no physical Android installation).');
  }finally{await browser.close();await new Promise(r=>server.close(r));}
- console.log(`Actual Chromium fixture: ${passed}/51 checks, 1280/800/390px. Microphone recognition, installed standalone app and physical tablet are not claimed.`);
+ console.log(`Actual Chromium fixture: ${passed}/75 checks, 1280/800/390px. Microphone recognition, installed standalone app and physical tablet are not claimed.`);
 })().catch(e=>{console.error(e);server.close();process.exitCode=1});

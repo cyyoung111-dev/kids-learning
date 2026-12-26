@@ -7,3 +7,11 @@ body{background:#f1f8f5}header{background:#245d58}nav{gap:5px;margin:12px 0}nav 
 #install-app{background:#fff;color:#245d58;font-weight:700;border:2px solid #bde3d1;margin-top:10px}
 #install-status{font-size:14px;line-height:1.5;overflow-wrap:anywhere;margin:6px 0}
 #install-app[hidden],#install-status[hidden]{display:none}
+
+.role-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0;padding:8px 12px;background:#e1f0e9;border-radius:12px;color:#245d58}
+.role-bar button{font-size:14px;margin:0;min-height:44px}
+#parent-nav{background:#e9edf7;padding:8px;border-radius:12px}
+#child-nav[hidden],#parent-nav[hidden],#open-parent[hidden],#exit-parent[hidden],#draft-warning[hidden]{display:none!important}
+#draft-warning{background:#fff4ce;padding:8px;border-radius:8px}
+
+.question-art{display:block;width:min(100%,400px);height:auto;margin:10px auto;border-radius:16px}
