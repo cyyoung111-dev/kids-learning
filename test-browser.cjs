@@ -84,6 +84,29 @@ const server=http.createServer((req,res)=>{
    assert.deepEqual(errors,[]);passed++;
    await c.close();
   }
+  // Browser-reported manifest and installability, plus isolated install UI events.
+  const native=await browser.newContext({viewport:{width:800,height:900}});
+  const np=await native.newPage();await np.goto(url);await np.evaluate(async()=>{await navigator.serviceWorker.ready});await np.reload();await np.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  const cdp=await native.newCDPSession(np);
+  const manifest=await cdp.send('Page.getAppManifest');assert(!manifest.errors.some(e=>e.critical)); 
+  const errors=await cdp.send('Page.getInstallabilityErrors');console.log('Chrome installability errors:',JSON.stringify(errors.installabilityErrors));assert.equal(errors.installabilityErrors.length,0);
+  const parsed=JSON.parse(await np.evaluate(async()=>(await fetch('manifest.webmanifest')).text()));
+  assert.equal(parsed.display,'standalone');assert.equal(new URL(parsed.id,url).href,new URL(parsed.start_url,url).href);
+  assert(parsed.icons.some(i=>i.sizes==='192x192')&&parsed.icons.some(i=>i.sizes==='512x512'));
+  await native.close();
+  const ci=await browser.newContext({viewport:{width:390,height:800}});
+  await ci.addInitScript(()=>window.addEventListener('beforeinstallprompt',e=>{if(e.isTrusted){e.preventDefault();e.stopImmediatePropagation()}},true));
+  const ip=await ci.newPage();await ip.goto(url);await ip.getByRole('button',{name:'앱 설치',exact:true}).click();
+  assert.match(await ip.locator('#install-status').innerText(),/Chrome의 ⋮ 메뉴/);
+  await ip.evaluate(()=>{let e=new Event('beforeinstallprompt',{cancelable:true});e.prompt=async()=>{window.promptCalls=(window.promptCalls||0)+1};e.userChoice=Promise.resolve({outcome:'dismissed'});window.dispatchEvent(e)});
+  await ip.getByRole('button',{name:'앱 설치',exact:true}).click();assert.match(await ip.locator('#install-status').innerText(),/취소/);assert.equal(await ip.evaluate(()=>window.promptCalls),1);
+  await ip.evaluate(()=>{let e=new Event('beforeinstallprompt',{cancelable:true});e.prompt=async()=>{window.promptCalls++};e.userChoice=Promise.resolve({outcome:'accepted'});window.dispatchEvent(e)});
+  await ip.getByRole('button',{name:'앱 설치',exact:true}).click();assert.match(await ip.locator('#install-status').innerText(),/승인/);assert.equal(await ip.evaluate(()=>window.promptCalls),2);
+  await ip.evaluate(()=>window.dispatchEvent(new Event('appinstalled')));assert(await ip.locator('#install-app').isHidden());assert.match(await ip.locator('#install-status').innerText(),/설치했어요/);
+  await ci.close();
+  const si=await browser.newContext();await si.addInitScript(()=>{const original=window.matchMedia.bind(window);window.matchMedia=q=>q.includes('display-mode: standalone')?{matches:true,addEventListener(){}}:original(q)});
+  const sp=await si.newPage();await sp.goto(url);assert(await sp.locator('#install-app').isHidden());await si.close();
+  console.log('Chrome manifest and installability: zero errors; fallback, prompt dismissed/accepted, installed and standalone UI checks passed (events simulated; no physical Android installation).');
  }finally{await browser.close();await new Promise(r=>server.close(r));}
  console.log(`Actual Chromium fixture: ${passed}/51 checks, 1280/800/390px. Microphone recognition, installed standalone app and physical tablet are not claimed.`);
 })().catch(e=>{console.error(e);server.close();process.exitCode=1});
