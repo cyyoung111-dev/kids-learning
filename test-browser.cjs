@@ -47,15 +47,43 @@ const server=http.createServer((req,res)=>{
    await p.getByRole('button',{name:'마트 게임'}).click();
    await p.locator('#apple').fill('1');await p.locator('#milk').fill('1');await p.locator('#change').fill('2000');
    await p.locator('button[onclick="shopCheck()"]').click();assert.match(await p.locator('#shopresult').innerText(),/정답/);passed++;
+   // Allowance ledger uses a dedicated field in the same profile, not learning history or stars.
+   await p.getByRole('button',{name:'용돈기입장'}).click();
+   await p.locator('#allowance-type').selectOption('income');
+   await p.locator('#allowance-amount').fill('5000');
+   await p.locator('#allowance-note').fill('<b>테스트 메모</b>');
+   await p.getByRole('button',{name:'기록 추가'}).click();
+   assert.match(await p.locator('#allowance-summary').innerText(),/5,000원/);
+   assert.equal(await p.locator('#allowance-history b').count(),0);passed++;
+   await p.locator('#allowance-type').selectOption('save');
+   await p.locator('#allowance-amount').fill('2000');
+   await p.getByRole('button',{name:'기록 추가'}).click();
+   const balance=await p.evaluate(()=>allowanceTotals(state.allowance));
+   assert.deepEqual(balance,{cash:3000,savings:2000,income:5000,expense:0});passed++;
+   await p.locator('#allowance-type').selectOption('expense');
+   await p.locator('#allowance-amount').fill('4000');await p.getByRole('button',{name:'기록 추가'}).click();
+   assert.match(await p.locator('#allowance-feedback').innerText(),/잔액/);
+   assert.equal(await p.evaluate(()=>state.allowance.entries.length),2);passed++;
+   await p.locator('#allowance-goal').fill('10000');await p.getByRole('button',{name:'목표 저장'}).click();
+   assert.match(await p.locator('#allowance-progress').innerText(),/8,000원/);passed++;
+   const storedBook=await p.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).allowance);
+   await p.getByRole('button',{name:'부모 설정'}).click();await p.getByRole('button',{name:'다른 자녀로 전환'}).click();
+   await p.waitForFunction(()=>localStorage.getItem('learning-active-profile')==='secondary'&&document.querySelector('#grade').textContent.includes('둘째'));
+   await p.getByRole('button',{name:'용돈기입장'}).click();assert.match(await p.locator('#allowance-summary').innerText(),/쓸 수 있는 돈 0원/);passed++;
+   await p.getByRole('button',{name:'부모 설정'}).click();await p.getByRole('button',{name:'다른 자녀로 전환'}).click();
+   await p.waitForFunction(()=>localStorage.getItem('learning-active-profile')==='primary'&&document.querySelector('#grade').textContent.includes('첫째'));
+   assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).allowance),storedBook);
+   assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).history),before.history);passed++;
+   assert.deepEqual(await p.evaluate(()=>familyBackup(activeProfile,state).profiles.primary.allowance),storedBook);passed++;
    // Real service-worker control and offline reload, including record retention.
    await p.evaluate(async()=>{await navigator.serviceWorker.ready});
    if(!await p.evaluate(()=>!!navigator.serviceWorker.controller)){await p.reload();await p.waitForFunction(()=>!!navigator.serviceWorker.controller);}
    await c.setOffline(true);await p.reload();await p.getByRole('heading',{name:'우리들의 배움탐험'}).waitFor();
-   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).history.length),before.history.length);passed++;
+   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).history.length),before.history.length);assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).allowance),storedBook);passed++;
    await c.setOffline(false);
    assert.deepEqual(errors,[]);passed++;
    await c.close();
   }
  }finally{await browser.close();await new Promise(r=>server.close(r));}
- console.log(`Actual Chromium fixture: ${passed}/30 checks, 1280/800/390px. Microphone recognition, installed standalone app and physical tablet are not claimed.`);
+ console.log(`Actual Chromium fixture: ${passed}/51 checks, 1280/800/390px. Microphone recognition, installed standalone app and physical tablet are not claimed.`);
 })().catch(e=>{console.error(e);server.close();process.exitCode=1});
