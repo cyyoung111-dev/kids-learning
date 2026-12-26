@@ -4,6 +4,7 @@ const objectRecord=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
 function validProfile(s,id){if(!objectRecord(s)||!objectRecord(s.records)||!objectRecord(s.config)||!Number.isSafeInteger(s.stars)||s.stars<0||(s.profile&&s.profile!==id))return false;
 if(s.reflections!=null&&!validReflections(s.reflections))return false;
 if(s.profileCharacter!=null&&(!Number.isInteger(s.profileCharacter)||s.profileCharacter<0||s.profileCharacter>5))return false;
+if(s.profileAccessory!=null&&(!Number.isInteger(s.profileAccessory)||s.profileAccessory<0||s.profileAccessory>3))return false;
 if(s.preschoolDays!=null&&(!Array.isArray(s.preschoolDays)||new Set(s.preschoolDays).size!==s.preschoolDays.length||!s.preschoolDays.every(d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d))))return false;
 if(s.diagnostic!=null&&!validDiagnostic(s.diagnostic))return false;
 if(s.allowance!=null&&!validAllowance(s.allowance))return false;

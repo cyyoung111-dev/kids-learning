@@ -379,3 +379,21 @@ quota17=true;
 assert(vm.runInContext("(()=>{const s=state.miniGameSessions.pairs['p2-3'],r=miniPersist('pairs',miniTransition('pairs',s,'k3').next);return !r.ok&&state.stars===0&&state.miniGameSessions.pairs['p2-3'].matched.length===3})()",c17));
 assert.equal(vm.runInContext('JSON.stringify(state)',c17),beforeMiniQuota);quota17=false;
 console.log('v37 storage denial: final mission and earned star rolled back together.');
+
+// v38 exhaustive original vector combinations, map states and money-like star budget.
+const graphics38=vm.runInContext(`(()=>{
+ const images=new Set();for(let i=0;i<6;i++)for(let a=0;a<4;a++){let svg=explorerPortrait(i,a,false);if(!svg.includes('data-explorer="'+i+'"')||!svg.includes('data-accessory="'+a+'"')||!svg.includes('role="img"')||svg.includes('undefined'))return false;images.add(svg)}
+ let maps=0,plots=0;for(let mask=0;mask<16;mask++){const owned=[0,1,2,3].filter(i=>mask&(1<<i)),s={stars:40,buildings:owned},before=JSON.stringify(s),summary=villageSummary(s),art=villageMap(s);if(art.includes('undefined')||summary.spent!==owned.reduce((n,i)=>n+[3,5,8,12][i],0)||summary.available!==40-summary.spent||JSON.stringify(s)!==before)return false;
+ for(let i=0;i<4;i++){if(!art.includes('data-building="'+i+'" data-built="'+owned.includes(i)+'"'))return false;plots++}maps++}
+ return {images:images.size,maps,plots}
+})()`,c17);assert(graphics38&&graphics38.images===24&&graphics38.maps===16&&graphics38.plots===64);console.log('v38 graphics:',JSON.stringify(graphics38));
+for(const expr of [
+"validProfile({...freshProfile(),profileCharacter:5,profileAccessory:3},'primary')&&!validProfile({...freshProfile(),profileAccessory:4},'primary')",
+"(()=>{let s={...freshProfile(),profileCharacter:2,avatar:1,buildings:[0],stars:15};let r=villageSummary(s);return r.spent===3&&r.available===12&&r.owned.join()==='0'})()",
+"(()=>{let p={...freshProfile(),profileCharacter:5,profileAccessory:2,avatar:3,stars:20,buildings:[0,1]};let f=familyBackup('primary',p);return validFamily(f)&&f.profiles.primary.profileAccessory===2&&f.profiles.primary.avatar===3&&f.profiles.primary.buildings.join()==='0,1'})()",
+"(()=>{const old=state;try{state={...freshProfile(),stars:6,buildings:[0]};saveFailed=false;storageBlocked=false;parentMode=false;activeProfile='primary';loadProfile(activeProfile);build(1);if(state.buildings.join()!=='0'||state.stars!==6)return false;build(0);return state.buildings.join()==='0'&&villageSummary(state).available===3}finally{state=old}})()"
+])assert(vm.runInContext(expr,c17),expr);console.log('4 v38 saved identity, legacy state, backup and construction budget assertions passed.');
+// Reject write while opening a new building, preserving the in-memory previous ownership.
+const prior38=vm.runInContext(`(()=>{saveFailed=false;storageBlocked=false;parentMode=false;activeProfile='primary';loadProfile(activeProfile);state={...freshProfile(),stars:15,buildings:[0],avatar:1,profileCharacter:2};save();return JSON.stringify(state)})()`,c17);
+quota17=true;assert(vm.runInContext("(()=>{build(1);return saveFailed&&state.buildings.join()==='0'&&state.stars===15})()",c17));assert.equal(vm.runInContext('JSON.stringify(state)',c17),prior38);quota17=false;
+console.log('v38 construction storage denial: ownership and stars remain unchanged.');

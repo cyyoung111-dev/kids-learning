@@ -154,3 +154,40 @@ input[type=file]{width:100%}
 .clue-grid button.clue-chosen{background:#d8f1df;opacity:1;border-color:#4a895d;color:#275b38}
 .mini-status{background:#e9f8ec;padding:14px;border-radius:14px;font-weight:650;min-height:50px;overflow-wrap:anywhere}
 @media(max-width:480px){.game-hub-grid,.mission-grid{grid-template-columns:1fr}.game-hub-hero{grid-template-columns:84px minmax(0,1fr);gap:8px;padding:10px}.pair-grid{gap:5px}.pair-word{grid-template-columns:minmax(0,1fr) 44px;gap:2px}.pair-grid button{font-size:16px;padding:5px}}
+
+/* v0.38 illustrated identities, companions, village and collection. */
+.explorer-portrait{display:block;width:100%;height:auto;max-width:180px;flex-shrink:0}
+.profile-card .explorer-portrait{width:62px;height:62px}
+.character-grid button{gap:6px;padding:10px}
+.character-grid .explorer-portrait{width:min(100%,110px)}
+.character-preview{display:grid;grid-template-columns:minmax(80px,150px) minmax(0,1fr);gap:15px;align-items:center;background:linear-gradient(135deg,#e4f4e5,#fff7d9);border:1px solid #c8ddc5;border-radius:20px;padding:14px;margin:12px 0}
+.character-preview h3{margin:0;font-size:24px}.character-preview p{margin:6px 0;color:#3b6458}
+.accessory-grid,.companion-grid,.badge-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px}
+.accessory-grid button{margin:0;padding:9px;background:#f8fbf7;display:flex;flex-direction:column;align-items:center;gap:8px;border:2px solid #cee2db;border-radius:16px}
+.accessory-grid button[aria-pressed=true]{outline:3px solid #45946d;outline-offset:-3px;background:#e1f8e9}
+.accessory-grid .explorer-portrait{max-width:105px}
+.companion-grid .avatar-card{margin:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:10px}
+.companion-grid .explorer-portrait{max-width:120px}.companion-grid h3,.companion-grid p{margin:4px 0}.companion-grid button{margin-top:auto;width:100%}
+.game-hub-hero .hero-avatar{padding:4px;background:transparent;display:flex;justify-content:center}
+.game-hub-hero .hero-avatar .explorer-portrait{max-width:138px}
+.companion-chip{display:flex;align-items:center;gap:6px;background:#fff8dc;border-radius:40px;padding:5px 9px;width:fit-content;max-width:100%;font-size:14px;color:#48645a;line-height:1.25}
+.companion-chip .explorer-portrait{width:34px;height:34px}
+.village-overview{display:grid;grid-template-columns:minmax(100px,140px) minmax(0,1fr);gap:12px;margin:10px 0;align-items:center}
+.village-traveler{text-align:center;display:grid;justify-items:center;gap:4px;font-weight:700;color:#385f54;font-size:15px}
+.village-traveler>.explorer-portrait{max-width:98px}
+.village-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.village-stats article{background:#f1f8ef;border:1px solid #cee5cd;border-radius:14px;padding:10px;min-width:0}
+.village-stats small{display:block;color:#4b6759;font-size:14px}
+.village-stats strong{font-size:clamp(18px,3vw,24px);display:block;margin-top:3px;overflow-wrap:anywhere}
+.village-map-frame{border:2px solid #a9c998;border-radius:24px;padding:5px;background:#e3f2d5;margin:16px 0;overflow:hidden}
+.village-map{display:block;width:100%;height:auto}
+.village-building{display:flex;flex-direction:column;align-items:center;gap:5px;background:linear-gradient(180deg,#f4f9ee,#eaf6e9)!important;border-color:#c7dfbe!important;min-width:0}
+.village-building h3,.village-building p{margin:4px 0}.village-building p{font-size:15px;color:#52695b}
+.village-building .building-art{display:block;width:min(100%,180px);height:auto}
+.village-building button{width:100%;margin:8px 0 0;margin-top:auto}
+.badge-card{min-width:0;text-align:center;padding:12px 8px;background:#f6faf6;border:1px solid #d0e5d4;border-radius:18px}
+.badge-card h3{font-size:17px;margin:8px 0 4px}.badge-card p{font-size:14px;margin:4px 0;color:#496557}
+.explorer-badge{width:80px;height:80px;margin:0 auto;display:grid;place-items:center;border-radius:22px;transform:rotate(-5deg);border:3px solid #dfbe67;background:linear-gradient(135deg,#fff7c5,#f9d780);box-shadow:inset 0 0 0 4px #ffefb3}
+.explorer-badge span{font-size:34px;transform:rotate(5deg)}
+.explorer-badge.unearned{filter:grayscale(1);opacity:.58;border-color:#a9b5ae;background:#e3eae4;box-shadow:none}
+@media(max-width:480px){.profile-card .explorer-portrait{width:45px;height:45px}.character-preview{grid-template-columns:95px minmax(0,1fr);padding:10px;gap:8px}.character-preview h3{font-size:22px}.accessory-grid,.companion-grid,.badge-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.village-overview{grid-template-columns:minmax(76px,92px) minmax(0,1fr);gap:6px}.village-stats article{padding:8px 5px}.village-stats small{font-size:12px}.village-traveler>.explorer-portrait{max-width:68px}.village-traveler .companion-chip{font-size:11px;padding:2px;gap:2px}.village-traveler .companion-chip .explorer-portrait{width:24px;height:24px}.village-map-frame{border-radius:15px;padding:3px}.village-building{padding:9px!important}.village-building h3{font-size:17px}.village-building strong{font-size:14px}}

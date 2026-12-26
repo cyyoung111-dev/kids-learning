@@ -440,6 +440,40 @@ const server=http.createServer((req,res)=>{
   const mg=await mp.evaluate(()=>familyBackup(activeProfile,state));assert.equal(mg.profiles.primary.miniGameSessions.maze['m1-1'].path.at(-1),15);assert.equal(mg.profiles.primary.miniGameSessions.pairs['p2-1'].matched.length,4);assert.equal(mg.profiles.secondary.miniGameSessions,undefined);
   await go('길찾기 로봇');await openParent(mp);assert.match(await mp.locator('#app').innerText(),/탐험 놀이터 · 학습 성적과 별도/);assert.deepEqual(gameErrors,[]);await mc.close();
   console.log('Actual Chrome v37: three games solved, wall/incorrect clues/cards blocked, same and different mission resume after reload/profile switch, one-time rewards, family backup and academic isolation, phone/tablet fit.');
+  // v38 character edits and map growth; isolated fixture with earlier stars/building/companion.
+  const wc=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
+  await wc.addInitScript(()=>{const d=new Date(),year=d.getFullYear()-(d.getMonth()<2?1:0)-1,day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');for(const [key,p] of [['learning-v1',{stars:15,buildings:[0],avatar:1,profileCharacter:2}],['learning-v1-secondary',{stars:0,profileCharacter:4}]])if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({records:{},config:{weekday:25,weekend:20,entryYear:year,difficulty:'auto'},diagnostic:{version:1,grade:2,day,scores:Object.fromEntries(['문해력','수학','영어'].map(s=>[s,{total:5,correct:3,skipped:0,level:1}]))},...p}))});
+  const wp=await wc.newPage();const visualErrors=[];wp.on('pageerror',e=>visualErrors.push(e.message));await wp.goto(url);
+  const originalAcademic=await wp.evaluate(()=>JSON.stringify({records:state.records,history:state.history,diagnostic:state.diagnostic}));
+  const viewFit=async()=>{const o=await wp.evaluate(()=>({w:document.documentElement.scrollWidth,v:innerWidth,small:[...document.querySelectorAll('button')].filter(b=>b.getClientRects().length&&b.getBoundingClientRect().height<43).map(b=>b.textContent)}));assert(o.w<=o.v+1&&o.small.length===0,JSON.stringify(o))};
+  await wp.getByRole('button',{name:'내 캐릭터 꾸미기',exact:true}).click();await viewFit();
+  assert.equal(await wp.locator('.character-grid .explorer-portrait').count(),6);assert.equal(await wp.locator('.accessory-grid .explorer-portrait').count(),4);
+  await wp.getByRole('button',{name:'곰',exact:true}).click();await wp.getByRole('button',{name:'별 배지',exact:true}).click();
+  assert.equal(await wp.locator('.profile-card[data-profile="primary"] svg').getAttribute('data-explorer'),'5');assert.equal(await wp.locator('.profile-card[data-profile="primary"] svg').getAttribute('data-accessory'),'2');
+  assert.equal(await wp.evaluate(()=>state.avatar),1);assert.equal(await wp.evaluate(()=>state.stars),15);
+  await wp.locator('.profile-card[data-profile="secondary"]').click();await wp.waitForFunction(()=>activeProfile==='secondary');
+  await wp.getByRole('button',{name:'내 캐릭터 꾸미기',exact:true}).click();await wp.getByRole('button',{name:'목도리',exact:true}).click();assert.equal(await wp.evaluate(()=>state.profileAccessory),3);
+  await wp.locator('.profile-card[data-profile="primary"]').click();await wp.waitForFunction(()=>activeProfile==='primary');
+  assert.equal(await wp.evaluate(()=>state.profileAccessory),2);assert.equal(await wp.evaluate(()=>state.profileCharacter),5);
+  await wp.getByRole('button',{name:'탐험 놀이터',exact:true}).click();
+  assert.equal(await wp.locator('.game-hub-hero .hero-avatar svg').getAttribute('data-explorer'),'5');assert.equal(await wp.locator('.game-hub-hero .companion-chip svg').getAttribute('data-explorer'),'1');
+  await wp.getByRole('button',{name:'탐험 친구 선택',exact:true}).click();await viewFit();
+  await wp.locator('.companion-grid article').filter({has:wp.getByRole('heading',{name:'부엉이',exact:true})}).getByRole('button',{name:'함께 탐험하기'}).click();
+  assert.equal(await wp.evaluate(()=>state.avatar),3);assert.equal(await wp.evaluate(()=>state.stars),15);assert.equal(await wp.evaluate(()=>state.profileCharacter),5);
+  await wp.getByRole('button',{name:'← 놀이터'}).click();await wp.getByRole('button',{name:'탐험 마을',exact:true}).click();
+  assert.equal(await wp.locator('.village-map [data-built="true"]').count(),1);assert.equal(await wp.locator('.village-map [data-built="false"]').count(),3);
+  for(const [width,height] of [[320,640],[390,844],[768,1024],[1024,768]]){await wp.setViewportSize({width,height});await viewFit()}
+  assert.equal(await wp.locator('.village-traveler>.explorer-portrait').getAttribute('data-accessory'),'2');
+  await wp.getByRole('button',{name:'별 5개로 건설',exact:true}).click();
+  assert.equal(await wp.locator('.village-map [data-building="1"]').getAttribute('data-built'),'true');assert.equal(await wp.evaluate(()=>villageSummary(state).available),7);assert.equal(await wp.evaluate(()=>state.stars),15);
+  assert(await wp.getByRole('button',{name:'별 1개 더 필요',exact:true}).isDisabled());
+  await wp.reload();await wp.getByRole('button',{name:'탐험 놀이터',exact:true}).click();await wp.getByRole('button',{name:'탐험 마을',exact:true}).click();
+  assert.equal(await wp.locator('.village-map [data-built="true"]').count(),2);
+  assert.deepEqual(await wp.evaluate(()=>state.buildings),[0,1]);assert.equal(await wp.evaluate(()=>JSON.stringify({records:state.records,history:state.history,diagnostic:state.diagnostic})),originalAcademic);
+  await wp.getByRole('button',{name:'← 놀이터'}).click();await wp.getByRole('button',{name:'탐험 도감',exact:true}).click();assert.equal(await wp.locator('.badge-card .earned').count(),3);await viewFit();
+  const vf=await wp.evaluate(()=>familyBackup(activeProfile,state));assert.equal(vf.profiles.primary.profileAccessory,2);assert.equal(vf.profiles.secondary.profileAccessory,3);assert.deepEqual(vf.profiles.primary.buildings,[0,1]);assert.equal(vf.profiles.primary.avatar,3);
+  await openParent(wp);assert.match(await wp.locator('#app').innerText(),/탐험 마을 완공 2\/4/);assert.deepEqual(visualErrors,[]);await wc.close();
+  console.log('Actual Chrome v38: 6 avatars/4 accessories, sibling customization persistence, unlocked companion separate, construction budget and map update, 4 mobile/tablet viewports, collection and family backup, original academic data exact.');
   // Browser-reported manifest and installability, plus isolated install UI events.
   const nativeDir=fs.mkdtempSync(path.join(os.tmpdir(),'kids-install-'));
   const native=await chromium.launchPersistentContext(nativeDir,{headless:true,viewport:{width:800,height:900},...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});
