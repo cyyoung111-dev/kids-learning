@@ -7,7 +7,7 @@ const artThemes={
 };
 function questionArt(q,s){
  // Numeric labels are taken from the question stem only, never the solution.
- const ns=(q.q.match(/\d+/g)||[]).slice(0,2).map(Number).filter(n=>Number.isFinite(n)&&n>=0&&n<=100000000);
+ const ns=(q.q.replace(/(\d),(?=\d{3}\b)/g,'$1').match(/\d+/g)||[]).slice(0,2).map(Number).filter(n=>Number.isFinite(n)&&n>=0&&n<=100000000);
  let left,right,caption,labels=[];
  if(s==='수학'){
   if(q.unit==='math-money'){left='👛';right='🧾';caption='돈 계산';labels=ns}

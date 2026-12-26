@@ -25,7 +25,7 @@ const server=http.createServer((req,res)=>{
    await c.addInitScript(()=>{for(const k of ['SpeechRecognition','webkitSpeechRecognition'])Object.defineProperty(window,k,{value:undefined,configurable:true});});
    const p=await c.newPage(),errors=[];
    p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
-   await p.goto(url);await p.getByRole('heading',{name:'우리들의 배움탐험'}).waitFor();
+   await p.goto(url);await p.getByRole('heading',{name:'우리들의 배움탐험'}).waitFor();await p.getByRole('button',{name:'나중에 학습하기'}).click();
    assert(await p.getByRole('heading',{name:'학습 달력'}).isVisible());passed++;
    assert(await p.locator('#parent-nav').isHidden());assert.equal(await p.getByRole('button',{name:'마트 게임',exact:true}).count(),0);assert.equal(await p.getByRole('button',{name:'부모 설정',exact:true}).count(),0);passed++;
    // Select the first actual daily math question and answer through the UI.
@@ -99,6 +99,30 @@ const server=http.createServer((req,res)=>{
    await p.locator('#answer').fill(await p.evaluate(()=>current.aliases?.[0]||current.answer));await p.getByRole('button',{name:'확인',exact:true}).click();assert.match(await p.locator('#feedback').innerText(),/정답!/);passed++;
    await c.close();
   }
+  // Fresh child: initial placement, unfinished draft recovery, distinct score levels and first plan.
+  const dc=await browser.newContext({viewport:{width:800,height:900}});
+  const dp=await dc.newPage();dp.on('dialog',d=>d.accept());
+  await dp.goto(url);await dp.getByRole('heading',{name:'배움탐험 첫 준비'}).waitFor();
+  assert.equal(await dp.evaluate(()=>Object.keys(state.records).length),0);
+  await dp.getByRole('button',{name:'기초 진단 시작'}).click();
+  await dp.locator('#answer').fill(await dp.evaluate(()=>current.answer));await dp.getByRole('button',{name:'답 확인하고 다음'}).click();
+  await dp.locator('#answer').fill('진단 임시 답');await dp.getByRole('button',{name:'잠시 쉬기'}).click();
+  await dp.reload();await dp.getByRole('button',{name:'기초 진단 시작'}).click();
+  assert.equal(await dp.locator('#answer').inputValue(),'진단 임시 답');assert.equal(await dp.evaluate(()=>diagnosticSession.results.length),1);
+  for(let i=1;i<15;i++){
+   const doCorrect=i<5||i===5||i===6||i===10||i===11||i===12;
+   if(doCorrect){await dp.locator('#answer').fill(await dp.evaluate(()=>current.answer));await dp.getByRole('button',{name:'답 확인하고 다음'}).click()}
+   else await dp.getByRole('button',{name:'모르겠어요 · 다음'}).click();
+  }
+  await dp.getByRole('heading',{name:'기초 진단 완료!'}).waitFor();
+  const placement=await dp.evaluate(()=>({d:state.diagnostic,records:Object.keys(state.records).length,history:state.history?.length||0,stars:state.stars}));
+  assert.deepEqual(Object.values(placement.d.scores).map(s=>s.level),[2,0,1]);assert.equal(placement.records,0);assert.equal(placement.history,0);assert.equal(placement.stars,0);
+  await dp.getByRole('button',{name:'학습 시작',exact:true}).click();
+  const firstPlan=await dp.evaluate(()=>plan());assert.equal(firstPlan.version,9);assert.deepEqual(firstPlan.levels,{'문해력':2,'수학':0,'영어':1});
+  await openParent(dp);assert.match(await dp.locator('#app').innerText(),/기초 진단.*추천 시작 수준/);
+  assert.match(await dp.locator('#app').innerText(),/수학 2\/5/);
+  await dc.close();
+  console.log('Actual Chrome placement: initial 15 checks, resumed draft, score 5/2/3 -> levels 2/0/1, no false learning history, first version 9 plan and parent report confirmed.');
   // Browser-reported manifest and installability, plus isolated install UI events.
   const nativeDir=fs.mkdtempSync(path.join(os.tmpdir(),'kids-install-'));
   const native=await chromium.launchPersistentContext(nativeDir,{headless:true,viewport:{width:800,height:900},...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});
