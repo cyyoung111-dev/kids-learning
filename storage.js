@@ -62,8 +62,8 @@ function applyFamilyTransaction(target){
  // duplicates of the entire family data; no target changes before both writes.
  localStorage.setItem(familyRecoveryKey,JSON.stringify(previous));
  localStorage.setItem(pendingFamilyKey,JSON.stringify({version:3,recovery:familyRecoveryKey}));
- try{applyJournal(target);localStorage.removeItem(pendingFamilyKey);for(const id of familyIds)rememberSnapshot(id);storageBlocked=false}
- catch(e){recoverPendingFamily();for(const id of familyIds)rememberSnapshot(id);throw e}
+ try{applyJournal(target);localStorage.removeItem(pendingFamilyKey);for(const id of familyIds)rememberSnapshot(id);auxObserved.clear();storageBlocked=false}
+ catch(e){recoverPendingFamily();for(const id of familyIds)rememberSnapshot(id);auxObserved.clear();throw e}
 }
 function loadProfile(id){try{recoverPendingFamily();let raw=localStorage.getItem(profileKey(id));loadedRaw.set(id,raw);if(raw===null)return freshProfile();let s=JSON.parse(raw);if(validProfile(s,id))return s;throw Error('invalid profile')}catch{storageBlocked=true;return freshProfile()}}
 function persistProfile(id,s){if(storageBlocked)throw Error('storage blocked');if(!validProfile(s,id))throw Error('invalid profile');checkSnapshot(id);localStorage.setItem(profileKey(id),JSON.stringify(s));rememberSnapshot(id)}

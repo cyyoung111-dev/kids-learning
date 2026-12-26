@@ -18,5 +18,6 @@ async function fixture(initial){
  b.reg.installing=null;w2.state='redundant';w2.emit('statechange');assert.match(b.els['update-notice'].textContent,/준비에 실패/);assert.equal(b.els['apply-update'].hidden,true);
  await b.els['check-update'].onclick();assert.match(b.els['update-notice'].textContent,/최신 버전/);
  const w3={...emitter(),state:'installing'};b.reg.installing=w3;b.reg.emit('updatefound');b.reg.waiting=w3;b.reg.installing=null;b.doc.emit('visibilitychange');assert.equal(b.els['apply-update'].hidden,false);
+ const first={...emitter(),state:'installing'},c=await fixture(first);c.nav.serviceWorker.controller=null;c.reg.installing=null;first.state='activated';first.emit('statechange');assert.match(c.els['update-notice'].textContent,/최신 버전/);
  console.log('Update-state regression: pre-existing installer, later updatefound, installed/failed/retry, visibility recovery passed.');
 })().catch(e=>{console.error(e);process.exitCode=1});
