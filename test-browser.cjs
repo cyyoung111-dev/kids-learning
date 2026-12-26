@@ -132,7 +132,7 @@ const server=http.createServer((req,res)=>{
   const placement=await dp.evaluate(()=>({d:state.diagnostic,records:Object.keys(state.records).length,history:state.history?.length||0,stars:state.stars}));
   assert.deepEqual(Object.values(placement.d.scores).map(s=>s.level),[2,0,1]);assert.equal(placement.d.version,3);assert.equal(placement.d.readingSkills['이유·관계 생각하기'].correct,2);assert.equal(placement.records,0);assert.equal(placement.history,0);assert.equal(placement.stars,0);
   await dp.getByRole('button',{name:'학습 시작',exact:true}).click();
-  const firstPlan=await dp.evaluate(()=>plan());assert.equal(firstPlan.version,17);assert.equal(firstPlan.englishFocus,'표현 연습');assert.equal(firstPlan.questions['영어:0'].englishSkill,'표현 연습');assert.deepEqual(firstPlan.levels,{'문해력':2,'수학':0,'영어':1});
+  const firstPlan=await dp.evaluate(()=>plan());assert.equal(firstPlan.version,18);assert.equal(firstPlan.englishFocus,'표현 연습');assert.equal(firstPlan.questions['영어:0'].englishSkill,'표현 연습');assert.deepEqual(firstPlan.levels,{'문해력':2,'수학':0,'영어':1});
   await openParent(dp);assert.match(await dp.locator('#app').innerText(),/기초 진단.*추천 시작 수준/);
   assert.match(await dp.locator('#app').innerText(),/수학 2\/5/);assert.match(await dp.locator('#app').innerText(),/영어 영역별 시작 점검/);
   await dc.close();
@@ -147,7 +147,7 @@ const server=http.createServer((req,res)=>{
   for(let i=0;i<15;i++)await up.getByRole('button',{name:'모르겠어요 · 다음'}).click();
   assert.match(await up.locator('#app').innerText(),/오늘 아직 풀지 않은 계획/);
   const rebuilt=await up.evaluate(()=>state.records[today()]);
-  assert.equal(rebuilt.version,17);assert.deepEqual(rebuilt.levels,{'문해력':0,'수학':0,'영어':0});assert.equal(Object.keys(rebuilt.answers).length,0);assert.notEqual(rebuilt.questions['문해력:0'].q,'이전 미풀이 문항');
+  assert.equal(rebuilt.version,18);assert.deepEqual(rebuilt.levels,{'문해력':0,'수학':0,'영어':0});assert.equal(Object.keys(rebuilt.answers).length,0);assert.notEqual(rebuilt.questions['문해력:0'].q,'이전 미풀이 문항');
   await uc.close();
   // 2021-born pre-school path: no school diagnostic or daily 25-question plan, only play participation.
   const pc=await browser.newContext();await pc.addInitScript(()=>{localStorage.setItem('learning-active-profile','secondary')});
@@ -168,7 +168,7 @@ const server=http.createServer((req,res)=>{
   assert.deepEqual(await pp.evaluate(()=>({days:state.preschoolDays.length,history:state.history?.length||0,stars:state.stars})),{days:1,history:0,stars:0});
   await openParent(pp);assert.match(await pp.locator('#app').innerText(),/놀이한 날짜 1일/);await pc.close();
   console.log('Mandatory initial gate, untouched existing plan regeneration and preschool play participation proven in isolated Chromium.');
-  console.log('Actual Chrome placement: initial 15 checks, resumed draft, score 5/2/3 -> levels 2/0/1, no false learning history, first version 17 plan and parent report confirmed.');
+  console.log('Actual Chrome placement: initial 15 checks, resumed draft, score 5/2/3 -> levels 2/0/1, no false learning history, first version 18 plan and parent report confirmed.');
   // Simulated OS TTS voices exercise real Chrome selectors, persistence, preview and fallback.
   const vc=await browser.newContext({viewport:{width:390,height:800}});
   await vc.addInitScript(()=>{
@@ -565,6 +565,21 @@ const server=http.createServer((req,res)=>{
   for(const [width,height] of [[320,640],[390,844],[768,1024],[1024,768]]){await d42.setViewportSize({width,height});const size=await d42.evaluate(()=>({w:document.documentElement.scrollWidth,v:innerWidth}));assert(size.w<=size.v+1,JSON.stringify(size))}
   assert.deepEqual(errors42,[]);await dc42.close();
   console.log('Actual Chrome v42: 15-question v3 diagnosis, reading weakness feeds first plan, 12-question route and one answered item, frozen plan vs tomorrow recommendation, parent report does not write plans, four mobile/tablet views.');
+  // v43: render all ten newly sourced topics and check the bank transition.
+  const ct43=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
+  await ct43.addInitScript(()=>{const d=new Date(),year=d.getFullYear()-(d.getMonth()<2?1:0)-2,day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(!localStorage.getItem('learning-v1'))localStorage.setItem('learning-v1',JSON.stringify({records:{},config:{weekday:12,weekend:12,entryYear:year,difficulty:'auto'},stars:0,diagnostic:{version:1,grade:3,day,scores:Object.fromEntries(['문해력','수학','영어'].map(s=>[s,{total:5,correct:3,skipped:0,level:1}]))}}))});
+  const cp43=await ct43.newPage(),err43=[];cp43.on('pageerror',e=>err43.push(e.message));await cp43.goto(url);
+  const ids43=await cp43.evaluate(()=>new14.map(r=>r.id));assert.equal(ids43.length,10);
+  for(const id of ids43){
+    await cp43.evaluate(id=>{const p=plan(),order=readingSchedule14(state,3,1,today()).order;p.version=18;p.targets=[1,0,0];p.answers={};p.readingOrder=[id,...order.filter(x=>x!==id)];p.questions={'문해력:0':makeQuestion({date:today(),subject:'문해력',plan:p},0)};save();home()},id);
+    await cp43.getByRole('button',{name:'남은 학습 이어가기',exact:true}).click();
+    assert.equal(await cp43.evaluate(()=>current.contentId),id);assert.equal(await cp43.evaluate(()=>current.readingBank),14);assert(await cp43.locator('.reading14-scene').isVisible());assert(await cp43.locator('.reading-passage').isVisible());assert(await cp43.locator('.reading-prompt').isVisible());assert.match(await cp43.locator('#question-source').innerText(),/출처 사실 대조 완료/);const o=await cp43.evaluate(()=>({w:document.documentElement.scrollWidth,v:innerWidth}));assert(o.w<=o.v+1);
+    await cp43.getByRole('button',{name:'학습 나가기',exact:true}).click();
+  }
+  await cp43.getByRole('button',{name:'남은 학습 이어가기',exact:true}).click();await cp43.locator('#answer').fill(await cp43.evaluate(()=>current.answer));await cp43.getByRole('button',{name:'확인',exact:true}).click();assert.match(await cp43.locator('#feedback').innerText(),/정답!/);
+  await cp43.getByRole('button',{name:'학습 나가기',exact:true}).click();await cp43.getByRole('button',{name:'생각 쓰기',exact:true}).click();assert.equal(await cp43.evaluate(()=>current.readingBank),14);assert.equal(await cp43.evaluate(()=>current.contentId),ids43.at(-1));assert(await cp43.locator('.reading14-scene').isVisible());
+  const backup43=await cp43.evaluate(()=>familyBackup(activeProfile,state));assert.equal(backup43.profiles.primary.reflections[Object.keys(backup43.profiles.primary.reflections)[0]].sourceQ.readingBank,14);assert.deepEqual(err43,[]);await ct43.close();
+  console.log('Actual Chrome v43: 10 new source-grounded topics rendered with illustrations and source badge; actual answer saved once, same-topic reflection and family backup verified.');
   // Browser-reported manifest and installability, plus isolated install UI events.
   const nativeDir=fs.mkdtempSync(path.join(os.tmpdir(),'kids-install-'));
   const native=await chromium.launchPersistentContext(nativeDir,{headless:true,viewport:{width:800,height:900},...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});

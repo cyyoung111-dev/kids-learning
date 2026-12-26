@@ -90,3 +90,21 @@ content.js의 factualTopics에 주제별 공식 원문 URL, 자체 작성한 지
 
 ## v0.39 상황형 그림 및 도움말
 수학 상황형 문제는 기존 교육과정 참고 범위(초1~3 대표 단원)를 유지하며 자체 제작한 생활 문제와 수 관계 도식이다. 문해력은 기존 공식 출처 대조 글·문항을 수정하지 않고 읽을 글과 질문을 구분한다. 경제 보조 그림은 기존 출처 검토 주제 10개를 시각적으로 보조하는 예시이며 새로운 사실이나 금융 권고를 추가하지 않는다.
+
+## v0.43 문해력 은행 14 (2026-12-26)
+공식 기관 원문의 사실을 확인하고 아동 수준에 맞게 자체 작성했다. 원문 문장·도표·사진을 복사하지 않았다. 돈 예시는 원칙을 연습하기 위해 자체 구성한 가상의 금액/선택이며 실거래나 투자 권유가 아니다. 새 내용의 그래픽은 직접 작성한 SVG이며 실제 사진이나 박물관 실물 재현으로 표현하지 않는다. 각 지문(기초·기본·도전)과 객관식/주관식 정답·근거를 개별 관리한다.
+
+| 주제 | 공식 근거 | 대조 내용 |
+|---|---|---|
+| 자석 | [NASA Magnetic Math p.14](https://science.nasa.gov/wp-content/uploads/2023/09/Magnetic_Math.pdf#page=14) | 같은 극 반발, 다른 극 인력 |
+| 얼음 | [USGS Water Density](https://www.usgs.gov/water-science-school/science/water-density) | 액체 물보다 낮은 얼음 밀도 |
+| 구름 | [NOAA Clouds](https://www.noaa.gov/jetstream/clouds) | 물방울·얼음, 모양 다양, 단독 예보 한계 |
+| 듣기 | [NIDCD How Do We Hear](https://www.nidcd.nih.gov/health/how-do-we-hear) | 고막 떨림→신경 신호→뇌 |
+| 점자 | [Library of Congress About Braille](https://www.loc.gov/nls/services-and-resources/informational-publications/about-braille/) | 볼록한 점, 여섯 위치, 촉각 읽기 |
+| 고려 청자 | [국립중앙박물관 운학문 매병](https://www.museum.go.kr/ENG/contents/E0401000000.do?relicRecommendId=519688&schM=view) | 옥빛 유약과 상감 장식 |
+| 단위 가격 | [NIST Uniform Unit Pricing](https://www.nist.gov/programs-projects/uniform-unit-pricing-tools-consumers-fight-shrinkflation) | 같은 양의 비용 비교 |
+| 기회비용 | [St. Louis Fed Personal Finance Lessons](https://www.stlouisfed.org/open-vault/2019/august/back-to-school-free-lessons-personal-finance-economics) | 포기하는 최선 대안의 가치 |
+| 숲의 분해 | [NPS Decomposing Fungi](https://home.nps.gov/muwo/learn/nature/decomposing-fungi.htm) | 죽은 나무 분해와 흙으로 영양분 순환 |
+| 비상금 | [CFPB Emergency Fund](https://www.consumerfinance.gov/an-essential-guide-to-building-an-emergency-fund/) | 예상하지 못한 지출 대비 저축 |
+
+신규 10가지 주제의 교육용 출처와 답의 사실을 대조했으며, 교과서별 세부 성취기준·실제 학습효과 평가와는 별개다.

@@ -1,7 +1,7 @@
 // Independent practice: never changes daily assignment, first accuracy or stars.
 // Pending session snapshots are keyed per child and unit, not counted as attempts.
 let practiceSession=null;
-function unitQuestions(id,day,g,level){const u=units.find(x=>x.id===id);if(!u)return [];const p={version:17,grade:g,levels:{[u.subject]:level},englishFocus:english16Focus(state,g,day)};const seen=new Set(),out=[],term=Number(day.slice(5,7))>=3&&Number(day.slice(5,7))<=8?1:2;if(u.subject==='수학'&&!math15Units(g,term,level).includes(id))return [];
+function unitQuestions(id,day,g,level){const u=units.find(x=>x.id===id);if(!u)return [];const p={version:18,grade:g,levels:{[u.subject]:level},englishFocus:english16Focus(state,g,day)};const seen=new Set(),out=[],term=Number(day.slice(5,7))>=3&&Number(day.slice(5,7))<=8?1:2;if(u.subject==='수학'&&!math15Units(g,term,level).includes(id))return [];
  for(let i=0;i<120&&out.length<5;i++){let q;
  if(u.subject==='수학')q={...generateMath17({date:day,subject:u.subject,plan:p},i,id),schema:1,id:day+':practice:'+id+':'+i,grade:g,level,term,verified:false};
  else if(u.subject==='영어')q={...generateEnglish16({date:day,subject:u.subject,plan:p},i,id),schema:1,id:day+':practice:'+id+':'+i,grade:g,level,term,verified:false};
