@@ -123,7 +123,7 @@ function questionArt(q,s){
   else if(q.unit==='math-mul'){left='📦';right='📦';caption='묶음으로 생각하기';labels=ns}
   else {left=q.q.includes('사과')?'🍎':q.q.includes('책')?'📚':'🟢';right=q.q.includes('배')?'🍐':q.q.includes('책')?'📚':left;caption='수량을 비교해요';labels=ns}
  }else if(s==='문해력'){[left,right,caption]=(Object.hasOwn(artThemes,q.contentId)?artThemes[q.contentId]:null)||['📚','🔎','문해력 탐험']}
- else{[left,right,caption]=['🎧','💬','영어 탐험']}
+ else{[left,right,caption]=q.englishBank===19&&Object.hasOwn(english19Art,q.englishTheme)?english19Art[q.englishTheme]:['🎧','💬','영어 탐험']}
  return '<svg class="question-art" viewBox="0 0 320 112" role="img" aria-label="'+caption+'"><rect x="0" y="0" width="320" height="112" rx="16" fill="#e8f5ee"/><path d="M0 85 Q60 62 125 86 T320 82 V112 H0Z" fill="#b8dfcb"/><rect x="35" y="13" width="110" height="80" rx="15" fill="#fff" stroke="#a2cdb9"/><rect x="175" y="13" width="110" height="80" rx="15" fill="#fff" stroke="#a2cdb9"/><text x="90" y="54" text-anchor="middle" font-size="33">'+left+'</text><text x="230" y="54" text-anchor="middle" font-size="33">'+right+'</text>'+labels.map((n,i)=>'<text x="'+(i?230:90)+'" y="78" fill="#245d58" text-anchor="middle" font-size="17" font-weight="bold">'+n.toLocaleString('ko-KR')+'</text>').join('')+'<text x="160" y="107" fill="#245d58" text-anchor="middle" font-size="13">'+caption+'</text></svg>';
 }
 function renderQuestionArt(q,s){const el=document.getElementById('question-art');if(el)el.innerHTML=questionArt(q,s)}
@@ -243,3 +243,5 @@ const reading14Art={
  'emergency-savings':['생활 경제','#fff0e8','<rect x="93" y="44" width="137" height="53" rx="21" fill="#eba6a9"/><circle cx="203" cy="58" r="5" fill="#89596a"/><path d="M131 44h40M101 92v9M212 92v9" stroke="#bd727e" stroke-width="7" stroke-linecap="round"/><circle cx="161" cy="26" r="17" fill="#f9ce74" stroke="#d7a34c" stroke-width="3"/><path d="M56 75l12-20 12 20zM252 74l12-19 12 19z" fill="#b7c9e2"/>']
 };
 function reading14Scene(id){const r=reading14Art[id];return '<svg class="question-art reading14-scene" viewBox="0 0 320 122" role="img" aria-label="'+r[0]+'"><rect width="320" height="122" rx="16" fill="'+r[1]+'"/>'+r[2]+'<text x="160" y="117" text-anchor="middle" font-size="13" fill="#385d59">'+r[0]+'</text></svg>'}
+
+const english19Art={'일상':['🏠','💬','일상 영어'],'학교':['🏫','🎧','학교 영어'],'친구':['👋','💬','친구와 영어'],'이동':['🗺️','💬','길에서 영어'],'음식':['🍽️','💬','음식점 영어'],'자연':['🌿','💬','자연 탐험 영어'],'날씨':['☁️','💬','날씨 영어'],'여행':['🧳','💬','여행 영어'],'경제':['🛍️','💬','생활 경제 영어']};
