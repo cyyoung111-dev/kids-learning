@@ -119,3 +119,6 @@ input[type=file]{width:100%}
  #child-nav button,#parent-nav button{min-height:52px}.question-art{max-height:210px;width:auto;max-width:100%;object-fit:contain}
 }
 @media(min-width:900px) and (orientation:landscape){#app:has(>section>.calendar)>section:last-child{grid-column:1/-1}}
+.learning-recommendation{background:#eef7ff;border:1px solid #a8c8e5;border-radius:12px;padding:10px;font-size:16px;color:#17456e}
+#english-transcript{background:#f2f8ff;border:1px solid #abc8df;border-radius:12px;padding:12px;font-size:clamp(19px,2.8vw,24px);overflow-wrap:anywhere}
+#english-transcript[hidden]{display:none}

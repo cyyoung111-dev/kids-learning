@@ -130,11 +130,11 @@ const server=http.createServer((req,res)=>{
   }
   await dp.getByRole('heading',{name:'기초 진단 완료!'}).waitFor();
   const placement=await dp.evaluate(()=>({d:state.diagnostic,records:Object.keys(state.records).length,history:state.history?.length||0,stars:state.stars}));
-  assert.deepEqual(Object.values(placement.d.scores).map(s=>s.level),[2,0,1]);assert.equal(placement.d.version,2);assert.equal(placement.d.readingSkills['이유·관계 생각하기'].correct,2);assert.equal(placement.records,0);assert.equal(placement.history,0);assert.equal(placement.stars,0);
+  assert.deepEqual(Object.values(placement.d.scores).map(s=>s.level),[2,0,1]);assert.equal(placement.d.version,3);assert.equal(placement.d.readingSkills['이유·관계 생각하기'].correct,2);assert.equal(placement.records,0);assert.equal(placement.history,0);assert.equal(placement.stars,0);
   await dp.getByRole('button',{name:'학습 시작',exact:true}).click();
-  const firstPlan=await dp.evaluate(()=>plan());assert.equal(firstPlan.version,15);assert.deepEqual(firstPlan.levels,{'문해력':2,'수학':0,'영어':1});
+  const firstPlan=await dp.evaluate(()=>plan());assert.equal(firstPlan.version,16);assert.equal(firstPlan.englishFocus,'표현 연습');assert.equal(firstPlan.questions['영어:0'].englishSkill,'표현 연습');assert.deepEqual(firstPlan.levels,{'문해력':2,'수학':0,'영어':1});
   await openParent(dp);assert.match(await dp.locator('#app').innerText(),/기초 진단.*추천 시작 수준/);
-  assert.match(await dp.locator('#app').innerText(),/수학 2\/5/);
+  assert.match(await dp.locator('#app').innerText(),/수학 2\/5/);assert.match(await dp.locator('#app').innerText(),/영어 영역별 시작 점검/);
   await dc.close();
   // Existing unattempted plan gets new levels only after diagnostic. No old history is overwritten.
   const uc=await browser.newContext();await uc.addInitScript(()=>{
@@ -147,7 +147,7 @@ const server=http.createServer((req,res)=>{
   for(let i=0;i<15;i++)await up.getByRole('button',{name:'모르겠어요 · 다음'}).click();
   assert.match(await up.locator('#app').innerText(),/오늘 아직 풀지 않은 계획/);
   const rebuilt=await up.evaluate(()=>state.records[today()]);
-  assert.equal(rebuilt.version,15);assert.deepEqual(rebuilt.levels,{'문해력':0,'수학':0,'영어':0});assert.equal(Object.keys(rebuilt.answers).length,0);assert.notEqual(rebuilt.questions['문해력:0'].q,'이전 미풀이 문항');
+  assert.equal(rebuilt.version,16);assert.deepEqual(rebuilt.levels,{'문해력':0,'수학':0,'영어':0});assert.equal(Object.keys(rebuilt.answers).length,0);assert.notEqual(rebuilt.questions['문해력:0'].q,'이전 미풀이 문항');
   await uc.close();
   // 2021-born pre-school path: no school diagnostic or daily 25-question plan, only play participation.
   const pc=await browser.newContext();await pc.addInitScript(()=>{localStorage.setItem('learning-active-profile','secondary')});
@@ -168,7 +168,7 @@ const server=http.createServer((req,res)=>{
   assert.deepEqual(await pp.evaluate(()=>({days:state.preschoolDays.length,history:state.history?.length||0,stars:state.stars})),{days:1,history:0,stars:0});
   await openParent(pp);assert.match(await pp.locator('#app').innerText(),/놀이한 날짜 1일/);await pc.close();
   console.log('Mandatory initial gate, untouched existing plan regeneration and preschool play participation proven in isolated Chromium.');
-  console.log('Actual Chrome placement: initial 15 checks, resumed draft, score 5/2/3 -> levels 2/0/1, no false learning history, first version 15 plan and parent report confirmed.');
+  console.log('Actual Chrome placement: initial 15 checks, resumed draft, score 5/2/3 -> levels 2/0/1, no false learning history, first version 16 plan and parent report confirmed.');
   // Simulated OS TTS voices exercise real Chrome selectors, persistence, preview and fallback.
   const vc=await browser.newContext({viewport:{width:390,height:800}});
   await vc.addInitScript(()=>{
@@ -287,10 +287,15 @@ const server=http.createServer((req,res)=>{
   const dec=await tp.evaluate(()=>current.answer);await tp.locator('#answer').fill(dec.replace('.',''));await tp.getByRole('button',{name:'확인',exact:true}).click();assert.match(await tp.locator('#feedback').innerText(),/다시 확인/);
   await tp.getByRole('button',{name:'다음',exact:true}).click();await tp.locator('#answer').fill(await tp.evaluate(()=>current.answer));await tp.getByRole('button',{name:'확인',exact:true}).click();assert.match(await tp.locator('#feedback').innerText(),/정답!/);
   await tp.getByRole('button',{name:'단원별 연습'}).click();await tp.getByRole('button',{name:'생활 영어 회화 자유학습',exact:true}).click();
-  assert(!(await tp.locator('#answer-audio').isEnabled()));
+  assert.equal(await tp.evaluate(()=>current.englishSkill),'듣기 이해');assert(await tp.locator('#answer-audio').isEnabled());assert(await tp.locator('#english-transcript').isHidden());
+  await tp.getByRole('button',{name:'글로 보기 · 듣기 대체'}).click();assert.equal(await tp.locator('#english-transcript').innerText(),await tp.evaluate(()=>current.audio));
+  await tp.locator('#answer').fill(await tp.evaluate(()=>current.answer));await tp.getByRole('button',{name:'확인',exact:true}).click();assert.match(await tp.locator('#feedback').innerText(),/정답!/);
+  await tp.getByRole('button',{name:'다음',exact:true}).click();assert.equal(await tp.evaluate(()=>current.englishSkill),'읽기 이해');
+  await tp.locator('#answer').fill(await tp.evaluate(()=>current.answer));await tp.getByRole('button',{name:'확인',exact:true}).click();
+  await tp.getByRole('button',{name:'다음',exact:true}).click();assert.equal(await tp.evaluate(()=>current.englishSkill),'표현 연습');assert(!(await tp.locator('#answer-audio').isEnabled()));
   await tp.locator('#answer').fill(await tp.evaluate(()=>current.aliases[0]||current.answer));await tp.getByRole('button',{name:'확인',exact:true}).click();assert.match(await tp.locator('#feedback').innerText(),/정답!/);assert(await tp.locator('#answer-audio').isEnabled());
-  assert.equal(await tp.evaluate(()=>state.history.filter(e=>e.mode==='practice').length),5);await tc.close();
-  console.log('Actual grade-3 Chrome: fraction drawing and reverse-fraction rejection, Korean verbal fraction, decimal-point rejection, correct decimal, English dialogue and alias; five practice attempts, answer audio gated.');
+  assert.equal(await tp.evaluate(()=>state.history.filter(e=>e.mode==='practice').length),7);await tc.close();
+  console.log('Actual grade-3 Chrome: fraction drawing and reverse-fraction rejection, Korean verbal fraction, decimal-point rejection, correct decimal, English dialogue and alias; seven practice attempts, listening transcript and answer audio gated.');
   // Grade-3 v14 new graph/fraction visualization through actual question controls.
   const gc=await browser.newContext({viewport:{width:390,height:844}});
   await gc.addInitScript(()=>{const d=new Date(),year=d.getFullYear()-(d.getMonth()<2?1:0)-2,day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(!localStorage.getItem('learning-v1'))localStorage.setItem('learning-v1',JSON.stringify({records:{},config:{weekday:25,weekend:20,entryYear:year,difficulty:'auto'},stars:0,diagnostic:{version:1,grade:3,day,scores:Object.fromEntries(['문해력','수학','영어'].map(s=>[s,{total:5,correct:3,skipped:0,level:1}]))}}))});
@@ -347,6 +352,11 @@ const server=http.createServer((req,res)=>{
   await oldDx.close();
   console.log('Actual Chrome old diagnostic v1 resumes identical question/result/draft; new v2 diagnostic stores per-skill evidence.');
   // Optional long-answer reading: isolated child, draft, parent gate, revise and retain both attempts.
+  const old2=await browser.newContext({viewport:{width:390,height:844}});
+  const op2=await old2.newPage();await op2.goto(url);
+  await op2.evaluate(()=>{const g=diagnosticGrade(grade(today()));writeDraft(activeProfile,'diagnostic-progress',{progress:JSON.stringify({grade:g,bankVersion:2,results:Array(10).fill(true)})});writeDraft(activeProfile,'diagnostic-answer:v2:'+g+':10',{answer:'구 영어 답안'});home()});
+  await op2.getByRole('button',{name:'기초 진단 이어하기'}).click();assert.equal(await op2.evaluate(()=>diagnosticSession.version),2);assert.equal(await op2.evaluate(()=>current.q),await op2.evaluate(()=>diagnosticEnglish(diagnosticGrade(grade(today())))[0].q));assert.equal(await op2.locator('#answer').inputValue(),'구 영어 답안');await old2.close();
+  console.log('Actual Chrome v2 diagnostic resume: existing English question and draft preserved.');
   const sc=await browser.newContext({viewport:{width:390,height:844}});
   await sc.addInitScript(()=>{const d=new Date(),year=d.getFullYear()-(d.getMonth()<2?1:0)-1,day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');for(const key of ['learning-v1','learning-v1-secondary'])if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({records:{},config:{weekday:25,weekend:20,entryYear:year,difficulty:'auto'},stars:0,diagnostic:{version:1,grade:2,day,scores:Object.fromEntries(['문해력','수학','영어'].map(s=>[s,{total:5,correct:3,skipped:0,level:1}]))}}))});
   const sr=await sc.newPage();sr.on('dialog',d=>d.accept());await sr.goto(url);

@@ -2,7 +2,7 @@
 const units=[{id:'reading-economy',subject:'문해력',name:'경제와 자산'},{id:'reading-facts',subject:'문해력',name:'사실과 근거'},{id:'math-add',subject:'수학',name:'덧셈'},{id:'math-sub',subject:'수학',name:'뺄셈'},{id:'math-money',subject:'수학',name:'생활 속 돈 계산'},{id:'math-mul',subject:'수학',name:'곱셈'},{id:'math-div',subject:'수학',name:'나눗셈'},{id:'math-time',subject:'수학',name:'시간 계산'},{id:'english-words',subject:'영어',name:'단어와 표현'},{id:'math-shape',subject:'수학',name:'도형'},{id:'math-length',subject:'수학',name:'길이'},{id:'math-fraction',subject:'수학',name:'분수'},{id:'math-decimal',subject:'수학',name:'소수'},{id:'math-mass',subject:'수학',name:'들이와 무게'},{id:'math-data',subject:'수학',name:'자료 읽기'},{id:'english-dialogue',subject:'영어',name:'생활 영어 회화'},{id:'math-big-number',subject:'수학',name:'큰 수와 자릿값'},{id:'math-angle',subject:'수학',name:'각도'},{id:'math-pattern',subject:'수학',name:'규칙과 대응'},{id:'math-transform',subject:'수학',name:'평면도형 이동'},{id:'math-polygon',subject:'수학',name:'다각형'},{id:'math-mixed',subject:'수학',name:'혼합 계산'},{id:'math-factors',subject:'수학',name:'약수와 배수'},{id:'math-equivalent',subject:'수학',name:'약분과 통분'},{id:'math-area',subject:'수학',name:'둘레와 넓이'},{id:'math-rounding',subject:'수학',name:'수의 범위와 어림'},{id:'math-solid',subject:'수학',name:'입체도형'},{id:'math-average',subject:'수학',name:'평균'},{id:'math-probability',subject:'수학',name:'가능성'},{id:'math-ratio',subject:'수학',name:'비와 비율'},{id:'math-volume',subject:'수학',name:'겉넓이와 부피'},{id:'math-proportion',subject:'수학',name:'비례 배분'},{id:'math-circle',subject:'수학',name:'원의 둘레와 넓이'}];
 function questionUnit(s,q){if(s==='문해력')return q.unit==='reading-economy'?'reading-economy':'reading-facts';if(s==='영어')return q.unit==='english-dialogue'?'english-dialogue':'english-words';if(units.some(u=>u.subject===s&&u.id===q.unit))return q.unit;return q.ex.includes('×')?'math-mul':q.q.includes('원')?'math-money':q.ex.includes(' - ')?'math-sub':'math-add'}
 function validQuestion(q){return !!q&&['q','answer','ex'].every(k=>typeof q[k]==='string'&&q[k].trim())&&(!q.opts||(Array.isArray(q.opts)&&q.opts.every(x=>typeof x==='string')&&q.opts.includes(q.answer)))&&(q.aliases==null||(Array.isArray(q.aliases)&&q.aliases.length<=12&&q.aliases.every(x=>typeof x==='string'&&!!x.trim()&&x.length<=100)))}
-function makeQuestion(context,index){const v=context.plan.version,level=context.plan.levels?.[context.subject]??1;let q=context.subject==='문해력'&&v>=13?makeReading13(context.plan.grade,context.date,index,level,context.plan.readingOrder,context.plan.readingFocus):context.subject==='문해력'&&v>=12?makeReading12(context.plan.grade,context.date,index,level,context.plan.readingOrder,context.plan.readingFocus):context.subject==='문해력'&&v>=11?makeReading11(readingGradeForLevel(context.plan.grade,level),context.date,index,level):context.subject==='문해력'&&v>=7?factualQuestion(v>=9?readingGradeForLevel(context.plan.grade,level):context.plan.grade,context.date,index):context.subject==='수학'&&v>=15?generateMath15(context,index):context.subject==='수학'&&v>=14?generateMath14(context,index):context.subject==='수학'&&v>=10?generateMath10(context,index):context.subject==='수학'&&v>=9?generateMath9(context,index):context.subject==='영어'&&v>=10?generateEnglish10(context,index):generateLegacy(context,index);if(context.subject==='문해력'&&v<11&&(v===8&&index%2===1||v>=9&&(level===1&&index%2===1||level===2&&index%4!==0)))q=toShortReading(q);if(!validQuestion(q))throw Error('Invalid question');const source=context.subject==='문해력'&&context.plan.version>=6?readingSources[reading.findIndex(r=>q.q===r[0]+'\n'+r[1])]:null;return {...q,schema:1,id:`${context.date}:${context.subject}:${index}`,unit:questionUnit(context.subject,q),grade:context.plan.grade,level:context.plan.levels?.[context.subject]??context.plan.level??1,term:Number(context.date.slice(5,7))>=3&&Number(context.date.slice(5,7))<=8?1:2,verified:false,...(source?{src:source.label+': '+source.url,sourceVerified:true,sourceReviewed:source.reviewed}:{})}}
+function makeQuestion(context,index){const v=context.plan.version,level=context.plan.levels?.[context.subject]??1;let q=context.subject==='문해력'&&v>=13?makeReading13(context.plan.grade,context.date,index,level,context.plan.readingOrder,context.plan.readingFocus):context.subject==='문해력'&&v>=12?makeReading12(context.plan.grade,context.date,index,level,context.plan.readingOrder,context.plan.readingFocus):context.subject==='문해력'&&v>=11?makeReading11(readingGradeForLevel(context.plan.grade,level),context.date,index,level):context.subject==='문해력'&&v>=7?factualQuestion(v>=9?readingGradeForLevel(context.plan.grade,level):context.plan.grade,context.date,index):context.subject==='수학'&&v>=15?generateMath15(context,index):context.subject==='수학'&&v>=14?generateMath14(context,index):context.subject==='수학'&&v>=10?generateMath10(context,index):context.subject==='수학'&&v>=9?generateMath9(context,index):context.subject==='영어'&&v>=16?generateEnglish16(context,index):context.subject==='영어'&&v>=10?generateEnglish10(context,index):generateLegacy(context,index);if(context.subject==='문해력'&&v<11&&(v===8&&index%2===1||v>=9&&(level===1&&index%2===1||level===2&&index%4!==0)))q=toShortReading(q);if(!validQuestion(q))throw Error('Invalid question');const source=context.subject==='문해력'&&context.plan.version>=6?readingSources[reading.findIndex(r=>q.q===r[0]+'\n'+r[1])]:null;return {...q,schema:1,id:`${context.date}:${context.subject}:${index}`,unit:questionUnit(context.subject,q),grade:context.plan.grade,level:context.plan.levels?.[context.subject]??context.plan.level??1,term:Number(context.date.slice(5,7))>=3&&Number(context.date.slice(5,7))<=8?1:2,verified:false,...(source?{src:source.label+': '+source.url,sourceVerified:true,sourceReviewed:source.reviewed}:{})}}
 
 function generateLegacy(context,i){let {date,subject,plan:p}=context;let h=hash(date+subject),a=10+(h+i*7)%40,b=10+(h+i*13)%40;if(p.version>=5){let level=p.levels[subject];if(subject==='수학'){let x=level===0?1+a%9:level===2?20+a: a,y=level===0?1+b%9:b;if(p.grade>=3&&level===2&&i%4===0){let q=2+b%8;return {q:`연필 ${q}자루씩 ${x}묶음이 있어요. 모두 몇 자루인가요?`,answer:String(q*x),ex:`${q} × ${x} = ${q*x}`}}if(level>0&&i%4===0){let price=x*100;return {q:`${(x+y)*100}원 중 ${price}원을 썼어요. 얼마 남았나요?`,answer:String(y*100),ex:`${(x+y)*100} - ${price} = ${y*100}원`}}if(i%2)return {q:`사과 ${x+y}개 중 ${y}개를 팔았어요. 몇 개 남았나요?`,answer:String(x),ex:`${x+y} - ${y} = ${x}`};return {q:`사과 ${x}개와 배 ${y}개는 모두 몇 개일까요?`,answer:String(x+y),ex:`${x} + ${y} = ${x+y}`}}if(subject==='영어'){let bank=english.concat(englishExtra),[w,k]=bank[(h+i)%bank.length];if(level===2)return {q:`'${k}'을 영어로 말해 보세요.`,audio:w,lang:'en-US',answer:w,ex:`${w} = ${k}`};let opts=level===0?[k,bank[(h+i+1)%bank.length][1],bank[(h+i+2)%bank.length][1]]:null;if(opts&&h%2)opts.reverse();return {q:`${w}의 뜻은 무엇일까요?`,audio:w,opts,answer:k,ex:`${w} = ${k}`}}}if(subject==='수학'&&p.version>=4&&i%5===4){let price=100*(2+a%8),qty=2+b%4;return {q:`빵 한 개가 ${price}원이에요. ${qty}개를 사면 얼마인가요?`,answer:String(price*qty),ex:`${price} × ${qty} = ${price*qty}원`}}if(subject==='수학'&&p.version>=4&&i%5===0){let hour=1+a%10,mins=10+10*(b%4);return {q:`오후 ${hour}시부터 ${mins}분 동안 책을 읽었어요. 오후 ${hour}시 몇 분에 끝났나요?`,answer:String(mins),ex:`${hour}시 ${mins}분`}}if(subject==='수학' && p.version>=3 && i%4===3){return {q:`용돈 ${a+b}백 원 중 ${b}백 원을 썼어요. 남은 돈은 몇 원인가요?`,answer:String(a*100),ex:`${(a+b)*100} - ${b*100} = ${a*100}`}}if(subject==='수학' && p.level===2 && i%2===1)return {q:`마트에 사과 ${a+b}개가 있었는데 ${b}개를 팔았어요. 몇 개 남았나요?`,answer:String(a),ex:`${a+b} - ${b} = ${a}`};if(subject==='수학' && p.level===0){a=a%10;b=b%10}if(subject==='수학'&&p.version>=3&&i%4===2)return {q:`책 ${a+b}권 중 ${b}권을 읽었어요. 남은 책은 몇 권인가요?`,answer:String(a),ex:`${a+b} - ${b} = ${a}`};if(subject==='수학')return {q:`마트에서 사과 ${a}개와 배 ${b}개를 진열했어요. 모두 몇 개일까요?`,answer:String(a+b),ex:`${a} + ${b} = ${a+b}`};if(subject==='영어'){let bank=p.version>=4?english.concat(englishExtra):english;let [w,k]=bank[(h+i)%bank.length];return {q:`${w}의 뜻은 무엇일까요?`,audio:w,answer:k,ex:`${w} = ${k}`}}let [pass,q,opts,c,src]=reading[(h+i)%reading.length];return {q:pass+'\n'+q,opts,answer:opts[c],ex:pass,src}}
 // Version 9 only: bounded grade/level arithmetic for the initial learning path.
@@ -217,4 +217,88 @@ function generateMath15(context,i,forcedUnit){
  const n=314*radius*radius;return decimal(`반지름 ${radius}cm인 원의 넓이를 구해요. 원주율은 3.14로 계산하세요. 몇 cm²인가요?`,n,2,`3.14 × ${radius} × ${radius} = ${scaledDecimal(n,2)}cm²`,{answerUnit:'cm²',art:{kind:'circle-radius',radius},upperStyle:'circle-area'})}
  default:throw Error('Unsupported upper-grade math unit')
  }
+}
+
+// v16: original level-scaled English material; early grades are informal exposure,
+// not an assertion that English is an official grade 1–2 subject.
+const english16Skills=['듣기 이해','읽기 이해','표현 연습'];
+const english16Vocabulary=[
+ [['cat','고양이'],['dog','개'],['apple','사과'],['book','책'],['red','빨간색'],['milk','우유'],['two','둘'],['moon','달']],
+ [['pencil','연필'],['window','창문'],['bread','빵'],['green','초록색'],['happy','행복한'],['rain','비'],['chair','의자'],['elephant','코끼리']],
+ [['library','도서관'],['swim','수영하다'],['breakfast','아침 식사'],['purple','보라색'],['cloudy','흐린'],['clock','시계'],['behind','뒤에'],['neighbor','이웃']],
+ [['museum','박물관'],['usually','보통'],['healthy','건강한'],['between','사이에'],['sometimes','가끔'],['weekend','주말'],['recycle','재활용하다'],['bicycle','자전거']],
+ [['weather','날씨'],['borrow','빌리다'],['favorite','가장 좋아하는'],['different','다른'],['practice','연습하다'],['mountain','산'],['ticket','표'],['future','미래']],
+ [['environment','환경'],['prepare','준비하다'],['expensive','비싼'],['compare','비교하다'],['protect','보호하다'],['journey','여행'],['because','왜냐하면'],['improve','개선하다']]
+];
+const english16Phrases=[
+ [
+ ['Hello!','안녕!',['Hi!']],['Goodbye!','잘 가!',['Bye!','Bye-bye!']],['Thank you.','고마워요.',['Thanks.']],['Yes, please.','네, 주세요.'],['No, thank you.','아니요, 괜찮아요.'],['I am happy.','나는 행복해요.',["I'm happy."]],['Good night.','안녕히 주무세요.'],['I like cats.','나는 고양이를 좋아해요.']
+ ],[
+ ['Good morning.','좋은 아침이에요.',['Morning.']],['I am hungry.','나는 배가 고파요.',["I'm hungry."]],['Open the door.','문을 열어 주세요.',['Please open the door.']],['What is this?','이것은 무엇인가요?',["What's this?"]],['I like blue.','나는 파란색을 좋아해요.'],['I have a pencil.','나는 연필 한 자루가 있어요.'],['Water, please.','물 주세요.',['Please give me water.','Can I have some water?']],['See you tomorrow.','내일 만나요.']
+ ],[
+ ['How old are you?','몇 살인가요?'],['I can swim.','나는 수영할 수 있어요.'],['It is sunny.','날씨가 맑아요.',["It's sunny."]],['Where is my book?','내 책은 어디에 있나요?',["Where's my book?"]],['I go to school at eight.','나는 여덟 시에 학교에 가요.'],['Can I borrow your pencil?','네 연필을 빌려도 될까요?',['May I borrow your pencil?']],['What color is it?','그것은 무슨 색인가요?'],['I have two sisters.','나는 자매가 두 명 있어요.']
+ ],[
+ ['How much is this bag?','이 가방은 얼마인가요?'],['The library is next to the park.','도서관은 공원 바로 옆에 있어요.'],['I usually eat breakfast at seven.','나는 보통 일곱 시에 아침을 먹어요.'],['Can you help me?','나를 도와줄 수 있나요?',['Could you help me?']],['I went to the museum yesterday.','나는 어제 박물관에 갔어요.'],['What time do you get up?','몇 시에 일어나나요?'],['I am looking for my shoes.','나는 내 신발을 찾고 있어요.',["I'm looking for my shoes."]],['Let us ride our bikes.','우리 자전거를 타자.',["Let's ride our bikes."]]
+ ],[
+ ['What did you do last weekend?','지난 주말에 무엇을 했나요?'],['I am going to visit my grandparents.','나는 조부모님을 찾아뵐 예정이에요.',["I'm going to visit my grandparents."]],['This book is longer than that one.','이 책은 저 책보다 길어요.'],['You should drink some water.','물을 좀 마시는 게 좋겠어요.'],['How can I get to the station?','역에 어떻게 갈 수 있나요?'],['I like spring because it is warm.','따뜻해서 봄을 좋아해요.',['I like spring because it\'s warm.']],['I want to learn how to cook.','나는 요리하는 법을 배우고 싶어요.'],['Please tell me about your hobby.','취미에 대해 말해 주세요.']
+ ],[
+ ['Could you show me the way to the museum?','박물관으로 가는 길을 알려 주시겠어요?',['Can you show me the way to the museum?']],['If it rains, we will stay at home.','비가 오면 우리는 집에 있을 거예요.',["If it rains, we'll stay at home."]],['I would like to order a salad.','샐러드를 주문하고 싶어요.',["I'd like to order a salad."]],['We can save energy by turning off the lights.','우리는 불을 끄면 에너지를 절약할 수 있어요.'],['I agree with you because that is a good idea.','좋은 생각이어서 네 의견에 동의해요.',['I agree with you because that\'s a good idea.']],['This is the most interesting book I have read.','이것은 내가 읽은 책 중 가장 흥미로운 책이에요.',["This is the most interesting book I've read."]],['I have a plan to save my pocket money.','나는 용돈을 저축할 계획이 있어요.'],['Could you speak a little more slowly, please?','조금 더 천천히 말해 주시겠어요?',['Can you speak a little more slowly, please?']]
+ ]
+];
+// Additional school, everyday routines and situation themes; four more per category.
+const english16ExtraWords=[
+ [['sun','해'],['fish','물고기'],['ball','공'],['yellow','노란색']],
+ [['family','가족'],['flower','꽃'],['school','학교'],['cold','추운']],
+ [['Monday','월요일'],['kitchen','부엌'],['soccer','축구'],['twelve','열둘']],
+ [['travel','여행하다'],['quiet','조용한'],['market','시장'],['tomorrow','내일']],
+ [['delicious','맛있는'],['direction','방향'],['exercise','운동'],['promise','약속']],
+ [['choice','선택'],['budget','예산'],['resource','자원'],['community','공동체']]
+];
+const english16ExtraPhrases=[
+ [['Sit down.','앉아 주세요.',['Please sit down.']],['Stand up.','일어나 주세요.',['Please stand up.']],['It is a dog.','그것은 개예요.',["It's a dog."]],['I am tired.','나는 피곤해요.',["I'm tired."]]],
+ [['I like apples.','나는 사과를 좋아해요.'],['Close the window.','창문을 닫아 주세요.',['Please close the window.']],['It is red.','그것은 빨간색이에요.',["It's red."]],['How are you?','어떻게 지내나요?']],
+ [['May I come in?','들어가도 될까요?',['Can I come in?']],['I do not like carrots.','나는 당근을 좋아하지 않아요.',["I don't like carrots."]],['It is under the table.','그것은 탁자 아래에 있어요.',["It's under the table."]],['Let us play soccer.','우리 축구하자.',["Let's play soccer."]]],
+ [['What are you doing?','무엇을 하고 있나요?'],['I am reading a book.','나는 책을 읽고 있어요.',["I'm reading a book."]],['It is ten minutes away.','그곳은 10분 거리에 있어요.',["It's ten minutes away."]],['Please turn off the light.','불을 꺼 주세요.',['Turn off the light, please.']]],
+ [['I had a great time at the museum.','박물관에서 즐거운 시간을 보냈어요.'],['Which do you prefer, tea or milk?','차와 우유 중 어느 것을 더 좋아하나요?'],['I will finish my homework before dinner.','저녁 식사 전에 숙제를 끝낼 거예요.',["I'll finish my homework before dinner."]],['We need to protect the forest.','우리는 숲을 보호해야 해요.']],
+ [['I would rather walk than take the bus.','버스를 타기보다는 걷고 싶어요.',["I'd rather walk than take the bus."]],['Let us compare the prices before we buy it.','사기 전에 가격을 비교해 보자.',["Let's compare the prices before we buy it."]],['We should make a budget before spending money.','돈을 쓰기 전에 예산을 세우는 게 좋아요.'],['I think this plan will help our community.','이 계획이 우리 공동체에 도움이 될 것 같아요.']]
+];
+function english16Pool(g,unit){
+ const grade=diagnosticGrade(g),rows=[];
+ for(let i=0;i<12;i++)for(const type of ['english-words','english-dialogue']){
+  const [phrase,meaning,aliases=[]]=(i<8?(type==='english-words'?english16Vocabulary:english16Phrases)[grade-1][i]:(type==='english-words'?english16ExtraWords:english16ExtraPhrases)[grade-1][i-8]);
+  if(!unit||unit===type)rows.push({id:'en16-'+grade+'-'+(type==='english-words'?'w':'p')+i,phrase,meaning,aliases,unit:type})
+ }
+ return rows
+}
+function english16Question(row,pool,skill,level,g,seed,placement=false){
+ const other=pool.filter(r=>r.id!==row.id&&r.unit===row.unit&&r.meaning!==row.meaning&&r.phrase!==row.phrase);
+ const ordered=other.slice().sort((a,b)=>hash(seed+a.id)-hash(seed+b.id));
+ const shuffle=arr=>arr.slice().sort((a,b)=>hash(seed+a)-hash(seed+b));
+ const base={englishBank:16,englishSkill:skill,englishId:row.id,unit:row.unit,audio:row.phrase,ex:row.phrase+' = '+row.meaning};
+ if(skill==='듣기 이해')return {...base,q:'영어 듣기를 누르고 알맞은 우리말 뜻을 골라요.',opts:shuffle([row.meaning,...ordered.slice(0,2).map(r=>r.meaning)]),answer:row.meaning,lang:'ko-KR'};
+ if(skill==='읽기 이해')return {...base,q:row.phrase+'\n알맞은 우리말 뜻을 골라요.',opts:shuffle([row.meaning,...ordered.slice(0,2).map(r=>r.meaning)]),answer:row.meaning,lang:'ko-KR'};
+ const useChoices=placement||level===0||g<=2&&level===1;
+ const q="'"+row.meaning+"'을 영어로 "+(useChoices?'골라요.':'말하거나 써 보세요. (정해진 표현 연습)');
+ return {...base,q,answer:row.phrase,lang:'en-US',responseType:'english-phrase',aliases:row.aliases.slice(),...(useChoices?{opts:shuffle([row.phrase,...ordered.slice(0,2).map(r=>r.phrase)])}:{})}
+}
+function english16Focus(profile,g,day){
+ const d=profile.diagnostic,usable=d?.version===3&&d.grade===diagnosticGrade(g)&&d.day<=day&&validDiagnostic(d),rates={};
+ for(const skill of english16Skills){
+  const rows=Object.entries(profile.records||{}).filter(([date,p])=>date<day&&(!usable||date>d.day)&&diagnosticGrade(p.grade)===diagnosticGrade(g)).sort(([a],[b])=>a.localeCompare(b)).flatMap(([_,p])=>Object.entries(p.answers||{}).filter(([k,v])=>k.startsWith('영어:')&&p.questions?.[k]?.englishSkill===skill&&typeof v.first==='boolean').map(([_,v])=>v.first)).slice(-8);
+  if(rows.length>=3)rates[skill]=rows.filter(Boolean).length/rows.length;
+  else if(usable)rates[skill]=d.englishSkills[skill].correct/d.englishSkills[skill].total
+ }
+ const weak=english16Skills.filter(k=>rates[k]!=null&&rates[k]<.8).sort((a,b)=>rates[a]-rates[b]);
+ return weak[0]||null
+}
+function generateEnglish16(context,i,unit){
+ const p=context.plan,g=diagnosticGrade(p.grade),level=p.levels?.['영어']??1,pool=english16Pool(g,unit);
+ const dayIndex=Math.floor(Date.parse(context.date+'T00:00:00Z')/86400000),offset=((dayIndex*5)%pool.length+pool.length)%pool.length;
+ const row=pool[(offset+i)%pool.length],focus=english16Skills.includes(p.englishFocus)?p.englishFocus:null;
+ const cycle=focus?[focus,...english16Skills.filter(s=>s!==focus),focus]:english16Skills;
+ return english16Question(row,english16Pool(g),cycle[i%cycle.length],level,g,context.date+':'+i+':'+row.id)
+}
+function diagnosticEnglish16(g){
+ const pool=english16Pool(g),indices=[0,3,4,7,9],skills=['듣기 이해','듣기 이해','읽기 이해','읽기 이해','표현 연습'];
+ return indices.map((n,i)=>({...english16Question(pool[n],pool,skills[i],1,g,'placement16-'+g+'-'+i,true),subject:'영어'}))
 }
