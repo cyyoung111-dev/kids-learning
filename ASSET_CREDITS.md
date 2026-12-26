@@ -12,7 +12,14 @@
 | 제주 화산 지형(성산일출봉) | Justin De La Ornellas | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Seongsan_Ilchulbong,_Jeju_Island.jpg |
 | 경주 첨성대 | ProjectManhattan | CC0 1.0 | https://commons.wikimedia.org/wiki/File:Gyeongju_Cheomseongdae.jpg |
 | 꽃에 날아온 벌 | Insects Unlocked | CC0 1.0 | https://commons.wikimedia.org/wiki/File:Honey_bee_(Apis_mellifera)_in_flower_(25928090920).jpg |
+| 무지개 | Ralph F. Kresge / NOAA | Public domain | https://commons.wikimedia.org/wiki/File:Rainbow5_-_NOAA.jpg |
+| 괌 산호초와 물고기 | Curt Storlazzi / USGS | Public domain | https://commons.wikimedia.org/wiki/File:Corals_and_fish_of_Tumon_Bay,_Guam_in_2012.jpg |
+| 직지 원본 두 면 | 원저작자 미상, BnF Gallica 스캔 | Public domain | https://commons.wikimedia.org/wiki/File:Jikji_pages.jpg |
+| 해인사 목판 보관 | Peter van Londen | CC BY-SA 3.0 (변환 이미지 동일 라이선스) | https://commons.wikimedia.org/wiki/File:Haeinsa-Tripitaka1.jpg |
+| 2019년 허블 목성 | NASA, ESA, A. Simon (NASA Goddard) | 공개 이용 이미지, 출처 표시 | https://commons.wikimedia.org/wiki/File:Jupiter,_image_taken_by_NASA%27s_Hubble_Space_Telescope,_June_2019.png |
+| 1977년 보이저 탐사선 | NASA/JPL-Caltech | Public domain | https://commons.wikimedia.org/wiki/File:Voyager.jpg |
 
+CC BY-SA 3.0: https://creativecommons.org/licenses/by-sa/3.0/
 CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
 CC BY 2.0: https://creativecommons.org/licenses/by/2.0/
 CC BY 4.0: https://creativecommons.org/licenses/by/4.0/

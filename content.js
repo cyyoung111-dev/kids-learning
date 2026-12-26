@@ -195,8 +195,8 @@ const readingBank12=readingBank11.map(r=>{
 function readingPool12(g){return readingBank12.filter(r=>r.min<=Math.max(1,g))}
 // One child's history only. Unassigned topics first, then longest since
 // last assigned/attempted, with deterministic date-based tie-breaking.
-function readingSchedule12(s,g,level,day){
- const pool=readingPool12(readingGradeForLevel(g,level)),last=new Map(),tallies=new Map(),rows=[];
+function readingSchedule12(s,g,level,day,bank=readingBank12){
+ const pool=bank.filter(r=>r.min<=Math.max(1,readingGradeForLevel(g,level))),last=new Map(),tallies=new Map(),rows=[];
  for(const [d,r] of Object.entries(s.records||{}).filter(([d])=>d<day).sort(([a],[b])=>a.localeCompare(b))){
   for(const [k,q] of Object.entries(r.questions||{})){if(!k.startsWith('문해력:')||!q?.contentId)continue;last.set(q.contentId,d);
    const ans=r.answers?.[k];if(ans&&typeof ans.first==='boolean'&&['글 속 단서 찾기','핵심 내용 짧게 답하기','이유·관계 생각하기'].includes(q.readingSkill))rows.push([q.readingSkill,ans.first])
@@ -210,14 +210,14 @@ function readingSchedule12(s,g,level,day){
  const order=pool.slice().sort((a,b)=>(last.get(a.id)||'').localeCompare(last.get(b.id)||'')||hash(day+a.id)-hash(day+b.id)).map(r=>r.id);
  return {order,focus,distinctSeen:pool.filter(r=>last.has(r.id)).length,tallies:Object.fromEntries(tallies)}
 }
-function makeReading12(g,day,i,level,order,focus){
- const pool=readingPool12(readingGradeForLevel(g,level)),ids=new Set(pool.map(r=>r.id));const ordered=Array.isArray(order)&&order.length===pool.length&&new Set(order).size===pool.length&&order.every(x=>ids.has(x))?order:pool.slice().sort((a,b)=>hash(day+a.id)-hash(day+b.id)).map(x=>x.id);
+function makeReading12(g,day,i,level,order,focus,bank=readingBank12,bankVersion=12){
+ const pool=bank.filter(r=>r.min<=Math.max(1,readingGradeForLevel(g,level))),ids=new Set(pool.map(r=>r.id));const ordered=Array.isArray(order)&&order.length===pool.length&&new Set(order).size===pool.length&&order.every(x=>ids.has(x))?order:pool.slice().sort((a,b)=>hash(day+a.id)-hash(day+b.id)).map(x=>x.id);
  const r=pool.find(x=>x.id===ordered[i%ordered.length]),tier=level,pattern=level===0?[0]:level===1?[0,1,2]:[2,1,2,1,0];let n=pattern[i%pattern.length];
  // For weak skills, favor them twice per three tasks after enough evidence;
  // a basic-level learner still receives guided literal items.
  const preferred=r.variants.findIndex(v=>v.skill===focus);
  if(level>0&&preferred>=0&&i%3!==1)n=preferred;
- const v=r.variants[n],base={q:r.passages[tier]+'\n'+v.prompt,answer:v.answer,ex:v.ex,src:r.source,sourceVerified:true,sourceReviewed:'2026-12-26',readingBank:12,readingSkill:v.skill,readingTier:tier,contentId:r.id,topic:r.topic,unit:r.topic.startsWith('경제')?'reading-economy':'reading-facts'};
+ const v=r.variants[n],base={q:r.passages[tier]+'\n'+v.prompt,answer:v.answer,ex:v.ex,src:r.source,sourceVerified:true,sourceReviewed:'2026-12-26',readingBank:bankVersion,readingSkill:v.skill,readingTier:tier,contentId:r.id,topic:r.topic,unit:r.topic.startsWith('경제')?'reading-economy':'reading-facts'};
  if(v.opts){const k=hash(day+r.id+v.prompt)%v.opts.length;return {...base,opts:v.opts.slice(k).concat(v.opts.slice(0,k))}}
  return {...base,responseType:'short',aliases:v.aliases.slice()}
 }
@@ -225,6 +225,99 @@ const verifiedBefore12=isVerifiedReadingSource;
 isVerifiedReadingSource=function(q){
  if(q?.readingBank!==12)return verifiedBefore12(q);
  const r=readingBank12.find(x=>x.id===q.contentId);
+ if(!r||![0,1,2].includes(q.readingTier)||q.sourceVerified!==true||q.sourceReviewed!=='2026-12-26'||q.src!==r.source||q.topic!==r.topic)return false;
+ return r.variants.some((v,i)=>(q.readingTier!==0||i===0)&&q.q===r.passages[q.readingTier]+'\n'+v.prompt&&q.answer===v.answer&&q.ex===v.ex&&q.readingSkill===v.skill&&(
+ v.opts?Array.isArray(q.opts)&&JSON.stringify(q.opts.slice().sort())===JSON.stringify(v.opts.slice().sort())&&q.responseType==null:
+ q.responseType==='short'&&!q.opts&&JSON.stringify(q.aliases)===JSON.stringify(v.aliases)
+ ))
+}
+// Additional source-grounded topics: independent fixed text at each reading tier.
+const readingExtra13=[
+ ['rainbow',1,'과학·날씨','NOAA National Weather Service — Rainbow','https://forecast.weather.gov/glossary.php?word=rainbow',[
+ '햇빛이 작은 물방울을 만나면 여러 색으로 나뉘어 무지개가 보일 수 있어요.',
+ '비가 오는 중이나 그친 뒤에 햇빛이 공기 속의 물방울을 통과하면 빛의 방향이 바뀌고 여러 색으로 나뉠 수 있습니다. 그래서 하늘에 색이 다른 띠로 이루어진 무지개가 보이기도 합니다.',
+ '비가 오는 중이나 그친 뒤 햇빛이 공기 속 물방울을 만나면 빛의 방향이 바뀌고 여러 색으로 나뉠 수 있습니다. 이 과정에는 굴절, 반사, 분산이 관련됩니다. 무지개는 물방울이 스스로 여러 색의 빛을 내는 것이 아니라 햇빛 속 여러 색이 다르게 나뉘어 보이는 현상입니다.'],
+ ['무지개가 보이도록 햇빛과 만나는 작은 것은?',['물방울','모래','종이'],0,'햇빛이 공기 속의 물방울을 만나면 무지개가 보일 수 있습니다.'],
+ ['무지개에 여러 색이 생기는 까닭은?',['햇빛이 물방울을 만나 나뉘기 때문','물방울이 혼자 색깔의 빛을 만들기 때문','구름에 여러 색의 물감을 칠했기 때문'],0,'햇빛은 물방울에서 굴절·반사·분산되어 여러 색으로 보입니다.'],
+ ['비가 그친 뒤 햇빛과 물방울 때문에 보이는 여러 색의 띠는?','무지개',[],'햇빛이 물방울을 만나 여러 색으로 보여 무지개가 생깁니다.']],
+ ['coral',2,'과학·생태','NOAA — Coral reefs','https://www.noaa.gov/explainers/coral-reefs-essential-and-threatened',[
+ '산호는 식물처럼 보이지만 동물이에요. 산호초에는 물고기와 여러 바다 생물이 살아요.',
+ '산호는 돌이나 식물처럼 보일 수 있지만 동물입니다. 산호가 만든 산호초는 물고기와 해마, 바다거북 같은 다양한 바다 생물에 살아갈 공간을 제공합니다. 산호초는 바닷속의 중요한 생태계입니다.',
+ '산호는 바위나 식물과 닮은 모습이어도 살아 있는 동물입니다. 산호초에는 물고기, 해마, 바다거북 등 여러 바다 생물이 의지하며 살아갑니다. 산호초의 환경이 나빠지면 산호뿐 아니라 산호초에서 먹이를 구하거나 몸을 숨기던 생물에게도 영향을 줄 수 있습니다.'],
+ ['산호는 어떤 생물인가요?',['동물','식물','돌멩이'],0,'산호는 식물처럼 보여도 동물입니다.'],
+ ['산호초를 보호하면 무엇에 도움이 될까요?',['많은 바다 생물이 살 곳을 지키는 데','모든 바닷물을 없애는 데','물고기가 바다에 살지 못하게 하는 데'],0,'산호초는 여러 종류의 바다 생물이 의지하는 서식지입니다.'],
+ ['산호가 만든 많은 바다 생물의 생활 공간을 무엇이라고 하나요?','산호초',[],'산호초에는 다양한 바다 생물이 살아갑니다.']],
+ ['jikji',2,'역사·기술','UNESCO — Jikji','https://www.unesco.org/en/memory-world/baegun-hwasang-chorok-buljo-jikji-simche-yojeol-volii-second-volume-anthology-great-buddhist-priests',[
+ '직지는 고려 때 1377년에 청주에서 금속 활자로 인쇄한 책이에요. 지금 남아 있는 금속 활자 인쇄 책 가운데 가장 오래된 책이에요.',
+ '직지는 고려 시대의 책입니다. 1377년 청주 흥덕사에서 금속으로 만든 활자를 이용해 인쇄했습니다. 지금까지 남아 있는 책 가운데 금속 활자로 인쇄한 가장 오래된 사례로, 옛 인쇄 기술을 보여 주는 자료입니다.',
+ '직지는 고려 시대인 1377년 청주 흥덕사에서 금속 활자로 찍은 책입니다. 금속 활자는 글자 모양의 금속 조각을 조합하여 인쇄하는 방식입니다. 직지는 현존하는 금속 활자 인쇄 책 가운데 가장 오래된 사례로 알려져 있습니다. “현재 남아 있는 가장 오래된 책”이라는 뜻과 “활자 기술이 처음 발명된 때”는 구별해서 이해해야 합니다.'],
+ ['직지를 인쇄할 때 사용한 것은?',['금속 활자','색연필','디지털 프린터'],0,'직지는 1377년 금속 활자로 인쇄한 책입니다.'],
+ ['직지가 인쇄 기술의 역사에서 중요한 까닭은?',['현존하는 오래된 금속 활자 인쇄 사례를 보여 주어서','세계 모든 책의 내용이 그 안에 있어서','1377년이 금속 활자 첫 발명일임을 확정해서'],0,'직지는 남아 있는 금속 활자 인쇄물 중 가장 오래된 사례로 기술의 역사를 이해하는 데 중요합니다.'],
+ ['1377년 청주에서 금속 활자로 인쇄한 책의 이름은?','직지',['직지심체요절','직지심체요절 하권'],'이 책은 직지 또는 직지심체요절이라고 부릅니다.']],
+ ['woodblocks',2,'역사·문화','UNESCO — Haeinsa Janggyeong Panjeon','https://whc.unesco.org/en/list/737',[
+ '해인사에는 고려 때 만든 팔만대장경 목판이 있어요. 목판을 잘 보관하는 건물도 문화유산이에요.',
+ '해인사에는 고려 시대에 새긴 팔만대장경 목판이 보존되어 있습니다. 장경판전이라는 건물에는 귀중한 목판들이 상하지 않도록 보관되어 왔습니다. 목판과 보관 건물은 옛 기록과 보존 기술을 알려 줍니다.',
+ '해인사 팔만대장경은 고려 시대에 글을 새긴 수많은 나무 목판으로 이루어져 있습니다. 이를 보관하는 장경판전은 목판이 오랫동안 보존될 수 있도록 설계된 특별한 건축물입니다. 옛 기록을 미래에 전하려면 내용뿐 아니라 기록을 담은 물건의 보존 환경도 중요합니다.'],
+ ['해인사에 보존된 팔만대장경은 무엇에 글을 새긴 것인가요?',['나무 목판','유리창','플라스틱판'],0,'팔만대장경은 고려 시대 나무 목판에 새긴 기록입니다.'],
+ ['장경판전이 문화유산으로 중요한 까닭은?',['귀중한 목판을 오래 보존하는 건축 기술을 보여 주어서','목판을 모두 태우는 건물이라서','기록과 아무 관련이 없어서'],0,'오랫동안 목판을 보존해 온 특별한 건축·보관 기술이 중요합니다.'],
+ ['해인사에서 목판을 보관하는 건물 이름은?','장경판전',['해인사 장경판전'],'장경판전은 팔만대장경 목판을 보관하는 건물입니다.']],
+ ['jupiter',1,'과학·우주','NASA — Jupiter','https://science.nasa.gov/jupiter/',[
+ '목성은 태양계에서 가장 큰 행성이에요. 목성이 한 번 도는 데는 지구보다 짧은 시간이 걸려요.',
+ '목성은 태양에서 다섯 번째로 가까운 행성이며 태양계에서 가장 큽니다. 이렇게 큰 행성이지만 스스로 한 바퀴 도는 데 약 10시간이 걸립니다. 지구의 하루인 약 24시간보다 짧습니다.',
+ '목성은 태양에서 다섯 번째 행성이며 태양계에서 가장 큽니다. 목성의 자전 시간은 약 10시간으로 지구의 약 24시간보다 짧습니다. 행성의 크기와 그 행성에서 하루가 얼마나 긴지는 별개입니다. 크기만 보고 자전 시간이 길 것이라고 단정할 수는 없습니다.'],
+ ['태양계에서 가장 큰 행성은?',['금성','목성','지구'],1,'목성은 태양계의 가장 큰 행성입니다.'],
+ ['목성의 하루와 지구의 하루를 비교하면?',['목성의 하루가 더 짧다','목성의 하루가 더 길다','모든 행성의 하루는 같다'],0,'목성은 약 10시간, 지구는 약 24시간에 자전합니다.'],
+ ['태양에서 다섯 번째에 있으며 가장 큰 행성은?','목성',[],'목성은 태양계의 다섯 번째 행성이자 가장 큰 행성입니다.']],
+ ['voyager-2026',3,'과학·시사','NASA — Voyager 1, 2026-12-22','https://science.nasa.gov/blogs/voyager/2026/12/22/nasas-voyager-1-returns-science-data-to-earth-again/',[
+ '보이저 1호는 먼 우주를 탐사하는 우주선이에요. 2026년 12월에 과학 자료를 지구로 다시 보내기 시작했어요.',
+ '2026년 12월 22일 NASA는 보이저 1호에서 과학 자료를 다시 받기 시작했다고 발표했습니다. 자료를 보내는 데 문제가 있었지만 기술자들이 원인을 살피고 과학 관측 자료 전송을 재개했습니다. 멀리 있는 우주선의 자료는 우주를 이해하는 데 도움이 됩니다.',
+ '2026년 12월 22일 NASA는 보이저 1호가 과학 관측 자료를 다시 지구로 보내고 있다고 발표했습니다. 문제 해결 과정에서는 우주선 상태를 나타내는 공학 자료를 확인한 뒤 과학 자료 전송을 재개했습니다. 해결한 부분과 앞으로 점검할 부분을 구분해야 합니다. 지구에서 멀리 떨어진 탐사선의 관측 자료는 직접 가기 어려운 우주 공간을 이해하도록 돕습니다.'],
+ ['2026년 12월 22일 NASA가 발표한 소식은?',['보이저 1호가 과학 자료를 다시 보냄','보이저 1호가 지구로 착륙함','보이저 1호가 달에 집을 지음'],0,'NASA는 과학 자료 전송이 재개되었다고 발표했습니다.'],
+ ['과학 자료를 다시 보낸다는 소식에서 알 수 있는 것은?',['전송 문제 해결에 진전이 있었다','우주선의 모든 향후 점검이 끝났다','우주선이 지구에 돌아왔다'],0,'과학 자료를 다시 받았다는 것은 문제 해결의 진전이며 모든 점검 종료를 뜻하지는 않습니다.'],
+ ['이 소식의 우주 탐사선 이름은?','보이저 1호',['보이저1호','보이저 1','Voyager 1'],'보이저 1호는 먼 우주의 자료를 보내는 탐사선입니다.']],
+ ['groundwater',2,'과학·환경','USGS — Infiltration and the Water Cycle','https://www.usgs.gov/water-science-school/science/infiltration-and-water-cycle',[
+ '비가 땅에 스며들면 땅속의 물이 되기도 해요. 땅속에 있는 물을 지하수라고 해요.',
+ '비가 내리면 물의 일부는 땅 위를 흘러 강과 바다로 갑니다. 또 다른 일부는 땅속으로 스며들어 지하수가 됩니다. 지하수는 땅속의 흙과 암석 틈에 있고 이동하면서 지표로 다시 나올 수도 있습니다.',
+ '비가 내릴 때 모든 빗물이 강으로 곧장 흘러가는 것은 아닙니다. 일부분은 흙이나 암석 사이로 스며들어 지하수가 됩니다. 땅속으로 스며드는 물은 지하수의 양을 보충할 수 있고, 땅속의 물은 물의 순환을 이루는 중요한 부분입니다. 지표에서 보이는 강만이 물의 전부가 아닙니다.'],
+ ['땅속에 스며들어 있는 물은?',['지하수','운동장','구름'],0,'일부 빗물이 땅속으로 스며들어 지하수가 됩니다.'],
+ ['비가 땅으로 스며드는 현상이 중요한 이유는?',['지하수를 보충하는 데 도움이 되어서','모든 물이 영원히 사라지기 때문에','물이 다시는 흐르지 못하기 때문에'],0,'땅에 스며드는 물은 지하수의 양을 보충합니다.'],
+ ['땅속의 흙과 암석 틈에 있는 물을 무엇이라고 하나요?','지하수',[],'지하수는 땅속의 물을 뜻합니다.']],
+ ['exercise',1,'건강·생활','CDC — Health Benefits of Physical Activity for Children','https://www.cdc.gov/physical-activity-basics/health-benefits/children.html',[
+ '달리기나 걷기처럼 몸을 움직이는 활동은 힘을 기르는 데 도움이 돼요. 뼈와 근육도 튼튼해질 수 있어요.',
+ '즐겁게 뛰고 걷거나 놀이하며 몸을 움직이는 활동은 어린이에게 여러 이점이 있습니다. 근육과 뼈가 자라는 데 도움이 되고 몸과 마음의 건강에도 좋습니다. 이런 움직임을 신체활동이라고 합니다. 꾸준히 움직이는 습관을 기르는 것이 중요합니다.',
+ '몸을 움직이는 활동은 근육과 뼈를 튼튼하게 하는 데 도움이 됩니다. 어린이의 주의 집중과 기억, 마음의 건강에도 좋은 영향을 줄 수 있습니다. 신체활동은 잘해야 하는 경쟁만을 뜻하는 것이 아니라 걷기, 뛰기, 놀이처럼 생활 속에서 즐겁게 이루어질 수도 있습니다.'],
+ ['몸을 움직이는 활동은 무엇에 도움이 될까요?',['뼈와 근육을 튼튼하게 하기','뼈를 일부러 약하게 하기','몸을 전혀 쓰지 않기'],0,'어린이 신체활동은 뼈와 근육에 좋은 영향을 줍니다.'],
+ ['운동이 꼭 대회에 나가는 것만을 뜻하지 않는 이유는?',['걷기와 놀이도 몸을 움직이는 활동이기 때문','운동을 하려면 반드시 상을 받아야 하기 때문','일상에서 하는 놀이는 운동과 관계없기 때문'],0,'걷기·뛰기·놀이 같은 움직임도 신체활동에 포함됩니다.'],
+ ['걷기나 뛰기처럼 움직이는 것은 어떤 활동인가요?','신체활동',['운동','몸을 움직이는 활동'],'몸을 움직이는 활동을 신체활동이라고 합니다.']],
+ ['purchasing-power',3,'경제·생활','SEC Investor.gov — Purchasing Power','https://www.investor.gov/introduction-investing/investing-basics/glossary/purchasing-power',[
+ '같은 돈이라도 물건의 가격이 오르면 살 수 있는 양이 줄어들어요. 돈으로 살 수 있는 힘을 구매력이라고 해요.',
+ '구매력은 일정한 돈으로 살 수 있는 물건과 서비스의 양을 뜻합니다. 예를 들어 빵 한 개가 1,000원에서 2,000원으로 오른다면 같은 2,000원으로 살 수 있는 빵은 두 개에서 한 개로 줄어듭니다.',
+ '구매력은 일정한 돈으로 어느 정도의 물건이나 서비스를 살 수 있는지를 나타냅니다. 물건 가격이 오르면 같은 돈으로 살 수 있는 양이 줄어들 수 있습니다. 돈의 숫자가 같아도 가격의 변화에 따라 실제 생활에서 사용할 수 있는 가치가 달라질 수 있다는 점을 이해하는 것이 중요합니다.'],
+ ['구매력은 무엇을 뜻하나요?',['돈으로 물건·서비스를 살 수 있는 힘','돈의 종이 색깔','돈이 지갑에서 차지하는 자리'],0,'구매력은 일정한 돈으로 살 수 있는 물건과 서비스의 양과 관련됩니다.'],
+ ['같은 2,000원인데 빵 가격이 1,000원에서 2,000원으로 올랐다면?',['살 수 있는 빵이 두 개에서 한 개로 줄어든다','두 개에서 세 개로 늘어난다','항상 두 개를 살 수 있다'],0,'가격 상승으로 같은 돈이 살 수 있는 양이 줄어듭니다.'],
+ ['일정한 돈으로 물건을 살 수 있는 힘을 무엇이라고 하나요?','구매력',[],'구매력은 돈으로 살 수 있는 물건과 서비스의 양을 뜻합니다.']],
+ ['needs-wants',1,'경제·용돈','CFPB — Financial knowledge and decision-making skills','https://www.consumerfinance.gov/consumer-tools/educator-tools/youth-financial-education/learn/financial-knowledge-decision-making-skills/',[
+ '물건을 살 때 꼭 필요한 것과 갖고 싶은 것을 나누어 생각해요. 가진 돈 안에서 필요한 것을 먼저 사면 좋아요.',
+ '용돈은 무한하지 않으므로 무엇을 먼저 살지 정해야 합니다. 학교에서 쓸 공책처럼 필요한 물건과 사면 즐겁지만 꼭 필요하지 않을 수도 있는 물건을 나누어 생각해 볼 수 있습니다. 가진 돈을 어떻게 사용할지 미리 정하는 소비 계획이 중요합니다.',
+ '필요한 물건과 갖고 싶은 물건은 상황에 따라 다를 수 있습니다. 가진 돈이 한정되어 있다면 먼저 필요한 것을 선택하고 남은 돈을 저축하거나 원하는 물건을 살지 결정할 수 있습니다. 이처럼 돈의 쓰임을 미리 정하는 소비 계획은 다른 것에 쓸 수 있는 돈도 생각하는 일입니다.'],
+ ['돈이 많지 않을 때 무엇을 먼저 사는 것이 좋을까요?',['필요한 물건','보이는 모든 물건','값이 가장 비싼 물건'],0,'가진 돈으로 필요한 것을 우선하고 남은 돈의 사용을 계획할 수 있습니다.'],
+ ['공책을 사야 하는데 갖고 싶은 장난감도 있다면 알맞은 방법은?',['공책에 필요한 금액을 남겨 두고 장난감도 살 수 있는지 생각한다','먼저 장난감을 사고 공책 살 돈을 생각하지 않는다','둘 다 값을 확인하지 않고 산다'],0,'필요한 것과 원하는 것을 구분해 예산 안에서 선택하는 것이 좋습니다.'],
+ ['가진 돈을 어떻게 쓸지 미리 정하는 것을 무엇이라고 할 수 있나요?','소비 계획',['예산','용돈 계획','돈 쓰기 계획'],'필요한 지출과 남은 돈을 미리 정하면 계획적인 소비를 할 수 있습니다.']]
+];
+
+const new13=readingExtra13.map(r=>({id:r[0],min:r[1],topic:r[2],source:r[3]+': '+r[4],passages:r[5],variants:[
+ {skill:'글 속 단서 찾기',prompt:r[6][0],opts:r[6][1],answer:r[6][1][r[6][2]],ex:r[6][3]},
+ {skill:'핵심 내용 짧게 답하기',prompt:r[8][0],answer:r[8][1],aliases:r[8][2],ex:r[8][3]},
+ {skill:'이유·관계 생각하기',prompt:r[7][0],opts:r[7][1],answer:r[7][1][r[7][2]],ex:r[7][3]}
+]}));
+const readingBank13=readingBank12.concat(new13);
+function readingPool13(g){return readingBank13.filter(r=>r.min<=Math.max(1,g))}
+function readingSchedule13(s,g,level,day){return readingSchedule12(s,g,level,day,readingBank13)}
+function makeReading13(g,day,i,level,order,focus){return makeReading12(g,day,i,level,order,focus,readingBank13,13)}
+const verifiedBefore13=isVerifiedReadingSource;
+isVerifiedReadingSource=function(q){
+ if(q?.readingBank!==13)return verifiedBefore13(q);
+ const r=readingBank13.find(x=>x.id===q.contentId);
  if(!r||![0,1,2].includes(q.readingTier)||q.sourceVerified!==true||q.sourceReviewed!=='2026-12-26'||q.src!==r.source||q.topic!==r.topic)return false;
  return r.variants.some((v,i)=>(q.readingTier!==0||i===0)&&q.q===r.passages[q.readingTier]+'\n'+v.prompt&&q.answer===v.answer&&q.ex===v.ex&&q.readingSkill===v.skill&&(
  v.opts?Array.isArray(q.opts)&&JSON.stringify(q.opts.slice().sort())===JSON.stringify(v.opts.slice().sort())&&q.responseType==null:

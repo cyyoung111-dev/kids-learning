@@ -132,7 +132,7 @@ const server=http.createServer((req,res)=>{
   const placement=await dp.evaluate(()=>({d:state.diagnostic,records:Object.keys(state.records).length,history:state.history?.length||0,stars:state.stars}));
   assert.deepEqual(Object.values(placement.d.scores).map(s=>s.level),[2,0,1]);assert.equal(placement.d.version,2);assert.equal(placement.d.readingSkills['이유·관계 생각하기'].correct,2);assert.equal(placement.records,0);assert.equal(placement.history,0);assert.equal(placement.stars,0);
   await dp.getByRole('button',{name:'학습 시작',exact:true}).click();
-  const firstPlan=await dp.evaluate(()=>plan());assert.equal(firstPlan.version,12);assert.deepEqual(firstPlan.levels,{'문해력':2,'수학':0,'영어':1});
+  const firstPlan=await dp.evaluate(()=>plan());assert.equal(firstPlan.version,13);assert.deepEqual(firstPlan.levels,{'문해력':2,'수학':0,'영어':1});
   await openParent(dp);assert.match(await dp.locator('#app').innerText(),/기초 진단.*추천 시작 수준/);
   assert.match(await dp.locator('#app').innerText(),/수학 2\/5/);
   await dc.close();
@@ -147,7 +147,7 @@ const server=http.createServer((req,res)=>{
   for(let i=0;i<15;i++)await up.getByRole('button',{name:'모르겠어요 · 다음'}).click();
   assert.match(await up.locator('#app').innerText(),/오늘 아직 풀지 않은 계획/);
   const rebuilt=await up.evaluate(()=>state.records[today()]);
-  assert.equal(rebuilt.version,12);assert.deepEqual(rebuilt.levels,{'문해력':0,'수학':0,'영어':0});assert.equal(Object.keys(rebuilt.answers).length,0);assert.notEqual(rebuilt.questions['문해력:0'].q,'이전 미풀이 문항');
+  assert.equal(rebuilt.version,13);assert.deepEqual(rebuilt.levels,{'문해력':0,'수학':0,'영어':0});assert.equal(Object.keys(rebuilt.answers).length,0);assert.notEqual(rebuilt.questions['문해력:0'].q,'이전 미풀이 문항');
   await uc.close();
   // 2021-born pre-school path: no school diagnostic or daily 25-question plan, only play participation.
   const pc=await browser.newContext();await pc.addInitScript(()=>{localStorage.setItem('learning-active-profile','secondary')});
@@ -159,7 +159,7 @@ const server=http.createServer((req,res)=>{
   assert.deepEqual(await pp.evaluate(()=>({days:state.preschoolDays.length,records:Object.keys(state.records).length,history:state.history?.length||0,diagnostic:!!state.diagnostic})),{days:1,records:0,history:0,diagnostic:false});
   await openParent(pp);assert.match(await pp.locator('#app').innerText(),/놀이한 날짜 1일/);await pc.close();
   console.log('Mandatory initial gate, untouched existing plan regeneration and preschool play participation proven in isolated Chromium.');
-  console.log('Actual Chrome placement: initial 15 checks, resumed draft, score 5/2/3 -> levels 2/0/1, no false learning history, first version 12 plan and parent report confirmed.');
+  console.log('Actual Chrome placement: initial 15 checks, resumed draft, score 5/2/3 -> levels 2/0/1, no false learning history, first version 13 plan and parent report confirmed.');
   // Simulated OS TTS voices exercise real Chrome selectors, persistence, preview and fallback.
   const vc=await browser.newContext({viewport:{width:390,height:800}});
   await vc.addInitScript(()=>{
@@ -277,6 +277,14 @@ const server=http.createServer((req,res)=>{
   await rp.getByRole('button',{name:'다음 문제'}).click();assert.match(await rp.locator('#reading-skill').innerText(),/핵심 내용/);
   await rp.locator('#answer').fill('꽃 가루');await rp.getByRole('button',{name:'확인',exact:true}).click();assert.match(await rp.locator('#feedback').innerText(),/정답!/);
   assert.equal(await rp.evaluate(()=>state.history.filter(e=>e.subject==='문해력'&&e.ok).length),2);
+  for(const [id,file] of [['rainbow','rainbow'],['coral','coral'],['jikji','jikji'],['woodblocks','woodblocks'],['jupiter','jupiter'],['voyager-2026','voyager']]){
+   await rp.evaluate(x=>renderQuestionArt({q:'교육 사진',contentId:x},'문해력'),id);
+   assert.equal(await rp.locator('#question-art img').getAttribute('src'),'assets/'+file+'.webp');
+   await rp.waitForFunction(()=>document.querySelector('#question-art img')?.naturalWidth>0);
+  }
+  const newTopic=await rp.evaluate(()=>{const day=today(),order=readingSchedule13(freshProfile(),2,1,day).order;const i=order.indexOf('rainbow');const q=makeReading13(2,day,i,1,order);return {source:isVerifiedReadingSource(q),id:q.contentId,tier:q.readingTier}});
+  assert.deepEqual(newTopic,{source:true,id:'rainbow',tier:1});
+  console.log('Actual Chrome: all six new licensed education photos decoded and new reading source verified.');
   await rc.close();console.log('Actual Chrome reading: sourced photograph decoded; skill and verified source labels, MC and short-alias grading, history intact.');
   // Two synthetic profiles with the same grade but different diagnostic reading levels.
   const ac=await browser.newContext({viewport:{width:390,height:844}});

@@ -1,5 +1,11 @@
 // Real educational photographs where appropriate; numeric diagrams are original.
 const photoArt={
+ rainbow:['rainbow','비가 내린 뒤 하늘','Ralph F. Kresge / NOAA · 퍼블릭 도메인','Rainbow5_-_NOAA.jpg'],
+ coral:['coral','여러 생물이 사는 바다','Curt Storlazzi / USGS · 퍼블릭 도메인','Corals_and_fish_of_Tumon_Bay,_Guam_in_2012.jpg'],
+ jikji:['jikji','고려 시대 인쇄 책','BnF Gallica · 퍼블릭 도메인','Jikji_pages.jpg'],
+ woodblocks:['woodblocks','옛 기록을 보관한 모습','Peter van Londen · CC BY-SA 3.0','Haeinsa-Tripitaka1.jpg'],
+ jupiter:['jupiter','우주망원경이 관측한 행성','NASA, ESA, A. Simon · 공개 이용 이미지','Jupiter,_image_taken_by_NASA%27s_Hubble_Space_Telescope,_June_2019.png'],
+ 'voyager-2026':['voyager','1977년 NASA 탐사선','NASA/JPL-Caltech · 퍼블릭 도메인','Voyager.jpg'],
  jeju:['jeju','제주도의 화산 지형','Justin De La Ornellas · CC BY 2.0','Seongsan_Ilchulbong,_Jeju_Island.jpg'],
  cheomseongdae:['cheomseongdae','경주의 옛 돌 건축물','ProjectManhattan · CC0','Gyeongju_Cheomseongdae.jpg'],
  bees:['bees','꽃에 날아온 벌','Insects Unlocked · CC0','Honey_bee_(Apis_mellifera)_in_flower_(25928090920).jpg'],
@@ -12,6 +18,7 @@ const photoArt={
  'legacy-fact-2':['hunminjeongeum','훈민정음 해례본 복제본','조선 원저작 · 퍼블릭 도메인','Hunminjeongeum_Haerye_06.jpg']
 };
 const artThemes={
+ groundwater:['💧','🌱','물의 순환'],exercise:['🏃','🌳','건강 생활'],'purchasing-power':['🪙','🛒','생활 경제'],'needs-wants':['📚','🎁','용돈 계획'],
  tides:['🌊','🌙','바다 탐험'],lava:['🌋','🪨','지구 탐험'],'save-goal':['🐷','🎯','저축 목표'],compound:['🪙','📈','돈의 시간'],
  water:['💧','☁️','물과 날씨'],hands:['🧼','🫧','건강 생활'],hwaseong:['🏯','🧱','우리 역사'],kimjang:['🥬','🥣','생활 문화'],
  reuse:['🛍️','🌿','환경 보호'],eclipse:['🌙','✨','우주 탐험'],artemis:['🪐','🌌','우주 탐사'],budget:['👛','🛍️','생활 경제'],
