@@ -50,7 +50,7 @@ const assertions18=[
  "!factualPool(2).some(r=>r[0]==='stock')",
  "(()=>{for(let g=1;g<=6;g++){let p={version:7,grade:g,levels:{문해력:1}};let qs=factualPool(g).map((_,i)=>makeQuestion({date:'2027-03-01',subject:'문해력',plan:p},i));if(new Set(qs.map(q=>q.contentId)).size!==qs.length||!qs.every(q=>validQuestion(q)&&isVerifiedReadingSource(q)&&!q.verified))return false}return true})()",
  "unitQuestions('reading-economy','2027-03-01',3,1).length===5",
- "unitQuestions('reading-economy','2026-12-26',2,1).length===1",
+ "unitQuestions('reading-economy','2026-12-26',2,1).length===2",
  "(()=>{const p={version:6,grade:2,levels:{문해력:1}};return !makeQuestion({date:'2026-12-26',subject:'문해력',plan:p},0).contentId})()",
  "validAllowance(emptyAllowance())",
  "!validAllowance({entries:[],goal:-1})",
@@ -93,7 +93,7 @@ const checks21=[
 ];for(const e of checks21)assert(vm.runInContext(e,ctx),e);console.log(checks21.length+' v21 assertions passed');
 const checks22=[
  "(()=>{const old=state;try{state=freshProfile();state.records[today()]={version:8,targets:[1,0,0],answers:{},questions:{}};return diagnosticOfferNeeded()}finally{state=old}})()",
- "(()=>{const old=state;try{state=freshProfile();let d=today();state.diagnostic=scoreDiagnostic(grade(d),Array(15).fill(false),d);state.records[d]={version:8,targets:[1,0,0],answers:{},questions:{}};return refreshDiagnosticPlan(d,true)&&state.records[d].version===10&&Object.values(state.records[d].levels).every(x=>x===0)&&Object.keys(state.records[d].answers).length===0}finally{state=old}})()",
+ "(()=>{const old=state;try{state=freshProfile();let d=today();state.diagnostic=scoreDiagnostic(grade(d),Array(15).fill(false),d);state.records[d]={version:8,targets:[1,0,0],answers:{},questions:{}};return refreshDiagnosticPlan(d,true)&&state.records[d].version===11&&Object.values(state.records[d].levels).every(x=>x===0)&&Object.keys(state.records[d].answers).length===0}finally{state=old}})()",
  "(()=>{let p={targets:[1,0,0],answers:{'문해력:0':{first:true}},questions:{}};return !canRebuildUntouched(today(),p)})()",
  "(()=>{const old=state;try{state=freshProfile();state.history=[{mode:'daily',assigned:today()}];return !canRebuildUntouched(today(),{targets:[1,0,0],answers:{}})}finally{state=old}})()",
  "(()=>{const d=today(),p={targets:[1,0,0],answers:{}};writeDraft(activeProfile,'daily:'+d+':문해력:0',{answer:'작성중'});let x=canRebuildUntouched(d,p);removeDraft(activeProfile,'daily:'+d+':문해력:0');return !x})()",
@@ -162,3 +162,14 @@ default:return false
 }return tested===2160})()`,c17));console.log('2160 independent math prompt/diagram answers verified.');
 
 assert(vm.runInContext(`(()=>{let old=state;try{state=freshProfile();saveFailed=false;storageBlocked=false;date='2027-03-01';subject='수학';state.records[date]={version:10,grade:3,targets:[0,1,0],answers:{},questions:{'수학:0':{q:'소수',answer:'0.3',ex:'0.3',unit:'math-decimal',responseType:'decimal'}}};show(0);submit('03');submit('0.3');submit('영점 삼');return state.records[date].answers['수학:0'].first===false&&state.records[date].answers['수학:0'].last===true&&state.records[date].answers['수학:0'].attempts===2}finally{state=old}})()`,ctx));console.log('Daily decimal correction is not suppressed by duplicate-answer guard.');
+// v28 source-grounded reading bank: distinct daily topics, all variants, provenance tamper rejection.
+for(const expr of [
+"readingBank11.length===24&&new11.length===8&&readingBank11.reduce((n,r)=>n+r.variants.length,0)===56",
+"(()=>{for(const r of readingBank11){for(const v of r.variants){const q={readingBank:11,contentId:r.id,q:r.passage+'\\n'+v.prompt,answer:v.answer,ex:v.ex,src:r.source,topic:r.topic,sourceVerified:true,sourceReviewed:'2026-12-26',readingSkill:v.skill,...(v.opts?{opts:v.opts.slice().reverse()}:{responseType:'short',aliases:v.aliases})};if(!validQuestion(q)||!isVerifiedReadingSource(q)||!matchesQuestion(q.answer,q)||isVerifiedReadingSource({...q,answer:'임의 변경'})||isVerifiedReadingSource({...q,src:'https://example.com'})||isVerifiedReadingSource({...q,ex:'잘못된 근거'}))return false;if(v.opts&&(new Set(v.opts).size!==3||v.opts.filter(x=>matchesQuestion(x,q)).length!==1))return false;if(v.aliases&&!v.aliases.every(a=>matchesQuestion(a,q)))return false}}return true})()",
+"(()=>{for(let g=1;g<=6;g++)for(let l=0;l<3;l++)for(let month=1;month<=12;month++){const day='2027-'+String(month).padStart(2,'0')+'-10',pool=readingPool11(readingGradeForLevel(g,l)),seen=new Set();for(let i=0;i<pool.length;i++){const q=makeQuestion({date:day,subject:'문해력',plan:{version:11,grade:g,levels:{문해력:l}}},i);if(!isVerifiedReadingSource(q)||seen.has(q.contentId)||!pool.some(x=>x.id===q.contentId))return false;seen.add(q.contentId)}if(seen.size!==pool.length)return false}return true})()",
+"(()=>{const q=makeQuestion({date:'2027-03-01',subject:'문해력',plan:{version:10,grade:2,levels:{문해력:1}}},0);return q.readingBank==null&&isVerifiedReadingSource(q)&&!new11.some(r=>r.id===q.contentId)})()",
+"readingPool11(2).length>factualPool(2).length&&readingPool11(2).every(r=>r.min<=2)",
+"unitQuestions('reading-economy','2026-12-26',2,1).length===2",
+"new11.every(r=>r.variants.length===3&&r.variants[1].skill==='이유·관계 생각하기'&&r.variants[2].ex.length>10)",
+"questionArt({q:'제주',contentId:'jeju'},'문해력').includes('assets/jeju.webp')&&questionArt({q:'벌',contentId:'bees'},'문해력').includes('assets/bees.webp')"
+])assert(vm.runInContext(expr,c17),expr);console.log('8 v28 assertions: 24 source topics, all 56 variants, 6 grades × 3 levels × 12 months with unique topic and verified provenance.');

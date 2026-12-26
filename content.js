@@ -69,3 +69,90 @@ isVerifiedReadingSource=function(q){
  const r=factualTopics.find(x=>x[0]===q.contentId),v=shortReading[q.contentId];
  return !!r&&!!v&&q.sourceVerified===true&&q.sourceReviewed==='2026-12-26'&&q.q===r[3]+'\n'+v[0]&&q.answer===v[1]&&!q.opts&&JSON.stringify(q.aliases)===JSON.stringify(v[2])&&q.ex===r[7]&&q.src===r[8]+': '+r[9];
 };
+// v11: source-grounded original passages and independent questions.
+// Format [id, minimum suggested grade, topic, passage, source label, source URL, fact, reasoning, short]
+// No news politics or actual investment recommendations.
+const readingNew11=[
+ ['seasons',2,'과학·지구','지구는 약간 기울어진 축을 중심으로 돌면서 태양 주위를 움직입니다. 그 기울기 때문에 한 해 동안 우리나라에 햇빛이 닿는 각도와 낮의 길이가 달라집니다. 햇빛을 더 오래, 더 직접 받는 때에는 따뜻해집니다.','NASA Science — Facts About Earth','https://science.nasa.gov/earth/facts/',
+ ['계절이 달라지는 데 중요한 지구의 특징은?',['자전축이 기울어져 있음','자전축이 곧게 서 있음','지구가 스스로 빛을 냄'],0,'지구의 자전축이 기울어 있어 태양빛을 받는 정도가 달라집니다.'],
+ ['우리나라에 햇빛이 더 오래, 더 직접 닿는 때는 어떨까요?',['더 따뜻해짐','햇빛과 관계없이 더 추워짐','낮이 더 짧아짐'],0,'낮이 길고 햇빛이 직접 닿으면 받는 태양 에너지가 늘어납니다.'],
+ ['지구가 기울어진 채 움직이는 축을 무엇이라고 하나요?','자전축',['지구의 자전축'],'지구가 스스로 회전하는 축을 자전축이라 합니다.']],
+ ['bees',1,'과학·생태','벌은 꽃에서 꿀과 꽃가루를 얻습니다. 벌의 몸에 묻은 꽃가루가 다른 꽃으로 옮겨지면 식물이 열매나 씨앗을 만드는 데 도움이 됩니다. 그래서 꽃을 찾는 벌은 식물에게도 중요한 친구입니다.','USDA NRCS — Insects and Pollinators','https://www.nrcs.usda.gov/conservation-basics/animals/insects-pollinators',
+ ['벌이 꽃에서 꽃으로 옮기는 것은?',['꽃가루','돌멩이','빗물'],0,'벌의 몸에 묻은 꽃가루가 다른 꽃으로 갈 수 있습니다.'],
+ ['꽃을 찾아다니는 벌이 식물에게 도움이 되는 까닭은?',['꽃가루를 옮겨 열매나 씨앗이 생기도록 돕기 때문','꽃잎을 모두 먹어 버리기 때문','식물이 물을 마시지 않게 하기 때문'],0,'꽃가루가 옮겨지면 식물이 열매와 씨앗을 만드는 데 도움이 됩니다.'],
+ ['벌의 몸에 붙어 다른 꽃으로 옮겨가는 것은?','꽃가루',['꽃 가루'],'꽃을 찾는 벌의 몸에 꽃가루가 묻어 다른 꽃으로 이동합니다.']],
+ ['tides',3,'과학·바다','바닷물의 높이는 시간이 지나면서 오르내립니다. 달과 태양의 중력이 이러한 변화를 일으키는 중요한 원인입니다. 바닷물 높이가 높은 때를 만조, 낮은 때를 간조라고 합니다. 장소마다 만조와 간조 시각이 다릅니다.','NOAA — Tides','https://noaa.gov/education/resource-collections/ocean-coasts/tides',
+ ['바닷물 높이가 낮은 때의 이름은?',['만조','간조','일식'],1,'물 높이가 낮은 때를 간조, 높은 때를 만조라고 합니다.'],
+ ['다른 해변으로 놀러 간다면 물때를 다시 확인해야 하는 까닭은?',['해변마다 만조와 간조 시각이 다를 수 있어서','어디든 바닷물 높이가 늘 똑같아서','모든 해변의 바닷물이 거꾸로 흐르기 때문에'],0,'해안의 지형 등이 달라 같은 날에도 물때가 다를 수 있습니다.'],
+ ['바닷물의 높이가 높은 때를 무엇이라고 하나요?','만조',[],'만조는 조석으로 인해 바닷물 높이가 높은 때입니다.']],
+ ['cheomseongdae',2,'역사·과학','경주 첨성대는 신라 사람이 하늘의 움직임을 살피려고 만들었던 돌 건축물로 알려져 있습니다. 선덕여왕 때 세워진 것으로 추정됩니다. 옛날에는 하늘의 움직임을 관찰하여 농사에 알맞은 시기를 짐작하는 데에도 도움을 얻었습니다.','국가유산청 — 경주 첨성대','https://my.heritage.go.kr/public/commentary/culSelectDetail.do?ccbaAsno=0000310000000&ccbaCpno=1113700310000&ccbaCtcd=37&ccbaKdcd=11',
+ ['첨성대가 만들어진 시대는?',['고려','신라','조선'],1,'국가유산청은 첨성대를 신라의 천문 관측 시설로 설명합니다.'],
+ ['농사에서 하늘의 변화를 관찰하면 어떤 점이 도움이 될까요?',['씨를 뿌리거나 거둘 시기를 생각하는 데 도움','땅의 크기를 재지 않아도 됨','모든 농작물이 저절로 자람'],0,'계절과 하늘의 변화는 농사 시기를 정하는 데 도움이 되었습니다.'],
+ ['경주에 있는 신라의 돌 관측 시설 이름은?','첨성대',['경주 첨성대'],'경주 첨성대는 신라의 천문 관측 시설로 알려져 있습니다.']],
+ ['jeju',2,'지리·과학','제주도에는 화산 활동이 남긴 특별한 지형이 있습니다. 한라산은 우리나라에서 가장 높은 산입니다. 성산일출봉, 한라산, 거문오름 용암동굴계는 유네스코 세계자연유산으로 함께 등재되었습니다. 용암이 지나간 흔적을 살피면 옛날 화산 활동을 이해하는 데 도움이 됩니다.','UNESCO — Jeju Volcanic Island and Lava Tubes','https://whc.unesco.org/en/list/1264',
+ ['이 글에서 소개한 제주도의 자연유산은?',['수원 화성','성산일출봉','경주 첨성대'],1,'성산일출봉은 한라산·거문오름 용암동굴계와 함께 등재되었습니다.'],
+ ['제주의 용암동굴을 보존할 가치가 있는 이유는?',['옛 화산 활동을 알아볼 수 있어서','동굴 속 용암이 매일 새로 흐르기 때문에','모든 동굴이 사람이 만든 건물이라서'],0,'용암이 남긴 지형은 지구의 과거 활동을 연구할 수 있는 자연 기록입니다.'],
+ ['제주도의 세계자연유산 가운데 우리나라의 가장 높은 산 이름은?','한라산',[],'한라산은 제주도에 있으며 우리나라에서 가장 높은 산입니다.']],
+ ['lava',2,'과학·지질','땅속에서 암석이 녹아 있는 물질을 마그마라고 합니다. 이 물질이 화산을 통해 지표 밖으로 나오면 용암이라고 부릅니다. 용암이 식어 굳으면 새로운 암석이 될 수 있습니다.','USGS — Magma and lava','https://www.usgs.gov/faqs/what-difference-between-magma-and-lava?page=1&qt-news_science_products=3',
+ ['땅속에서 녹아 있는 암석을 무엇이라고 하나요?',['용암','마그마','흙'],1,'땅속에 있는 녹은 암석은 마그마입니다.'],
+ ['마그마와 용암의 이름이 다른 기준은?',['물질의 위치가 땅속인지 지표 밖인지','암석이 빨간색인지 검은색인지','화산이 있는 나라'],0,'마그마가 지표 밖으로 나오면 용암이라고 부릅니다.'],
+ ['마그마가 지표 밖으로 나온 것은 무엇이라고 하나요?','용암',[],'지표에 나온 녹은 암석을 용암이라고 부릅니다.']],
+ ['save-goal',1,'경제·용돈','용돈을 한꺼번에 다 쓰지 않고 일부를 모아 두면 나중에 필요한 물건을 살 수 있습니다. 무엇을 위해 얼마를 모을지 먼저 정하면 저축 계획을 세우기 쉽습니다. 모은 돈을 기록하면 목표까지 얼마나 남았는지도 알 수 있습니다.','CFPB — School-age children and saving','https://www.consumerfinance.gov/consumer-tools/money-as-you-grow/school-age-children-preteens/explore-saving/',
+ ['돈을 모으기 전에 정하면 좋은 것은?',['저축 목표','친구의 비밀','오늘의 날씨'],0,'저축 목표와 필요한 금액을 정하면 모으는 계획을 세우기 쉽습니다.'],
+ ['8,000원짜리 물건을 위해 5,000원을 모았다면 다음 행동으로 알맞은 것은?',['목표까지 남은 돈을 확인하고 더 모으기','모든 돈을 다른 물건에 쓰기','이미 목표에 도달했다고 생각하기'],0,'목표 금액 8,000원에는 아직 3,000원이 부족하므로 더 모으면 됩니다.'],
+ ['용돈을 나중에 쓰기 위해 모아 두는 행동은?','저축',['돈 모으기','돈을 모으기'],'미래에 쓸 돈을 모아 두는 것을 저축이라고 합니다.']],
+ ['compound',4,'경제·자산','저축하거나 투자할 때 약속된 조건에 따라 이자를 받을 수 있습니다. 복리는 처음 맡긴 돈뿐 아니라 이전에 받은 이자도 다음 이자를 계산할 때 함께 포함하는 방식입니다. 다만 투자 수익이 언제나 일정하거나 보장되는 것은 아닙니다.','SEC Investor.gov — Compound interest','https://www.investor.gov/introduction-investing/investing-basics/glossary/compound-interest',
+ ['복리 방식에서 다음 이자를 계산할 때 포함되는 것은?',['처음 맡긴 돈과 이미 쌓인 이자','처음 맡긴 돈만','다른 사람의 돈만'],0,'복리는 원금과 쌓인 이자를 함께 기준으로 삼는 방식입니다.'],
+ ['10,000원에 첫해 이자 500원이 붙고 이자를 그대로 두었다면 다음 해 복리 계산의 기준은?',['10,000원','10,500원','500원'],1,'처음 10,000원과 받은 이자 500원을 더한 10,500원이 기준입니다.'],
+ ['원금과 이전에 받은 이자를 합쳐 다음 이자를 계산하는 방식은?','복리',['복리 이자','복리 방식'],'복리는 원금뿐 아니라 이미 쌓인 이자에도 이자가 붙을 수 있는 방식입니다.']]
+];
+
+// Only new-format snapshots use these short-answer-specific explanations.
+const shortEx11={
+ water:'공기 속 수증기가 식어 작은 물방울이 되는 현상을 응결이라고 합니다.',
+ hands:'비누를 사용해 손의 여러 부분을 문지르면 세균이 퍼지는 것을 줄일 수 있습니다.',
+ hwaseong:'수원 화성은 정조 때 1794년 공사를 시작하여 1796년 완성했습니다.',
+ kimjang:'겨울을 준비하며 함께 김치를 담그는 전통은 김장입니다.',
+ reuse:'재활용은 사용한 재료를 모아 새로운 제품으로 만드는 방법입니다.',
+ eclipse:'일식은 달이 태양 앞을 지나가 지구 일부에서 햇빛을 가리는 현상입니다.',
+ artemis:'아르테미스 2호의 우주인들은 오리온 우주선을 타고 달 주변을 비행했습니다.',
+ budget:'물건을 구매하기 전에 가격을 비교하면 가진 돈으로 계획적인 소비를 할 수 있습니다.',
+ stock:'주식은 회사의 일부를 소유할 수 있는 권리입니다.',
+ bond:'채권은 기업이나 나라에 돈을 빌려주고 계약에 따른 권리를 받는 자산입니다.',
+ property:'토지와 그 위에 고정된 건물을 부동산이라고 합니다.',
+ risk:'투자한 돈을 잃을 수 있는 가능성은 손실 위험입니다.',
+ diversify:'여러 자산에 나누어 보유하면 한 자산이 전체에 미치는 위험을 줄일 수 있습니다.',
+ 'legacy-fact-0':'달은 태양에서 오는 빛을 반사하여 우리 눈에 밝게 보입니다.',
+ 'legacy-fact-1':'지구가 태양을 한 바퀴 도는 데는 약 1년이 걸립니다.',
+ 'legacy-fact-2':'훈민정음은 1446년에 반포되었습니다.'
+};
+const old11=factualTopics.map(r=>({id:r[0],min:r[1],topic:r[2],passage:r[3],source:r[8]+': '+r[9],variants:[
+ {skill:'글 속 단서 찾기',prompt:r[4],opts:r[5],answer:r[5][r[6]],ex:r[7]},
+ {skill:'핵심 내용 짧게 답하기',prompt:shortReading[r[0]][0],answer:shortReading[r[0]][1],aliases:shortReading[r[0]][2],ex:shortEx11[r[0]]}
+]}));
+const new11=readingNew11.map(r=>({id:r[0],min:r[1],topic:r[2],passage:r[3],source:r[4]+': '+r[5],variants:[
+ {skill:'글 속 단서 찾기',prompt:r[6][0],opts:r[6][1],answer:r[6][1][r[6][2]],ex:r[6][3]},
+ {skill:'이유·관계 생각하기',prompt:r[7][0],opts:r[7][1],answer:r[7][1][r[7][2]],ex:r[7][3]},
+ {skill:'핵심 내용 짧게 답하기',prompt:r[8][0],answer:r[8][1],aliases:r[8][2],ex:r[8][3]}
+]}));
+const readingBank11=old11.concat(new11);
+function readingPool11(g){return readingBank11.filter(r=>r.min<=Math.max(1,g))}
+function makeReading11(g,day,i,level){
+ const pool=readingPool11(g),r=pool[(hash(day+'reading-v11')+i)%pool.length];
+ if(!r)throw Error('No reading topic');
+ const variants=r.variants;
+ let n=0;if(level===1)n=variants.length===3?i%3:i%2;else if(level===2)n=variants.length===3?(i%2===0?2:1):1;
+ const v=variants[n],base={q:r.passage+'\n'+v.prompt,answer:v.answer,ex:v.ex,src:r.source,sourceVerified:true,sourceReviewed:'2026-12-26',readingBank:11,readingSkill:v.skill,contentId:r.id,topic:r.topic,unit:r.topic.startsWith('경제')?'reading-economy':'reading-facts'};
+ if(v.opts){const k=hash(day+r.id+v.prompt)%v.opts.length;return {...base,opts:v.opts.slice(k).concat(v.opts.slice(0,k))}}
+ return {...base,responseType:'short',aliases:v.aliases.slice()}
+}
+const verifiedBefore11=isVerifiedReadingSource;
+isVerifiedReadingSource=function(q){
+ if(q?.readingBank!==11)return verifiedBefore11(q);
+ const r=readingBank11.find(x=>x.id===q.contentId);
+ if(!r||q.sourceVerified!==true||q.sourceReviewed!=='2026-12-26'||q.src!==r.source||q.topic!==r.topic)return false;
+ return r.variants.some(v=>q.q===r.passage+'\n'+v.prompt&&q.answer===v.answer&&q.ex===v.ex&&q.readingSkill===v.skill&&(
+ v.opts?Array.isArray(q.opts)&&JSON.stringify(q.opts.slice().sort())===JSON.stringify(v.opts.slice().sort())&&q.responseType==null:
+ q.responseType==='short'&&!q.opts&&JSON.stringify(q.aliases)===JSON.stringify(v.aliases)
+ ))
+}
