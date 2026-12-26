@@ -93,7 +93,7 @@ const checks21=[
 ];for(const e of checks21)assert(vm.runInContext(e,ctx),e);console.log(checks21.length+' v21 assertions passed');
 const checks22=[
  "(()=>{const old=state;try{state=freshProfile();state.records[today()]={version:8,targets:[1,0,0],answers:{},questions:{}};return diagnosticOfferNeeded()}finally{state=old}})()",
- "(()=>{const old=state;try{state=freshProfile();let d=today();state.diagnostic=scoreDiagnostic(grade(d),Array(15).fill(false),d);state.records[d]={version:8,targets:[1,0,0],answers:{},questions:{}};return refreshDiagnosticPlan(d,true)&&state.records[d].version===16&&Object.values(state.records[d].levels).every(x=>x===0)&&Object.keys(state.records[d].answers).length===0}finally{state=old}})()",
+ "(()=>{const old=state;try{state=freshProfile();let d=today();state.diagnostic=scoreDiagnostic(grade(d),Array(15).fill(false),d);state.records[d]={version:8,targets:[1,0,0],answers:{},questions:{}};return refreshDiagnosticPlan(d,true)&&state.records[d].version===17&&Object.values(state.records[d].levels).every(x=>x===0)&&Object.keys(state.records[d].answers).length===0}finally{state=old}})()",
  "(()=>{let p={targets:[1,0,0],answers:{'문해력:0':{first:true}},questions:{}};return !canRebuildUntouched(today(),p)})()",
  "(()=>{const old=state;try{state=freshProfile();state.history=[{mode:'daily',assigned:today()}];return !canRebuildUntouched(today(),{targets:[1,0,0],answers:{}})}finally{state=old}})()",
  "(()=>{const d=today(),p={targets:[1,0,0],answers:{}};writeDraft(activeProfile,'daily:'+d+':문해력:0',{answer:'작성중'});let x=canRebuildUntouched(d,p);removeDraft(activeProfile,'daily:'+d+':문해력:0');return !x})()",
@@ -397,3 +397,42 @@ for(const expr of [
 const prior38=vm.runInContext(`(()=>{saveFailed=false;storageBlocked=false;parentMode=false;activeProfile='primary';loadProfile(activeProfile);state={...freshProfile(),stars:15,buildings:[0],avatar:1,profileCharacter:2};save();return JSON.stringify(state)})()`,c17);
 quota17=true;assert(vm.runInContext("(()=>{build(1);return saveFailed&&state.buildings.join()==='0'&&state.stars===15})()",c17));assert.equal(vm.runInContext('JSON.stringify(state)',c17),prior38);quota17=false;
 console.log('v38 construction storage denial: ownership and stars remain unchanged.');
+
+// v39 derive each result from the printed question, verify model inputs and
+// keep the grade/term unit schedule unchanged. No answers appear in model labels.
+const story39=vm.runInContext(`(()=>{
+ let modeled=0,total=0,types=new Set(),unchanged=0,grades={};
+ for(let g=1;g<=6;g++)for(const month of ['03','09'])for(let level=0;level<=2;level++){
+  const date='2027-'+month+'-15',plan={version:17,grade:g,levels:{수학:level}},ctx={date,subject:'수학',plan};
+  for(let i=0;i<160;i++){
+   const base=generateMath15(ctx,i),q=makeQuestion(ctx,i);
+   if(!validQuestion(q)||q.unit!==base.unit||!matchesQuestion(q.answer,q))return false;total++;
+   if(!q.story17){if(q.q!==base.q||q.answer!==base.answer||JSON.stringify(q.art)!==JSON.stringify(base.art))return false;unchanged++;continue}
+   if(g>3||base.mathStyle)return false;
+   const m=q.story17,n=(q.q.match(/\\d+/g)||[]).map(Number),[a,b,c]=n;let answer,meta;
+   switch(m.type){
+    case 'join':case 'increase':case 'ribbons':answer=a+b;meta=[a,b];break;
+    case 'remaining':case 'comparison':case 'budget':answer=a-b;meta=[a,b];break;
+    case 'missing-start':answer=b-a;meta=[b,a];break;
+    case 'two-step':answer=a+b-c;meta=[a,b,c];break;
+    case 'groups':case 'purchase':answer=a*b;meta=[a,b];break;
+    case 'share':answer=b/a;meta=[b,a];break;
+    default:return false
+   }
+   if(!Number.isInteger(answer)||answer<0||String(answer)!==q.answer||JSON.stringify(meta)!==JSON.stringify(m.nums)||!matchesQuestion(q.answer+q.answerUnit,q)||matchesQuestion(String(answer+1),q))return false;
+   const svg=questionArt(q,'수학'),hint=learningHintControls(q,'수학');
+   if(!svg.includes('data-story-model="'+m.type+'"')||!svg.includes('?')||svg.includes('undefined')||!hint.includes('생각할 힌트')||hint.includes(q.ex))return false;
+   modeled++;types.add(m.type);grades[g]=(grades[g]||0)+1;
+  }
+ }
+ return {total,modeled,unchanged,types:types.size,typeNames:[...types],grades}
+})()`,c17);console.log('v39 story verification:',JSON.stringify(story39));assert(story39&&story39.types===11&&story39.total===5760,'story case verification');
+for(const expr of [
+"(()=>{for(let g=1;g<=6;g++)for(const l of [0,1,2]){const date='2027-03-01',p={version:16,grade:g,levels:{수학:l}};const q=makeQuestion({date,subject:'수학',plan:p},0);if(q.story17||q.q!==generateMath15({date,subject:'수학',plan:p},0).q)return false}return true})()",
+"(()=>{for(const id of Object.keys(economy17Themes)){const r=readingBank13.find(x=>x.id===id);if(!r||!economy17Art(id).includes('예시 그림')||economy17Art(id).includes('undefined'))return false}return Object.keys(economy17Themes).length===10})()",
+"!validStory17({type:'join',nums:['<script>',1]})&&!validStory17({type:'two-step',nums:[1,2]})",
+"(()=>{const d=today(),p={targets:[0,1,0],answers:{},questions:{}};writeDraft(activeProfile,'daily:'+d+':수학:0',{'work-note':'풀이 중'});let held=!canRebuildUntouched(d,p);removeDraft(activeProfile,'daily:'+d+':수학:0');return held})()",
+"(()=>{let e={day:'2027-03-01',assigned:'2027-03-01',subject:'수학',unit:'math-add',mode:'daily',ok:true,workNote:'먼저 두 수를 더했어요.',workQuestion:'두 책은 모두 몇 권인가요?'};return validAttempt(e)&&!validAttempt({...e,subject:'영어'})&&!validAttempt({...e,workNote:'x'.repeat(501)})})()",
+"(()=>{const report=mathWorkReport({history:[{day:'2027-03-01',subject:'수학',mode:'daily',ok:true,workNote:'<img src=x>',workQuestion:'<script>'}]},'2027-03-01','2027-03-02');return report.includes('&lt;img src=x&gt;')&&!report.includes('<img')&&report.includes('&lt;script&gt;')})()"
+])assert(vm.runInContext(expr,c17),expr);console.log('6 v39 legacy generator, contextual art, safe model, draft and note validation checks.');
+assert(vm.runInContext(`(()=>{const old=state;try{activeProfile='primary';parentMode=false;saveFailed=false;storageBlocked=false;loadProfile(activeProfile);state=freshProfile();date=today();subject='수학';const g=grade(date);state.diagnostic=scoreDiagnostic(g,Array(15).fill(true),date);const p={version:17,grade:g,levels:{수학:1,영어:1,문해력:1},targets:[0,1,0],answers:{},questions:{}};const q=generateMath17({date,subject,plan:p},0,'math-add');p.questions['수학:0']=q;state.records[date]=p;save();show(0);$('work-note').value='동화책과 과학책을 더할래요';submit(current.answer);const e=state.history.at(-1);return e.workNote==='동화책과 과학책을 더할래요'&&e.workQuestion===q.q&&e.ok&&p.answers['수학:0'].first===true&&state.stars===1&&validProfile(state,'primary')}finally{state=old}})()`,c17));console.log('v39 optional reasoning is stored separately from first numeric accuracy and stars.');

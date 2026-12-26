@@ -26,7 +26,10 @@ const artThemes={
  'legacy-fact-0':['🌙','⭐','우주 탐험'],'legacy-fact-1':['🌍','⭐','우주 탐험'],'legacy-fact-2':['📜','🖌️','우리 역사']
 };
 function questionArt(q,s){
+ if(s==='수학'&&validStory17(q.story17))return story17Art(q.story17);
  if(s==='문해력'&&Object.hasOwn(photoArt,q.contentId)){const [file,title,credit,url]=photoArt[q.contentId];return '<figure class="photo-art question-art"><img src="assets/'+file+'.webp" alt="'+title+'"><figcaption>'+title+' · <a href="https://commons.wikimedia.org/wiki/File:'+url+'" target="_blank" rel="noopener noreferrer">'+credit+'</a></figcaption></figure>'}
+
+ if(s==='문해력'&&Object.hasOwn(economy17Themes,q.contentId))return economy17Art(q.contentId);
 
  if(s==='수학'&&q.art&&typeof q.art==='object'){
   const x=q.art;
@@ -123,3 +126,103 @@ function questionArt(q,s){
  return '<svg class="question-art" viewBox="0 0 320 112" role="img" aria-label="'+caption+'"><rect x="0" y="0" width="320" height="112" rx="16" fill="#e8f5ee"/><path d="M0 85 Q60 62 125 86 T320 82 V112 H0Z" fill="#b8dfcb"/><rect x="35" y="13" width="110" height="80" rx="15" fill="#fff" stroke="#a2cdb9"/><rect x="175" y="13" width="110" height="80" rx="15" fill="#fff" stroke="#a2cdb9"/><text x="90" y="54" text-anchor="middle" font-size="33">'+left+'</text><text x="230" y="54" text-anchor="middle" font-size="33">'+right+'</text>'+labels.map((n,i)=>'<text x="'+(i?230:90)+'" y="78" fill="#245d58" text-anchor="middle" font-size="17" font-weight="bold">'+n.toLocaleString('ko-KR')+'</text>').join('')+'<text x="160" y="107" fill="#245d58" text-anchor="middle" font-size="13">'+caption+'</text></svg>';
 }
 function renderQuestionArt(q,s){const el=document.getElementById('question-art');if(el)el.innerHTML=questionArt(q,s)}
+
+// v0.39 reading layout and quantitative models. Only the known quantities are
+// rendered; the quantity the learner must calculate is always a question mark.
+const story17Labels={
+ join:['동화책','과학책','전체 권수'],increase:['처음 모은 것','더 받은 것','지금 개수'],remaining:['처음 색종이','사용한 것','남은 것'],comparison:['첫째','둘째','차이'], 'missing-start':['받은 뒤 전체','더 받은 것','처음 모은 것'],'two-step':['처음 책','새 책','빌려 준 책','남은 책'],groups:['한 봉지에','봉지 수','전체 개수'],share:['전체 연필','친구 수','한 명당'],budget:['처음 용돈','쓴 돈','남은 돈'],purchase:['한 권 가격','공책 수','전체 가격'],ribbons:['분홍 리본','파란 리본','전체 길이']
+};
+const story17Units={
+ join:['권','권','권'],increase:['장','장','장'],remaining:['장','장','장'],comparison:['쪽','쪽','쪽'],'missing-start':['장','장','장'],'two-step':['권','권','권','권'],groups:['개','봉지','개'],share:['자루','명','자루'],budget:['원','원','원'],purchase:['원','권','원'],ribbons:['cm','cm','cm']
+};
+function validStory17(m){
+ return !!m&&Object.hasOwn(story17Labels,m.type)&&Array.isArray(m.nums)&&m.nums.length===(m.type==='two-step'?3:2)&&m.nums.every(n=>Number.isSafeInteger(n)&&n>0&&n<=9999)
+}
+function learningEscape(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function story17Art(m){
+ if(!validStory17(m))return '';
+ const type=m.type,nums=m.nums,labels=story17Labels[type],units=story17Units[type],known=(i)=>nums[i].toLocaleString('ko-KR')+units[i],unknown='? '+units[labels.length-1],ink='#285257';
+ const text=(x,y,t,size=15,color=ink,weight=600)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-family="system-ui,sans-serif" font-size="'+size+'" fill="'+color+'" font-weight="'+weight+'">'+learningEscape(t)+'</text>';
+ const box=(x,y,w,h,label,val,color='#e5f3ff')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="10" fill="'+color+'" stroke="#8cb7b8" stroke-width="1.5"/>'+text(x+w/2,y+19,label,13)+text(x+w/2,y+41,val,19,'#244760',700);
+ const symbol=(x,y,which)=>which==='book'?'<g transform="translate('+x+' '+y+')"><rect x="-15" y="-14" width="30" height="28" rx="4" fill="#8fb8db" stroke="#476783" stroke-width="1.5"/><path d="M-9 -8 H9 M-9,-2 H7 M-9,4 H5" stroke="#eff8ff" stroke-width="2" stroke-linecap="round"/></g>':which==='sticker'?'<g transform="translate('+x+' '+y+')"><path d="M0 -15 L5 -5 L16 -4 L8 4 L10 15 L0 10 L-10 15 L-8 4 L-16 -4 L-5 -5Z" fill="#f9cc6c" stroke="#a77c32" stroke-width="1.5"/></g>':which==='person'?'<g transform="translate('+x+' '+y+')"><circle cy="-8" r="7" fill="#f5c8a8"/><rect x="-9" y="0" width="18" height="17" rx="7" fill="#7db7aa"/></g>':'<g transform="translate('+x+' '+y+')"><path d="M-12 -13 H12 L10 15 H-10Z" fill="#f0d4a1" stroke="#ad8a54" stroke-width="1.5"/><circle cx="-4" cy="1" r="2.5" fill="#aa7448"/><circle cx="4" cy="6" r="2.5" fill="#aa7448"/></g>';
+ let body='';
+ if(['join','increase','ribbons'].includes(type)){
+  if(type==='ribbons'){
+   const w=324*nums[0]/(nums[0]+nums[1]),right=324-w;body='<rect x="18" y="32" width="'+w+'" height="34" rx="7" fill="#f6c5d8" stroke="#cc82a2"/><rect x="'+(18+w)+'" y="32" width="'+right+'" height="34" rx="7" fill="#c0dcf7" stroke="#82aede"/>'+text(18+w/2,54,known(0),16)+text(18+w+right/2,54,known(1),16)+text(18+w/2,22,labels[0],13)+text(18+w+right/2,22,labels[1],13)+'<path d="M18 77 V85 H342 V77" fill="none" stroke="#61858a" stroke-width="2"/>'+box(112,100,136,55,labels[2],unknown,'#fff2cd');
+  }else{
+   const ic=type==='join'?'book':'sticker';
+   body=symbol(88,25,ic)+symbol(272,25,ic)+box(17,45,142,53,labels[0],known(0))+box(201,45,142,53,labels[1],known(1),'#e2f3df')+'<path d="M88 100 V114 H180 M272 100 V114 H180 V122" stroke="#719a9c" stroke-width="2" fill="none" stroke-linecap="round"/>'+box(110,125,140,48,labels[2],unknown,'#fff2cd');
+  }
+ }else if(['remaining','budget','missing-start'].includes(type)){
+  const total=known(0),part=known(1),missing=type==='missing-start';
+  body=box(78,10,204,55,labels[0],total,'#e5f3ff')+'<path d="M180 66 V83 M84 91 V83 H276 V91" stroke="#719a9c" stroke-width="2.5" fill="none"/>'+
+  box(16,94,158,57,missing?labels[2]:labels[1],missing?unknown:part,missing?'#fff2cd':'#f7e6cc')+
+  box(186,94,158,57,missing?labels[1]:labels[2],missing?part:unknown,missing?'#f7e6cc':'#fff2cd');
+ }else if(type==='comparison'){
+  const max=Math.max(...nums),w1=208*nums[0]/max,w2=208*nums[1]/max;
+  body=text(35,35,labels[0],14)+text(35,81,labels[1],14)+'<rect x="68" y="15" width="'+w1+'" height="28" rx="6" fill="#a9d9ec"/><rect x="68" y="61" width="'+w2+'" height="28" rx="6" fill="#b8dcb1"/>'+text(310,35,known(0),15)+text(310,81,known(1),15)+'<path d="M'+(68+w2)+' 92 V103 H'+(68+w1)+' V92" stroke="#789a9b" stroke-width="2" fill="none"/>'+box(109,113,142,53,'얼마나 더?',unknown,'#fff2cd');
+ }else if(type==='two-step'){
+  body=box(7,18,110,54,labels[0],known(0))+box(125,18,110,54,labels[1],known(1),'#e2f3df')+box(243,18,110,54,labels[2],known(2),'#f7e6cc')+'<path d="M62 74 V93 H298 V74 M180 93 V113" stroke="#719a9c" stroke-width="2" fill="none"/>'+box(104,116,152,53,labels[3],unknown,'#fff2cd');
+ }else{
+  const icon=type==='share'?'person':type==='purchase'?'book':'bag';
+  body=box(17,12,158,53,labels[0],known(0))+box(185,12,158,53,labels[1],known(1),'#e2f3df')+
+   Array.from({length:Math.min(9,nums[1])},(_,i)=>symbol(30+(i+.5)*300/Math.min(9,nums[1]),89,icon)).join('')+box(108,117,144,53,labels[2],unknown,'#fff2cd');
+ }
+ const description=labels.map((t,i)=>t+' '+(i<nums.length?known(i):unknown)).join(' · ');
+ return '<svg class="question-art story-model" data-story-model="'+type+'" viewBox="0 0 360 180" role="img" aria-label="'+learningEscape(description)+'"><rect x="1" y="1" width="358" height="178" rx="19" fill="#f5faf6" stroke="#d1e6db"/>'+body+'</svg>'
+}
+const story17Hints={
+ join:'서로 다른 두 묶음에 몇 개(권)씩 있는지 먼저 찾아보세요. 두 수를 모으면 무엇을 알 수 있나요?',
+ increase:'처음 가진 수와 새로 받은 수를 찾아보세요. 처음보다 많아졌나요, 적어졌나요?',
+ remaining:'처음에 몇 개가 있었고 얼마를 사용했는지 확인해 보세요.',
+ comparison:'두 양이 얼마나 다른지 찾는 문제예요. 두 사람의 수를 비교해 보세요.',
+ 'missing-start':'마지막 수는 이미 알고 있어요. 어떤 일이 있었는지 거꾸로 생각해 보세요.',
+ 'two-step':'먼저 무슨 일이 있었나요? 그다음에 무엇이 달라졌나요? 두 번 나누어서 생각해 보세요.',
+ groups:'한 봉지에 있는 개수와 같은 봉지 수를 따로 찾아보세요.',
+ share:'전체가 몇 개인지, 몇 사람에게 똑같이 나누는지 확인해 보세요.',
+ budget:'가지고 있던 돈과 실제 사용한 돈을 구분해 보세요.',
+ purchase:'공책 한 권의 가격과 몇 권을 샀는지 찾아보세요.',
+ ribbons:'리본 두 개의 길이가 각각 몇 cm인지 확인해 보세요.'
+};
+function learningHintControls(q,s){
+ const hint=s==='수학'&&validStory17(q.story17)?story17Hints[q.story17.type]:s==='문해력'&&q.readingSkill?({'글 속 단서 찾기':'질문에 나온 낱말을 먼저 찾고, 비슷한 뜻을 가진 문장이 글에 있는지 확인해 보세요.','핵심 내용 짧게 답하기':'글에서 가장 중요한 대상이나 내용을 찾아 짧게 표현해 보세요.','이유·관계 생각하기':'글에 직접 나온 사실과 그 사실로부터 알 수 있는 이유를 구분해 보세요.'}[q.readingSkill]||'질문을 먼저 읽고 글의 근거를 찾아보세요.'):null;
+ return hint?'<details class="learning-hint"><summary>💡 생각할 힌트</summary><p>'+learningEscape(hint)+'</p></details>':''
+}
+function renderLearningText(q,s){
+ const el=document.getElementById('q');if(!el)return;
+ if(s==='문해력'&&q.q.includes('\n')){
+  const at=q.q.lastIndexOf('\n');el.innerHTML='<div class="reading-passage"><small>📖 읽을 글</small><p>'+learningEscape(q.q.slice(0,at))+'</p></div><div class="reading-prompt"><small>🔎 질문</small><p>'+learningEscape(q.q.slice(at+1))+'</p></div>'
+ }else el.textContent=q.q
+}
+function mathWorkControls(q,s){return s==='수학'&&validStory17(q.story17)?'<label class="work-note-label" for="work-note">✏️ 풀이 생각 (선택)</label><textarea id="work-note" maxlength="500" rows="2" placeholder="어떤 수를 어떻게 계산할지 답 확인 전에 적어 보세요."></textarea><p class="muted">풀이 글은 부모님이 볼 수 있으며 자동 정답률에는 반영하지 않아요.</p>':''}
+function mathWorkEntry(q){
+ const value=document.getElementById('work-note')?.value;
+ if(!validStory17(q?.story17)||typeof value!=='string'||!value.trim())return {};
+ return {workNote:value.trim().slice(0,500),workQuestion:q.q.slice(0,500)}
+}
+
+// Context illustrations for abstract economic topics: no numeric returns,
+// recommendations or text revealing a question answer.
+const economy17Themes={
+ budget:['장보기와 용돈','wallet','notebook'],'save-goal':['저축 생활','jar','notebook'],'needs-wants':['생활 속 물건','book','gift'],'purchasing-power':['물건과 돈','wallet','basket'],
+ stock:['회사와 경제','company','coins'],bond:['금융과 약속','bank','notebook'],property:['생활 속 자산','house','trees'],risk:['선택과 경제','wallet','sign'],diversify:['여러 가지 자산','house','coins'],compound:['돈과 시간','coins','clock']
+};
+function economy17Art(id){
+ const [,left,right]=economy17Themes[id],ink='#486268';
+ const paths={
+ wallet:'<rect x="16" y="28" width="110" height="76" rx="14" fill="#b98c65" stroke="#705d4c" stroke-width="3"/><rect x="20" y="20" width="85" height="20" rx="3" fill="#a7d6a9" stroke="#779f7b" stroke-width="2"/><rect x="91" y="49" width="44" height="30" rx="8" fill="#e5b38b" stroke="#705d4c" stroke-width="2"/><circle cx="112" cy="64" r="5" fill="#fff2ca"/>',
+ notebook:'<rect x="30" y="12" width="90" height="105" rx="9" fill="#fffdf3" stroke="#84a8a2" stroke-width="3"/><path d="M46 15V114 M57 38 H104 M57 55 H104 M57 72 H104 M57 89 H94" stroke="#acc8c5" stroke-width="3" stroke-linecap="round"/><path d="M122 22 L134 28 L83 104 L72 110 L74 98Z" fill="#e9bd61" stroke="#a68745" stroke-width="2"/>',
+ jar:'<path d="M39 40 Q20 52 23 91 Q25 117 75 117 Q125 117 127 91 Q130 51 111 40Z" fill="#e3f3ed" stroke="#7ba69b" stroke-width="3"/><rect x="42" y="24" width="66" height="20" rx="6" fill="#9fbaa6"/><circle cx="55" cy="95" r="14" fill="#f6cb69" stroke="#bd9748" stroke-width="2"/><circle cx="93" cy="99" r="13" fill="#f6cb69" stroke="#bd9748" stroke-width="2"/>',
+ book:'<path d="M16 23 Q48 12 75 29 Q102 12 134 23 V105 Q104 95 75 109 Q47 95 16 105Z" fill="#fff8da" stroke="#829eaa" stroke-width="3"/><path d="M75 29V109 M28 39 H62 M28 54 H62 M28 69 H62 M87 39 H121 M87 54 H121 M87 69 H121" stroke="#b1c2c6" stroke-width="3"/>',
+ gift:'<rect x="24" y="52" width="102" height="64" rx="8" fill="#eaa4af" stroke="#b77383" stroke-width="2"/><rect x="18" y="45" width="114" height="22" rx="7" fill="#f2c1c8" stroke="#b77383" stroke-width="2"/><path d="M75 22 Q40 3 44 29 Q49 47 75 45 Q101 47 106 29 Q110 3 75 22 M75 45V116" stroke="#f9df86" stroke-width="9" fill="none" stroke-linecap="round"/>',
+ basket:'<path d="M25 48 H125 L115 111 H35Z" fill="#e5bf88" stroke="#b49261" stroke-width="3"/><path d="M49 49 Q50 10 75 10 Q100 10 101 49" stroke="#ac8d61" stroke-width="8" fill="none"/><circle cx="48" cy="44" r="15" fill="#e99782"/><circle cx="83" cy="42" r="20" fill="#9dcf8a"/><path d="M45 63 V99 M68 63 V99 M91 63 V99 M111 63 V99" stroke="#f6d7a9" stroke-width="5"/>',
+ company:'<rect x="18" y="27" width="76" height="94" rx="4" fill="#b4d4e8" stroke="#7194a9" stroke-width="3"/><rect x="84" y="56" width="48" height="65" rx="3" fill="#edcc95" stroke="#ae946a" stroke-width="3"/>'+[40,60,80].map(y=>'<rect x="31" y="'+y+'" width="19" height="12" rx="2" fill="#eff8ff"/><rect x="62" y="'+y+'" width="19" height="12" rx="2" fill="#eff8ff"/>').join('')+'<rect x="101" y="72" width="16" height="12" rx="2" fill="#fff4dd"/>',
+ coins:'<ellipse cx="58" cy="102" rx="41" ry="15" fill="#caa34e"/><rect x="17" y="76" width="82" height="25" fill="#e5bd61"/><ellipse cx="58" cy="76" rx="41" ry="15" fill="#f9db82" stroke="#bb974d" stroke-width="2"/><ellipse cx="100" cy="57" rx="30" ry="30" fill="#f6d277" stroke="#bb974d" stroke-width="3"/><circle cx="100" cy="57" r="19" fill="none" stroke="#fdf0b6" stroke-width="3"/>',
+ bank:'<path d="M11 41 L75 11 L139 41Z" fill="#8eabc8" stroke="#65809a" stroke-width="2"/><rect x="21" y="44" width="108" height="68" rx="3" fill="#eaf0ef"/><path d="M38 46V109 M64 46V109 M86 46V109 M112 46V109" stroke="#91b4b9" stroke-width="11"/><rect x="13" y="112" width="124" height="11" rx="3" fill="#8ca9b0"/>',
+ house:'<rect x="26" y="55" width="98" height="63" rx="5" fill="#f8d9ad" stroke="#b08d67" stroke-width="2"/><path d="M12 58 L75 14 L138 58Z" fill="#cd8b78" stroke="#ac7061" stroke-width="2"/><rect x="61" y="83" width="28" height="35" rx="4" fill="#85b4a1"/><rect x="36" y="68" width="18" height="20" rx="3" fill="#b9dce8"/><rect x="97" y="68" width="18" height="20" rx="3" fill="#b9dce8"/>',
+ trees:'<path d="M65 115 V53 M104 115 V65" stroke="#9c795c" stroke-width="10" stroke-linecap="round"/><circle cx="43" cy="55" r="27" fill="#9bc78d"/><circle cx="77" cy="42" r="28" fill="#82b980"/><circle cx="100" cy="65" r="26" fill="#b5d69a"/>',
+ sign:'<path d="M75 29V117" stroke="#a88966" stroke-width="8" stroke-linecap="round"/><path d="M22 28 H101 L123 43 L101 58 H22Z" fill="#b9d8e5" stroke="#80a4b7" stroke-width="2"/><path d="M31 64 H130 V94 H31 L10 79Z" fill="#f5d38a" stroke="#c9a360" stroke-width="2"/>',
+ clock:'<circle cx="75" cy="65" r="53" fill="#fff7dd" stroke="#88aaa6" stroke-width="5"/><path d="M75 25 V35 M75 95 V105 M35 65 H45 M105 65 H115" stroke="#708e8a" stroke-width="3" stroke-linecap="round"/><path d="M75 65 V38 M75 65 L95 78" stroke="#587c83" stroke-width="5" stroke-linecap="round"/>'
+ };
+ return '<svg class="question-art economy-context-art" viewBox="0 0 360 170" role="img" aria-label="생활 속 경제 이해 도움 그림"><rect x="1" y="1" width="358" height="168" rx="18" fill="#f3f8ed" stroke="#d7e5d2"/><ellipse cx="90" cy="128" rx="69" ry="9" fill="#c8d9c4"/><ellipse cx="270" cy="128" rx="69" ry="9" fill="#c8d9c4"/><g transform="translate(15,4)">'+paths[left]+'</g><g transform="translate(195,4)">'+paths[right]+'</g><text x="180" y="151" text-anchor="middle" font-size="15" font-weight="650" fill="'+ink+'">'+'생활 속 경제 · 예시 그림</text></svg>'
+}
