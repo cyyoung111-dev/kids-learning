@@ -289,3 +289,14 @@ main.study-focus-on:has(#app>.study-screen) .study-screen{margin-top:8px}
 .app-maintenance{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 8px;margin:4px 0}
 .app-maintenance button{min-height:44px;min-width:44px;padding:4px 9px;margin:0;background:transparent;color:#425967;border-color:transparent;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .app-maintenance p{font-size:13px;line-height:1.45;margin:4px 0;flex-basis:100%}
+
+/* Concept-first math coaching; compact and responsive, no timing pressure. */
+.math-principle{border:1px solid #b8d8cb;border-radius:16px;background:#edf8f2;padding:12px 15px;margin:12px 0;color:#294f46;overflow-wrap:anywhere}
+.math-principle h3{font-size:18px;line-height:1.4;margin:0 0 8px}
+.math-principle ol{margin:0;padding-left:22px;line-height:1.55;font-size:16px}
+.math-principle li+li{margin-top:5px}
+.principle-example{background:#fff;border:1px solid #c7ded3;border-radius:10px;padding:0 10px;margin-top:10px}
+.principle-example summary{cursor:pointer;padding:12px 0;min-height:44px;font-weight:700}
+.principle-example p{margin:0 0 12px;line-height:1.6;color:#305f55;font-size:17px}
+.principle-prompt{margin:10px 0 0;font-size:16px;line-height:1.5}
+.math-principle .principle-read{min-height:44px;margin:9px 0 0;padding:7px 14px;font-size:15px;background:#e0eee7;color:#264f43;border:1px solid #9bbfad}

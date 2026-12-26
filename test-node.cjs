@@ -549,3 +549,21 @@ const grade3Audit=vm.runInContext(`(()=>{
  return {newCount,unchanged,practice,uniqueSessions,skills:Object.keys(skills).length,standards:standards.size,core:core.size,distribution:skills};
  }finally{state=old}
 })()`,c17);console.log('v58 grade3 curriculum audit:',JSON.stringify(grade3Audit));assert.equal(grade3Audit.unchanged,1800);assert.equal(grade3Audit.core,15);
+const principleAudit=vm.runInContext(`(()=>{
+ let guides=0,worked=0,place=0,details=0;const keys=new Set();
+ for(let g=1;g<=6;g++)for(const month of ['03','09'])for(let level=0;level<3;level++){
+  const date='2027-'+month+'-16',plan={version:21,grade:g,levels:{수학:level}};
+  for(let i=0;i<60;i++){
+   const q=makeQuestion({date,subject:'수학',plan},i),before=JSON.stringify(q),key=mathPrincipleKey(q),guide=mathPrincipleControls(q,'수학'),sol=mathSolution(q);
+   if(!mathWorkEligible(q)||!guide.includes('원리부터 알아봐요')||!guide.includes('내 말로 설명하기')||!guide.includes('원리 듣기')||!mathWorkControls(q,'수학').includes('work-note'))throw Error('missing guide '+JSON.stringify(q));
+   if(mathPrincipleControls(q,'영어')||mathWorkControls(q,'문해력'))throw Error('cross subject');
+   if(guide.includes('principle-example')){const e=mathPrinciples[key];if(!e[3]||e[4].split('|').some(x=>matchesQuestion(x,q)))throw Error('example reveals answer');worked++}
+   if(validGrade3Place(q)){const a=questionArt(q,'수학');if(!a.includes('grade3-place-model')||!a.includes('백의 자리')||!a.includes('= ?')||!sol.includes('일의 자리')||!sol.includes('십의 자리')||!sol.includes('백의 자리')||!sol.endsWith(q.answer+'.'))throw Error('place model '+JSON.stringify(q));place++}
+   if(sol!==q.ex)details++;if(JSON.stringify(q)!==before||!matchesQuestion(q.answer,q))throw Error('record/answer changed');
+   keys.add(key);guides++;
+  }
+ }
+ const q={q:'400 − 123 = ?',answer:'277',ex:'original',unit:'math-sub',grade3:{skill:'sub',a:400,b:123}};
+ const zero=mathSolution(q);if(zero.includes('-1')||!zero.includes('9개를 남겨요')||!zero.endsWith('277.'))throw Error(zero);
+ return {guides,keys:keys.size,worked,place,details}
+})()`,c17);console.log('v59 conceptual teaching:',JSON.stringify(principleAudit));assert.equal(principleAudit.guides,2160);

@@ -28,6 +28,8 @@ const artThemes={
 function questionArt(q,s){
  if(s==='수학'&&validPlace20(q.place20))return place20Art(q.place20);
  if(s==='수학'&&validStory17(q.story17))return story17Art(q.story17);
+ if(s==='수학'&&validGrade3Place(q))return grade3PlaceArt(q);
+
  if(s==='문해력'&&Object.hasOwn(photoArt,q.contentId)){const [file,title,credit,url]=photoArt[q.contentId];return '<figure class="photo-art question-art"><img src="assets/'+file+'.webp" alt="'+title+'"><figcaption>'+title+' · <a href="https://commons.wikimedia.org/wiki/File:'+url+'" target="_blank" rel="noopener noreferrer">'+credit+'</a></figcaption></figure>'}
 
  if(s==='문해력'&&Object.hasOwn(reading14Art,q.contentId))return reading14Scene(q.contentId);
@@ -202,10 +204,112 @@ function renderLearningText(q,s){
   const at=q.q.lastIndexOf('\n');el.innerHTML='<div class="reading-passage"><small>📖 읽을 글</small><p>'+learningEscape(q.q.slice(0,at))+'</p></div><div class="reading-prompt"><small>🔎 질문</small><p>'+learningEscape(q.q.slice(at+1))+'</p></div>'
  }else el.textContent=q.q
 }
-function mathWorkControls(q,s){return s==='수학'&&validStory17(q.story17)?'<label class="work-note-label" for="work-note">✏️ 풀이 생각 (선택)</label><textarea id="work-note" maxlength="500" rows="2" placeholder="어떤 수를 어떻게 계산할지 답 확인 전에 적어 보세요."></textarea><p class="muted">풀이 글은 부모님이 볼 수 있으며 자동 정답률에는 반영하지 않아요.</p>':''}
+// A worked-example teaching card is separate from the independently marked question.
+// Guides never inspect a question's answer except to exclude accidentally equal example results.
+const mathPrinciples={
+ add:['묶음을 모으는 덧셈','같은 자리끼리 모아요. 낱개 10개는 십 묶음 1개, 십 묶음 10개는 백 묶음 1개로 바꿀 수 있어요.','어느 자리에서 새 묶음이 생기는지 생각해 보세요.','23 + 18 → 20 + 10, 3 + 8 → 30 + 11 = 41','41','왜 10개가 모이면 윗자리로 옮기나요?'],
+ sub:['묶음을 풀어 빼기','빼려는 양을 확인해요. 아래 자리의 낱개가 모자라면 윗자리 1묶음을 아래 자리 10개로 바꿔요. 전체 양은 그대로예요.','빌린 뒤 남은 윗자리와 아래 자리를 따로 생각해 보세요.','42 − 17 → 42 = 30 + 12 → (30 − 10) + (12 − 7) = 25','25','묶음을 풀었는데 왜 전체 수는 같나요?'],
+ multi:['같은 수가 여러 묶음','한 묶음의 양과 묶음 수를 먼저 구별해요. 큰 수는 자릿값으로 나눈 뒤 각 부분의 묶음을 모을 수 있어요.','무엇을 몇 번 더하는 것인지 말해 보세요.','14 × 3 = (10 × 3) + (4 × 3) = 30 + 12 = 42','42','곱셈을 덧셈으로 설명하면 어떻게 되나요?'],
+ div:['전체를 똑같이 나누기','전체, 한 묶음의 수 또는 묶음의 개수를 구별해요. 곱셈으로 다시 모아 처음 양이 되는지 확인해요.','남는 양은 한 묶음을 더 만들 수 없는 만큼이어야 해요.','17개를 5개씩 → 5개씩 3묶음, 낱개 2개. 5 × 3 + 2 = 17','17|3|2','왜 나머지가 나누는 수보다 작아야 하나요?'],
+ estimate:['어림하여 크기 확인하기','정해진 자릿수에 맞출 때 가까운 두 수를 비교해요. 정확한 계산 전후에 대략 어느 크기여야 하는지 확인할 수 있어요.','각 수를 먼저 어림한 뒤 계산해요.','276 → 300, 143 → 100. 합은 약 400','400','어림한 결과와 정확한 답의 차이가 작은 이유는 무엇인가요?'],
+ line:['끝점과 뻗는 방향','점을 찾아요. 끝점이 어디 있는지, 화살표가 어느 방향으로 계속되는지 살펴보세요.','양쪽이 멈추는지, 한쪽 또는 양쪽으로 뻗는지 그림으로 설명해요.',null,null,'그림의 끝점이 몇 개인지와 뻗는 방향을 설명해 보세요.'],
+ angle:['직각을 알아보기','종이 모서리처럼 딱 맞게 만나는 각을 기준으로 비교해요. 모양을 돌려도 각의 크기는 변하지 않아요.','그림의 모서리 하나씩을 종이 모서리와 비교해 보세요.',null,null,'어느 각에 종이 모서리를 대면 확인할 수 있나요?'],
+ circle:['원과 중심의 관계','원의 가운데 점과 가장자리 점을 연결해 봐요. 중심을 지나 반대쪽 가장자리까지 이어지는 선도 상상해 보세요.','연결한 선의 길이 관계를 그림으로 설명해요.',null,null,'원의 중심을 기준으로 선의 길이 관계를 설명해 보세요.'],
+ length:['길이 단위를 같은 크기로 맞추기','큰 단위에 작은 단위가 몇 개 들어가는지 생각해요. 같은 단위로 바꾼 뒤 계산해야 크기를 비교할 수 있어요.','길이의 단위가 서로 같아졌는지 확인해 보세요.','2cm 4mm = 20mm + 4mm = 24mm','24','왜 cm와 mm를 그대로 더하면 안 될까요?'],
+ time:['시간을 같은 단위로','시계에서 1분은 60초예요. 필요한 경우 분을 초로 바꾸고, 같은 단위끼리 계산해요.','처음 시간과 더하거나 빼는 시간을 구분해요.','2분 7초 = 120초 + 7초 = 127초','127','왜 시간은 100이 아니라 60을 기준으로 바꾸나요?'],
+ frac:['똑같은 크기로 나눈 부분','전체를 똑같은 크기로 나눠야 해요. 분모는 전체를 나눈 개수, 분자는 생각하는 부분의 개수예요.','전체와 선택한 부분을 먼저 찾아요.','같은 크기의 조각 5개 중 2개를 고르면 2/5','2/5','똑같은 크기로 나누어야 하는 이유는 무엇일까요?'],
+ fracCompare:['같은 전체에서 분수의 크기','비교할 때 전체의 크기가 같은지 봐요. 조각 크기가 같으면 가져간 조각 수로 비교해요.','두 분수의 조각 크기와 조각 수를 각각 비교해 보세요.','같은 크기의 네 조각 중 1개와 3개: 3/4가 더 커요.','3/4','분모가 같은 두 분수를 어떻게 비교하나요?'],
+ fracOf:['전체에서 일부분 찾기','전체를 분모만큼 똑같이 나눈 뒤 분자만큼의 부분을 모아요.','전체, 한 부분의 크기, 가져갈 부분 수 순서로 생각해요.','15개 중 2/3 → 한 부분 5개, 두 부분 10개','10','왜 먼저 똑같이 나누고 그다음 여러 부분을 모으나요?'],
+ fracType:['분수와 온전한 묶음','분모만큼 조각을 모으면 온전한 전체 하나가 돼요. 분자만큼 조각을 모아 온전한 묶음과 남은 조각을 구별해요.','분자와 분모의 관계를 말하거나 묶음으로 그려 보세요.',null,null,'온전한 전체와 남은 조각을 어떻게 나눌 수 있나요?'],
+ decimal:['십분의 일과 소수','전체 1을 똑같이 10개로 나누면 한 조각은 0.1이에요. 소수점 왼쪽은 일의 자리, 오른쪽 첫 자리는 십분의 일 자리예요.','온전한 전체가 몇 개이고 작은 조각이 몇 개인지 생각해요.','전체 2개와 0.1 조각 3개 = 2.3','2.3','소수점 양쪽 숫자가 나타내는 크기가 어떻게 다른가요?'],
+ decimalCompare:['소수의 자릿값 비교','가장 큰 자리부터 같은 자리끼리 비교해요. 앞자리가 같을 때 다음 자리로 넘어가요.','정수 부분이 같은지부터 살펴보세요.','1.4와 1.7은 일의 자리가 같고 십분의 일 자리는 4보다 7이 커요.','1.7','왜 소수점 아래 숫자의 개수만 비교하면 안 될까요?'],
+ measure:['들이와 무게의 단위','큰 단위와 작은 단위의 관계를 확인해요. 1L는 1000mL, 1kg은 1000g이에요.','모두 같은 단위로 바꾼 다음 필요한 계산을 해요.','2kg 300g = 2000g + 300g = 2300g','2300','큰 단위 하나를 작은 단위 1000개로 바꿔도 양이 같은 이유는 무엇인가요?'],
+ graph:['그림이나 그래프 읽기','제목과 범례, 단위를 먼저 봐요. 그림 하나가 실제 여러 개를 나타낼 수도 있어요.','필요한 항목의 그림 수와 한 그림이 나타내는 양으로 실제 수를 알아봐요.','별 그림 1개가 책 2권이라면 그림 4개는 책 8권','8','왜 범례를 먼저 확인해야 하나요?'],
+ money:['생활 속 돈의 크기','가진 돈, 물건 가격, 개수, 사용한 돈을 구분해요. 각각의 수가 어떤 뜻인지 생각해요.','무엇을 합하거나 빼야 하는지 말하고 계산해요.','5000원에서 1800원을 쓰면 3200원이 남아요.','3200','계산하기 전에 무엇을 알아야 하나요?'],
+ shape:['도형의 성질을 살펴보기','변, 꼭짓점, 각을 각각 찾아요. 크기나 방향만 달라져도 같은 성질을 가진 도형일 수 있어요.','길이가 같은 변과 각의 모양을 비교해요.',null,null,'그 도형을 구별한 기준은 무엇인가요?'],
+ big:['큰 수의 자릿값','왼쪽 자리는 오른쪽 자리의 10배 크기예요. 자리마다 나타내는 묶음 수를 생각하면 큰 수를 읽고 비교할 수 있어요.','가장 큰 자리부터 확인해요.','3,540 = 3,000 + 500 + 40','3540','0이 있는 자리도 왜 필요한가요?'],
+ pattern:['변하는 규칙 찾기','연속된 두 양을 비교해서 무엇이 얼마만큼 변하는지 찾아요. 여러 쌍에서도 같은 규칙인지 확인해요.','찾은 규칙을 다음 항목에 적용해요.','2, 5, 8, 11은 3씩 커져요. 다음은 14','14','처음 한 쌍뿐 아니라 다른 쌍도 확인하는 이유는?'],
+ transform:['모양은 그대로 위치만 변화','기준 꼭짓점을 하나 고르고 처음과 이동 뒤의 위치를 비교해요. 옮기거나 돌려도 변의 길이와 각은 변하지 않아요.','방향과 칸 수를 각각 살펴봐요.',null,null,'같은 모양이라고 판단할 수 있는 이유는 무엇인가요?'],
+ polygon:['꼭짓점과 변의 관계','한 꼭짓점에서 다른 꼭짓점으로 선을 이어 봐요. 변과 대각선을 구분하고 이미 연결한 선을 중복해서 세지 않아요.','이웃한 꼭짓점인지 먼저 확인해요.',null,null,'그 선을 변과 구분하는 이유는 무엇인가요?'],
+ mixed:['계산 순서와 묶음','전체 상황을 먼저 그림으로 생각해요. 여러 개씩 묶인 양은 한 부분으로 계산한 뒤 다른 양을 모으거나 빼요.','괄호에 해당하는 부분과 나머지를 구분해요.','5개가 있고 3개씩 4묶음이 더 생겨요. 5 + (3 × 4) = 17','17','왜 묶음 전체를 먼저 계산하는 것이 상황과 잘 맞나요?'],
+ factors:['같은 크기의 묶음 찾기','두 양을 남김없이 나눌 수 있는 묶음 크기를 각각 찾아요. 두 양 모두에 해당하는 크기를 비교해요.','가능한 묶음 중 문제 조건에 맞는 것을 골라요.','12와 18을 각각 남김없이 묶는 공통 크기는 1, 2, 3, 6','6','두 양 모두에 나누어떨어져야 하는 까닭은?'],
+ equivalent:['조각을 다시 묶어도 양은 같아요','전체와 선택한 부분을 같은 수만큼 더 잘게 나누거나 같은 크기로 다시 묶으면 차지하는 양은 그대로예요.','분자와 분모가 함께 변하는지 확인해요.','2/6은 두 조각씩 다시 묶으면 1/3과 같은 양','1/3','분자와 분모를 같은 수로 바꿔야 하는 이유는?'],
+ fracAdd:['조각 크기를 맞추어 합하기','서로 다른 크기의 조각은 그대로 개수만 더할 수 없어요. 전체를 같은 크기의 조각으로 다시 나누고 선택한 조각을 합해요.','분모가 같아졌을 때 분자를 계산해요.','1/2 + 1/4 = 2/4 + 1/4 = 3/4','3/4','왜 분모끼리 더하면 안 되나요?'],
+ fracMul:['일부분의 또 일부분','먼저 전체에서 한 분수가 나타내는 부분을 찾아요. 그 부분을 다시 똑같이 나누고 필요한 조각을 골라요.','처음 전체를 기준으로 남은 양을 표현해요.','1/2의 1/3은 전체를 6등분한 한 조각, 1/6','1/6','두 번 나누어 생각한 조각이 왜 더 작아지나요?'],
+ fracDiv:['몇 묶음 들어가는지 생각하기','나누는 분수가 한 묶음의 크기라면 전체 양 안에 그 크기가 몇 번 들어가는지 생각해요. 같은 조각 크기로 비교하면 묶음 수를 알 수 있어요.','몫만큼 다시 곱하면 처음 양인지 확인해요.','3/4 안에 1/4 크기는 3번 들어가요.','3','나눗셈을 곱셈으로 어떻게 확인할 수 있나요?'],
+ decimalAdd:['같은 소수 자리끼리 모으기','소수점은 일의 자리와 작은 자리의 경계예요. 소수점을 맞추면 같은 크기의 묶음끼리 더하거나 뺄 수 있어요.','자릿값이 같은 수끼리 계산해요.','1.2 + 0.35 = 1.20 + 0.35 = 1.55','1.55','소수점 아래에 0을 붙여도 크기가 같은 이유는?'],
+ decimalMul:['작은 묶음을 여러 번 모으기','소수는 0.1이나 0.01 같은 작은 단위의 묶음으로 볼 수 있어요. 같은 양을 여러 번 모은 뒤 원래 단위로 표현해요.','어림으로 곱한 크기가 타당한지 확인해요.','0.3 × 4 = 0.1이 12개 = 1.2','1.2','왜 0.1이 10개 모이면 1인가요?'],
+ decimalDiv:['작은 단위로 바꾸어 나누기','전체를 더 작은 단위의 묶음으로 바꾸면 자연수 나눗셈처럼 똑같이 나누기 쉬워요. 마지막에 원래 단위로 돌아와요.','나눈 양을 다시 모아 처음 양인지 확인해요.','1.2 ÷ 3 → 0.1이 12개를 셋에 나누어 0.4씩','0.4','단위를 바꾸어도 전체 양이 그대로인 이유는?'],
+ area:['둘레와 넓이 구분','둘레는 가장자리를 한 바퀴 도는 길이, 넓이는 안쪽을 채우는 단위 넓이의 개수예요. 삼각형 두 개를 맞붙여 평행사변형을 생각할 수도 있어요.','문제가 길이를 묻는지 안쪽 넓이를 묻는지 확인해요.',null,null,'같은 도형의 둘레와 넓이는 무엇이 다른가요?'],
+ solid:['입체도형의 구성','면은 평평한 부분, 모서리는 두 면의 만나는 선, 꼭짓점은 모서리가 만나는 점이에요. 그림에서 뒤쪽에도 같은 구성이 있는지 생각해요.','한 종류만 골라 중복 없이 세어요.',null,null,'보이지 않는 면이나 모서리는 어떻게 찾을까요?'],
+ average:['전체 양을 고르게 나누기','여러 값의 합을 모두 같게 나누어 갖는다고 상상해요. 평균은 전체를 항목 수로 똑같이 나눈 값이에요.','먼저 전체 양과 항목 수를 구분해요.','4, 7, 10의 합은 21, 세 곳에 같게 나누면 7','7','평균이 모든 자료의 실제 값과 같을 필요가 없는 이유는?'],
+ probability:['가능성 비교','일어날 수 있는 결과를 먼저 생각하고, 각 결과의 가능성이 같은지 확인해요. 같은 가능성이라면 원하는 결과가 전체에서 차지하는 부분을 비교할 수 있어요.','확실한 일, 불가능한 일, 그 사이를 구분해요.',null,null,'전체 가능한 경우가 무엇인지 설명해 보세요.'],
+ ratio:['두 양의 관계 비교','무엇을 기준으로 무엇을 비교하는지 먼저 정해요. 기준 양이 달라지면 같은 차이라도 비율은 달라질 수 있어요.','두 양의 단위를 맞추고 기준 양을 확인해요.',null,null,'비율의 기준이 되는 양은 무엇인가요?'],
+ proportion:['전체를 비의 단위로 나누기','비의 각 수를 합해 전체가 몇 똑같은 단위인지 생각해요. 한 단위 크기를 알아내고 각 부분에 필요한 단위를 모아요.','배분한 두 양을 더해 원래 전체가 되는지 확인해요.','20개를 2:3으로 나누면 5묶음, 한 묶음 4개. 8개와 12개','8|12','비의 두 수를 더하는 이유는 무엇인가요?'],
+ volume:['공간을 단위 정육면체로 채우기','부피는 안에 채울 수 있는 작은 정육면체의 개수예요. 겉넓이는 바깥 면의 넓이를 모은 것이므로 부피와 다른 양이에요.','한 층의 개수와 층 수, 또는 바깥 면을 구분해요.',null,null,'부피와 겉넓이의 단위가 다른 이유는 무엇인가요?'],
+ circleUpper:['원 둘레와 안쪽 넓이','지름과 원의 둘레의 크기 비율이 일정해요. 원을 같은 부채꼴 여러 개로 나누고 번갈아 붙이면 넓이의 원리도 생각할 수 있어요.','둘레의 길이를 묻는지 원 안쪽 넓이를 묻는지 확인해요.',null,null,'반지름이 커지면 둘레와 안쪽 넓이는 어떻게 달라질까요?'],
+ chart:['그래프의 축과 값 읽기','제목, 축, 범례, 단위를 먼저 봐요. 막대는 길이, 꺾은선은 값과 변화, 원그래프는 전체에서 차지하는 부분을 나타내요.','필요한 항목의 값을 같은 단위로 비교해요.',null,null,'범례나 축의 눈금을 먼저 확인하는 이유는?'],
+ other:['원리를 찾아보기','문제가 묻는 양과 주어진 조건을 구별해요. 그림을 그리거나 작은 수로 먼저 시험해 봐요.','계산한 뒤 처음 조건에 맞는지 다시 확인해요.',null,null,'어떤 방법을 선택했는지와 그 이유를 설명해 보세요.']
+};
+function mathPrincipleKey(q){
+ const skill=q?.grade3?.skill;
+ const grade3={add:'add',sub:'sub','estimate-add':'estimate','estimate-sub':'estimate',mul:'multi',quotient:'div',remainder:'div','circle-ratio':'circle',radius:'circle',diameter:'circle',line:'line',right:'angle',length:'length',seconds:'time','seconds-add':'time','seconds-sub':'time','fraction-of':'fracOf','fraction-type':'fracType','mixed-fraction':'fracType','fraction-picture':'frac','fraction-compare':'fracCompare',tenths:'decimal','decimal-compare':'decimalCompare',measure:'measure','measure-add':'measure','measure-sub':'measure','picture-difference':'graph','picture-total':'graph'};
+ if(Object.hasOwn(grade3,skill))return grade3[skill];
+ if(validPlace20(q?.place20))return q.place20.op==='+'?'add':'sub';
+ if(validStory17(q?.story17)){const t=q.story17.type;if(['join','increase'].includes(t))return 'add';if(['remaining','comparison','missing-start'].includes(t))return 'sub';if(t==='two-step')return 'mixed';if(t==='groups')return 'multi';if(t==='share')return 'div';if(t==='ribbons')return 'length';return 'money'}
+ if(['circle-radius','circle-diameter'].includes(q?.art?.kind))return 'circle';if(['angle','triangle-right'].includes(q?.art?.kind))return 'angle';
+ const upper={'same-denominator':'fracAdd','fraction-add':'fracAdd','fraction-multiply':'fracMul','fraction-divide':'fracDiv','decimal-add':'decimalAdd','decimal-multiply':'decimalMul','decimal-divide':'decimalDiv'};
+ if(Object.hasOwn(upper,q?.upperStyle))return upper[q.upperStyle];
+ const unit={'math-add':'add','math-sub':'sub','math-mul':'multi','math-div':'div','math-length':'length','math-time':'time','math-fraction':'frac','math-decimal':'decimal','math-money':'money','math-mass':'measure','math-data':'chart','math-angle':'angle','math-circle':'circleUpper','math-rounding':'estimate','math-shape':'shape','math-big-number':'big','math-pattern':'pattern','math-transform':'transform','math-polygon':'polygon','math-mixed':'mixed','math-factors':'factors','math-equivalent':'equivalent','math-area':'area','math-solid':'solid','math-average':'average','math-probability':'probability','math-ratio':'ratio','math-volume':'volume','math-proportion':'proportion'};
+ return Object.hasOwn(unit,q?.unit)?unit[q.unit]:'other'
+}
+function mathWorkEligible(q){return !!q&&typeof q.q==='string'&&(validStory17(q.story17)||validPlace20(q.place20)||typeof q.unit==='string'&&q.unit.startsWith('math-'))}
+function validGrade3Place(q){
+ const m=q?.grade3;return !!m&&['add','sub'].includes(m.skill)&&Number.isInteger(m.a)&&Number.isInteger(m.b)&&m.a>=100&&m.a<=999&&m.b>=100&&m.b<=999&&(m.skill==='add'?m.a+m.b:m.a-m.b)===Number(q.answer)&&Number(q.answer)>=0
+}
+function grade3PlaceArt(q){
+ const m=q.grade3,pack=n=>[String(n)[0],String(n)[1],String(n)[2]],xs=[105,185,265],op=m.skill==='add'?'+':'−';
+ const row=(n,y)=>pack(n).map((d,i)=>'<rect x="'+(xs[i]-29)+'" y="'+(y-25)+'" width="58" height="35" rx="6" fill="'+['#d7e7fb','#d9f0df','#fff0c9'][i]+'"/><text x="'+xs[i]+'" y="'+y+'" text-anchor="middle" font-size="22" fill="#294f46">'+d+'</text>').join('');
+ return '<svg class="question-art grade3-place-model" viewBox="0 0 320 174" role="img" aria-label="백, 십, 일 자리 표: '+m.a+' '+op+' '+m.b+' = ?"><rect width="320" height="174" rx="14" fill="#eff8f4"/>'+['백의 자리','십의 자리','일의 자리'].map((v,i)=>'<text x="'+xs[i]+'" y="20" text-anchor="middle" font-size="13">'+v+'</text>').join('')+row(m.a,56)+row(m.b,99)+'<text x="35" y="96" text-anchor="middle" font-size="23" fill="#315f9e">'+op+'</text><path d="M48 114 H302" stroke="#53746a" stroke-width="2"/><rect x="70" y="125" width="226" height="36" rx="7" fill="#fff" stroke="#90b4a4"/><text x="183" y="149" text-anchor="middle" font-size="18" fill="#315f9e">어떻게 모으거나 풀까요?</text></svg>'
+}
+function mathSolution(q){
+ const m=q?.grade3,original=q?.ex||'';if(!m)return original;
+ if(validGrade3Place(q)){
+  const add=m.skill==='add',a=String(m.a).split('').map(Number),b=String(m.b).split('').map(Number),names=['백','십','일'],parts=[];let next=0;
+  for(let i=2;i>=0;i--){
+   if(add){const total=a[i]+b[i]+next,carry=Math.floor(total/10);parts.push(names[i]+'의 자리: '+a[i]+' + '+b[i]+(next?' + '+next:'')+' = '+total+(carry?' → '+(total%10)+'을 쓰고 윗자리로 1묶음을 올려요.':' → '+total+'을 써요.'));next=carry}
+   else{let avail=a[i]-next;const borrow=avail<b[i]?1:0,qty=avail+10*borrow;parts.push(names[i]+'의 자리: '+(next&&a[i]===0?'아래 자리로 한 묶음을 보내야 하므로 윗자리 한 묶음을 풀어 10개 중 1개를 보내고 9개를 남겨요. ':((next?'아래 자리로 한 묶음을 보내고 남은 '+avail:avail)+(borrow?', 윗자리 한 묶음을 풀어 '+qty+'로 만들어요. ':'. ')))+qty+' − '+b[i]+' = '+(qty-b[i])+'.');next=borrow}
+  }
+  if(add&&next)parts.push('백 묶음 10개를 천 묶음 1개로 바꿔요.');
+  return parts.join(' ').replace(/。/g,'.')+' 따라서 '+m.a+(add?' + ':' − ')+m.b+' = '+q.answer+'.';
+ }
+ if(m.skill==='mul'&&Number.isInteger(m.a)&&m.a>=10&&m.a<=999&&Number.isInteger(m.b)&&m.b>=2&&m.b<=99&&m.a*m.b===Number(q.answer)){
+  const terms=String(m.a).split('').map((n,i,a)=>Number(n)*10**(a.length-i-1)).filter(Boolean);
+  return m.a+'를 '+terms.join(' + ')+'로 나누어 생각해요. 각 부분을 '+m.b+'번씩 모으면 '+terms.map(n=>'('+n+' × '+m.b+')').join(' + ')+' = '+terms.map(n=>n*m.b).join(' + ')+' = '+q.answer+'. 큰 수를 나누어 계산해도 전체 묶음의 양은 같아요.';
+ }
+ // Quotient and remainder: inverse relationship verifies the original quantity.
+ if(['quotient','remainder'].includes(m.skill)&&Number.isInteger(m.a)&&m.a>0&&m.a<=999&&Number.isInteger(m.b)&&m.b>=2&&m.b<=9){
+  const n=Math.floor(m.a/m.b),r=m.a%m.b;if(Number(q.answer)===(m.skill==='quotient'?n:r))return original+' 곱셈으로 확인하면 '+m.b+'개씩 '+n+'묶음은 '+(m.b*n)+'개이고 남은 '+r+'개를 더하면 처음 '+m.a+'개예요. 나머지는 '+m.b+'보다 작아요.';
+ }
+ return original
+}
+function readMathPrinciple(){
+ if(!mathWorkEligible(current))return false;const [title,understand,apply]=mathPrinciples[mathPrincipleKey(current)];
+ // Read the displayed teaching instructions, not the problem solution.
+ const guide=mathPrinciples[mathPrincipleKey(current)];return speak(title+'. '+understand+' '+apply+' '+guide[5])
+}
+function mathPrincipleControls(q,s){
+ if(s!=='수학'||!mathWorkEligible(q))return '';
+ const key=mathPrincipleKey(q),[title,understand,apply,example,result,prompt]=mathPrinciples[key];
+ // Worked examples intentionally use different values and omit an example
+ // whenever its stated outcome equals the currently scored answer.
+ const showExample=example&&!result.split('|').some(a=>matchesQuestion(a,q));
+ return '<section class="math-principle" aria-label="수학 원리 공부" data-principle="'+key+'"><h3>🧩 원리부터 알아봐요 · '+learningEscape(title)+'</h3><ol><li><strong>생각하기</strong> '+learningEscape(understand)+'</li><li><strong>적용하기</strong> '+learningEscape(apply)+'</li></ol>'+(showExample?'<details class="principle-example"><summary>다른 예로 원리 살펴보기</summary><p>'+learningEscape(example)+'</p></details>':'')+'<p class="principle-prompt"><strong>내 말로 설명하기:</strong> '+learningEscape(prompt)+'</p><button type="button" class="principle-read" onclick="readMathPrinciple()">원리 듣기</button></section>'
+}
+function mathWorkControls(q,s){return s==='수학'&&mathWorkEligible(q)?'<label class="work-note-label" for="work-note">✏️ 풀이 생각 (선택)</label><textarea id="work-note" maxlength="500" rows="2" placeholder="그림이나 식을 생각하며 왜 그렇게 푸는지 적어 보세요."></textarea><p class="muted">말로 먼저 설명해도 좋아요. 적은 풀이 글은 부모님이 볼 수 있으며 자동 정답률에는 반영하지 않아요.</p>':''}
 function mathWorkEntry(q){
  const value=document.getElementById('work-note')?.value;
- if(!validStory17(q?.story17)||typeof value!=='string'||!value.trim())return {};
+ if(!mathWorkEligible(q)||typeof value!=='string'||!value.trim())return {};
  return {workNote:value.trim().slice(0,500),workQuestion:q.q.slice(0,500)}
 }
 
