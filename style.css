@@ -269,3 +269,5 @@ main.study-focus-on:has(#app>.study-screen) .study-screen{margin-top:8px}
 .parent-plan-overview{padding:12px;background:#f5f8ff;border:1px solid #bdcde7;border-radius:14px;margin:12px 0}
 .plan-decision{margin:7px 0;padding:9px;border-radius:10px;background:white;border:1px solid #d9e3f1}
 .plan-decision p{margin:4px 0;overflow-wrap:anywhere}
+
+.math-focus-card{padding:12px;border:1px solid #b9dbcd;border-radius:14px;background:#eaf8f0;margin:8px 0 15px}.math-focus-card h3{margin:0 0 5px}.math-focus-card button{background:#285d53;color:white;min-height:46px}
