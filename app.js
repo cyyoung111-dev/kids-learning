@@ -11,8 +11,8 @@ const $=id=>document.getElementById(id), today=()=>{let d=new Date();return `${d
 function chooseLevel(s='수학',before=date){return levelDecision(s,before).level}
 function buildLearningPlan(day){
  let dow=new Date(day+'T12:00:00').getDay(),n=state.config.days?.[dow]??(dow===0?state.config.sunday:dow===5?state.config.friday:dow===6?state.config.weekend:state.config.weekday);
- const g=grade(day),levels=Object.fromEntries(subjects.map(s=>[s,chooseLevel(s,day)])),p={version:17,grade:g,level:levels['수학'],levels,targets:allocate(n,readingPool13(readingGradeForLevel(g,levels['문해력'])).length,g<=2?16:english16Pool(g).length),answers:{},questions:{}};
- const reading=readingSchedule13(state,g,levels['문해력'],day);p.readingOrder=reading.order;p.readingFocus=reading.focus;p.englishFocus=english16Focus(state,g,day);
+ const g=grade(day),levels=Object.fromEntries(subjects.map(s=>[s,chooseLevel(s,day)])),p={version:18,grade:g,level:levels['수학'],levels,targets:allocate(n,readingPool14(readingGradeForLevel(g,levels['문해력'])).length,g<=2?16:english16Pool(g).length),answers:{},questions:{}};
+ const reading=readingSchedule14(state,g,levels['문해력'],day);p.readingOrder=reading.order;p.readingFocus=reading.focus;p.englishFocus=english16Focus(state,g,day);
  for(let i=0;i<3;i++)for(let j=0;j<p.targets[i];j++)p.questions[subjects[i]+':'+j]=makeQuestion({date:day,subject:subjects[i],plan:p},j);
  return p
 }

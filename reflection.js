@@ -2,7 +2,7 @@
 function validReflectionDay(d){return typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)}
 function validReflections(rows){
  if(!objectRecord(rows))return false;
- return Object.entries(rows).every(([day,r])=>validReflectionDay(day)&&objectRecord(r)&&r.day===day&&r.sourceQ?.readingBank===13&&validQuestion(r.sourceQ)&&isVerifiedReadingSource(r.sourceQ)&&Array.isArray(r.attempts)&&r.attempts.length<=20&&r.attempts.every((a,i)=>objectRecord(a)&&typeof a.text==='string'&&a.text.trim().length>0&&a.text.length<=500&&validReflectionDay(a.submitted)&&
+ return Object.entries(rows).every(([day,r])=>validReflectionDay(day)&&objectRecord(r)&&r.day===day&&[13,14].includes(r.sourceQ?.readingBank)&&validQuestion(r.sourceQ)&&isVerifiedReadingSource(r.sourceQ)&&Array.isArray(r.attempts)&&r.attempts.length<=20&&r.attempts.every((a,i)=>objectRecord(a)&&typeof a.text==='string'&&a.text.trim().length>0&&a.text.length<=500&&validReflectionDay(a.submitted)&&
  (a.review===null&&i===r.attempts.length-1||objectRecord(a.review)&&['encourage','revise'].includes(a.review.choice)&&typeof a.review.feedback==='string'&&a.review.feedback.length<=300&&(a.review.choice==='encourage'||a.review.feedback.trim().length>0)&&validReflectionDay(a.review.day)&&(i===r.attempts.length-1||a.review.choice==='revise'))))
 }
 function reflectionLast(r){return r?.attempts?.at(-1)||null}
@@ -11,11 +11,12 @@ function reflectionPendingCount(s){return Object.values(s.reflections||{}).filte
 function reflectionQuestion(day){
  const p=state.records[day]||null,sample=p?.questions?.['문해력:0'],level=p?.levels?.['문해력']??chooseLevel('문해력',day);
  const tier=[0,1,2].includes(level)?level:1,g=grade(day);
- const pool=readingPool13(readingGradeForLevel(g,tier)),schedule=readingSchedule13(state,g,tier,day);
+ const useOld=!!p&&p.version<18&&sample?.readingBank!==14,bank=useOld?13:14;
+ const pool=(useOld?readingPool13:readingPool14)(readingGradeForLevel(g,tier)),schedule=(useOld?readingSchedule13:readingSchedule14)(state,g,tier,day);
  const r=pool.find(x=>x.id===sample?.contentId)||pool.find(x=>x.id===schedule.order[0]);
  if(!r)return null;
  const v=r.variants[tier===0?0:2];
- const q={q:r.passages[tier]+'\n'+v.prompt,answer:v.answer,ex:v.ex,opts:v.opts.slice(),src:r.source,sourceVerified:true,sourceReviewed:'2026-12-26',topic:r.topic,contentId:r.id,unit:r.topic.startsWith('경제')?'reading-economy':'reading-facts',readingBank:13,readingTier:tier,readingSkill:v.skill};
+ const q={q:r.passages[tier]+'\n'+v.prompt,answer:v.answer,ex:v.ex,opts:v.opts.slice(),src:r.source,sourceVerified:true,sourceReviewed:'2026-12-26',topic:r.topic,contentId:r.id,unit:r.topic.startsWith('경제')?'reading-economy':'reading-facts',readingBank:bank,readingTier:tier,readingSkill:v.skill};
  return isVerifiedReadingSource(q)?q:null
 }
 let reflectionDay=null,parentReflectionDay=null;
