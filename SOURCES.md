@@ -57,3 +57,7 @@ content.js의 factualTopics에 주제별 공식 원문 URL, 자체 작성한 지
 | 필요와 욕구·소비 계획 | [CFPB](https://www.consumerfinance.gov/consumer-tools/educator-tools/youth-financial-education/learn/financial-knowledge-decision-making-skills/) |
 
 공개 이용 가능한 실물 그림 6개 추가: 무지개, 산호초, 직지, 장경판전, 목성, 보이저(1977 동일 설계 탐사선). 별도 ASSET_CREDITS.md에 저작자와 라이선스 기록.
+
+## v0.32 추가 학습 유형
+- 실제 글에서 근거를 찾아 자기 말로 표현하는 별도 생각 쓰기 활동. 기존 출처가 대조된 지문과 질문을 보관하고, 부모에게만 핵심 근거를 제시합니다. 자유 서술형은 정확한 자동 판정이 어려워 자동 정답/오답·성적·별 수에 반영하지 않습니다.
+- 수학 3학년 1/2학기 [EBS 2022개정 3-1](https://primary.ebs.co.kr/course/view?courseId=100006149), [EBSMath 초3 2학기](https://primary.ebs.co.kr/course/series/list?seriesId=S00086) 및 교육부 2022-33호의 범위를 참고해 어림셈, 나머지, 직각삼각형, 원의 지름/반지름, 분수/소수 크기 비교, 초, km/m, 들이, 막대그래프 판독을 추가. 자체 생성 문제이며 공식 교재 문항을 복사하지 않았음. 전체 학년/학기 범위 완성 또는 공식 교과 평가로 해석하지 않음.
