@@ -191,3 +191,23 @@ input[type=file]{width:100%}
 .explorer-badge span{font-size:34px;transform:rotate(5deg)}
 .explorer-badge.unearned{filter:grayscale(1);opacity:.58;border-color:#a9b5ae;background:#e3eae4;box-shadow:none}
 @media(max-width:480px){.profile-card .explorer-portrait{width:45px;height:45px}.character-preview{grid-template-columns:95px minmax(0,1fr);padding:10px;gap:8px}.character-preview h3{font-size:22px}.accessory-grid,.companion-grid,.badge-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.village-overview{grid-template-columns:minmax(76px,92px) minmax(0,1fr);gap:6px}.village-stats article{padding:8px 5px}.village-stats small{font-size:12px}.village-traveler>.explorer-portrait{max-width:68px}.village-traveler .companion-chip{font-size:11px;padding:2px;gap:2px}.village-traveler .companion-chip .explorer-portrait{width:24px;height:24px}.village-map-frame{border-radius:15px;padding:3px}.village-building{padding:9px!important}.village-building h3{font-size:17px}.village-building strong{font-size:14px}}
+
+/* v0.39: separate reading passage from its question; optional reasoning support. */
+.reading-passage,.reading-prompt{border-radius:16px;padding:14px 16px;margin:10px 0;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+.reading-passage{background:#f4f9ef;border:1px solid #d0e3ca}
+.reading-prompt{background:#f0f6ff;border:2px solid #b6d0e8;color:#244968}
+.reading-passage small,.reading-prompt small{display:block;font-size:13px;font-weight:750;letter-spacing:.02em;color:#4d7165;margin-bottom:6px}
+.reading-prompt small{color:#3e6684}
+.reading-passage p,.reading-prompt p{margin:0;white-space:pre-wrap;font-size:clamp(18px,2.7vw,24px)}
+.reading-prompt p{font-weight:700}
+.learning-hint{background:#fff8db;border:1px solid #e5cf89;border-radius:13px;padding:0 12px;margin:10px 0;color:#664b1f}
+.learning-hint summary{display:list-item;cursor:pointer;min-height:48px;padding:12px 0;font-weight:700;line-height:1.5;touch-action:manipulation}
+.learning-hint p{margin:0;padding:0 0 12px;font-size:17px;line-height:1.6}
+.work-note-label{font-size:16px;font-weight:700;margin:12px 0 5px;color:#3a6a5e}
+#work-note{min-height:84px;background:#fffdf6;border-color:#d7c8a1;font-size:17px;line-height:1.6}
+#work-note[readonly]{background:#f2f7f4;color:#425d50}
+.work-note-report{background:#f6faf7;border:1px solid #d1e2d6;padding:12px;border-radius:12px;margin:9px 0;overflow-wrap:anywhere}
+.work-note-report small{color:#52677e}.work-note-report p{white-space:pre-wrap;line-height:1.5}
+.saved-work-note{background:#fffdf5;border:1px solid #e3d8ba;border-radius:9px;padding:10px}
+.story-model{width:min(100%,480px)}.economy-context-art{width:min(100%,430px)}
+@media(max-width:480px){.reading-passage,.reading-prompt{padding:11px}.reading-passage p,.reading-prompt p{font-size:19px}}
