@@ -156,3 +156,75 @@ isVerifiedReadingSource=function(q){
  q.responseType==='short'&&!q.opts&&JSON.stringify(q.aliases)===JSON.stringify(v.aliases)
  ))
 }
+
+// v12 personalized reading: each topic has a shorter factual passage, original
+// passage, and a source-grounded extension plus reasoning prompt. No external AI
+// call or new facts are synthesized at runtime.
+const readingAdapt12={
+ water:['차가운 컵에 물방울이 생겼어요. 공기 속 수증기가 물방울로 바뀐 것이며, 이것을 응결이라고 해요.','컵 안의 물이 새지 않아도 겉에는 물방울이 생길 수 있습니다. 물이 어디에서 왔는지 알아보려면 컵 바깥의 공기를 생각해 보아야 합니다.',['차가운 컵을 마른 수건으로 닦았는데 다시 물방울이 맺혔어요. 가장 알맞은 설명은?',['공기 속 수증기가 차가운 컵에서 물방울로 변했다','컵 속 물이 반드시 깨진 곳에서 새었다','수건에서 물이 새어 나왔다'],0,'같은 표면에서 다시 응결이 일어날 수 있습니다.']],
+ hands:['손에 물과 비누를 묻혀 손가락 사이까지 문질러요. 손을 씻으면 세균이 다른 사람에게 옮는 것을 줄일 수 있어요.','겉으로 깨끗해 보이는 손에도 세균이 있을 수 있습니다. 손바닥만 씻는 것보다 손 전체를 고루 씻는 것이 중요합니다.',['손바닥만 씻은 친구에게 어떤 조언이 알맞을까요?',['손등과 손가락 사이도 비누로 씻자','손이 깨끗해 보이면 더 씻지 말자','물 대신 옷에 손을 닦자'],0,'손의 모든 부분을 비누로 문지르는 방법이 적절합니다.']],
+ hwaseong:['수원 화성은 조선 정조 때 지었어요. 1794년에 시작해 1796년에 완성했어요.','공사에 대한 기록이 책으로 남아 있어 오늘날에도 건설 과정을 알아볼 수 있습니다. 건축물을 보는 일과 그것에 대한 기록을 읽는 일은 모두 역사를 이해하는 데 도움이 됩니다.',['화성의 공사 과정을 알고 싶다면 무엇을 함께 살펴보면 좋을까요?',['공사 과정을 기록한 책','오늘날 기차 시간표','다른 지역의 일기예보'],0,'공사 과정이 기록된 책은 당시 일을 알아보는 근거입니다.']],
+ kimjang:['여러 사람이 겨울에 먹을 김치를 함께 담급니다. 김치도 나누고 만드는 방법도 나누는 전통을 김장이라고 합니다.','김장에서는 각자의 일을 나누어 맡고 함께 준비하는 일이 중요합니다. 음식을 만드는 방법이 가족과 이웃에게 전해지면서 전통도 이어질 수 있습니다.',['김장이 음식 문화와 공동체 모두에 관련되는 이유는?',['음식과 담그는 방법을 함께 나누기 때문에','김치를 혼자만 먹기 때문에','요리 도구를 버리기 때문에'],0,'김장은 김치 자체뿐 아니라 방법과 협력의 경험을 함께 나누는 전통입니다.']],
+ reuse:['쓰던 가방을 다시 쓰면 쓰레기를 줄일 수 있어요. 사용한 재료로 새 제품을 만드는 것은 재활용이에요.','물건을 오래 사용하는 것은 아직 버리지 않은 물건을 활용하는 방법입니다. 재활용은 이미 나온 물건의 재료를 다시 이용하는 방법이라는 차이가 있습니다.',['깨끗한 물통을 세척해 다시 쓰는 것은 무엇에 가까울까요?',['재사용','새 물통을 만드는 재활용','쓰레기 배출'],0,'기존 물통 그대로 다시 사용하므로 재사용에 해당합니다.']],
+ eclipse:['달이 태양과 지구 사이를 지나 태양빛을 가리기도 해요. 이 현상을 일식이라고 해요.','모든 지역에서 일식이 같은 모습으로 보이는 것은 아닙니다. 태양을 맨눈으로 직접 보면 위험하므로 안전한 관찰 방법이 필요합니다.',['일식을 보고 싶을 때 알맞은 행동은?',['안전한 관찰 방법을 먼저 확인한다','태양을 맨눈으로 계속 바라본다','일식 동안에는 눈을 보호할 필요가 없다'],0,'일식이어도 태양 관측에는 눈 보호가 필요합니다.']],
+ artemis:['아르테미스 2호의 우주인들은 오리온 우주선을 탔어요. 달 주변을 지나 지구로 돌아왔어요.','이 임무에서는 달 표면을 걷는 대신 달 주변을 비행했습니다. 우주선이 사람을 태우고 먼 우주를 다녀올 수 있는지 확인하는 과정은 이후 탐사 준비에 의미가 있습니다.',['“아르테미스 2호가 달에 착륙했다”는 말을 들었어요. 글과 비교하면?',['달 주변 비행이므로 착륙했다는 말은 맞지 않다','달 표면에 건물을 지었다는 뜻이다','화성으로 간 임무라는 뜻이다'],0,'이 임무는 달 주변을 지나 지구로 귀환한 비행이며 달 착륙이 아닙니다.']],
+ budget:['용돈을 쓸 때 필요한 물건부터 생각해요. 가격을 비교하고 남길 돈도 정하면 좋아요.','가격만 싼 물건이 항상 좋은 선택인 것은 아닙니다. 내게 필요한 물건인지, 가진 돈 안에서 살 수 있는지 함께 생각해야 합니다.',['필요하지 않은 장난감이 할인 중이고 필요한 공책도 사야 한다면?',['공책부터 사고 남은 돈으로 장난감이 필요한지 생각한다','장난감을 먼저 사고 공책은 무조건 포기한다','할인한 물건은 모두 산다'],0,'필요한 지출을 우선하고 예산 안에서 선택하는 것이 계획적인 소비입니다.']],
+ stock:['주식은 회사의 일부를 소유하는 권리예요. 가격은 오를 수도, 내릴 수도 있어요.','주식 가격이 오른다는 기대만으로 돈을 반드시 번다고 할 수는 없습니다. 회사가 어떻게 운영되는지 이해하고 손실 가능성도 생각해야 합니다.',['친구가 어떤 회사의 주식을 사기만 하면 반드시 돈을 번다고 말해요. 알맞은 생각은?',['회사의 상태와 손실 위험도 살펴야 한다','주식은 언제나 수익이 확정된다','주식을 사면 회사 돈을 모두 받을 수 있다'],0,'회사의 가치와 시장 상황에 따라 주식은 상승하거나 하락할 수 있습니다.']],
+ bond:['채권은 회사나 나라에 돈을 빌려주는 약속이에요. 약속대로 돈과 이자를 받을 권리가 있지만 갚지 못할 수도 있어요.','돈을 빌려주는 관계는 회사를 소유하는 관계와 다릅니다. 빌린 곳이 약속대로 갚을 수 있는지를 살펴보는 일도 중요합니다.',['채권을 이해할 때 먼저 생각할 것은?',['돈을 빌린 곳이 약속대로 갚을 수 있는지','회사가 주주에게 무료 물건을 주는지','아파트의 색깔이 무엇인지'],0,'채권의 위험에는 빌린 곳이 원금이나 이자를 갚지 못하는 경우가 포함됩니다.']],
+ property:['땅과 땅에 고정된 아파트 같은 건물은 부동산이에요. 자전거와 책처럼 움직이는 물건과 달라요.','물건을 구분할 때 단지 크거나 비싼지만 살피는 것은 충분하지 않습니다. 땅 또는 땅에 고정된 물건인지가 중요한 기준입니다.',['커다란 냉장고와 작은 토지를 비교하면 부동산은?',['작은 토지','커다란 냉장고','크기가 큰 물건은 모두 부동산'],0,'부동산에는 토지가 포함되며 냉장고의 크기가 기준이 되는 것은 아닙니다.']],
+ risk:['투자한 물건의 값은 오르거나 내릴 수 있어요. 돈을 잃을 가능성도 생각해야 해요.','예상한 수익이 실제 결과와 다를 수 있다는 사실은 중요한 투자 판단 기준입니다. 높은 수익을 이야기할 때에는 어떤 위험이 함께 있는지도 살펴야 합니다.',['투자하기 전에 질문할 내용으로 알맞은 것은?',['어떤 상황에서 돈을 잃을 수 있나요?','얼마나 빨리 무조건 부자가 되나요?','손실은 생각하지 않아도 되나요?'],0,'손실 가능성을 이해하는 것은 투자 위험을 살피는 과정입니다.']],
+ diversify:['여러 종류의 자산에 나눠 투자하면 한 자산에만 의존하는 위험을 줄일 수 있어요. 그래도 손실이 없다는 뜻은 아니에요.','어느 한 자산의 가격이 내려갈 때 다른 자산의 움직임이 다르면 전체에 미치는 영향이 줄어들 수 있습니다. 하지만 여러 자산의 값이 같이 떨어질 수도 있습니다.',['여러 종류에 나누어 투자했을 때 알맞은 생각은?',['한 곳에 의존하는 위험을 줄일 수 있지만 손실도 가능하다','손실은 절대 생기지 않는다','아무 자산이나 고르면 항상 수익이 난다'],0,'분산은 위험을 줄이는 방법이지 수익이나 원금을 보장하는 방법이 아닙니다.']],
+ 'legacy-fact-0':['달은 스스로 빛을 내지 않아요. 태양빛을 반사해요.','달이 빛나는 것처럼 보인다고 해서 달이 빛을 만들어 내는 것은 아닙니다. 빛을 내는 물체와 빛을 받아 반사하는 물체를 구분할 수 있습니다.',['달이 태양처럼 스스로 빛을 낸다는 말은 어떨까요?',['틀렸다. 달은 태양빛을 반사한다','맞다. 달은 자신의 빛을 만든다','달은 별의 빛만 반사한다'],0,'달이 밝게 보이는 것은 태양의 빛을 반사하기 때문입니다.']],
+ 'legacy-fact-1':['지구는 태양 주위를 돌아요. 한 바퀴는 약 1년이에요.','지구가 태양 주위를 도는 운동을 공전이라고 합니다. 한 번 공전하는 데 걸리는 시간이 우리가 사용하는 해의 길이와 관계가 있습니다.',['지구가 태양을 두 바퀴 돈다면 약 몇 년이 지났을까요?',['약 2년','약 2일','약 2개월'],0,'한 바퀴에 약 1년이므로 두 바퀴에 약 2년입니다.']],
+ 'legacy-fact-2':['세종 때 만든 한글은 1446년에 훈민정음으로 반포됐어요.','한글이 만들어진 일과 훈민정음이 반포된 일을 구별해 이해할 수 있습니다. 글에 나온 반포 연도는 세종 시대에 있었던 역사적 사건의 시점을 알려 줍니다.',['이 글에서 날짜를 정확하게 확인할 수 있는 사건은?',['훈민정음의 반포','수원 화성의 완성','첨성대의 건설'],0,'글에 명시된 1446년은 훈민정음 반포 연도입니다.']],
+ seasons:['지구의 자전축은 기울어져 있어요. 그래서 햇빛을 받는 정도가 달라지고 계절도 바뀌어요.','지구가 태양에 가까워지기만 해서 계절이 바뀌는 것은 아닙니다. 햇빛이 닿는 방향과 낮의 길이가 달라지는 점이 중요합니다.'],
+ bees:['벌은 꽃에서 꿀과 꽃가루를 얻어요. 꽃가루가 다른 꽃으로 옮겨지면 식물이 열매나 씨앗을 만드는 데 도움이 돼요.','꽃가루를 옮기는 과정은 벌이 음식을 찾는 동안 일어납니다. 벌과 꽃이 서로 다른 방식으로 도움을 얻는 관계라는 점에 주목해 보세요.'],
+ tides:['달과 태양의 중력으로 바닷물 높이가 오르내려요. 높은 때는 만조, 낮은 때는 간조라고 해요.','바닷가마다 지형이 달라 물높이가 바뀌는 때도 같지 않을 수 있습니다. 안전하게 해안을 탐방하려면 방문할 장소의 물때를 확인해야 합니다.'],
+ cheomseongdae:['경주 첨성대는 신라 사람이 하늘을 관찰하려 만든 돌 건축물로 알려져 있어요. 선덕여왕 때 건립된 것으로 추정해요.','옛사람들에게 천문 관측은 농사 시기를 짐작하는 데에도 관련이 있었습니다. 그들이 남긴 건축물을 통해 당시의 과학 기술과 생활을 알아볼 수 있습니다.'],
+ jeju:['한라산은 제주도에 있는 우리나라에서 가장 높은 산이에요. 성산일출봉과 거문오름 용암동굴계도 제주 세계자연유산이에요.','화산 활동이 만들어 낸 그릇 모양 지형이나 용암동굴은 오랜 자연 과정의 흔적입니다. 이러한 지형을 살피면 제주도가 어떻게 형성되었는지 이해하는 데 도움이 됩니다.'],
+ lava:['땅속에서 녹은 암석은 마그마예요. 밖으로 나온 것은 용암이고, 식으면 굳어 암석이 될 수 있어요.','한 물질이 땅속과 지표에서 서로 다른 이름으로 불릴 수 있습니다. 그 차이를 이해하면 화산에서 암석이 만들어지는 과정을 설명할 수 있습니다.'],
+ 'save-goal':['용돈 중 일부를 모아 두어요. 무엇을 사기 위해 얼마를 모을지 정하고 기록하면 좋아요.','저축이 얼마나 이루어졌는지는 목표 금액과 현재 모은 돈을 비교하여 알 수 있습니다. 조금씩 모으더라도 꾸준히 확인하면 다음에 무엇을 할지 결정하기 쉽습니다.'],
+ compound:['복리는 처음 맡긴 돈과 이전에 받은 이자를 함께 기준으로 이자를 계산하는 방식이에요.','이자를 꺼내 쓰는 경우와 그 이자를 그대로 두는 경우에는 다음 이자 계산의 기준이 달라질 수 있습니다. 복리는 계산 방법이지 투자 수익을 보장하는 약속이 아닙니다.']
+};
+const readingBank12=readingBank11.map(r=>{
+ const a=readingAdapt12[r.id];if(!a)throw Error('Missing reading tier');
+ const existingReason=r.variants.find(v=>v.skill==='이유·관계 생각하기');
+ const reason=existingReason||{skill:'이유·관계 생각하기',prompt:a[2][0],opts:a[2][1],answer:a[2][1][a[2][2]],ex:a[2][3]};
+ return {...r,passages:[a[0],r.passage,r.passage+' '+a[1]],variants:[r.variants[0],r.variants.find(v=>!v.opts),reason]}
+});
+function readingPool12(g){return readingBank12.filter(r=>r.min<=Math.max(1,g))}
+// One child's history only. Unassigned topics first, then longest since
+// last assigned/attempted, with deterministic date-based tie-breaking.
+function readingSchedule12(s,g,level,day){
+ const pool=readingPool12(readingGradeForLevel(g,level)),last=new Map(),tallies=new Map(),rows=[];
+ for(const [d,r] of Object.entries(s.records||{}).filter(([d])=>d<day).sort(([a],[b])=>a.localeCompare(b))){
+  for(const [k,q] of Object.entries(r.questions||{})){if(!k.startsWith('문해력:')||!q?.contentId)continue;last.set(q.contentId,d);
+   const ans=r.answers?.[k];if(ans&&typeof ans.first==='boolean'&&['글 속 단서 찾기','핵심 내용 짧게 답하기','이유·관계 생각하기'].includes(q.readingSkill))rows.push([q.readingSkill,ans.first])
+  }
+ }
+ for(const [skill,ok] of rows.slice(-30)){const t=tallies.get(skill)||{n:0,correct:0};t.n++;t.correct+=Number(ok);tallies.set(skill,t)}
+ const focus=[...tallies.entries()].filter(([,t])=>t.n>=3&&t.correct/t.n<.6).sort((a,b)=>a[1].correct/a[1].n-b[1].correct/b[1].n||a[0].localeCompare(b[0]))[0]?.[0]||null;
+ const order=pool.slice().sort((a,b)=>(last.get(a.id)||'').localeCompare(last.get(b.id)||'')||hash(day+a.id)-hash(day+b.id)).map(r=>r.id);
+ return {order,focus,distinctSeen:pool.filter(r=>last.has(r.id)).length,tallies:Object.fromEntries(tallies)}
+}
+function makeReading12(g,day,i,level,order,focus){
+ const pool=readingPool12(readingGradeForLevel(g,level)),ids=new Set(pool.map(r=>r.id));const ordered=Array.isArray(order)&&order.length===pool.length&&new Set(order).size===pool.length&&order.every(x=>ids.has(x))?order:pool.slice().sort((a,b)=>hash(day+a.id)-hash(day+b.id)).map(x=>x.id);
+ const r=pool.find(x=>x.id===ordered[i%ordered.length]),tier=level,pattern=level===0?[0]:level===1?[0,1,2]:[2,1,2,1,0];let n=pattern[i%pattern.length];
+ // For weak skills, favor them twice per three tasks after enough evidence;
+ // a basic-level learner still receives guided literal items.
+ const preferred=r.variants.findIndex(v=>v.skill===focus);
+ if(level>0&&preferred>=0&&i%3!==1)n=preferred;
+ const v=r.variants[n],base={q:r.passages[tier]+'\n'+v.prompt,answer:v.answer,ex:v.ex,src:r.source,sourceVerified:true,sourceReviewed:'2026-12-26',readingBank:12,readingSkill:v.skill,readingTier:tier,contentId:r.id,topic:r.topic,unit:r.topic.startsWith('경제')?'reading-economy':'reading-facts'};
+ if(v.opts){const k=hash(day+r.id+v.prompt)%v.opts.length;return {...base,opts:v.opts.slice(k).concat(v.opts.slice(0,k))}}
+ return {...base,responseType:'short',aliases:v.aliases.slice()}
+}
+const verifiedBefore12=isVerifiedReadingSource;
+isVerifiedReadingSource=function(q){
+ if(q?.readingBank!==12)return verifiedBefore12(q);
+ const r=readingBank12.find(x=>x.id===q.contentId);
+ if(!r||![0,1,2].includes(q.readingTier)||q.sourceVerified!==true||q.sourceReviewed!=='2026-12-26'||q.src!==r.source||q.topic!==r.topic)return false;
+ return r.variants.some((v,i)=>(q.readingTier!==0||i===0)&&q.q===r.passages[q.readingTier]+'\n'+v.prompt&&q.answer===v.answer&&q.ex===v.ex&&q.readingSkill===v.skill&&(
+ v.opts?Array.isArray(q.opts)&&JSON.stringify(q.opts.slice().sort())===JSON.stringify(v.opts.slice().sort())&&q.responseType==null:
+ q.responseType==='short'&&!q.opts&&JSON.stringify(q.aliases)===JSON.stringify(v.aliases)
+ ))
+}

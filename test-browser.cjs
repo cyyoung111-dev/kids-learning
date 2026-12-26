@@ -132,7 +132,7 @@ const server=http.createServer((req,res)=>{
   const placement=await dp.evaluate(()=>({d:state.diagnostic,records:Object.keys(state.records).length,history:state.history?.length||0,stars:state.stars}));
   assert.deepEqual(Object.values(placement.d.scores).map(s=>s.level),[2,0,1]);assert.equal(placement.records,0);assert.equal(placement.history,0);assert.equal(placement.stars,0);
   await dp.getByRole('button',{name:'학습 시작',exact:true}).click();
-  const firstPlan=await dp.evaluate(()=>plan());assert.equal(firstPlan.version,11);assert.deepEqual(firstPlan.levels,{'문해력':2,'수학':0,'영어':1});
+  const firstPlan=await dp.evaluate(()=>plan());assert.equal(firstPlan.version,12);assert.deepEqual(firstPlan.levels,{'문해력':2,'수학':0,'영어':1});
   await openParent(dp);assert.match(await dp.locator('#app').innerText(),/기초 진단.*추천 시작 수준/);
   assert.match(await dp.locator('#app').innerText(),/수학 2\/5/);
   await dc.close();
@@ -147,7 +147,7 @@ const server=http.createServer((req,res)=>{
   for(let i=0;i<15;i++)await up.getByRole('button',{name:'모르겠어요 · 다음'}).click();
   assert.match(await up.locator('#app').innerText(),/오늘 아직 풀지 않은 계획/);
   const rebuilt=await up.evaluate(()=>state.records[today()]);
-  assert.equal(rebuilt.version,11);assert.deepEqual(rebuilt.levels,{'문해력':0,'수학':0,'영어':0});assert.equal(Object.keys(rebuilt.answers).length,0);assert.notEqual(rebuilt.questions['문해력:0'].q,'이전 미풀이 문항');
+  assert.equal(rebuilt.version,12);assert.deepEqual(rebuilt.levels,{'문해력':0,'수학':0,'영어':0});assert.equal(Object.keys(rebuilt.answers).length,0);assert.notEqual(rebuilt.questions['문해력:0'].q,'이전 미풀이 문항');
   await uc.close();
   // 2021-born pre-school path: no school diagnostic or daily 25-question plan, only play participation.
   const pc=await browser.newContext();await pc.addInitScript(()=>{localStorage.setItem('learning-active-profile','secondary')});
@@ -159,7 +159,7 @@ const server=http.createServer((req,res)=>{
   assert.deepEqual(await pp.evaluate(()=>({days:state.preschoolDays.length,records:Object.keys(state.records).length,history:state.history?.length||0,diagnostic:!!state.diagnostic})),{days:1,records:0,history:0,diagnostic:false});
   await openParent(pp);assert.match(await pp.locator('#app').innerText(),/놀이한 날짜 1일/);await pc.close();
   console.log('Mandatory initial gate, untouched existing plan regeneration and preschool play participation proven in isolated Chromium.');
-  console.log('Actual Chrome placement: initial 15 checks, resumed draft, score 5/2/3 -> levels 2/0/1, no false learning history, first version 11 plan and parent report confirmed.');
+  console.log('Actual Chrome placement: initial 15 checks, resumed draft, score 5/2/3 -> levels 2/0/1, no false learning history, first version 12 plan and parent report confirmed.');
   // Simulated OS TTS voices exercise real Chrome selectors, persistence, preview and fallback.
   const vc=await browser.newContext({viewport:{width:390,height:800}});
   await vc.addInitScript(()=>{
@@ -278,6 +278,22 @@ const server=http.createServer((req,res)=>{
   await rp.locator('#answer').fill('꽃 가루');await rp.getByRole('button',{name:'확인',exact:true}).click();assert.match(await rp.locator('#feedback').innerText(),/정답!/);
   assert.equal(await rp.evaluate(()=>state.history.filter(e=>e.subject==='문해력'&&e.ok).length),2);
   await rc.close();console.log('Actual Chrome reading: sourced photograph decoded; skill and verified source labels, MC and short-alias grading, history intact.');
+  // Two synthetic profiles with the same grade but different diagnostic reading levels.
+  const ac=await browser.newContext({viewport:{width:390,height:844}});
+  await ac.addInitScript(()=>{const d=new Date(),year=d.getFullYear()-(d.getMonth()<2?1:0)-1,day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');for(const [key,l] of [['learning-v1',0],['learning-v1-secondary',2]])if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({records:{},config:{weekday:25,weekend:20,entryYear:year,difficulty:'auto'},stars:0,diagnostic:{version:1,grade:2,day,scores:{문해력:{total:5,correct:l===0?1:5,skipped:0,level:l},수학:{total:5,correct:3,skipped:0,level:1},영어:{total:5,correct:3,skipped:0,level:1}}}}))});
+  const ap=await ac.newPage();await ap.goto(url);
+  await ap.getByRole('button',{name:'학습 시작 / 이어 풀기'}).first().click();assert.match(await ap.locator('#reading-skill').innerText(),/기초 지문/);
+  const easy=await ap.evaluate(()=>({id:current.contentId,passage:current.q.split('\n')[0],tier:current.readingTier,opts:!!current.opts}));
+  assert.equal(easy.tier,0);assert(easy.opts);
+  await ap.locator('#answer').fill(await ap.evaluate(()=>current.answer));await ap.getByRole('button',{name:'확인',exact:true}).click();
+  await ap.locator('.profile-card[data-profile="secondary"]').click();await ap.waitForFunction(()=>activeProfile==='secondary');
+  await ap.getByRole('button',{name:'학습 시작 / 이어 풀기'}).first().click();assert.match(await ap.locator('#reading-skill').innerText(),/도전 지문.*이유·관계/);
+  const hard=await ap.evaluate(()=>({id:current.contentId,passage:current.q.split('\n')[0],tier:current.readingTier}));
+  assert.equal(hard.id,easy.id);assert.equal(hard.tier,2);assert(hard.passage.length>easy.passage.length);
+  assert.equal(await ap.evaluate(()=>state.history?.length||0),0);
+  await ap.locator('.profile-card[data-profile="primary"]').click();await ap.waitForFunction(()=>activeProfile==='primary');
+  assert.equal(await ap.evaluate(()=>state.history.length),1);assert.equal(await ap.evaluate(()=>plan().levels['문해력']),0);
+  await ac.close();console.log('Actual Chrome individualized reading: same grade and topic, diagnostic 1/5 vs 5/5 gives short factual vs extended inference; child histories isolated.');
   // Browser-reported manifest and installability, plus isolated install UI events.
   const nativeDir=fs.mkdtempSync(path.join(os.tmpdir(),'kids-install-'));
   const native=await chromium.launchPersistentContext(nativeDir,{headless:true,viewport:{width:800,height:900},...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});

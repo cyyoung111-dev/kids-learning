@@ -36,3 +36,6 @@ content.js의 factualTopics에 주제별 공식 원문 URL, 자체 작성한 지
 | 복리 | [Investor.gov](https://www.investor.gov/introduction-investing/investing-basics/glossary/compound-interest) — 원금과 이전 이자로 계산 |
 
 사진 3종은 ASSET_CREDITS.md에 별도로 이용 권한과 저작자를 기록.
+
+## v0.29 읽기 난이도 맞춤
+기존 24개 사실 출처를 그대로 사용하여 핵심만 담은 짧은 지문과 논리 연결 문장을 덧붙인 도전 지문을 각각 자체 작성(총 72개). 각 주제의 추론 문제는 지문 근거를 바탕으로 적용·판단하거나 두 사실을 연결하도록 작성. 출처/지문/문항/해설/보기/별칭을 조합별로 대조(168개). 독립적 서술형 채점 혹은 공식 표준화 읽기 검사 결과로 해석하지 않는다.
