@@ -42,3 +42,30 @@ const originalSourceCheck=isVerifiedReadingSource;
 isVerifiedReadingSource=function(q){if(originalSourceCheck(q))return true;if(!q||q.sourceVerified!==true||q.sourceReviewed!=='2026-12-26')return false;
  const r=factualTopics.find(x=>x[0]===q.contentId);return !!r&&q.q===r[3]+'\n'+r[4]&&q.answer===r[5][r[6]]&&q.src===r[8]+': '+r[9]&&q.ex===r[7]&&JSON.stringify(q.opts)===JSON.stringify(r[5]);};
 for(let i=0;i<reading.length;i++){const r=reading[i],s=readingSources[i];factualTopics.push(['legacy-fact-'+i,1,i===2?'역사·문화':'과학·천문',r[0],r[1],r[2],r[3],r[0],s.label,s.url])}
+// Short-answer alternatives for existing source-verified facts. No free-form
+// essay is automatically judged: only these bounded canonical answers/aliases.
+const shortReading={
+ water:['수증기가 작은 물방울로 바뀌는 현상의 이름은 무엇인가요?','응결',['응결 현상']],
+ hands:['손을 꼼꼼히 씻기 위해 물과 함께 사용하는 것은?','비누',[]],
+ hwaseong:['수원 화성이 완성된 해는 몇 년인가요?','1796년',['1796']],
+ kimjang:['여럿이 모여 겨울에 먹을 김치를 담그는 전통의 이름은?','김장',[]],
+ reuse:['쓰고 난 재료를 모아 새 제품으로 만드는 방법은?','재활용',[]],
+ eclipse:['달이 태양과 지구 사이를 지나 태양빛을 가리는 현상의 이름은?','일식',[]],
+ artemis:['아르테미스 2호 우주인들이 탔던 우주선 이름은 무엇인가요?','오리온',['오리온 우주선']],
+ budget:['물건을 사기 전 여러 물건의 무엇을 비교하면 좋을까요?','가격',['물건 가격','값']],
+ stock:['회사의 일부를 소유할 수 있는 권리를 무엇이라고 하나요?','주식',[]],
+ bond:['기업이나 나라에 돈을 빌려주고 약속에 따른 권리를 받는 것은?','채권',[]],
+ property:['땅과 그 위에 고정된 건물을 무엇이라고 하나요?','부동산',[]],
+ risk:['투자에서 돈을 잃을 수 있는 가능성을 어떤 위험이라고 볼 수 있나요?','손실 위험',['손실 가능성','투자 위험','손실','손실의 위험']],
+ diversify:['여러 종류의 자산에 나누어 보유하면 특정 자산에 의존하는 무엇을 줄일 수 있나요?','위험',['투자 위험','손실 위험','집중 위험']],
+ 'legacy-fact-0':['달은 무엇의 빛을 반사하나요?','태양의 빛',['태양빛','햇빛','태양','태양 빛']],
+ 'legacy-fact-1':['지구가 태양 주위를 한 바퀴 도는 데 약 몇 년이 걸리나요?','약 1년',['1년','일 년','약 일 년','1']],
+ 'legacy-fact-2':['훈민정음이 반포된 해는 몇 년인가요?','1446년',['1446']]
+};
+function toShortReading(q){const r=shortReading[q.contentId];if(!r)return q;const {opts,...base}=q;return {...base,q:q.q.split('\n')[0]+'\n'+r[0],answer:r[1],aliases:r[2],responseType:'short'}}
+const previousSourceCheck=isVerifiedReadingSource;
+isVerifiedReadingSource=function(q){
+ if(q?.responseType!=='short')return previousSourceCheck(q);
+ const r=factualTopics.find(x=>x[0]===q.contentId),v=shortReading[q.contentId];
+ return !!r&&!!v&&q.sourceVerified===true&&q.sourceReviewed==='2026-12-26'&&q.q===r[3]+'\n'+v[0]&&q.answer===v[1]&&!q.opts&&JSON.stringify(q.aliases)===JSON.stringify(v[2])&&q.ex===r[7]&&q.src===r[8]+': '+r[9];
+};

@@ -27,25 +27,26 @@ function allowanceScreen(){
  $('allowance-goal').value=String(book.goal);
  $('allowance-progress').textContent=book.goal?'목표 '+moneyText(book.goal)+' / 모은 돈 '+moneyText(t.savings)+(t.savings>=book.goal?' · 목표 달성!':' · 남은 목표 '+moneyText(book.goal-t.savings)):'먼저 모으고 싶은 금액을 정해 보세요.';
  $('allowance-history').textContent=book.entries.length?book.entries.slice(-15).reverse().map(e=>e.day+' · '+allowanceNames[e.type]+' '+moneyText(e.amount)+(e.note?' · '+e.note:'')).join('\n'):'아직 기록이 없어요.';
+ draftBind({key:'allowance-entry',ids:['allowance-type','allowance-amount','allowance-note']},{key:'allowance-goal',ids:['allowance-goal']});
 }
-function updateAllowance(next,success){
+function updateAllowance(next,success,group){
  if(!next){$('allowance-feedback').textContent='금액이나 잔액을 확인하세요. 잔액보다 많이 쓰거나 저축할 수 없어요.';return false}
  state.allowance=next;
  if(!save()){$('allowance-feedback').textContent='저장 미확인 · 부모 설정에서 백업하세요.';return false}
- allowanceScreen();$('allowance-feedback').textContent=success;return true;
+ if(group)draftClear(group);allowanceScreen();$('allowance-feedback').textContent=success;return true;
 }
 function saveAllowance(){
  if(holdLearning())return;
  const raw=$('allowance-amount').value;
  if(!/^\d+$/.test(raw)){ $('allowance-feedback').textContent='원 단위 양의 정수를 입력하세요.';return }
  const entry={type:$('allowance-type').value,amount:Number(raw),note:$('allowance-note').value.trim(),day:today()};
- return updateAllowance(allowanceAdd(state.allowance||emptyAllowance(),entry),'기록을 저장했어요.');
+ return updateAllowance(allowanceAdd(state.allowance||emptyAllowance(),entry),'기록을 저장했어요.','allowance-entry');
 }
 function saveAllowanceGoal(){
  if(holdLearning())return;
  const raw=$('allowance-goal').value;
  if(!/^\d+$/.test(raw)){ $('allowance-feedback').textContent='목표 금액을 숫자로 입력하세요.';return }
- return updateAllowance(allowanceSetGoal(state.allowance||emptyAllowance(),Number(raw)),'저축 목표를 저장했어요.');
+ return updateAllowance(allowanceSetGoal(state.allowance||emptyAllowance(),Number(raw)),'저축 목표를 저장했어요.','allowance-goal');
 }
 function undoAllowance(){
  if(holdLearning())return;
