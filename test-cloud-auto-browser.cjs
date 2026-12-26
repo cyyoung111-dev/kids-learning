@@ -1,0 +1,48 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http'),{chromium}=require('playwright');
+const root=__dirname,types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'};
+const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://localhost'),f=path.resolve(root,'.'+(u.pathname==='/'?'/index.html':u.pathname));if(!f.startsWith(root+path.sep)||!fs.statSync(f).isFile())throw Error();res.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream','Cache-Control':'no-store'});res.end(fs.readFileSync(f))}catch{res.writeHead(404);res.end()}});
+const live=false,emailA=live?process.env.KIDS_TEST_EMAIL_A:'a@example.invalid',emailB=live?process.env.KIDS_TEST_EMAIL_B:'b@example.invalid',pwA=live?process.env.KIDS_TEST_PASSWORD_A:'fixture-only-123',pwB=live?process.env.KIDS_TEST_PASSWORD_B:'fixture-only-456';
+if(live&&![emailA,emailB,pwA,pwB].every(Boolean))throw Error('synthetic-only credentials required');
+(async()=>{
+ await new Promise(r=>server.listen(0,r));const url='http://localhost:'+server.address().port+'/',b=await chromium.launch({headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});
+ const db=new Map(),ids={'a@example.invalid':'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','b@example.invalid':'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'};
+ const mock=async r=>{const request=r.request(),p=new URL(request.url()),headers=request.headers(),cors={'access-control-allow-origin':'*','access-control-allow-headers':'apikey,authorization,content-type','access-control-allow-methods':'GET,POST,OPTIONS'};if(request.method()==='OPTIONS')return r.fulfill({status:204,headers:cors});const body=request.postDataJSON(),ok=x=>r.fulfill({status:200,headers:cors,contentType:'application/json',body:JSON.stringify(x)}),no=()=>r.fulfill({status:401,headers:cors,contentType:'application/json',body:'{}'});
+ if(p.pathname==='/auth/v1/token'){const id=body.email?ids[body.email]:body.refresh_token?.replace('fixture-refresh-','');if(!Object.values(ids).includes(id))return no();return ok({access_token:id,refresh_token:'fixture-refresh-'+id,expires_in:3600,user:{id}})}
+ const id=headers.authorization?.replace('Bearer ','');if(!Object.values(ids).includes(id))return no();if(!db.has(id))db.set(id,{head:null,blocks:new Map()});const d=db.get(id);
+ if(p.pathname.endsWith('/kids_family_heads'))return ok(d.head?[d.head]:[]);
+ if(p.pathname.endsWith('/kids_family_blocks')){const v=d.blocks.get(JSON.stringify([p.searchParams.get('segment_key').slice(3),p.searchParams.get('sha').slice(3)]));return ok(v?[{raw:v}]:[])}
+ if(p.pathname.endsWith('/kids_stage_blocks')){for(const e of body.p_blocks)d.blocks.set(JSON.stringify([e.key,e.sha]),e.raw);return ok(body.p_blocks.length)}
+ if(p.pathname.endsWith('/kids_commit_family')){if(body.p_expected_revision!==(d.head?.revision??0))return r.fulfill({status:409,headers:cors,body:'{}'});if(JSON.stringify(body.p_manifest)===JSON.stringify(d.head?.manifest))return ok(d.head.revision);d.head={revision:body.p_expected_revision+1,manifest:body.p_manifest,previous_manifest:d.head?.manifest??null,updated_at:new Date().toISOString()};return ok(d.head.revision)}
+ return no()};
+ const contexts=[];
+ try{
+ const page=async(width,initialStars)=>{const c=await b.newContext({viewport:{width,height:900}});contexts.push(c);if(!live)await c.route('https://qrsutzjipwadytsfvaaa.supabase.co/**',mock);if(initialStars!==undefined)await c.addInitScript(stars=>{if(!localStorage.getItem('learning-v1'))localStorage.setItem('learning-v1',JSON.stringify({records:{},config:{weekday:25,weekend:20},stars}));},initialStars);const p=await c.newPage();p.on('dialog',d=>d.accept());await p.goto(url);await p.locator('#open-parent').click();if(await p.locator('#pin-new').count()){await p.locator('#pin-new').fill('482619');await p.locator('#pin-repeat').fill('482619');await p.getByRole('button',{name:'PIN 설정',exact:true}).click();await p.getByRole('button',{name:'코드를 보관했어요 · 부모 모드 열기'}).click()}else{await p.locator('#pin-login').fill('482619');await p.getByRole('button',{name:'잠금 해제',exact:true}).click()}await p.getByRole('button',{name:'부모 설정',exact:true}).click();return p};
+ const login=async(p,email,password)=>{await p.locator('#kids-cloud-email').fill(email);await p.locator('#kids-cloud-password').fill(password);await p.locator('#kids-cloud-login').click();await p.locator('#kids-cloud-sync').waitFor({state:'visible',timeout:25000});assert.equal(await p.locator('#kids-cloud-password').inputValue(),'')};
+ const status=async(p,re)=>{await p.waitForFunction(re=>new RegExp(re).test(document.getElementById('kids-cloud-status')?.textContent||''),re,{timeout:40000})};
+
+ const A=await page(800,7);await login(A,emailA,pwA);await A.locator('#kids-cloud-sync').click();await status(A,'저장·재조회 검증 완료');
+ await A.locator('#kids-cloud-auto').click();await A.waitForFunction(()=>!!localStorage.getItem('learning-cloud-device-v1'));
+ assert(await A.evaluate(()=>!JSON.stringify(familyBackupLatest()).includes('fixture-refresh-')));
+ await A.evaluate(async()=>{state.stars=9;save();clearTimeout(kidsAutoTimer);await kidsAutoTick()});
+ const A2=await page(390,1);await login(A2,emailA,pwA);
+ await Promise.all([A2.waitForNavigation({waitUntil:'domcontentloaded'}),A2.locator('#kids-cloud-restore').click()]);
+ await A2.waitForFunction(()=>JSON.parse(localStorage.getItem('learning-v1')).stars===9);
+ await A2.locator('#open-parent').click();await A2.locator('#pin-login').fill('482619');await A2.getByRole('button',{name:'잠금 해제',exact:true}).click();await A2.getByRole('button',{name:'부모 설정',exact:true}).click();await login(A2,emailA,pwA);
+ await A2.locator('#kids-cloud-auto').click();await A2.waitForFunction(()=>!!localStorage.getItem('learning-cloud-device-v1'));
+ await A2.locator('#exit-parent').click();await A2.waitForFunction(()=>!!document.getElementById('kids-cloud-idle-home'));
+ await A.evaluate(async()=>{state.stars=11;save();clearTimeout(kidsAutoTimer);await kidsAutoTick()});
+ await Promise.all([A2.waitForNavigation({waitUntil:'domcontentloaded'}),A2.evaluate(()=>{clearTimeout(kidsAutoTimer);kidsAutoTick()})]);
+ assert.equal(await A2.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).stars),11);
+ assert(await A2.evaluate(()=>!!localStorage.getItem('learning-cloud-device-v1')));await A2.waitForFunction(()=>!kidsAutoBusy);await A2.evaluate(()=>clearTimeout(kidsAutoTimer));
+ // Two devices independently changed: do not overwrite either.
+ await A2.evaluate(()=>{state.stars=12;save();clearTimeout(kidsAutoTimer)});
+ await A.evaluate(async()=>{state.stars=13;save();clearTimeout(kidsAutoTimer);await kidsAutoTick()});
+ await A2.evaluate(async()=>{clearTimeout(kidsAutoTimer);await kidsAutoTick()});
+ assert.equal(await A2.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).stars),12);
+ assert.match(await A2.locator('#kids-cloud-child-status').textContent(),/부모 모드/);
+ // Renewal without password. Device setting and source records survive.
+ await A.evaluate(async()=>{const d=kidsAutoDevice();d.session.expires=1;kidsAutoStore(d.session);await kidsAutoTick()});
+ assert(await A.evaluate(()=>kidsAutoDevice().session.expires>Date.now()));
+ console.log('Auto Chrome: opt-in pairing, background upload, second-device home restore, automatic conflict blocking, retained login and token renewal validated.');
+ }finally{await b.close();server.close()}
+})().catch(e=>{console.error(e);server.close();process.exitCode=1});
