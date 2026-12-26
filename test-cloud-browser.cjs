@@ -21,10 +21,10 @@ if(live&&![emailA,emailB,pwA,pwB].every(Boolean))throw Error('synthetic-only cre
  const status=async(p,re)=>{await p.waitForFunction(re=>new RegExp(re).test(document.getElementById('kids-cloud-status')?.textContent||''),re,{timeout:40000})};
  const A=await page(800,7);await login(A,emailA,pwA);await A.locator('#kids-cloud-sync').click();await status(A,'저장·재조회 검증 완료');
  const A2=await page(390,1);await login(A2,emailA,pwA);await A2.locator('#kids-cloud-sync').click();await status(A2,'자동 덮어쓰지 않습니다');assert.equal(await A2.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).stars),1);
- await A2.locator('#kids-cloud-restore').click();await A2.waitForFunction(()=>JSON.parse(localStorage.getItem('learning-v1')).stars===7);assert.equal(await A2.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).stars),7);assert(await A2.evaluate(()=>!!localStorage.getItem('learning-family-recovery-v2')));
+ await Promise.all([A2.waitForNavigation({waitUntil:'domcontentloaded'}),A2.locator('#kids-cloud-restore').click()]);await A2.waitForFunction(()=>JSON.parse(localStorage.getItem('learning-v1')).stars===7);assert.equal(await A2.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).stars),7);assert(await A2.evaluate(()=>!!localStorage.getItem('learning-family-recovery-v2')));
  const B=await page(390,3);await login(B,emailB,pwB);await B.locator('#kids-cloud-export').click();await status(B,'서버 백업을 확인하지 못했습니다');assert.equal(await B.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).stars),3);
  await B.locator('#kids-cloud-sync').click();await status(B,'저장·재조회 검증 완료');
- const A3=await page(390,2);await login(A3,emailA,pwA);await A3.locator('#kids-cloud-restore').click();await A3.waitForFunction(()=>JSON.parse(localStorage.getItem('learning-v1')).stars===7);
+ const A3=await page(390,2);await login(A3,emailA,pwA);await Promise.all([A3.waitForNavigation({waitUntil:'domcontentloaded'}),A3.locator('#kids-cloud-restore').click()]);await A3.waitForFunction(()=>JSON.parse(localStorage.getItem('learning-v1')).stars===7);
  console.log((live?'LIVE':'MOCK')+' Chrome: independent contexts, A upload, A2 conflict/restore, local recovery, B isolation/upload, A3 unchanged verified.');
  }finally{await b.close();server.close()}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1});
