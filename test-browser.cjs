@@ -203,16 +203,34 @@ const server=http.createServer((req,res)=>{
   await qp.locator('#answer').fill(await qp.evaluate(()=>current.answer));await qp.getByRole('button',{name:'확인',exact:true}).click();await qp.getByRole('button',{name:'잠시 쉬기'}).click();
   await qp.getByRole('button',{name:'덧셈 이어 하기'}).click();assert.match(await qp.locator('#feedback').innerText(),/저장된 풀이/);
   assert.equal(await qp.evaluate(id=>state.history.filter(e=>e.practiceSession===id).length,practiceFirst),2);
+  await qp.getByRole('button',{name:'다음',exact:true}).click();await qp.locator('#answer').fill('백업 전 연습 입력');
   await qp.getByRole('button',{name:'용돈기입장'}).click();await qp.locator('#allowance-amount').fill('1200');await qp.getByRole('button',{name:'기록 추가'}).click();
+  await qp.evaluate(()=>{writeDraft('secondary','market',{change:'둘째 임시'});});
   await parentSettings(qp);
   const downloading=qp.waitForEvent('download');await qp.getByRole('button',{name:'전체 자녀 백업'}).click();const dl=await downloading;
   const family=JSON.parse(fs.readFileSync(await dl.path(),'utf8'));
-  assert.equal(family.profiles.primary.allowance.entries[0].amount,1200);assert(!JSON.stringify(family).includes('pinHash'));
+  assert.equal(family.version,2);assert.equal(family.profiles.primary.allowance.entries[0].amount,1200);assert(!JSON.stringify(family).includes('pinHash'));
+  assert(family.auxiliary.some(([k,v])=>k.startsWith('learning-practice-v1:primary:')&&v.includes(practiceFirst)));
+  assert(family.auxiliary.some(([k,v])=>k.startsWith('learning-draft-v1:primary:')&&v.includes('백업 전 연습 입력')));
+  assert(family.auxiliary.some(([k,v])=>k.startsWith('learning-draft-v1:secondary:')&&v.includes('둘째 임시')));
   await qp.getByRole('button',{name:'아이 화면으로'}).click();await qp.getByRole('button',{name:'용돈기입장'}).click();await qp.locator('#allowance-amount').fill('800');await qp.getByRole('button',{name:'기록 추가'}).click();
+  await qp.evaluate(()=>{writeDraft('secondary','market',{change:'복원 직전 변경'});writeDraft('primary','new-draft',{answer:'복구용 임시 입력'})});
   await parentSettings(qp);await qp.locator('input[onchange="restoreFamily(this.files[0])"]').setInputFiles({name:'isolated-family.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(family))});
   await qp.waitForFunction(()=>!parentMode&&state.allowance?.entries.length===1);
   assert.equal(await qp.evaluate(()=>state.allowance.entries[0].amount),1200);assert.equal(await qp.evaluate(()=>readParentLock().status),'ok');
-  await qc.close();console.log('Pre-child QA: saved explanation gating and repeat prevention, interrupted practice session and attempt reconciliation, family backup download/restore and PIN independence passed.');
+  assert.equal(await qp.evaluate(()=>readDraft('secondary','market').change),'둘째 임시');assert.equal(await qp.evaluate(()=>readDraft('primary','new-draft')),null);
+  await qp.getByRole('button',{name:'단원별 연습'}).click();await qp.getByRole('button',{name:'덧셈 이어 하기'}).click();assert.equal(await qp.locator('#answer').inputValue(),'백업 전 연습 입력');assert.equal(await qp.evaluate(()=>practiceSession.sessionId),practiceFirst);
+  // A separate browser storage context imports both profiles with its own PIN.
+  const other=await browser.newContext();const op=await other.newPage();op.on('dialog',d=>d.accept());await op.goto(url);await parentSettings(op);
+  const localPin=await op.evaluate(()=>localStorage.getItem(parentLockKey));
+  await op.locator('input[onchange="restoreFamily(this.files[0])"]').setInputFiles({name:'other-device-family.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(family))});
+  await op.waitForFunction(()=>!parentMode&&state.allowance?.entries.length===1);
+  assert.equal(await op.evaluate(()=>localStorage.getItem(parentLockKey)),localPin);assert.equal(await op.evaluate(()=>readDraft('secondary','market').change),'둘째 임시');
+  await op.getByRole('button',{name:'단원별 연습'}).click();await op.getByRole('button',{name:'덧셈 이어 하기'}).click();assert.equal(await op.locator('#answer').inputValue(),'백업 전 연습 입력');assert.equal(await op.evaluate(()=>practiceSession.sessionId),practiceFirst);
+  await other.close();
+  await parentSettings(qp);await qp.getByRole('button',{name:'전체 복원 이전으로 되돌리기'}).click();await qp.waitForFunction(()=>!parentMode&&state.allowance?.entries.length===2);
+  assert.equal(await qp.evaluate(()=>readDraft('secondary','market').change),'복원 직전 변경');assert.equal(await qp.evaluate(()=>readDraft('primary','new-draft').answer),'복구용 임시 입력');
+  await qc.close();console.log('Actual Chrome family v2: download/import to same and distinct storage, both profiles, pending practice and drafts restored, separate PIN untouched, full restore undo exact.');
   // Actual local PIN lifecycle with synthetic credentials. No user PIN is used.
   const lc=await browser.newContext({viewport:{width:390,height:800}});const lp=await lc.newPage();lp.on('dialog',d=>d.accept());await lp.goto(url);
   await lp.getByRole('button',{name:'용돈기입장'}).click();await lp.locator('#allowance-amount').fill('1000');await lp.getByRole('button',{name:'기록 추가'}).click();

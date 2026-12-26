@@ -20,7 +20,48 @@ const loadedRaw=new Map();
 function checkSnapshot(id){if(loadedRaw.has(id)&&localStorage.getItem(profileKey(id))!==loadedRaw.get(id))throw Error("record changed in another tab")}
 function rememberSnapshot(id){loadedRaw.set(id,localStorage.getItem(profileKey(id)))}
 const pendingFamilyKey='learning-family-pending';
-function recoverPendingFamily(){const raw=localStorage.getItem(pendingFamilyKey);if(raw===null)return;const previous=JSON.parse(raw);if(!Array.isArray(previous)||previous.length!==2||!previous.every(x=>x===null||typeof x==='string'))throw Error('invalid recovery journal');for(let i=0;i<familyIds.length;i++){const key=profileKey(familyIds[i]);if(previous[i]===null)localStorage.removeItem(key);else localStorage.setItem(key,previous[i])}localStorage.removeItem(pendingFamilyKey)}
+const familyRecoveryKey='learning-family-recovery-v2';
+function auxKey(k){return typeof k==='string'&&(/^(learning-draft-v1):(primary|secondary):.{1,350}$/.test(k)||/^learning-practice-v1:(primary|secondary):[a-z0-9-]{1,80}$/.test(k))}
+function journalKey(k){return typeof k==='string'&&(familyIds.some(id=>profileKey(id)===k)||auxKey(k))}
+function auxiliaryKeys(){const keys=[];if(typeof localStorage.key!=='function')return keys;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(auxKey(k))keys.push(k)}return [...new Set(keys)].sort()}
+function validAuxEntry(pair){
+ if(!Array.isArray(pair)||pair.length!==2||!auxKey(pair[0])||typeof pair[1]!=='string'||pair[1].length>30000)return false;
+ try{const value=JSON.parse(pair[1]);if(pair[0].startsWith('learning-draft-v1:'))return objectRecord(value)&&Object.keys(value).length<=32&&Object.entries(value).every(([k,v])=>/^[a-zA-Z0-9_-]{1,60}$/.test(k)&&typeof v==='string'&&v.length<=500);
+ const id=pair[0].split(':').at(-1);return units.some(u=>u.id===id)&&validPracticeSnapshot(value,id)
+ }catch{return false}
+}
+function validAuxiliary(list){return Array.isArray(list)&&list.length<=5000&&list.every(validAuxEntry)&&new Set(list.map(x=>x[0])).size===list.length}
+function validJournal(j){return j?.version===2&&Array.isArray(j.values)&&j.values.length>=2&&j.values.length<=10002&&new Set(j.values.map(x=>x?.[0])).size===j.values.length&&j.values.every(x=>Array.isArray(x)&&x.length===2&&journalKey(x[0])&&(x[1]===null||typeof x[1]==='string'))&&familyIds.every(id=>j.values.some(x=>x[0]===profileKey(id)))}
+function applyJournal(j){
+ if(!validJournal(j))throw Error('invalid recovery journal');
+ // Remove/shrink before expanding to reduce quota pressure during both
+ // restore and rollback.
+ for(const [key,raw] of j.values)if(raw===null)localStorage.removeItem(key);
+ const changes=j.values.filter(x=>x[1]!==null).map(([key,raw])=>({key,raw,delta:raw.length-(localStorage.getItem(key)?.length||0)})).sort((a,b)=>a.delta-b.delta);
+ for(const {key,raw} of changes)localStorage.setItem(key,raw)
+}
+function recoverPendingFamily(){
+ const raw=localStorage.getItem(pendingFamilyKey);if(raw===null)return;
+ const previous=JSON.parse(raw);
+ if(Array.isArray(previous)){
+  if(previous.length!==2||!previous.every(x=>x===null||typeof x==='string'))throw Error('invalid legacy recovery journal');
+  for(let i=0;i<familyIds.length;i++){const key=profileKey(familyIds[i]);if(previous[i]===null)localStorage.removeItem(key);else localStorage.setItem(key,previous[i])}
+ }else if(previous?.version===3&&previous.recovery===familyRecoveryKey){const j=JSON.parse(localStorage.getItem(familyRecoveryKey)||'null');applyJournal(j)}else applyJournal(previous);
+ localStorage.removeItem(pendingFamilyKey)
+}
+function snapshotJournal(keys){const uniq=[...new Set([...familyIds.map(profileKey),...keys])];return {version:2,values:uniq.map(k=>[k,localStorage.getItem(k)])}}
+function applyFamilyTransaction(target){
+ if(!validJournal(target))throw Error('invalid family transaction');
+ recoverPendingFamily();const previous=snapshotJournal(target.values.map(x=>x[0]));
+ // Persist recovery before modifying any records. Quota failure must not
+ // result in partial restoration or silent loss.
+ // One full recovery copy plus tiny pending pointer, rather than two
+ // duplicates of the entire family data; no target changes before both writes.
+ localStorage.setItem(familyRecoveryKey,JSON.stringify(previous));
+ localStorage.setItem(pendingFamilyKey,JSON.stringify({version:3,recovery:familyRecoveryKey}));
+ try{applyJournal(target);localStorage.removeItem(pendingFamilyKey);for(const id of familyIds)rememberSnapshot(id);storageBlocked=false}
+ catch(e){recoverPendingFamily();for(const id of familyIds)rememberSnapshot(id);throw e}
+}
 function loadProfile(id){try{recoverPendingFamily();let raw=localStorage.getItem(profileKey(id));loadedRaw.set(id,raw);if(raw===null)return freshProfile();let s=JSON.parse(raw);if(validProfile(s,id))return s;throw Error('invalid profile')}catch{storageBlocked=true;return freshProfile()}}
 function persistProfile(id,s){if(storageBlocked)throw Error('storage blocked');if(!validProfile(s,id))throw Error('invalid profile');checkSnapshot(id);localStorage.setItem(profileKey(id),JSON.stringify(s));rememberSnapshot(id)}
 function replaceProfile(id,s){if(!validProfile(s,id))throw Error('invalid backup');let key=profileKey(id),raw=localStorage.getItem(key);if(raw!==null)localStorage.setItem(key+'-before-restore',raw);localStorage.setItem(key,JSON.stringify(s));rememberSnapshot(id);storageBlocked=false;return s}
@@ -28,6 +69,31 @@ function replaceProfile(id,s){if(!validProfile(s,id))throw Error('invalid backup
 function validEntryYear(y){return Number.isInteger(y)&&y>=2000&&y<=2100}
 
 const familyIds=['primary','secondary'];
-function familyBackup(active,s){const profiles={};for(const id of familyIds){const raw=localStorage.getItem(profileKey(id));const p=id===active?s:raw===null?freshProfile():JSON.parse(raw);if(!validProfile(p,id))throw Error('invalid profile');profiles[id]={...p,profile:id}}return {format:'kids-learning-family',version:1,profiles}}
-function validFamily(x){return x?.format==='kids-learning-family'&&x.version===1&&familyIds.every(id=>x.profiles?.[id]?.profile===id&&validProfile(x.profiles[id],id))}
-function replaceFamily(x){if(!validFamily(x))throw Error('invalid family');recoverPendingFamily();const previous=familyIds.map(id=>localStorage.getItem(profileKey(id)));localStorage.setItem('learning-family-recovery',JSON.stringify(previous));localStorage.setItem(pendingFamilyKey,JSON.stringify(previous));try{for(const id of familyIds)localStorage.setItem(profileKey(id),JSON.stringify(x.profiles[id]));localStorage.removeItem(pendingFamilyKey);for(const id of familyIds)rememberSnapshot(id);storageBlocked=false}catch(e){recoverPendingFamily();throw e}}
+function familyBackup(active,s){
+ const profiles={};for(const id of familyIds){const raw=localStorage.getItem(profileKey(id));const p=id===active?s:raw===null?freshProfile():JSON.parse(raw);if(!validProfile(p,id))throw Error('invalid profile');profiles[id]={...p,profile:id}}
+ const auxiliary=auxiliaryKeys().map(k=>[k,localStorage.getItem(k)]);
+ if(!validAuxiliary(auxiliary))throw Error('invalid draft or practice record');
+ return {format:'kids-learning-family',version:2,profiles,auxiliary}
+}
+function validFamily(x){return x?.format==='kids-learning-family'&&[1,2].includes(x.version)&&familyIds.every(id=>x.profiles?.[id]?.profile===id&&validProfile(x.profiles[id],id))&&(x.version===1||validAuxiliary(x.auxiliary))}
+function replaceFamily(x){
+ if(!validFamily(x))throw Error('invalid family');
+ recoverPendingFamily();
+ const pending=new Map(x.version===2?x.auxiliary:[]);
+ const keys=[...new Set([...auxiliaryKeys(),...pending.keys()])];
+ // Older v1 files did not describe drafts, so preserve the current drafts in
+ // the undo journal, not attached to possibly different restored questions.
+ const target={version:2,values:[...familyIds.map(id=>[profileKey(id),JSON.stringify(x.profiles[id])]),...keys.map(k=>[k,pending.get(k)??null])]};
+ applyFamilyTransaction(target)
+}
+function readFamilyRecovery(){
+ const r=JSON.parse(localStorage.getItem(familyRecoveryKey)||'null');if(validJournal(r))return r;
+ const legacy=JSON.parse(localStorage.getItem('learning-family-recovery')||'null');
+ if(Array.isArray(legacy)&&legacy.length===2&&legacy.every(x=>x===null||typeof x==='string'))return {version:2,values:familyIds.map((id,i)=>[profileKey(id),legacy[i]])};
+ return null
+}
+function canRecoverFamily(){try{return !!readFamilyRecovery()}catch{return false}}
+function recoverPreviousFamily(){const r=readFamilyRecovery();if(!validJournal(r))throw Error('no valid family recovery');
+ const wanted=new Map(r.values),keys=[...new Set([...wanted.keys(),...auxiliaryKeys()])];
+ applyFamilyTransaction({version:2,values:keys.map(k=>[k,wanted.get(k)??null])})
+}
