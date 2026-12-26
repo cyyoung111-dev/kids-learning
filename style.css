@@ -122,3 +122,35 @@ input[type=file]{width:100%}
 .learning-recommendation{background:#eef7ff;border:1px solid #a8c8e5;border-radius:12px;padding:10px;font-size:16px;color:#17456e}
 #english-transcript{background:#f2f8ff;border:1px solid #abc8df;border-radius:12px;padding:12px;font-size:clamp(19px,2.8vw,24px);overflow-wrap:anywhere}
 #english-transcript[hidden]{display:none}
+
+/* v0.37 play zone: large directional controls and game cards on tablet/phone. */
+.game-hub-hero{display:grid;grid-template-columns:minmax(80px,140px) minmax(0,1fr);align-items:center;gap:14px;background:#edf8f2;border-radius:20px;padding:14px}
+.game-hub-hero .hero-avatar{font-size:clamp(45px,10vw,76px);padding:8px}
+.game-hub-hero h3,.game-hub-hero p{margin:8px 0}
+.game-hub-grid,.mission-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:14px 0}
+.game-hub-grid .game-card,.mission-grid .game-card{margin:0;display:flex;flex-direction:column;align-items:flex-start}
+.game-hub-grid .game-card button,.mission-grid .game-card button{align-self:stretch;margin-top:auto}
+.maze-grid{--maze-columns:4;display:grid;grid-template-columns:repeat(var(--maze-columns),minmax(0,1fr));gap:5px;width:min(100%,480px);margin:12px auto;padding:8px;background:#d3e9db;border-radius:16px}
+.maze-cell{display:flex;align-items:center;justify-content:center;aspect-ratio:1;min-width:0;border-radius:8px;background:#f9f4d6;border:1px solid #b8c8a6;font-size:clamp(17px,5vw,35px)}
+.maze-cell.wall{background:#97c69e;border-color:#6b9b78}
+.maze-cell.trail{background:#b7defc;border-color:#83afcf}
+.maze-cell.robot{background:#ffe298;border:3px solid #a07424}
+.maze-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:400px;margin:12px auto}
+.maze-controls button{margin:0;min-height:56px;font-weight:700}
+.maze-controls button:first-child{grid-column:2}
+.maze-controls button:nth-child(2){grid-column:1}
+.maze-controls .maze-undo{grid-column:1/-1}
+.pair-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:720px;margin:12px auto}
+.pair-grid h3{margin:0 0 8px;text-align:center}
+.pair-grid>div{display:grid;grid-template-rows:auto repeat(4,minmax(64px,auto));gap:6px;min-width:0}
+.pair-grid button{margin:0;min-height:58px;width:100%;padding:9px;overflow-wrap:anywhere}
+.pair-word{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:4px;min-width:0}
+.pair-word .pair-listen{min-width:44px;padding:4px}
+.pair-grid button[aria-pressed=true]{background:#ffedb2;outline:3px solid #a17626;outline-offset:-3px}
+.pair-grid button:disabled{background:#d9efda;color:#254b34;opacity:1}
+.mini-case-question{font-size:clamp(20px,3vw,26px);font-weight:700;line-height:1.5}
+.clue-grid{display:grid;gap:8px}
+.clue-grid button{text-align:left;background:#f6fbff;margin:0;min-height:56px;line-height:1.6}
+.clue-grid button.clue-chosen{background:#d8f1df;opacity:1;border-color:#4a895d;color:#275b38}
+.mini-status{background:#e9f8ec;padding:14px;border-radius:14px;font-weight:650;min-height:50px;overflow-wrap:anywhere}
+@media(max-width:480px){.game-hub-grid,.mission-grid{grid-template-columns:1fr}.game-hub-hero{grid-template-columns:84px minmax(0,1fr);gap:8px;padding:10px}.pair-grid{gap:5px}.pair-word{grid-template-columns:minmax(0,1fr) 44px;gap:2px}.pair-grid button{font-size:16px;padding:5px}}

@@ -403,6 +403,43 @@ const server=http.createServer((req,res)=>{
    assert.deepEqual(errors,[]);await c.close();
   }
   console.log('Responsive actual Chrome: '+responsive+' screen checks across 8 viewport sizes, no horizontal overflow, 44px button targets; grade 6 ratio, circle art and typed units correct.');
+  // New educational mini-games: isolated child profiles, resume, one-time reward, actual UI.
+  const mc=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
+  await mc.addInitScript(()=>{const d=new Date(),year=d.getFullYear()-(d.getMonth()<2?1:0)-1,day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');for(const key of ['learning-v1','learning-v1-secondary'])if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({records:{},config:{weekday:25,weekend:20,entryYear:year,difficulty:'auto'},stars:0,diagnostic:{version:1,grade:2,day,scores:Object.fromEntries(['문해력','수학','영어'].map(s=>[s,{total:5,correct:3,skipped:0,level:1}]))}}))});
+  const mp=await mc.newPage();const gameErrors=[];mp.on('pageerror',e=>gameErrors.push(e.message));await mp.goto(url);
+  const academic=await mp.evaluate(()=>JSON.stringify({records:state.records,history:state.history,diagnostic:state.diagnostic}));
+  const go=async name=>{await mp.getByRole('button',{name:'탐험 놀이터',exact:true}).click();await mp.getByRole('button',{name:name+' 시작',exact:true}).click()};
+  const mission=async title=>mp.locator('.mission-grid article').filter({has:mp.getByRole('heading',{name:title,exact:true})}).getByRole('button').click();
+  const step=async name=>mp.getByRole('button',{name,exact:true}).click();
+  const fit=async()=>{const v=await mp.evaluate(()=>({w:document.documentElement.scrollWidth,v:innerWidth,min:Math.min(...Array.from(document.querySelectorAll('#mini-game-board button')).map(e=>e.getBoundingClientRect().height))}));assert(v.w<=v.v+1&&v.min>=44,JSON.stringify(v))};
+  await go('길찾기 로봇');await mission('꽃밭 산책');await fit();
+  await step('← 왼쪽');assert.match(await mp.locator('#mini-status').innerText(),/벽이나 지도 바깥/);
+  await step('→ 오른쪽');assert.deepEqual(await mp.evaluate(()=>state.miniGameSessions.maze['m1-1'].path),[0,1]);
+  await step('← 미션 목록');await mission('다리 건너기');await step('← 미션 목록');await mission('꽃밭 산책');
+  assert.deepEqual(await mp.evaluate(()=>state.miniGameSessions.maze['m1-1'].path),[0,1]);
+  await mp.reload();await go('길찾기 로봇');await mission('꽃밭 산책');
+  assert.deepEqual(await mp.evaluate(()=>state.miniGameSessions.maze['m1-1'].path),[0,1]);
+  for(const d of ['→ 오른쪽','→ 오른쪽','↓ 아래','↓ 아래','↓ 아래'])await step(d);
+  assert.match(await mp.locator('#mini-status').innerText(),/별 1개/);assert.equal(await mp.evaluate(()=>state.stars),1);
+  await step('다시 도전');for(const d of ['→ 오른쪽','→ 오른쪽','→ 오른쪽','↓ 아래','↓ 아래','↓ 아래'])await step(d);
+  assert.equal(await mp.evaluate(()=>state.stars),1);
+  await go('영어 카드 짝맞추기');await mission('카드 꾸러미 1');await fit();
+  await mp.locator('[data-pair="e0"]').click();await mp.locator('[data-pair="k1"]').click();assert.match(await mp.locator('#mini-status').innerText(),/다른 뜻/);
+  await mp.locator('[data-pair="k0"]').click();assert.deepEqual(await mp.evaluate(()=>state.miniGameSessions.pairs['p2-1'].matched),[0]);
+  await mp.locator('.profile-card[data-profile="secondary"]').click();await mp.waitForFunction(()=>activeProfile==='secondary');assert.equal(await mp.evaluate(()=>state.stars),0);assert.equal(await mp.evaluate(()=>Object.keys(state.miniGameSessions||{}).length),0);
+  await mp.locator('.profile-card[data-profile="primary"]').click();await mp.waitForFunction(()=>activeProfile==='primary');
+  await go('영어 카드 짝맞추기');await mission('카드 꾸러미 1');assert(await mp.locator('[data-pair="e0"]').isDisabled());
+  for(let i=1;i<4;i++){await mp.locator('[data-pair="e'+i+'"]').click();await mp.locator('[data-pair="k'+i+'"]').click()}
+  assert.equal(await mp.evaluate(()=>state.stars),2);
+  await go('지식 단서 탐정');await mission('건강한 손');await fit();
+  assert.equal(await mp.locator('[data-answer]').count(),0);await mp.locator('[data-clue="1"]').click();assert.equal(await mp.locator('[data-answer]').count(),0);
+  await mp.locator('[data-clue="0"]').click();assert.equal(await mp.locator('[data-answer]').count(),3);
+  await mp.getByRole('button',{name:'비누로 손가락 사이까지 문지른다',exact:true}).click();assert.equal(await mp.evaluate(()=>state.stars),3);
+  await mp.setViewportSize({width:320,height:640});await fit();await mp.setViewportSize({width:768,height:1024});await fit();await mp.setViewportSize({width:1024,height:768});await fit();
+  assert.equal(await mp.evaluate(()=>JSON.stringify({records:state.records,history:state.history,diagnostic:state.diagnostic})),academic);
+  const mg=await mp.evaluate(()=>familyBackup(activeProfile,state));assert.equal(mg.profiles.primary.miniGameSessions.maze['m1-1'].path.at(-1),15);assert.equal(mg.profiles.primary.miniGameSessions.pairs['p2-1'].matched.length,4);assert.equal(mg.profiles.secondary.miniGameSessions,undefined);
+  await go('길찾기 로봇');await openParent(mp);assert.match(await mp.locator('#app').innerText(),/탐험 놀이터 · 학습 성적과 별도/);assert.deepEqual(gameErrors,[]);await mc.close();
+  console.log('Actual Chrome v37: three games solved, wall/incorrect clues/cards blocked, same and different mission resume after reload/profile switch, one-time rewards, family backup and academic isolation, phone/tablet fit.');
   // Browser-reported manifest and installability, plus isolated install UI events.
   const nativeDir=fs.mkdtempSync(path.join(os.tmpdir(),'kids-install-'));
   const native=await chromium.launchPersistentContext(nativeDir,{headless:true,viewport:{width:800,height:900},...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});

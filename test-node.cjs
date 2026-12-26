@@ -330,3 +330,52 @@ for(const expr of [
 "(()=>{const u=unitQuestions('english-dialogue','2027-03-01',3,2);return u.length===5&&new Set(u.map(q=>q.englishId)).size===5&&u.every(q=>q.unit==='english-dialogue')})()"
 ])assert(vm.runInContext(expr,c17),expr);console.log('7 v36 diagnostic/focus/legacy/practice assertions passed.');
 assert(vm.runInContext(`(()=>{for(let g=1;g<=6;g++){const day='2027-09-01',plan={version:16,grade:g,levels:{영어:1}},qs=Array.from({length:24},(_,i)=>generateEnglish16({date:day,subject:'영어',plan},i));if(new Set(qs.map(q=>q.englishId)).size!==24||new Set(english16Pool(g).map(r=>r.phrase)).size!==24||new Set(english16Pool(g).map(r=>r.meaning)).size!==24)return false}return true})()`,c17));console.log('v36 full 24-item grade pools: no duplicate IDs, English phrases or Korean meanings.');
+
+// v0.37 exact simulation of all fixed missions, every valid path and one-time reward.
+const mini37=vm.runInContext(`(()=>{
+ let solved=0,moves=0,blocked=0,checks=0;const profile=freshProfile(),old=JSON.stringify({records:profile.records,history:profile.history});
+ for(const c of miniMazeMaps){
+  const {start,goal,size}=miniMazePositions(c),width=c.rows[0].length;
+  if(c.rows.some(r=>r.length!==width)||c.rows.join('').split('S').length!==2||c.rows.join('').split('G').length!==2)return false;
+  const q=[[start,[]]],seen=new Set([start]);let path;
+  for(const [pos,steps] of q){if(pos===goal){path=steps;break}for(const d of ['up','down','left','right']){const n=miniMazeNeighbor(c,pos,d);if(n===null){blocked++;continue}if(!seen.has(n)){seen.add(n);q.push([n,[...steps,d]])}}}
+  if(!path||path.length<6)return false;
+  let s=miniInitial('maze',c);
+  for(const d of path){const r=miniTransition('maze',s,d);if(r.next===s||!validMiniSession('maze',r.next))return false;s=r.next;moves++}
+  if(!miniFinished('maze',s)||miniTransition('maze',s,'undo').next!==s||!awardMission(profile,'maze',s.mission)||awardMission(profile,'maze',s.mission))return false;solved++;
+  let first=miniTransition('maze',miniInitial('maze',c),path[0]).next;
+  if(miniTransition('maze',first,'undo').next.path.length!==1)return false;checks++;
+ }
+ for(const c of miniPairCases){
+  const rows=miniPairRows(c),order=miniPairOrder(c);if(rows.length!==4||new Set(rows.map(r=>r.phrase)).size!==4||new Set(rows.map(r=>r.meaning)).size!==4||order.some((x,i)=>x===i)||new Set(order).size!==4)return false;
+  let s=miniInitial('pairs',c);
+  if(miniTransition('pairs',s,'k0').next!==s)return false;
+  for(let i=0;i<4;i++){s=miniTransition('pairs',s,'e'+i).next;if(!validMiniSession('pairs',s)||s.selected!==i)return false;if(i<3&&miniTransition('pairs',s,'k'+(i+1)).next!==s)return false;s=miniTransition('pairs',s,'k'+i).next;if(!validMiniSession('pairs',s)||s.matched.length!==i+1)return false;checks++}
+  if(!miniFinished('pairs',s)||!awardMission(profile,'pairs',c.id)||awardMission(profile,'pairs',c.id))return false;solved++;
+ }
+ for(const c of miniDetectiveCases){
+  const {r,v,lines,opts}=miniDetective(c);
+  if(!r.source||!c.clues.every(i=>i>=0&&i<lines.length)||c.clues.length>=lines.length||opts.filter(a=>matchesQuestion(a,v)).length!==1)return false;
+  let s=miniInitial('detective',c);if(miniTransition('detective',s,'a0').next!==s)return false;
+  const wrong=lines.findIndex((_,i)=>!c.clues.includes(i));if(miniTransition('detective',s,'c'+wrong).next!==s)return false;
+  s=miniTransition('detective',s,'c'+c.clues[0]).next;
+  if(s.stage!==1||!validMiniSession('detective',s)||miniTransition('detective',s,'a'+opts.findIndex(a=>!matchesQuestion(a,v))).next!==s)return false;
+  s=miniTransition('detective',s,'a'+opts.findIndex(a=>matchesQuestion(a,v))).next;
+  if(!miniFinished('detective',s)||!awardMission(profile,'detective',c.id)||awardMission(profile,'detective',c.id))return false;solved++;checks++
+ }
+ return {solved,moves,blocked,checks,stars:profile.stars,noAcademic:old===JSON.stringify({records:profile.records,history:profile.history})}
+})()`,c17);
+assert(mini37&&mini37.solved===36&&mini37.stars===36&&mini37.noAcademic);console.log('v37 fixed mission simulation:',JSON.stringify(mini37));
+for(const expr of [
+"(()=>{for(let g=1;g<=6;g++)for(const id of ['maze','pairs','detective'])if(miniCasesForGrade(id,g).length!==3)return false;return true})()",
+"!validMiniSessions({maze:{'m1-1':{mission:'m1-1',path:[0,15]}}})",
+"!validMiniSessions({pairs:{'p2-1':{mission:'p2-1',matched:[1,1],selected:null}}})",
+"!validMiniSessions({detective:{'d1-1':{mission:'d1-1',stage:2,clue:1}}})",
+"(()=>{let p=freshProfile();p.miniGameSessions={maze:{'m1-1':miniInitial('maze',miniMazeMaps[0])},pairs:{'p2-1':miniInitial('pairs',miniPairCases[3])}};const f=familyBackup('primary',p);return validProfile(p,'primary')&&validFamily(f)&&JSON.stringify(f.profiles.primary.miniGameSessions)===JSON.stringify(p.miniGameSessions)})()",
+"(()=>{const old=state;try{state=freshProfile();saveFailed=false;storageBlocked=false;loadProfile(activeProfile);let p=miniInitial('pairs',miniPairCases[3]),q=miniInitial('pairs',miniPairCases[4]);if(!miniPersist('pairs',p).ok||!miniPersist('pairs',q).ok)return false;return Object.keys(state.miniGameSessions.pairs).length===2&&state.stars===0}finally{state=old}})()"
+])assert(vm.runInContext(expr,c17),expr);console.log('6 v37 grade, invalid state, family backup and independent mission checks.');
+const beforeMiniQuota=vm.runInContext(`(()=>{const s=miniInitial('pairs',miniPairCases[5]);s.matched=[0,1,2];s.selected=3;saveFailed=false;storageBlocked=false;loadProfile(activeProfile);state=freshProfile();if(!miniPersist('pairs',s).ok)throw Error('setup');return JSON.stringify(state)})()`,c17);
+quota17=true;
+assert(vm.runInContext("(()=>{const s=state.miniGameSessions.pairs['p2-3'],r=miniPersist('pairs',miniTransition('pairs',s,'k3').next);return !r.ok&&state.stars===0&&state.miniGameSessions.pairs['p2-3'].matched.length===3})()",c17));
+assert.equal(vm.runInContext('JSON.stringify(state)',c17),beforeMiniQuota);quota17=false;
+console.log('v37 storage denial: final mission and earned star rolled back together.');
