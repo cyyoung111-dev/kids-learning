@@ -67,7 +67,7 @@ async function kidsAutoTick(){
    if(choice==='download'){
     if(!kidsAutoSafeHome()||!(await kidsAutoNoOtherTab())){kidsAutoResetRetry();kidsAutoStatus('☁️ 다른 기기 기록이 있어요. 학습 홈에서 적용됩니다.');return}
     const copy=await cloudDownload(t);const h=await t.head();assert();if(!kidsAutoSafeHome()||!copy||h?.revision!==copy.revision||!(await kidsAutoNoOtherTab()))throw Error('source changed');assert();kidsAutoResetRetry();
-    replaceFamily(copy.data);try{kidsCloudSetBaseline(session.id,copy.revision,copy.manifest)}catch{}location.reload();return
+    if(typeof replaceFamilyPrepared==='function')await replaceFamilyPrepared(copy.data,()=>{assert();if(!kidsAutoSafeHome())throw Error('source changed')});else replaceFamily(copy.data);try{kidsCloudSetBaseline(session.id,copy.revision,copy.manifest)}catch{}location.reload();return
    }
    if(choice==='conflict'){
     const copy=await cloudDownload(t);assert();if(!copy||copy.revision!==remote.revision)throw Error('source changed');
@@ -82,7 +82,7 @@ async function kidsAutoTick(){
      if(!kidsAutoSafeHome()||!(await kidsAutoNoOtherTab())){kidsAutoResetRetry();kidsAutoStatus('☁️ 두 자녀 기록을 합칠 수 있어요. 학습 홈에서 적용됩니다.');return}
      const h=await t.head();assert();
      if(!kidsAutoSafeHome()||h?.revision!==copy.revision||!(await kidsAutoNoOtherTab()))throw Error('source changed');
-     assert();kidsAutoResetRetry();replaceFamily(combined); // recovery journal saves the entire previous local family
+     assert();kidsAutoResetRetry();if(typeof replaceFamilyPrepared==='function')await replaceFamilyPrepared(combined,()=>{assert();if(!kidsAutoSafeHome())throw Error('source changed')});else replaceFamily(combined); // recovery journal saves the entire previous local family
      // Retain the old common baseline until the combined family is verified
      // on the server. Reload prevents stale in-memory state after replacement.
      location.reload();return

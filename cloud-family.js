@@ -20,7 +20,7 @@ async function kidsCloudAuth(email,password,signup=false,fetcher=fetch){
  return {token:obj.access_token,refresh:typeof obj.refresh_token==='string'?obj.refresh_token:null,id:obj.user.id,expires:Date.now()+Math.max(0,(Number(obj.expires_in)||0)-30)*1000}
 }
 function kidsCloudLocal(){
- if(storageBlocked||saveFailed||localStorage.getItem(pendingFamilyKey)!==null)throw Error('local storage blocked');
+ if(storageBlocked||saveFailed||typeof archiveBootPending==='boolean'&&archiveBootPending||typeof archiveManualBusy==='boolean'&&archiveManualBusy||localStorage.getItem(pendingFamilyKey)!==null)throw Error('local storage blocked');
  return familyBackupLatest()
 }
 function kidsCloudFingerprint(x){return JSON.stringify(partitionFamily(x))}
@@ -65,7 +65,7 @@ async function kidsCloudSync(){
   if(choice==='download'){
    const data=await cloudDownload(t);assert();if(!data||data.revision!==remote.revision)throw Error('remote changed');
    if(!confirm('서버 기록으로 두 자녀 기록을 복원할까요? 현재 기록은 복원 직전 복구본에 보존됩니다.\n\n'+familyRestoreSummary(data.data)))return;
-   assert();replaceFamily(data.data);try{kidsCloudSetBaseline(session.id,data.revision,data.manifest)}catch{}location.reload();return
+   assert();if(typeof replaceFamilyPrepared==="function")await replaceFamilyPrepared(data.data,assert);else replaceFamily(data.data);try{kidsCloudSetBaseline(session.id,data.revision,data.manifest)}catch{}location.reload();return
   }
   if(choice==='initial_upload'||choice==='upload'){
    if(!confirm('이 기기의 두 자녀 학습 기록과 임시 입력을 배움탐험 전용 서버로 저장할까요? PIN·복구 코드는 제외됩니다.'))return;
@@ -92,7 +92,7 @@ async function kidsCloudRestore(){
   if(!confirm('서버 기록을 이 기기에 적용할까요? 이 기기의 현재 기록과 임시 입력은 복원 직전 복구본에 보존됩니다.\n\n'+familyRestoreSummary(x.data))){kidsCloudStatus('서버 기록 적용 취소');return}
   const h=await t.head();
   if(!parentMode||$('kids-cloud-status')!==screen||kidsCloudSession!==session||h?.revision!==x.revision||kidsCloudFingerprint(kidsCloudLocal())!==fingerprint)throw Error('source changed');
-  replaceFamily(x.data);try{kidsCloudSetBaseline(session.id,x.revision,x.manifest)}catch{}location.reload()
+  if(typeof replaceFamilyPrepared==="function")await replaceFamilyPrepared(x.data,()=>{if(!parentMode||$('kids-cloud-status')!==screen||kidsCloudSession!==session||kidsCloudFingerprint(kidsCloudLocal())!==fingerprint)throw Error('source changed')});else replaceFamily(x.data);try{kidsCloudSetBaseline(session.id,x.revision,x.manifest)}catch{}location.reload()
  }catch{kidsCloudStatus('서버 기록 적용을 확인하지 못했습니다. 기존 기록과 복구본을 확인해 주세요.')}
  finally{kidsCloudBusy=false;kidsCloudStatus(kidsCloudMessage)}
 }
