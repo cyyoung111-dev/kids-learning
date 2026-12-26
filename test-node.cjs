@@ -516,7 +516,7 @@ for(const expr of [
 ])assert(vm.runInContext(expr,c17),expr);console.log('v46 preschool: 6 categories x 12; 392 day/profile/mode draft cases, legacy and category summary, backup validity.');
 const grade3Audit=vm.runInContext(`(()=>{
  const old=state;state=freshProfile();try{
- const skills={},standards=new Set(),core=new Set();let newCount=0,unchanged=0,practice=0;
+ const skills={},standards=new Set(),core=new Set();let newCount=0,unchanged=0,practice=0,uniqueSessions=0;
  const expected=m=>{const {a,b,c,d,num,whole,radius,shape,right,values,scale,skill}=m;switch(skill){
  case 'add':return a+b;case 'sub':return a-b;case 'estimate-add':return Math.round(a/100)*100+Math.round(b/100)*100;case 'estimate-sub':return Math.round(a/100)*100-Math.round(b/100)*100;
  case 'mul':return a*b;case 'quotient':return Math.floor(a/b);case 'remainder':return a%b;
@@ -542,10 +542,10 @@ const grade3Audit=vm.runInContext(`(()=>{
  // Multiple dates and selectors exercise every subtype and arithmetic boundary.
  for(let term=1;term<=2;term++)for(let level=0;level<=2;level++)for(let day=1;day<=28;day++){
  const date='2027-'+(term===1?'04':'10')+'-'+String(day).padStart(2,'0'),context={date,subject:'수학',plan:{version:21,grade:3,levels:{수학:level}}};
- for(let i=0;i<60;i++){const q=makeQuestion(context,i),m=q.grade3;if(!validQuestion(q)||!matchesQuestion(q.answer,q)||String(expected(m))!==q.answer||q.opts?.some(x=>x!==q.answer&&matchesQuestion(x,q)))throw Error('boundary '+JSON.stringify(q));if(q.art&&!questionArt(q,'수학').includes('<svg'))throw Error('visual');skills[m.skill]=(skills[m.skill]||0)+1;standards.add(m.standard);newCount++}
+ const daySeen=new Set();for(let i=0;i<60;i++){const q=makeQuestion(context,i),m=q.grade3;if(i<24){const k=q.q+JSON.stringify(q.art||{});if(daySeen.has(k))throw Error('daily duplicate '+date+' '+level+' '+JSON.stringify(q));daySeen.add(k)}if(!validQuestion(q)||!matchesQuestion(q.answer,q)||String(expected(m))!==q.answer||q.opts?.some(x=>x!==q.answer&&matchesQuestion(x,q)))throw Error('boundary '+JSON.stringify(q));if(q.art&&!questionArt(q,'수학').includes('<svg'))throw Error('visual');skills[m.skill]=(skills[m.skill]||0)+1;standards.add(m.standard);newCount++}uniqueSessions++
  }
  const legacy={version:20,grade:3,targets:[0,1,0],answers:{'수학:0':{first:false,last:false}},questions:{'수학:0':makeQuestion({date:'2027-03-01',subject:'수학',plan:{version:20,grade:3,levels:{수학:0}}},0)}};
  const saved={...freshProfile(),records:{'2027-03-01':legacy}};if(!validProfile(saved,'primary'))throw Error('legacy record');
- return {newCount,unchanged,practice,skills:Object.keys(skills).length,standards:standards.size,core:core.size,distribution:skills};
+ return {newCount,unchanged,practice,uniqueSessions,skills:Object.keys(skills).length,standards:standards.size,core:core.size,distribution:skills};
  }finally{state=old}
 })()`,c17);console.log('v58 grade3 curriculum audit:',JSON.stringify(grade3Audit));assert.equal(grade3Audit.unchanged,1800);assert.equal(grade3Audit.core,15);

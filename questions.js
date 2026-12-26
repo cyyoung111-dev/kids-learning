@@ -501,10 +501,21 @@ function math21PracticeUnits(g,term,level){
 }
 function generateMath21(context,i,forcedUnit){
  const p=context.plan,g=diagnosticGrade(p.grade),level=p.levels?.['수학']??1,term=Number(context.date.slice(5,7))>=3&&Number(context.date.slice(5,7))<=8?1:2;
+ if(g!==3||forcedUnit)return generateMath21Raw(context,i,forcedUnit);
+ const pool=math21Units(g,term,level),seen=new Set();let q;
+ // Replay only this unit's earlier positions to choose a stable, unique daily
+ // question even when loading a single index from an old unsnapshotted plan.
+ for(let j=i%pool.length;j<=i;j+=pool.length){
+  for(let attempt=0;attempt<64;attempt++){q=generateMath21Raw(context,j,undefined,attempt);const key=q.q+JSON.stringify(q.art||{});if(!seen.has(key)){seen.add(key);break}}
+ }
+ return q
+}
+function generateMath21Raw(context,i,forcedUnit,attempt=0){
+ const p=context.plan,g=diagnosticGrade(p.grade),level=p.levels?.['수학']??1,term=Number(context.date.slice(5,7))>=3&&Number(context.date.slice(5,7))<=8?1:2;
  if(g!==3)return generateMath20(context,i,forcedUnit);
  const pool=math21Units(g,term,level),unit=forcedUnit||pool[(hash(context.date+':grade3-units')+i)%pool.length];
  if(unit==='math-money')return generateMath20(context,i,unit);
- const variant=(forcedUnit?i:Math.floor(i/pool.length))+hash(context.date+':grade3:'+unit),h=hash(context.date+':grade3:'+unit+':'+i+':'+level),n=(a,b,d=1)=>a+Math.floor(h/d)%(b-a+1);
+ const variant=(forcedUnit?i:Math.floor(i/pool.length))+hash(context.date+':grade3:'+unit)+attempt,h=hash(context.date+':grade3:'+unit+':'+i+':'+level+(attempt?':retry:'+attempt:'')),n=(a,b,d=1)=>a+Math.floor(h/d)%(b-a+1);
  const pack=(q,answer,ex,standard,skill,data,extra={})=>({q,answer:String(answer),ex,unit,grade3:{standard,skill,...data},...extra});
  const mixed=items=>items.slice().sort((a,b)=>hash(a+':'+h)-hash(b+':'+h));
  switch(unit){
