@@ -18,3 +18,6 @@ body{background:#f1f8f5}header{background:#245d58}nav{gap:5px;margin:12px 0}nav 
 
 #child-unit[hidden],#child-review[hidden],#child-allowance[hidden]{display:none!important}
 .preschool-picture{background:#fff5d8;border-radius:18px;padding:20px 10px;text-align:center;font-size:clamp(28px,7vw,48px);line-height:1.7;overflow-wrap:anywhere}
+
+.recovery-code{font-family:monospace;font-size:clamp(22px,6vw,30px);font-weight:bold;letter-spacing:2px;user-select:all;overflow-wrap:anywhere;background:#fff4ce;padding:10px;border-radius:10px}
+#pin-status{color:#8b271c;min-height:1.2em}
