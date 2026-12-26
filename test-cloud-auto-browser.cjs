@@ -43,6 +43,29 @@ if(live&&![emailA,emailB,pwA,pwB].every(Boolean))throw Error('synthetic-only cre
  // Renewal without password. Device setting and source records survive.
  await A.evaluate(async()=>{const d=kidsAutoDevice();d.session.expires=1;kidsAutoStore(d.session);await kidsAutoTick()});
  assert(await A.evaluate(()=>kidsAutoDevice().session.expires>Date.now()));
- console.log('Auto Chrome: opt-in pairing, background upload, second-device home restore, automatic conflict blocking, retained login and token renewal validated.');
+ // Different siblings playing on different devices: merge entire profiles
+ // (including each child's drafts) instead of combining arbitrary fields.
+ const C=await page(800,1);await login(C,emailB,pwB);await C.locator('#kids-cloud-sync').click();await status(C,'저장·재조회 검증 완료');
+ await C.locator('#kids-cloud-auto').click();await C.waitForFunction(()=>!!kidsAutoDevice());
+ const D=await page(390,2);await login(D,emailB,pwB);
+ await Promise.all([D.waitForNavigation({waitUntil:'domcontentloaded'}),D.locator('#kids-cloud-restore').click()]);
+ await D.locator('#open-parent').click();await D.locator('#pin-login').fill('482619');await D.getByRole('button',{name:'잠금 해제',exact:true}).click();await D.getByRole('button',{name:'부모 설정',exact:true}).click();await login(D,emailB,pwB);
+ await D.locator('#kids-cloud-auto').click();await D.waitForFunction(()=>!!kidsAutoDevice());
+ await D.locator('#exit-parent').click();await D.waitForFunction(()=>!!document.getElementById('kids-cloud-idle-home'));
+ await D.evaluate(()=>{const sibling=loadProfile('secondary');sibling.stars=17;sibling.preschoolDays=['2026-12-26'];persistProfile('secondary',sibling);writeDraft('secondary','merge-fixture',{answer:'saved draft'});clearTimeout(kidsAutoTimer)});
+ await C.evaluate(async()=>{state.stars=21;state.records['2026-12-26']={targets:[1,0,0],answers:{'문해력:0':{first:true,last:true}}};save();clearTimeout(kidsAutoTimer);await kidsAutoTick()});
+ const other=await D.context().newPage();await other.goto(url);await other.waitForFunction(()=>kidsAutoPresence);await other.evaluate(()=>clearTimeout(kidsAutoTimer));await D.bringToFront();await D.waitForFunction(async()=>!document.hidden&&!(await navigator.locks.query()).held.some(x=>x.name==='kids-learning-cloud-device-sync-v1'));
+ await D.evaluate(async()=>{clearTimeout(kidsAutoTimer);await kidsAutoTick()});
+ assert.equal(await D.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).stars),1);
+ assert.match(await D.locator('#kids-cloud-child-status').textContent(),/학습 홈에서/);
+ await other.close();
+ await Promise.all([D.waitForNavigation({waitUntil:'domcontentloaded'}),D.evaluate(()=>{clearTimeout(kidsAutoTimer);kidsAutoTick()})]);
+ await D.waitForFunction(()=>!kidsAutoBusy);
+ const d=await D.evaluate(()=>({primary:JSON.parse(localStorage.getItem('learning-v1')).stars,secondary:JSON.parse(localStorage.getItem('learning-v1-secondary')).stars,draft:readDraft('secondary','merge-fixture')?.answer,answer:JSON.parse(localStorage.getItem('learning-v1')).records['2026-12-26']?.answers['문해력:0']?.first,play:JSON.parse(localStorage.getItem('learning-v1-secondary')).preschoolDays?.[0]}));
+ assert.deepEqual(d,{primary:21,secondary:17,draft:'saved draft',answer:true,play:'2026-12-26'});
+ await D.evaluate(async()=>{clearTimeout(kidsAutoTimer);await kidsAutoTick()});
+ const all=await C.evaluate(async()=>{const x=await cloudDownload(kidsCloudTransport(kidsCloudSession));return {primary:x.data.profiles.primary.stars,secondary:x.data.profiles.secondary.stars,draft:x.data.auxiliary.some(e=>e[0].includes('merge-fixture')),answer:x.data.profiles.primary.records['2026-12-26']?.answers['문해력:0']?.first,play:x.data.profiles.secondary.preschoolDays?.[0]}});
+ assert.deepEqual(all,{primary:21,secondary:17,draft:true,answer:true,play:'2026-12-26'});
+ console.log('Auto Chrome: opt-in, upload, safe-home restore, same-child collision protection, refresh, two-sibling concurrent whole-profile merge and draft preservation validated.');
  }finally{await b.close();server.close()}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1});

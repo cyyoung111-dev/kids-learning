@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),{cloudOwnerMergePlan,cloudSegmentOwner}=require('./cloud-owner-merge.js');
+const e=(key,sha)=>({key,sha:sha.repeat(64)}),p=e('primary/meta','a'),s=e('secondary/meta','b'),p2=e('primary/meta','c'),s2=e('secondary/meta','d'),day=e('primary/day/2027-03-01','e'),draft=e('aux/learning-draft-v1:secondary:diagnostic','f'),base=[p,s,draft];
+assert.deepEqual(cloudOwnerMergePlan(base,[p2,s,draft],[p,s2]),{status:'merge',picked:{primary:'local',secondary:'remote'}});
+assert.deepEqual(cloudOwnerMergePlan(base,[p,s2],[p2,s,draft]),{status:'merge',picked:{primary:'remote',secondary:'local'}});
+assert.deepEqual(cloudOwnerMergePlan(base,[p2,s,draft,day],[p,s2]),{status:'merge',picked:{primary:'local',secondary:'remote'}});
+assert.deepEqual(cloudOwnerMergePlan(base,[p2,s,draft],[p,s,draft,day]),{status:'conflict',conflicts:['primary']});
+assert.deepEqual(cloudOwnerMergePlan(base,[p2,s2],[p,s2]),{status:'merge',picked:{primary:'local',secondary:'local'}});
+assert.deepEqual(cloudOwnerMergePlan(base,[p2,s,draft],[p2,s2]),{status:'merge',picked:{primary:'local',secondary:'remote'}});
+assert.equal(cloudSegmentOwner('aux/learning-practice-v1:primary:math-add'),'primary');
+assert.throws(()=>cloudSegmentOwner('aux/other-key'));
+console.log('8 whole-child merge checks: separate children independent, same-child overlap blocked, drafts move with their child.');

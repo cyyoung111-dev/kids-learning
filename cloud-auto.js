@@ -56,6 +56,25 @@ async function kidsAutoTick(){
     const copy=await cloudDownload(t);const h=await t.head();assert();if(!kidsAutoSafeHome()||!copy||h?.revision!==copy.revision||!(await kidsAutoNoOtherTab()))throw Error('source changed');assert();
     replaceFamily(copy.data);try{kidsCloudSetBaseline(session.id,copy.revision,copy.manifest)}catch{}location.reload();return
    }
+   if(choice==='conflict'){
+    const copy=await cloudDownload(t);assert();if(!copy||copy.revision!==remote.revision)throw Error('source changed');
+    const plan=cloudOwnerMergePlan(baseline.manifest,m,copy.manifest);
+    if(plan.status==='merge'){
+     const combined=cloudMergeWholeFamilies(local,copy.data,plan.picked),combinedManifest=cloudManifest((await prepareSegmented(combined)).entries);assert();
+     if(cloudSameManifest(combinedManifest,m)){
+      // Local already contains both independently edited profiles. Publish
+      // only if the exact server revision and local source still match.
+      const result=await cloudUpload(t,local,copy.revision,assert);if(kidsAutoDevice()?.generation===d.generation)kidsCloudSetBaseline(session.id,result.revision,m);kidsAutoStatus('☁️ 두 자녀 기록 병합·저장 확인');return
+     }
+     if(!kidsAutoSafeHome()||!(await kidsAutoNoOtherTab())){kidsAutoStatus('☁️ 두 자녀 기록을 합칠 수 있어요. 학습 홈에서 적용됩니다.');return}
+     const h=await t.head();assert();
+     if(!kidsAutoSafeHome()||h?.revision!==copy.revision||!(await kidsAutoNoOtherTab()))throw Error('source changed');
+     assert();replaceFamily(combined); // recovery journal saves the entire previous local family
+     // Retain the old common baseline until the combined family is verified
+     // on the server. Reload prevents stale in-memory state after replacement.
+     location.reload();return
+    }
+   }
    kidsAutoStatus('기기와 서버 기록이 달라요. 부모 모드에서 확인해 주세요.')
   }catch(e){kidsAutoStatus(e?.message==='reauth'?'부모 계정 로그인이 필요해요.':'동기화 미확인 · 기기 기록은 유지합니다.')}
   finally{kidsCloudBusy=false;kidsAutoBusy=false;kidsAutoStatus(kidsAutoNotice)}
