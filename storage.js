@@ -35,8 +35,9 @@ function validAuxEntry(pair){
 }
 function validAuxiliary(list){return Array.isArray(list)&&list.length<=5000&&list.every(validAuxEntry)&&new Set(list.map(x=>x[0])).size===list.length}
 function validJournal(j){return j?.version===2&&Array.isArray(j.values)&&j.values.length>=2&&j.values.length<=10002&&new Set(j.values.map(x=>x?.[0])).size===j.values.length&&j.values.every(x=>Array.isArray(x)&&x.length===2&&journalKey(x[0])&&(x[1]===null||typeof x[1]==='string'))&&familyIds.every(id=>j.values.some(x=>x[0]===profileKey(id)))}
-function applyJournal(j){
+function applyJournal(j,allowInvalidArchive=false){
  if(!validJournal(j))throw Error('invalid recovery journal');
+ if(!allowInvalidArchive&&typeof validateArchiveJournal==='function')validateArchiveJournal(j);
  // Remove/shrink before expanding to reduce quota pressure during both
  // restore and rollback.
  for(const [key,raw] of j.values)if(raw===null)localStorage.removeItem(key);
@@ -50,13 +51,16 @@ function recoverPendingFamily(){
  if(Array.isArray(previous)){
   if(previous.length!==2||!previous.every(x=>x===null||typeof x==='string'))throw Error('invalid legacy recovery journal');
   for(let i=0;i<familyIds.length;i++){const key=profileKey(familyIds[i]);if(previous[i]===null)localStorage.removeItem(key);else localStorage.setItem(key,previous[i])}
- }else if(previous?.version===3&&previous.recovery===familyRecoveryKey){const j=JSON.parse(localStorage.getItem(familyRecoveryKey)||'null');applyJournal(j)}else applyJournal(previous);
+ }else if(previous?.version===3&&previous.recovery===familyRecoveryKey){const j=JSON.parse(localStorage.getItem(familyRecoveryKey)||'null');applyJournal(j,true)}else applyJournal(previous,true);
  localStorage.removeItem(pendingFamilyKey)
 }
 function snapshotJournal(keys){const uniq=[...new Set([...familyIds.map(profileKey),...keys])];return {version:2,values:uniq.map(k=>[k,localStorage.getItem(k)])}}
-function applyFamilyTransaction(target){
+function applyFamilyTransaction(target,preparedPrevious=null){
  if(!validJournal(target))throw Error('invalid family transaction');
- recoverPendingFamily();const previous=snapshotJournal(target.values.map(x=>x[0]));
+ if(typeof validateArchiveJournal==='function')validateArchiveJournal(target);
+ recoverPendingFamily();const previous=preparedPrevious||snapshotJournal(target.values.map(x=>x[0]));
+ if(!validJournal(previous))throw Error('invalid prepared recovery');
+ if(preparedPrevious&&typeof verifyPreparedArchiveRecovery==='function')verifyPreparedArchiveRecovery(snapshotJournal(target.values.map(x=>x[0])),preparedPrevious);
  // Persist recovery before modifying any records. Quota failure must not
  // result in partial restoration or silent loss.
  // One full recovery copy plus tiny pending pointer, rather than two
@@ -69,15 +73,16 @@ function applyFamilyTransaction(target){
  try{applyJournal(target);localStorage.removeItem(pendingFamilyKey);for(const id of familyIds)rememberSnapshot(id);auxObserved.clear();storageBlocked=false}
  catch(e){recoverPendingFamily();for(const id of familyIds)rememberSnapshot(id);auxObserved.clear();throw e}
 }
-function loadProfile(id){try{recoverPendingFamily();let raw=localStorage.getItem(profileKey(id));loadedRaw.set(id,raw);if(raw===null)return freshProfile();let s=JSON.parse(raw);if(validProfile(s,id))return s;throw Error('invalid profile')}catch{storageBlocked=true;return freshProfile()}}
-function persistProfile(id,s){if(storageBlocked)throw Error('storage blocked');if(!validProfile(s,id))throw Error('invalid profile');checkSnapshot(id);localStorage.setItem(profileKey(id),JSON.stringify(s));rememberSnapshot(id);if(typeof scheduleSegmentedMirror==="function")scheduleSegmentedMirror()}
+function profileFromRaw(id,raw){return typeof archiveDecode==="function"?archiveDecode(id,raw):raw===null?freshProfile():JSON.parse(raw)}
+function loadProfile(id){try{recoverPendingFamily();let raw=localStorage.getItem(profileKey(id));loadedRaw.set(id,raw);if(raw===null)return freshProfile();let s=profileFromRaw(id,raw);if(validProfile(s,id))return s;throw Error('invalid profile')}catch{storageBlocked=true;return freshProfile()}}
+function persistProfile(id,s){if(storageBlocked)throw Error('storage blocked');if(!validProfile(s,id))throw Error('invalid profile');checkSnapshot(id);const key=profileKey(id),raw=localStorage.getItem(key),encoded=typeof archiveEncode==="function"?archiveEncode(id,JSON.parse(JSON.stringify(s)),raw):JSON.stringify(s);localStorage.setItem(key,encoded);if(typeof archiveEnvelopeValue==="function"&&archiveEnvelopeValue(encoded)&&localStorage.getItem(key)!==encoded)throw Error("archive delta readback");rememberSnapshot(id);if(typeof archiveSchedule==="function")archiveSchedule(id);if(typeof scheduleSegmentedMirror==="function")scheduleSegmentedMirror()}
 function replaceProfile(id,s){if(!validProfile(s,id))throw Error('invalid backup');let key=profileKey(id),raw=localStorage.getItem(key);if(raw!==null)localStorage.setItem(key+'-before-restore',raw);localStorage.setItem(key,JSON.stringify(s));rememberSnapshot(id);storageBlocked=false;return s}
 
 function validEntryYear(y){return Number.isInteger(y)&&y>=2000&&y<=2100}
 
 const familyIds=['primary','secondary'];
 function familyBackup(active,s){
- const profiles={};for(const id of familyIds){const raw=localStorage.getItem(profileKey(id));const p=id===active?s:raw===null?freshProfile():JSON.parse(raw);if(!validProfile(p,id))throw Error('invalid profile');profiles[id]={...p,profile:id}}
+ const profiles={};for(const id of familyIds){const raw=localStorage.getItem(profileKey(id));const p=id===active?s:profileFromRaw(id,raw);if(!validProfile(p,id))throw Error('invalid profile');profiles[id]={...p,profile:id}}
  const auxiliary=auxiliaryKeys().map(k=>[k,localStorage.getItem(k)]);
  if(!validAuxiliary(auxiliary))throw Error('invalid draft or practice record');
  return {format:'kids-learning-family',version:2,profiles,auxiliary}
@@ -99,7 +104,7 @@ function readFamilyRecovery(){
  if(Array.isArray(legacy)&&legacy.length===2&&legacy.every(x=>x===null||typeof x==='string'))return {version:2,values:familyIds.map((id,i)=>[profileKey(id),legacy[i]])};
  return null
 }
-function canRecoverFamily(){try{return !!readFamilyRecovery()}catch{return false}}
+function canRecoverFamily(){try{const j=readFamilyRecovery();if(j&&typeof validateArchiveJournal==='function')validateArchiveJournal(j);return !!j}catch{return false}}
 function recoverPreviousFamily(){const r=readFamilyRecovery();if(!validJournal(r))throw Error('no valid family recovery');
  const wanted=new Map(r.values),keys=[...new Set([...wanted.keys(),...auxiliaryKeys()])];
  applyFamilyTransaction({version:2,values:keys.map(k=>[k,wanted.get(k)??null])})
@@ -120,11 +125,11 @@ function storageHealthCard(){
  try{const r=storageFootprint(),fmt=n=>n<1024? n+' B':n<1024*1024?(n/1024).toFixed(1)+' KiB':(n/(1024*1024)).toFixed(2)+' MiB';
  const projected=r.primary+r.secondary+r.aux+r.restoreCopy;
  const warning=r.total>=4*1024*1024||projected>=4*1024*1024?'저장·복원 여유가 줄고 있습니다. 지금 전체 백업을 내려받아 보관하세요.':r.total>=2*1024*1024?'학습 기록이 쌓이고 있어요. 전체 백업을 주기적으로 보관해 주세요.':'기기 내 기록을 주기적으로 백업해 주세요.';
- return '<article class="storage-health" id="storage-health-card"><h3>학습 기록 보관 상태</h3><button type="button" onclick="parentSettingsJump(\'parent-settings-top\')">설정 바로가기로</button><p>첫째 '+fmt(r.primary)+' · 둘째 '+fmt(r.secondary)+'</p><p>임시 입력·연습 '+fmt(r.aux)+' · 복구본 '+fmt(r.recovery)+'</p><p><strong>전체 기록 추정 크기 '+fmt(r.total)+'</strong></p><p>가족 복원 전 원본 복구본에 추가로 필요한 추정 크기 '+fmt(r.restoreCopy)+'</p><p>'+warning+'</p><p class="muted">문자열 크기 기준 추정이며 실제 브라우저 사용 가능 공간은 다릅니다. 자동 삭제하거나 서버로 전송하지 않습니다.</p><button onclick="downloadEmergency()">원본 긴급 백업</button><p class="muted">정상 백업이 실패하거나 저장 오류가 난 경우에만 사용하세요. 복구용 원본과 저장 실패 시 메모리 기록을 별도 파일로 보존합니다. PIN은 포함하지 않습니다.</p></article>'
+ return '<article class="storage-health" id="storage-health-card"><h3>학습 기록 보관 상태</h3><button type="button" onclick="parentSettingsJump(\'parent-settings-top\')">설정 바로가기로</button><p>첫째 '+fmt(r.primary)+' · 둘째 '+fmt(r.secondary)+'</p><p>임시 입력·연습 '+fmt(r.aux)+' · 복구본 '+fmt(r.recovery)+'</p><p><strong>전체 기록 추정 크기 '+fmt(r.total)+'</strong></p><p>가족 복원 전 원본 복구본에 추가로 필요한 추정 크기 '+fmt(r.restoreCopy)+'</p><p>'+warning+'</p><p class="muted">기존 저장소와 장기 저장 델타의 문자열 크기 기준 추정입니다. IndexedDB 보관 구간 및 실제 브라우저 사용 가능 공간은 별도입니다. 자동 삭제하거나 서버로 전송하지 않습니다.</p><button onclick="downloadEmergency()">원본 긴급 백업</button><p class="muted">정상 백업이 실패하거나 저장 오류가 난 경우에만 사용하세요. 복구용 원본과 저장 실패 시 메모리 기록을 별도 파일로 보존합니다. PIN은 포함하지 않습니다.</p></article>'
  }catch{return '<article class="storage-health" id="storage-health-card"><h3>학습 기록 보관 상태</h3><button type="button" onclick="parentSettingsJump(\'parent-settings-top\')">설정 바로가기로</button><p>기기 저장 공간을 읽을 수 없습니다.</p><button onclick="downloadEmergency()">원본 긴급 백업</button></article>'}
 }
 function committedProfile(id){
- const raw=localStorage.getItem(profileKey(id)),p=raw===null?freshProfile():JSON.parse(raw);
+ const raw=localStorage.getItem(profileKey(id)),p=profileFromRaw(id,raw);
  if(!validProfile(p,id))throw Error('invalid saved profile');return p
 }
 function familyBackupLatest(){
@@ -137,6 +142,7 @@ function emergencyBackup(active,s,unsaved=false){
  let keys;try{keys=rawRecoveryKeys()}catch{keys=familyIds.map(profileKey);errors.push('key enumeration unavailable')}
  for(const k of keys)try{const raw=localStorage.getItem(k);if(raw!==null)records.push([k,raw])}catch{errors.push(k)}
  const x={format:'kids-learning-emergency',version:1,createdAt:new Date().toISOString(),records,errors};
+ if(typeof archiveEmergencyBases==="function"){const a=archiveEmergencyBases();if(a.bases.length||a.missing.length)x.archive=a}
  if(unsaved&&validProfile(s,active))x.unsaved={profile:active,data:s};
  return x
 }
