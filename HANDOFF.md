@@ -88,3 +88,5 @@ Child-first UI: larger controls, progress indicator, avatar emoji, game and vill
 - 새 모의 단언 17개(총 129). 실제 Chrome 브라우저용 7 추가 그룹×3 화면(총 51) 후보. CI 결과 확인 후 병합·배포. 물리 태블릿, 음성, 업데이트 실제 설치 별도.
 
 - 첫 v0.18 CI 모의 129개·Chrome 51/51 통과. v17→v18 실제 SW 시험은 기존 탭 종료 즉시 새로운 탭을 열어 기다림 상태가 지속되는 문제로 실패. 새 worker 활성 및 구 캐시 삭제를 관찰한 뒤 열어 실제 전환을 검증하도록 시험 보강. 무조건 skipWaiting/강제 새로고침으로 학습 기록이나 혼합 코드 위험을 만들지 않는다.
+
+- 별도 자체 리뷰: 새 SW 설치 시 동일 파일 경로에 대한 브라우저 HTTP 캐시의 구 스크립트 혼입 방지를 위해 precache 요청 cache:reload 명시. 실제 전환 시험에서 SW 이외 응답 max-age=600을 적용해 운영 캐시 조건을 재현한다.

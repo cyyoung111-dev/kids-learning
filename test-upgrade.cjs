@@ -8,7 +8,7 @@ const types={'.js':'text/javascript','.html':'text/html','.css':'text/css','.png
 const server=http.createServer((req,res)=>{try{
  const url=new URL(req.url,'http://localhost'),file=path.resolve(root,'.'+(url.pathname==='/'?'/index.html':url.pathname));
  if(!file.startsWith(root+path.sep)||!fs.statSync(file).isFile())throw Error();
- res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store'});res.end(fs.readFileSync(file));
+ res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream','Cache-Control':url.pathname.endsWith('/sw.js')?'no-store':'public, max-age=600'});res.end(fs.readFileSync(file));
  }catch{res.writeHead(404);res.end()}})
 ;(async()=>{
  await new Promise(r=>server.listen(0,r));const url='http://localhost:'+server.address().port+'/';
