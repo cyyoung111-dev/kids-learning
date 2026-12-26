@@ -6,7 +6,7 @@ if(s.preschoolDays!=null&&(!Array.isArray(s.preschoolDays)||new Set(s.preschoolD
 if(s.diagnostic!=null&&!validDiagnostic(s.diagnostic))return false;
 if(s.allowance!=null&&!validAllowance(s.allowance))return false;
 if(s.history!=null&&(!Array.isArray(s.history)||!s.history.every(validAttempt)))return false;
-const c=s.config;if(c.entryYear!=null&&!validEntryYear(c.entryYear))return false;for(const k of ['weekday','weekend','friday','sunday'])if(c[k]!=null&&(!Number.isInteger(c[k])||c[k]<0||c[k]>60))return false;
+const c=s.config;if(c.voice!=null&&!validVoicePrefs(c.voice))return false;if(c.entryYear!=null&&!validEntryYear(c.entryYear))return false;for(const k of ['weekday','weekend','friday','sunday'])if(c[k]!=null&&(!Number.isInteger(c[k])||c[k]<0||c[k]>60))return false;
 if(c.days!=null&&(!Array.isArray(c.days)||c.days.length!==7||!c.days.every(n=>Number.isInteger(n)&&n>=0&&n<=60)))return false;
 if(c.difficulty!=null&&!['auto','0','1','2'].includes(String(c.difficulty)))return false;
 if(s.buildings!=null&&(!Array.isArray(s.buildings)||new Set(s.buildings).size!==s.buildings.length||!s.buildings.every(n=>Number.isInteger(n)&&n>=0&&n<4)))return false;
