@@ -160,3 +160,5 @@ case 'math-data':expected=q.art.values[0]+q.art.values[1];break;
 default:return false
 }if(String(expected)!==q.answer)return false;tested++;
 }return tested===2160})()`,c17));console.log('2160 independent math prompt/diagram answers verified.');
+
+assert(vm.runInContext(`(()=>{let old=state;try{state=freshProfile();saveFailed=false;storageBlocked=false;date='2027-03-01';subject='수학';state.records[date]={version:10,grade:3,targets:[0,1,0],answers:{},questions:{'수학:0':{q:'소수',answer:'0.3',ex:'0.3',unit:'math-decimal',responseType:'decimal'}}};show(0);submit('03');submit('0.3');submit('영점 삼');return state.records[date].answers['수학:0'].first===false&&state.records[date].answers['수학:0'].last===true&&state.records[date].answers['수학:0'].attempts===2}finally{state=old}})()`,ctx));console.log('Daily decimal correction is not suppressed by duplicate-answer guard.');
