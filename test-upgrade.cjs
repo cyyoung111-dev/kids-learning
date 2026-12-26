@@ -15,9 +15,9 @@ const server=http.createServer((req,res)=>{try{const url=new URL(req.url,'http:/
   await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
   await p.getByRole('button',{name:'학습 시작 / 이어 풀기'}).nth(1).click();await p.locator('#answer').fill(await p.evaluate(()=>current.answer));await p.getByRole('button',{name:'확인',exact:true}).click();
   await p.getByRole('button',{name:'용돈기입장'}).click();await p.locator('#allowance-amount').fill('3000');await p.getByRole('button',{name:'기록 추가'}).click();
-  await p.locator('.profile-card[data-profile="secondary"]').click();await p.waitForFunction(()=>activeProfile==='secondary');
+  await p.locator('.profile-card[data-profile="secondary"]').click();await p.locator('.profile-card[data-profile="secondary"][aria-pressed="true"]').waitFor({state:'visible'});
   await p.getByRole('button',{name:'내 캐릭터 꾸미기'}).click();await p.getByRole('button',{name:'여우',exact:true}).click();
-  await p.locator('.profile-card[data-profile="primary"]').click();await p.waitForFunction(()=>activeProfile==='primary');
+  await p.locator('.profile-card[data-profile="primary"]').click();await p.locator('.profile-card[data-profile="primary"][aria-pressed="true"]').waitFor({state:'visible'});
   await p.getByRole('button',{name:'학습 시작 / 이어 풀기'}).nth(1).click();await p.locator('#answer').fill('12345');
   const protectedData=()=>p.evaluate(()=>Object.fromEntries(Object.keys(localStorage).filter(k=>/^(learning-v1(?:-secondary)?|learning-draft-v1:.*)$/.test(k)).sort().map(k=>[k,localStorage.getItem(k)])));
   const original=await protectedData();assert(Object.values(original).some(x=>x.includes('12345')));

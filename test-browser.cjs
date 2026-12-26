@@ -59,11 +59,11 @@ const server=http.createServer((req,res)=>{
    await p.locator('#entryYear').fill('2024');await p.getByRole('button',{name:'학습 리포트',exact:true}).click();await p.getByRole('button',{name:'부모 설정',exact:true}).click();
    assert.equal(await p.locator('#entryYear').inputValue(),'2024');assert.notEqual(await p.evaluate(()=>state.config.entryYear),2024);passed++;
    await p.getByRole('button',{name:'다른 자녀로 전환'}).click();
-   await p.waitForFunction(()=>localStorage.getItem('learning-active-profile')==='secondary'&&document.querySelector('#grade').textContent.includes('둘째'));
+   await p.waitForFunction(()=>localStorage.getItem('learning-active-profile')==='secondary'&&document.querySelector('#grade')?.textContent?.includes('둘째'));
    const primary=await p.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')));
    assert.deepEqual(primary.history,before.history);passed++;
    await parentSettings(p);await p.getByRole('button',{name:'다른 자녀로 전환'}).click();
-   await p.waitForFunction(()=>document.querySelector('#grade').textContent.includes('첫째'));
+   await p.waitForFunction(()=>document.querySelector('#grade')?.textContent?.includes('첫째'));
    assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).history.length),before.history.length);passed++;
    // Parent read-only report and non-persistent voice failure path.
    await openParent(p);await p.getByRole('button',{name:'학습 리포트'}).click();
@@ -94,10 +94,10 @@ const server=http.createServer((req,res)=>{
    assert.match(await p.locator('#allowance-progress').innerText(),/8,000원/);passed++;
    const storedBook=await p.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).allowance);
    await parentSettings(p);await p.getByRole('button',{name:'다른 자녀로 전환'}).click();
-   await p.waitForFunction(()=>localStorage.getItem('learning-active-profile')==='secondary'&&document.querySelector('#grade').textContent.includes('둘째'));
+   await p.waitForFunction(()=>localStorage.getItem('learning-active-profile')==='secondary'&&document.querySelector('#grade')?.textContent?.includes('둘째'));
    await p.getByRole('button',{name:'용돈기입장'}).click();assert.match(await p.locator('#allowance-summary').innerText(),/쓸 수 있는 돈 0원/);passed++;
    await parentSettings(p);await p.getByRole('button',{name:'다른 자녀로 전환'}).click();
-   await p.waitForFunction(()=>localStorage.getItem('learning-active-profile')==='primary'&&document.querySelector('#grade').textContent.includes('첫째'));
+   await p.waitForFunction(()=>localStorage.getItem('learning-active-profile')==='primary'&&document.querySelector('#grade')?.textContent?.includes('첫째'));
    assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).allowance),storedBook);
    assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).history),before.history);passed++;
    assert.deepEqual(await p.evaluate(()=>familyBackup(activeProfile,state).profiles.primary.allowance),storedBook);passed++;
@@ -188,7 +188,7 @@ const server=http.createServer((req,res)=>{
   await vp.reload();await openParent(vp);await vp.getByRole('button',{name:'음성 설정',exact:true}).click();assert.equal(await vp.locator('#voice-en').inputValue(),'en2');
   await vp.evaluate(()=>removeKoreanB());assert.match(await vp.locator('#voice-info').innerText(),/한국어 1개/);assert.equal(await vp.locator('#voice-ko').inputValue(),'ko2');
   await vp.getByRole('button',{name:'한국어 미리 듣기'}).click();assert.equal(await vp.evaluate(()=>lastUtterance.voice),null);assert.equal(await vp.evaluate(()=>lastUtterance.rate),0.7);
-  await vp.getByRole('button',{name:'부모 설정',exact:true}).click();await vp.getByRole('button',{name:'다른 자녀로 전환'}).click();await vp.waitForFunction(()=>document.querySelector('#grade').textContent.includes('둘째'));
+  await vp.getByRole('button',{name:'부모 설정',exact:true}).click();await vp.getByRole('button',{name:'다른 자녀로 전환'}).click();await vp.waitForFunction(()=>document.querySelector('#grade')?.textContent?.includes('둘째'));
   await openParent(vp);await vp.getByRole('button',{name:'음성 설정',exact:true}).click();assert.equal(await vp.locator('#voice-ko').inputValue(),'');assert.equal(await vp.locator('#voice-ko-rate').inputValue(),'0.85');
   assert.equal(await vp.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).config.voice.koVoice),'ko2');
   await vc.close();console.log('Chrome TTS selection fixture: simulated language-filtered voices, preview, draft, saved profile, unavailable voice fallback and two-child isolation passed.');
@@ -225,7 +225,7 @@ const server=http.createServer((req,res)=>{
   await qp.getByRole('button',{name:'아이 화면으로'}).click();await qp.getByRole('button',{name:'용돈기입장'}).click();await qp.locator('#allowance-amount').fill('800');await qp.getByRole('button',{name:'기록 추가'}).click();
   await qp.evaluate(()=>{writeDraft('secondary','market',{change:'복원 직전 변경'});writeDraft('primary','new-draft',{answer:'복구용 임시 입력'})});
   await parentSettings(qp);await qp.locator('input[onchange="restoreFamily(this.files[0])"]').setInputFiles({name:'isolated-family.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(family))});
-  await qp.waitForFunction(()=>!parentMode&&state.allowance?.entries.length===1);
+  await qp.waitForFunction(()=>typeof parentMode!=='undefined'&&typeof state!=='undefined'&&!parentMode&&state.allowance?.entries.length===1);
   assert.equal(await qp.evaluate(()=>state.allowance.entries[0].amount),1200);assert.equal(await qp.evaluate(()=>readParentLock().status),'ok');
   assert.equal(await qp.evaluate(()=>readDraft('secondary','market').change),'둘째 임시');assert.equal(await qp.evaluate(()=>readDraft('primary','new-draft')),null);
   await qp.getByRole('button',{name:'단원별 연습'}).click();await qp.getByRole('button',{name:'덧셈 이어 하기'}).click();assert.equal(await qp.locator('#answer').inputValue(),'백업 전 연습 입력');assert.equal(await qp.evaluate(()=>practiceSession.sessionId),practiceFirst);
@@ -233,11 +233,11 @@ const server=http.createServer((req,res)=>{
   const other=await browser.newContext();const op=await other.newPage();op.on('dialog',d=>d.accept());await op.goto(url);await parentSettings(op);
   const localPin=await op.evaluate(()=>localStorage.getItem(parentLockKey));
   await op.locator('input[onchange="restoreFamily(this.files[0])"]').setInputFiles({name:'other-device-family.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(family))});
-  await op.waitForFunction(()=>!parentMode&&state.allowance?.entries.length===1);
+  await op.waitForFunction(()=>typeof parentMode!=='undefined'&&typeof state!=='undefined'&&!parentMode&&state.allowance?.entries.length===1);
   assert.equal(await op.evaluate(()=>localStorage.getItem(parentLockKey)),localPin);assert.equal(await op.evaluate(()=>readDraft('secondary','market').change),'둘째 임시');
   await op.getByRole('button',{name:'단원별 연습'}).click();await op.getByRole('button',{name:'덧셈 이어 하기'}).click();assert.equal(await op.locator('#answer').inputValue(),'백업 전 연습 입력');assert.equal(await op.evaluate(()=>practiceSession.sessionId),practiceFirst);
   await other.close();
-  await parentSettings(qp);await qp.getByRole('button',{name:'전체 복원 이전으로 되돌리기'}).click();await qp.waitForFunction(()=>!parentMode&&state.allowance?.entries.length===2);
+  await parentSettings(qp);await qp.getByRole('button',{name:'전체 복원 이전으로 되돌리기'}).click();await qp.waitForFunction(()=>typeof parentMode!=='undefined'&&typeof state!=='undefined'&&!parentMode&&state.allowance?.entries.length===2);
   assert.equal(await qp.evaluate(()=>readDraft('secondary','market').change),'복원 직전 변경');assert.equal(await qp.evaluate(()=>readDraft('primary','new-draft').answer),'복구용 임시 입력');
   await qc.close();console.log('Actual Chrome family v2: download/import to same and distinct storage, both profiles, pending practice and drafts restored, separate PIN untouched, full restore undo exact.');
   // Actual local PIN lifecycle with synthetic credentials. No user PIN is used.
@@ -336,12 +336,12 @@ const server=http.createServer((req,res)=>{
   const easy=await ap.evaluate(()=>({id:current.contentId,passage:current.q.split('\n')[0],tier:current.readingTier,opts:!!current.opts}));
   assert.equal(easy.tier,0);assert(easy.opts);
   await ap.locator('#answer').fill(await ap.evaluate(()=>current.answer));await ap.getByRole('button',{name:'확인',exact:true}).click();
-  await ap.locator('.profile-card[data-profile="secondary"]').click();await ap.waitForFunction(()=>activeProfile==='secondary');
+  await ap.locator('.profile-card[data-profile="secondary"]').click();await ap.locator('.profile-card[data-profile="secondary"][aria-pressed="true"]').waitFor({state:'visible'});
   await ap.getByRole('button',{name:'학습 시작 / 이어 풀기'}).first().click();assert.match(await ap.locator('#reading-skill').innerText(),/도전 지문.*이유·관계/);
   const hard=await ap.evaluate(()=>({id:current.contentId,passage:current.q.split('\n')[0],tier:current.readingTier}));
   assert.equal(hard.id,easy.id);assert.equal(hard.tier,2);assert(hard.passage.length>easy.passage.length);
   assert.equal(await ap.evaluate(()=>state.history?.length||0),0);
-  await ap.locator('.profile-card[data-profile="primary"]').click();await ap.waitForFunction(()=>activeProfile==='primary');
+  await ap.locator('.profile-card[data-profile="primary"]').click();await ap.locator('.profile-card[data-profile="primary"][aria-pressed="true"]').waitFor({state:'visible'});
   assert.equal(await ap.evaluate(()=>state.history.length),1);assert.equal(await ap.evaluate(()=>plan().levels['문해력']),0);
   await ac.close();console.log('Actual Chrome individualized reading: same grade and topic, diagnostic 1/5 vs 5/5 gives short factual vs extended inference; child histories isolated.');
   // Old partially completed v1 diagnostic resumes the identical v1 problem and draft.
@@ -378,7 +378,7 @@ const server=http.createServer((req,res)=>{
   await sr.locator('#reflection-feedback').fill('근거를 잘 설명했어요.');await sr.getByRole('button',{name:'확인하고 격려하기'}).click();
   const result=await sr.evaluate(()=>familyBackup(activeProfile,state).profiles.primary.reflections[today()]);
   assert.equal(result.attempts.length,2);assert.equal(result.attempts[0].review.choice,'revise');assert.equal(result.attempts[1].review.choice,'encourage');
-  await sr.getByRole('button',{name:'아이 화면으로'}).click();await sr.locator('.profile-card[data-profile="secondary"]').click();await sr.waitForFunction(()=>activeProfile==='secondary');
+  await sr.getByRole('button',{name:'아이 화면으로'}).click();await sr.locator('.profile-card[data-profile="secondary"]').click();await sr.locator('.profile-card[data-profile="secondary"][aria-pressed="true"]').waitFor({state:'visible'});
   assert.equal(await sr.evaluate(()=>Object.keys(state.reflections||{}).length),0);await sc.close();
   console.log('Actual Chrome reflection: draft survives menu/reload; literal text safe; no auto score/history; PIN parent review/revise/encourage, both attempts retained and sibling isolated.');
   // Responsive portrait/landscape and upper-grade actual UI, isolated synthetic profiles.
@@ -426,8 +426,8 @@ const server=http.createServer((req,res)=>{
   await go('영어 카드 짝맞추기');await mission('카드 꾸러미 1');await fit();
   await mp.locator('[data-pair="e0"]').click();await mp.locator('[data-pair="k1"]').click();assert.match(await mp.locator('#mini-status').innerText(),/다른 뜻/);
   await mp.locator('[data-pair="k0"]').click();assert.deepEqual(await mp.evaluate(()=>state.miniGameSessions.pairs['p2-1'].matched),[0]);
-  await mp.locator('.profile-card[data-profile="secondary"]').click();await mp.waitForFunction(()=>activeProfile==='secondary');assert.equal(await mp.evaluate(()=>state.stars),0);assert.equal(await mp.evaluate(()=>Object.keys(state.miniGameSessions||{}).length),0);
-  await mp.locator('.profile-card[data-profile="primary"]').click();await mp.waitForFunction(()=>activeProfile==='primary');
+  await mp.locator('.profile-card[data-profile="secondary"]').click();await mp.locator('.profile-card[data-profile="secondary"][aria-pressed="true"]').waitFor({state:'visible'});assert.equal(await mp.evaluate(()=>state.stars),0);assert.equal(await mp.evaluate(()=>Object.keys(state.miniGameSessions||{}).length),0);
+  await mp.locator('.profile-card[data-profile="primary"]').click();await mp.locator('.profile-card[data-profile="primary"][aria-pressed="true"]').waitFor({state:'visible'});
   await go('영어 카드 짝맞추기');await mission('카드 꾸러미 1');assert(await mp.locator('[data-pair="e0"]').isDisabled());
   for(let i=1;i<4;i++){await mp.locator('[data-pair="e'+i+'"]').click();await mp.locator('[data-pair="k'+i+'"]').click()}
   assert.equal(await mp.evaluate(()=>state.stars),2);
@@ -451,9 +451,9 @@ const server=http.createServer((req,res)=>{
   await wp.getByRole('button',{name:'곰',exact:true}).click();await wp.getByRole('button',{name:'별 배지',exact:true}).click();
   assert.equal(await wp.locator('.profile-card[data-profile="primary"] svg').getAttribute('data-explorer'),'5');assert.equal(await wp.locator('.profile-card[data-profile="primary"] svg').getAttribute('data-accessory'),'2');
   assert.equal(await wp.evaluate(()=>state.avatar),1);assert.equal(await wp.evaluate(()=>state.stars),15);
-  await wp.locator('.profile-card[data-profile="secondary"]').click();await wp.waitForFunction(()=>activeProfile==='secondary');
+  await wp.locator('.profile-card[data-profile="secondary"]').click();await wp.locator('.profile-card[data-profile="secondary"][aria-pressed="true"]').waitFor({state:'visible'});
   await wp.getByRole('button',{name:'내 캐릭터 꾸미기',exact:true}).click();await wp.getByRole('button',{name:'목도리',exact:true}).click();assert.equal(await wp.evaluate(()=>state.profileAccessory),3);
-  await wp.locator('.profile-card[data-profile="primary"]').click();await wp.waitForFunction(()=>activeProfile==='primary');
+  await wp.locator('.profile-card[data-profile="primary"]').click();await wp.locator('.profile-card[data-profile="primary"][aria-pressed="true"]').waitFor({state:'visible'});
   assert.equal(await wp.evaluate(()=>state.profileAccessory),2);assert.equal(await wp.evaluate(()=>state.profileCharacter),5);
   await wp.getByRole('button',{name:'탐험 놀이터',exact:true}).click();
   assert.equal(await wp.locator('.game-hub-hero .hero-avatar svg').getAttribute('data-explorer'),'5');assert.equal(await wp.locator('.game-hub-hero .companion-chip svg').getAttribute('data-explorer'),'1');
