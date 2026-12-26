@@ -5,11 +5,12 @@ const live=false,emailA=live?process.env.KIDS_TEST_EMAIL_A:'a@example.invalid',e
 if(live&&![emailA,emailB,pwA,pwB].every(Boolean))throw Error('synthetic-only credentials required');
 (async()=>{
  await new Promise(r=>server.listen(0,r));const url='http://localhost:'+server.address().port+'/',b=await chromium.launch({headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});
+ let refreshFail=0,headFail=0,refreshCalls=0,headCalls=0,trackedPage=null;
  const db=new Map(),ids={'a@example.invalid':'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','b@example.invalid':'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'};
  const mock=async r=>{const request=r.request(),p=new URL(request.url()),headers=request.headers(),cors={'access-control-allow-origin':'*','access-control-allow-headers':'apikey,authorization,content-type','access-control-allow-methods':'GET,POST,OPTIONS'};if(request.method()==='OPTIONS')return r.fulfill({status:204,headers:cors});const body=request.postDataJSON(),ok=x=>r.fulfill({status:200,headers:cors,contentType:'application/json',body:JSON.stringify(x)}),no=()=>r.fulfill({status:401,headers:cors,contentType:'application/json',body:'{}'});
- if(p.pathname==='/auth/v1/token'){const id=body.email?ids[body.email]:body.refresh_token?.replace('fixture-refresh-','');if(!Object.values(ids).includes(id))return no();return ok({access_token:id,refresh_token:'fixture-refresh-'+id,expires_in:3600,user:{id}})}
+ if(p.pathname==='/auth/v1/token'){if(body.refresh_token&&request.frame().page()===trackedPage){refreshCalls++;if(refreshFail)return r.fulfill({status:refreshFail,headers:cors,body:'{}'})}const id=body.email?ids[body.email]:body.refresh_token?.replace('fixture-refresh-','');if(!Object.values(ids).includes(id))return no();return ok({access_token:id,refresh_token:'fixture-refresh-'+id,expires_in:3600,user:{id}})}
  const id=headers.authorization?.replace('Bearer ','');if(!Object.values(ids).includes(id))return no();if(!db.has(id))db.set(id,{head:null,blocks:new Map()});const d=db.get(id);
- if(p.pathname.endsWith('/kids_family_heads'))return ok(d.head?[d.head]:[]);
+ if(p.pathname.endsWith('/kids_family_heads')){if(request.frame().page()===trackedPage){headCalls++;if(headFail)return r.fulfill({status:headFail,headers:cors,body:'{}'})}return ok(d.head?[d.head]:[])}
  if(p.pathname.endsWith('/kids_family_blocks')){const v=d.blocks.get(JSON.stringify([p.searchParams.get('segment_key').slice(3),p.searchParams.get('sha').slice(3)]));return ok(v?[{raw:v}]:[])}
  if(p.pathname.endsWith('/kids_stage_blocks')){for(const e of body.p_blocks)d.blocks.set(JSON.stringify([e.key,e.sha]),e.raw);return ok(body.p_blocks.length)}
  if(p.pathname.endsWith('/kids_commit_family')){if(body.p_expected_revision!==(d.head?.revision??0))return r.fulfill({status:409,headers:cors,body:'{}'});if(JSON.stringify(body.p_manifest)===JSON.stringify(d.head?.manifest))return ok(d.head.revision);d.head={revision:body.p_expected_revision+1,manifest:body.p_manifest,previous_manifest:d.head?.manifest??null,updated_at:new Date().toISOString()};return ok(d.head.revision)}
@@ -20,7 +21,7 @@ if(live&&![emailA,emailB,pwA,pwB].every(Boolean))throw Error('synthetic-only cre
  const login=async(p,email,password)=>{await p.locator('#kids-cloud-email').fill(email);await p.locator('#kids-cloud-password').fill(password);await p.locator('#kids-cloud-login').click();await p.locator('#kids-cloud-sync').waitFor({state:'visible',timeout:25000});assert.equal(await p.locator('#kids-cloud-password').inputValue(),'')};
  const status=async(p,re)=>{await p.waitForFunction(re=>new RegExp(re).test(document.getElementById('kids-cloud-status')?.textContent||''),re,{timeout:40000})};
 
- const A=await page(800,7);await login(A,emailA,pwA);await A.locator('#kids-cloud-sync').click();await status(A,'저장·재조회 검증 완료');
+ const A=await page(800,7);trackedPage=A;await login(A,emailA,pwA);await A.locator('#kids-cloud-sync').click();await status(A,'저장·재조회 검증 완료');
  await A.locator('#kids-cloud-auto').click();await A.waitForFunction(()=>!!localStorage.getItem('learning-cloud-device-v1'));
  assert(await A.evaluate(()=>!JSON.stringify(familyBackupLatest()).includes('fixture-refresh-')));
  await A.evaluate(async()=>{state.stars=9;save();clearTimeout(kidsAutoTimer);await kidsAutoTick()});
@@ -43,6 +44,35 @@ if(live&&![emailA,emailB,pwA,pwB].every(Boolean))throw Error('synthetic-only cre
  // Renewal without password. Device setting and source records survive.
  await A.evaluate(async()=>{const d=kidsAutoDevice();d.session.expires=1;kidsAutoStore(d.session);await kidsAutoTick()});
  assert(await A.evaluate(()=>kidsAutoDevice().session.expires>Date.now()));
+ // Transient API failure: do not hit the free backend on every input.
+ await A.evaluate(()=>clearTimeout(kidsAutoTimer));
+ headFail=503;let beforeHeads=headCalls;
+ await A.evaluate(async()=>{await kidsAutoTick();clearTimeout(kidsAutoTimer);await kidsAutoTick();kidsAutoSchedule(0);await new Promise(r=>setTimeout(r,200));clearTimeout(kidsAutoTimer)});
+ assert.equal(headCalls-beforeHeads,1);assert(await A.evaluate(()=>kidsAutoRetryAt>Date.now()&&kidsAutoReady()));
+ headFail=0;await A.evaluate(async()=>{kidsAutoRetryAt=0;await kidsAutoTick();clearTimeout(kidsAutoTimer)});
+ assert.equal(await A.evaluate(()=>kidsAutoRetryAt),0);
+ // Explicitly revoked session, despite the local access token not expiring:
+ // one request, no more network calls; local learning & baseline intact.
+ const beforeAuth=await A.evaluate(()=>({family:JSON.stringify(partitionFamily(familyBackupLatest())),base:JSON.stringify(kidsCloudReadBaseline(kidsAutoDevice().session.id))}));
+ headFail=401;beforeHeads=headCalls;
+ await A.evaluate(async()=>{await kidsAutoTick();await kidsAutoTick();kidsAutoSchedule(0);await new Promise(r=>setTimeout(r,200))});
+ assert.equal(headCalls-beforeHeads,1);
+ assert(await A.evaluate(()=>kidsAutoAuthPaused()&&!kidsAutoDevice().session.token&&!kidsAutoDevice().session.refresh&&kidsCloudSession===null));
+ await A.locator('#kids-cloud-login').waitFor({state:'visible'});headFail=0;
+ assert.deepEqual(await A.evaluate(()=>({family:JSON.stringify(partitionFamily(familyBackupLatest())),base:JSON.stringify(kidsCloudReadBaseline(kidsAutoDevice().session.id))})),beforeAuth);
+ // Reopen same device: pause survives and a parent can log in again.
+ await A.reload();await A.waitForFunction(()=>kidsAutoAuthPaused());beforeHeads=headCalls;
+ await A.evaluate(async()=>{await kidsAutoTick();kidsAutoSchedule(0);await new Promise(r=>setTimeout(r,200))});assert.equal(headCalls,beforeHeads);
+ await A.locator('#open-parent').click();await A.locator('#pin-login').fill('482619');await A.getByRole('button',{name:'잠금 해제',exact:true}).click();await A.getByRole('button',{name:'부모 설정',exact:true}).click();
+ await login(A,emailA,pwA);await A.waitForFunction(()=>kidsAutoReady()&&!kidsAutoBusy);await A.evaluate(()=>clearTimeout(kidsAutoTimer));
+ assert.deepEqual(await A.evaluate(()=>({family:JSON.stringify(partitionFamily(familyBackupLatest())),base:JSON.stringify(kidsCloudReadBaseline(kidsAutoDevice().session.id))})),beforeAuth);
+ // Invalid refresh uses the same stop path; no repeated refresh after reload.
+ refreshFail=400;const beforeRefresh=refreshCalls;
+ await A.evaluate(async()=>{const d=kidsAutoDevice();d.session.expires=1;kidsAutoStore(d.session);await kidsAutoTick();await kidsAutoTick()});
+ assert.equal(refreshCalls-beforeRefresh,1);assert(await A.evaluate(()=>kidsAutoAuthPaused()&&!kidsAutoDevice().session.refresh));
+ refreshFail=0;await login(A,emailA,pwA);await A.waitForFunction(()=>kidsAutoReady()&&!kidsAutoBusy);await A.evaluate(()=>clearTimeout(kidsAutoTimer));
+ console.log('Auth recovery: transient backoff, revoked access token, invalid refresh, restart pause, same-account parent re-login and exact family/baseline preservation passed.');
+
  // Different siblings playing on different devices: merge entire profiles
  // (including each child's drafts) instead of combining arbitrary fields.
  const C=await page(800,1);await login(C,emailB,pwB);await C.locator('#kids-cloud-sync').click();await status(C,'저장·재조회 검증 완료');
