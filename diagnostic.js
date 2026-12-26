@@ -35,14 +35,14 @@ function validDiagnostic(d){
  return !!d&&d.version===1&&diagnosticGrade(d.grade)===d.grade&&typeof d.day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d.day)&&diagnosticSubjects.every(s=>{const v=d.scores?.[s];return v?.total===5&&Number.isInteger(v.correct)&&Number.isInteger(v.skipped)&&v.correct>=0&&v.skipped>=0&&v.correct+v.skipped<=5&&v.level===(v.correct===5?2:v.correct>=3?1:0)})
 }
 function diagnosticRecommendation(subject,g){const d=state.diagnostic;return validDiagnostic(d)&&d.grade===diagnosticGrade(g)?d.scores[subject]?.level??1:1}
-function diagnosticOfferNeeded(){return !Object.keys(state.records).length&&!state.diagnostic&&readDraft(activeProfile,'diagnostic-skip')?.allow!=='yes'}
+function diagnosticOfferNeeded(){if(preschoolActive())return false;return !validDiagnostic(state.diagnostic)||state.diagnostic.grade!==diagnosticGrade(grade(today()))}
 function diagnosticOffer(){
- draftReset();current=null;$('app').innerHTML='<section><h2>배움탐험 첫 준비</h2><p>문해력, 수학, 영어를 조금씩 풀어 보고 알맞은 난이도로 시작해요. 점수 경쟁이 아니라 나에게 맞는 문제를 고르기 위한 15문항입니다.</p><button onclick="startDiagnostic()">기초 진단 시작</button><button onclick="skipDiagnostic()">나중에 학습하기</button></section>'
+ draftReset();current=null;$('app').innerHTML='<section><h2>학습 시작 전 기초 진단</h2><p>문해력, 수학, 영어를 조금씩 풀어 보고 알맞은 난이도로 시작해요. 점수 경쟁이 아니라 나에게 맞는 문제를 고르기 위한 15문항입니다. 모르는 문제는 모르겠어요를 누르고 넘어갈 수 있어요.</p><button onclick="startDiagnostic()">'+(readDraft(activeProfile,'diagnostic-progress')?'기초 진단 이어하기':'기초 진단 시작')+'</button></section>'
 }
-function skipDiagnostic(){writeDraft(activeProfile,'diagnostic-skip',{allow:'yes'});home()}
+
 let diagnosticSession=null;
 function startDiagnostic(){
- if(parentMode||holdLearning())return;stopVoice();practiceSession=null;draftReset();
+ if(parentMode||holdLearning())return;if(preschoolActive()){preschoolHome();return}stopVoice();practiceSession=null;draftReset();
  const g=diagnosticGrade(grade(today())),qs=diagnosticBank(g);let prev;
  try{prev=JSON.parse(readDraft(activeProfile,'diagnostic-progress')?.progress||'null')}catch{}
  const results=prev?.grade===g&&Array.isArray(prev.results)&&prev.results.length<=qs.length&&prev.results.every(v=>v===true||v===false||v===null)?prev.results:[];
@@ -64,11 +64,11 @@ function diagnosticAnswer(a,skip=false){
 }
 function finishDiagnostic(){
  const d=diagnosticSession,res=scoreDiagnostic(d.grade,d.results,today());if(!validDiagnostic(res))return;
- state.diagnostic=res;if(!save()){$('app').innerHTML='<section><h2>진단 저장 확인 필요</h2><p>기록은 메모리에 남아 있습니다. 부모 모드에서 백업한 뒤 다시 열어 주세요.</p></section>';return}
+ state.diagnostic=res;const prior=state.records[today()],refreshed=refreshDiagnosticPlan(today(),true);if(!save()){$('app').innerHTML='<section><h2>진단 저장 확인 필요</h2><p>기록은 메모리에 남아 있습니다. 부모 모드에서 백업한 뒤 다시 열어 주세요.</p></section>';return}
  removeDraft(activeProfile,'diagnostic-progress');diagnosticSession=null;draftReset();current=null;
- $('app').innerHTML='<section><h2>기초 진단 완료!</h2><p>수고했어요. 다음 새 학습 계획부터 과목마다 알맞은 난이도로 출발해요. 부모 모드에서 추천을 볼 수 있어요. 이미 만들어진 날짜별 문제와 기존 학습 기록은 바뀌지 않아요.</p><button onclick="home()">학습 시작</button></section>'
+ $('app').innerHTML='<section><h2>기초 진단 완료!</h2><p>수고했어요. '+(refreshed?'오늘 아직 풀지 않은 계획을 새 난이도로 다시 만들었어요.':prior?'오늘 풀이하거나 입력 중인 기록이 있어 그대로 유지해요. 다음 새 날짜부터 반영합니다.':'첫 학습 계획부터 알맞은 난이도로 출발해요.')+' 부모 모드에서 추천을 볼 수 있어요.</p><button onclick="home()">학습 시작</button></section>'
 }
 function diagnosticReport(){
- const d=state.diagnostic;if(!validDiagnostic(d))return '<h3>기초 진단</h3><p>아직 진단 결과가 없어요. 아이 화면에서 시작할 수 있습니다.</p>';
+ if(preschoolActive())return '<h3>입학 전 놀이 참여</h3><p>놀이한 날짜 '+(state.preschoolDays||[]).length+'일 · 정답률이나 등급은 매기지 않습니다.</p>';const d=state.diagnostic;if(!validDiagnostic(d))return '<h3>기초 진단</h3><p>아직 진단 결과가 없어요. 아이 화면에서 시작할 수 있습니다.</p>';
  const levels=['기초','기본','응용'];return '<h3>기초 진단 ('+d.day+' · 추천 시작 수준)</h3>'+diagnosticSubjects.map(s=>{const r=d.scores[s];return '<p>'+s+' '+r.correct+'/'+r.total+' · 건너뜀 '+r.skipped+' · '+levels[r.level]+' 추천</p>'}).join('')+'<p class="muted">짧은 기초 점검이며 능력 판정이나 학교 성적이 아닙니다. 기존 수동 난이도 설정을 우선하고 이후 학습 이력으로 조절합니다.</p>';
 }

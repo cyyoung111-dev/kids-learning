@@ -22,10 +22,15 @@ const server=http.createServer((req,res)=>{
   for(const width of [1280,800,390]){
    const c=await browser.newContext({viewport:{width,height:900}});
    await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
-   await c.addInitScript(()=>{for(const k of ['SpeechRecognition','webkitSpeechRecognition'])Object.defineProperty(window,k,{value:undefined,configurable:true});});
+   await c.addInitScript(()=>{for(const k of ['SpeechRecognition','webkitSpeechRecognition'])Object.defineProperty(window,k,{value:undefined,configurable:true});
+    // Synthetic already-diagnosed school-age children for existing feature regression.
+    const d=new Date(),year=d.getFullYear()-(d.getMonth()<2?1:0)-1,day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const profile={records:{},config:{weekday:25,weekend:20,entryYear:year,difficulty:'auto'},stars:0,diagnostic:{version:1,grade:2,day,scores:Object.fromEntries(['문해력','수학','영어'].map(s=>[s,{total:5,correct:3,skipped:0,level:1}]))}};
+    for(const key of ['learning-v1','learning-v1-secondary'])if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(profile));
+   });
    const p=await c.newPage(),errors=[];
    p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
-   await p.goto(url);await p.getByRole('heading',{name:'우리들의 배움탐험'}).waitFor();await p.getByRole('button',{name:'나중에 학습하기'}).click();
+   await p.goto(url);await p.getByRole('heading',{name:'우리들의 배움탐험'}).waitFor();
    assert(await p.getByRole('heading',{name:'학습 달력'}).isVisible());passed++;
    assert(await p.locator('#parent-nav').isHidden());assert.equal(await p.getByRole('button',{name:'마트 게임',exact:true}).count(),0);assert.equal(await p.getByRole('button',{name:'부모 설정',exact:true}).count(),0);passed++;
    // Select the first actual daily math question and answer through the UI.
@@ -102,12 +107,12 @@ const server=http.createServer((req,res)=>{
   // Fresh child: initial placement, unfinished draft recovery, distinct score levels and first plan.
   const dc=await browser.newContext({viewport:{width:800,height:900}});
   const dp=await dc.newPage();dp.on('dialog',d=>d.accept());
-  await dp.goto(url);await dp.getByRole('heading',{name:'배움탐험 첫 준비'}).waitFor();
+  await dp.goto(url);await dp.getByRole('heading',{name:'학습 시작 전 기초 진단'}).waitFor();
   assert.equal(await dp.evaluate(()=>Object.keys(state.records).length),0);
   await dp.getByRole('button',{name:'기초 진단 시작'}).click();
   await dp.locator('#answer').fill(await dp.evaluate(()=>current.answer));await dp.getByRole('button',{name:'답 확인하고 다음'}).click();
   await dp.locator('#answer').fill('진단 임시 답');await dp.getByRole('button',{name:'잠시 쉬기'}).click();
-  await dp.reload();await dp.getByRole('button',{name:'기초 진단 시작'}).click();
+  await dp.reload();await dp.getByRole('button',{name:'기초 진단 이어하기'}).click();
   assert.equal(await dp.locator('#answer').inputValue(),'진단 임시 답');assert.equal(await dp.evaluate(()=>diagnosticSession.results.length),1);
   for(let i=1;i<15;i++){
    const doCorrect=i<5||i===5||i===6||i===10||i===11||i===12;
@@ -122,6 +127,29 @@ const server=http.createServer((req,res)=>{
   await openParent(dp);assert.match(await dp.locator('#app').innerText(),/기초 진단.*추천 시작 수준/);
   assert.match(await dp.locator('#app').innerText(),/수학 2\/5/);
   await dc.close();
+  // Existing unattempted plan gets new levels only after diagnostic. No old history is overwritten.
+  const uc=await browser.newContext();await uc.addInitScript(()=>{
+   const d=new Date(),day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+   if(!localStorage.getItem('learning-v1'))localStorage.setItem('learning-v1',JSON.stringify({records:{[day]:{version:8,grade:2,level:1,levels:{문해력:1,수학:1,영어:1},targets:[1,0,0],answers:{},questions:{'문해력:0':{q:'이전 미풀이 문항',answer:'기존 답',ex:'기존 설명'}}}},config:{weekday:25,weekend:20,entryYear:d.getFullYear()-(d.getMonth()<2?1:0)-1,difficulty:'auto'},stars:0}));
+  });
+  const up=await uc.newPage();await up.goto(url);await up.getByRole('heading',{name:'학습 시작 전 기초 진단'}).waitFor();
+  assert.equal(await up.getByRole('button',{name:'학습 시작 / 이어 풀기'}).count(),0);
+  await up.getByRole('button',{name:'기초 진단 시작'}).click();
+  for(let i=0;i<15;i++)await up.getByRole('button',{name:'모르겠어요 · 다음'}).click();
+  assert.match(await up.locator('#app').innerText(),/오늘 아직 풀지 않은 계획/);
+  const rebuilt=await up.evaluate(()=>state.records[today()]);
+  assert.equal(rebuilt.version,9);assert.deepEqual(rebuilt.levels,{'문해력':0,'수학':0,'영어':0});assert.equal(Object.keys(rebuilt.answers).length,0);assert.notEqual(rebuilt.questions['문해력:0'].q,'이전 미풀이 문항');
+  await uc.close();
+  // 2021-born pre-school path: no school diagnostic or daily 25-question plan, only play participation.
+  const pc=await browser.newContext();await pc.addInitScript(()=>{localStorage.setItem('learning-active-profile','secondary')});
+  const pp=await pc.newPage();pp.on('dialog',d=>d.accept());await pp.goto(url);await pp.getByRole('heading',{name:'입학 전 놀이 학습 🌱'}).waitFor();
+  assert.equal(await pp.getByRole('button',{name:'기초 진단 시작'}).count(),0);
+  await pp.getByRole('button',{name:'그림 놀이 시작'}).click();await pp.getByRole('button',{name:'3개',exact:true}).click();await pp.getByRole('button',{name:'다음 놀이'}).click();
+  for(let i=1;i<5;i++)await pp.getByRole('button',{name:'건너뛰기'}).click();
+  await pp.getByRole('heading',{name:'오늘의 놀이 끝! 🌟'}).waitFor();
+  assert.deepEqual(await pp.evaluate(()=>({days:state.preschoolDays.length,records:Object.keys(state.records).length,history:state.history?.length||0,diagnostic:!!state.diagnostic})),{days:1,records:0,history:0,diagnostic:false});
+  await openParent(pp);assert.match(await pp.locator('#app').innerText(),/놀이한 날짜 1일/);await pc.close();
+  console.log('Mandatory initial gate, untouched existing plan regeneration and preschool play participation proven in isolated Chromium.');
   console.log('Actual Chrome placement: initial 15 checks, resumed draft, score 5/2/3 -> levels 2/0/1, no false learning history, first version 9 plan and parent report confirmed.');
   // Browser-reported manifest and installability, plus isolated install UI events.
   const nativeDir=fs.mkdtempSync(path.join(os.tmpdir(),'kids-install-'));
