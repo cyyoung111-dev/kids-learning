@@ -182,3 +182,10 @@ for(const expr of [
 "(()=>{const q=makeQuestion({date:'2027-03-01',subject:'문해력',plan:{version:11,grade:2,levels:{문해력:1}}},1);return q.readingBank===11&&isVerifiedReadingSource(q)})()",
 "(()=>{for(let g=1;g<=6;g++)for(let level=0;level<3;level++){const day='2027-03-01',s=readingSchedule12(freshProfile(),g,level,day),seen=new Set();for(let i=0;i<s.order.length;i++){const q=makeReading12(g,day,i,level,s.order,s.focus);if(!isVerifiedReadingSource(q)||seen.has(q.contentId)||q.readingTier!==level)return false;seen.add(q.contentId)}}return true})()"
 ])assert(vm.runInContext(expr,c17),expr);console.log('7 v29 assertions: 72 tiered passages, 168 valid level/question combinations, history-based new-topic priority, weak-skill focus, old v11 preserved.');
+for(const expr of [
+"(()=>{for(let g=1;g<=6;g++){const q=diagnosticBank(g,2).slice(0,5);if(q.map(x=>x.readingTier).join()!=='0,0,1,1,2'||q.map(x=>x.readingSkill).join('|')!=='글 속 단서 찾기|글 속 단서 찾기|핵심 내용 짧게 답하기|이유·관계 생각하기|이유·관계 생각하기'||!q.every(x=>validQuestion(x)&&isVerifiedReadingSource(x)&&matchesQuestion(x.answer,x)))return false}return true})()",
+"(()=>{const d=scoreDiagnostic(2,[true,true,true,false,false,...Array(10).fill(true)],'2026-12-26',2);return validDiagnostic(d)&&d.version===2&&d.readingSkills['이유·관계 생각하기'].correct===0&&d.scores.문해력.level===1})()",
+"(()=>{const d=scoreDiagnostic(2,Array(15).fill(true),'2026-12-26',1);return validDiagnostic(d)&&d.version===1&&!d.readingSkills&&diagnosticBank(2,1).slice(0,5).every(q=>q.readingBank==null)})()",
+"(()=>{const d=scoreDiagnostic(2,[true,true,true,false,false,...Array(10).fill(true)],'2026-12-26',2);const s={...freshProfile(),diagnostic:d};const p=readingSchedule12(s,2,1,'2026-12-26');return p.focus==='이유·관계 생각하기'&&makeReading12(2,'2026-12-26',0,1,p.order,p.focus).readingSkill===p.focus})()",
+"(()=>{const d=scoreDiagnostic(2,Array(15).fill(true),'2026-12-26',2);d.readingSkills['이유·관계 생각하기'].correct=0;return !validDiagnostic(d)})()"
+])assert(vm.runInContext(expr,c17),expr);console.log('5 v30 assertions: balanced reading diagnostic, v1 compatibility and v2 diagnostic weakness feeds personalized plan.');
