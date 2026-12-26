@@ -29,3 +29,6 @@ NASA 이미지 이용 안내: https://www.nasa.gov/nasa-brand-center/images-and-
 All emojis designed by OpenMoji – the open-source emoji and icon project. License: CC BY-SA 4.0.
 Source: https://github.com/hfg-gmuend/openmoji/tree/122132b88b586f31f75e50794908a81c9718314e/color/svg
 License: https://creativecommons.org/licenses/by-sa/4.0/
+
+## v0.38 자체 벡터 삽화
+탐험 캐릭터 6종(새싹/토끼/여우/부엉이/고양이/곰), 꾸밈 4종, 마을 지도 및 도서관·마트·영어 학교·과학관 삽화는 이 앱을 위해 자체 제작한 SVG 코드입니다. 외부 삽화 재사용이 아니며 원래 포함된 OpenMoji 파일 및 사실 지문 사진의 출처와 이용 조건은 그대로 유지합니다.
