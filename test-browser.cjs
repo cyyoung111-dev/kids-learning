@@ -226,8 +226,8 @@ const server=http.createServer((req,res)=>{
   await qp.getByRole('button',{name:'용돈기입장'}).click();await qp.locator('#allowance-amount').fill('1200');await qp.getByRole('button',{name:'기록 추가'}).click();
   await qp.evaluate(()=>{writeDraft('secondary','market',{change:'둘째 임시'});});
   await parentSettings(qp);
-  assert.match(await qp.locator('.storage-health').innerText(),/전체 기록 추정 크기/);
-  assert.match(await qp.locator('.storage-health').innerText(),/복원 전 원본 복구본/);
+  assert.match(await qp.locator('.storage-health').filter({hasText:'학습 기록 보관 상태'}).innerText(),/전체 기록 추정 크기/);
+  assert.match(await qp.locator('.storage-health').filter({hasText:'학습 기록 보관 상태'}).innerText(),/복원 전 원본 복구본/);
   const emergencyDownload=qp.waitForEvent('download');await qp.getByRole('button',{name:'원본 긴급 백업'}).click();
   const emergency=JSON.parse(fs.readFileSync(await (await emergencyDownload).path(),'utf8'));assert.equal(emergency.format,'kids-learning-emergency');
   assert(!emergency.records.some(([k])=>k==='learning-parent-lock-v1'));assert(!JSON.stringify(emergency).includes('pinHash'));
