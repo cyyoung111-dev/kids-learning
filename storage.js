@@ -41,7 +41,8 @@ function applyJournal(j){
  // restore and rollback.
  for(const [key,raw] of j.values)if(raw===null)localStorage.removeItem(key);
  const changes=j.values.filter(x=>x[1]!==null).map(([key,raw])=>({key,raw,delta:raw.length-(localStorage.getItem(key)?.length||0)})).sort((a,b)=>a.delta-b.delta);
- for(const {key,raw} of changes)localStorage.setItem(key,raw)
+ for(const {key,raw} of changes)localStorage.setItem(key,raw);
+ for(const [key,raw] of j.values)if(localStorage.getItem(key)!==raw)throw Error('family readback mismatch')
 }
 function recoverPendingFamily(){
  const raw=localStorage.getItem(pendingFamilyKey);if(raw===null)return;
@@ -60,8 +61,11 @@ function applyFamilyTransaction(target){
  // result in partial restoration or silent loss.
  // One full recovery copy plus tiny pending pointer, rather than two
  // duplicates of the entire family data; no target changes before both writes.
- localStorage.setItem(familyRecoveryKey,JSON.stringify(previous));
- localStorage.setItem(pendingFamilyKey,JSON.stringify({version:3,recovery:familyRecoveryKey}));
+ const recoveryRaw=JSON.stringify(previous),pointer=JSON.stringify({version:3,recovery:familyRecoveryKey});
+ localStorage.setItem(familyRecoveryKey,recoveryRaw);
+ if(localStorage.getItem(familyRecoveryKey)!==recoveryRaw)throw Error('recovery readback mismatch');
+ localStorage.setItem(pendingFamilyKey,pointer);
+ if(localStorage.getItem(pendingFamilyKey)!==pointer)throw Error('pending pointer readback mismatch');
  try{applyJournal(target);localStorage.removeItem(pendingFamilyKey);for(const id of familyIds)rememberSnapshot(id);auxObserved.clear();storageBlocked=false}
  catch(e){recoverPendingFamily();for(const id of familyIds)rememberSnapshot(id);auxObserved.clear();throw e}
 }
@@ -99,4 +103,47 @@ function canRecoverFamily(){try{return !!readFamilyRecovery()}catch{return false
 function recoverPreviousFamily(){const r=readFamilyRecovery();if(!validJournal(r))throw Error('no valid family recovery');
  const wanted=new Map(r.values),keys=[...new Set([...wanted.keys(),...auxiliaryKeys()])];
  applyFamilyTransaction({version:2,values:keys.map(k=>[k,wanted.get(k)??null])})
+}
+
+// Storage health measures only this app's own localStorage entries. The
+// browser's actual quota is environment-specific; string footprint is not
+// a claim about browser accounting, available space or cloud sync.
+function rawRecoveryKeys(){return [...new Set([...familyIds.flatMap(id=>[profileKey(id),profileKey(id)+'-before-restore']),...auxiliaryKeys(),familyRecoveryKey,pendingFamilyKey,'learning-family-recovery'])]}
+function storageFootprint(){
+ const out={primary:0,secondary:0,aux:0,recovery:0,total:0,restoreCopy:0};
+ for(const k of rawRecoveryKeys()){const raw=localStorage.getItem(k);if(raw===null)continue;const bytes=2*(k.length+raw.length),kind=k===profileKey('primary')?'primary':k===profileKey('secondary')?'secondary':auxKey(k)?'aux':'recovery';out[kind]+=bytes;out.total+=bytes}
+ // Recovery journal escapes JSON strings, so calculate its own size, not a
+ // multiple of the source footprint.
+ const journal=JSON.stringify(snapshotJournal(auxiliaryKeys()));out.restoreCopy=2*(familyRecoveryKey.length+journal.length);return out
+}
+function storageHealthCard(){
+ try{const r=storageFootprint(),fmt=n=>n<1024? n+' B':n<1024*1024?(n/1024).toFixed(1)+' KiB':(n/(1024*1024)).toFixed(2)+' MiB';
+ const projected=r.primary+r.secondary+r.aux+r.restoreCopy;
+ const warning=r.total>=4*1024*1024||projected>=4*1024*1024?'저장·복원 여유가 줄고 있습니다. 지금 전체 백업을 내려받아 보관하세요.':r.total>=2*1024*1024?'학습 기록이 쌓이고 있어요. 전체 백업을 주기적으로 보관해 주세요.':'기기 내 기록을 주기적으로 백업해 주세요.';
+ return '<article class="storage-health"><h3>학습 기록 보관 상태</h3><p>첫째 '+fmt(r.primary)+' · 둘째 '+fmt(r.secondary)+'</p><p>임시 입력·연습 '+fmt(r.aux)+' · 복구본 '+fmt(r.recovery)+'</p><p><strong>전체 기록 추정 크기 '+fmt(r.total)+'</strong></p><p>가족 복원 전 원본 복구본에 추가로 필요한 추정 크기 '+fmt(r.restoreCopy)+'</p><p>'+warning+'</p><p class="muted">문자열 크기 기준 추정이며 실제 브라우저 사용 가능 공간은 다릅니다. 자동 삭제하거나 서버로 전송하지 않습니다.</p><button onclick="downloadEmergency()">원본 긴급 백업</button><p class="muted">정상 백업이 실패하거나 저장 오류가 난 경우에만 사용하세요. 복구용 원본과 저장 실패 시 메모리 기록을 별도 파일로 보존합니다. PIN은 포함하지 않습니다.</p></article>'
+ }catch{return '<article class="storage-health"><h3>학습 기록 보관 상태</h3><p>기기 저장 공간을 읽을 수 없습니다.</p><button onclick="downloadEmergency()">원본 긴급 백업</button></article>'}
+}
+function committedProfile(id){
+ const raw=localStorage.getItem(profileKey(id)),p=raw===null?freshProfile():JSON.parse(raw);
+ if(!validProfile(p,id))throw Error('invalid saved profile');return p
+}
+function familyBackupLatest(){
+ const p=committedProfile('primary'),x=familyBackup('primary',p);
+ // Both profiles now come from committed data, not a stale open tab.
+ return {...x,createdAt:new Date().toISOString()}
+}
+function emergencyBackup(active,s,unsaved=false){
+ const records=[],errors=[];
+ let keys;try{keys=rawRecoveryKeys()}catch{keys=familyIds.map(profileKey);errors.push('key enumeration unavailable')}
+ for(const k of keys)try{const raw=localStorage.getItem(k);if(raw!==null)records.push([k,raw])}catch{errors.push(k)}
+ const x={format:'kids-learning-emergency',version:1,createdAt:new Date().toISOString(),records,errors};
+ if(unsaved&&validProfile(s,active))x.unsaved={profile:active,data:s};
+ return x
+}
+function profileBackupSummary(p){
+ return {days:Object.keys(p.records||{}).length,answers:Object.values(p.records||{}).reduce((n,r)=>n+Object.keys(r.answers||{}).length,0),play:(p.preschoolDays||[]).length,allowance:(p.allowance?.entries||[]).length}
+}
+function familyRestoreSummary(x){
+ const label=p=>{const a=profileBackupSummary(p);return '계획 '+a.days+'일 / 풀이 '+a.answers+'문항 / 놀이 '+a.play+'일 / 용돈 '+a.allowance+'건'};
+ return familyIds.map(id=>{let current;try{current=label(committedProfile(id))}catch{current='기존 저장 기록을 읽을 수 없음'}return (id==='primary'?'첫째':'둘째')+'\n현재: '+current+'\n복원: '+label(x.profiles[id])}).join('\n\n')+'\n\n임시 입력·연습: 현재 '+auxiliaryKeys().length+'건 → 복원 '+(x.version===2?x.auxiliary.length:0)+'건';
 }

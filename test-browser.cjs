@@ -226,9 +226,15 @@ const server=http.createServer((req,res)=>{
   await qp.getByRole('button',{name:'용돈기입장'}).click();await qp.locator('#allowance-amount').fill('1200');await qp.getByRole('button',{name:'기록 추가'}).click();
   await qp.evaluate(()=>{writeDraft('secondary','market',{change:'둘째 임시'});});
   await parentSettings(qp);
+  assert.match(await qp.locator('.storage-health').innerText(),/전체 기록 추정 크기/);
+  assert.match(await qp.locator('.storage-health').innerText(),/복원 전 원본 복구본/);
+  const emergencyDownload=qp.waitForEvent('download');await qp.getByRole('button',{name:'원본 긴급 백업'}).click();
+  const emergency=JSON.parse(fs.readFileSync(await (await emergencyDownload).path(),'utf8'));assert.equal(emergency.format,'kids-learning-emergency');
+  assert(!emergency.records.some(([k])=>k==='learning-parent-lock-v1'));assert(!JSON.stringify(emergency).includes('pinHash'));
+  assert.equal(emergency.records.find(([k])=>k==='learning-v1')[1],await qp.evaluate(()=>localStorage.getItem('learning-v1')));
   const downloading=qp.waitForEvent('download');await qp.getByRole('button',{name:'전체 자녀 백업'}).click();const dl=await downloading;
   const family=JSON.parse(fs.readFileSync(await dl.path(),'utf8'));
-  assert.equal(family.version,2);assert.equal(family.profiles.primary.allowance.entries[0].amount,1200);assert(!JSON.stringify(family).includes('pinHash'));
+  assert.equal(family.version,2);assert(Number.isFinite(Date.parse(family.createdAt)));assert.equal(family.profiles.primary.allowance.entries[0].amount,1200);assert(!JSON.stringify(family).includes('pinHash'));
   assert(family.auxiliary.some(([k,v])=>k.startsWith('learning-practice-v1:primary:')&&v.includes(practiceFirst)));
   assert(family.auxiliary.some(([k,v])=>k.startsWith('learning-draft-v1:primary:')&&v.includes('백업 전 연습 입력')));
   assert(family.auxiliary.some(([k,v])=>k.startsWith('learning-draft-v1:secondary:')&&v.includes('둘째 임시')));
@@ -250,6 +256,13 @@ const server=http.createServer((req,res)=>{
   await parentSettings(qp);await qp.getByRole('button',{name:'전체 복원 이전으로 되돌리기'}).click();await qp.waitForFunction(()=>typeof parentMode!=='undefined'&&typeof state!=='undefined'&&!parentMode&&state.allowance?.entries.length===2);
   assert.equal(await qp.evaluate(()=>readDraft('secondary','market').change),'복원 직전 변경');assert.equal(await qp.evaluate(()=>readDraft('primary','new-draft').answer),'복구용 임시 입력');
   await qc.close();console.log('Actual Chrome family v2: download/import to same and distinct storage, both profiles, pending practice and drafts restored, separate PIN untouched, full restore undo exact.');
+  // A damaged committed profile cannot be silently exported as empty.
+  const ec49=await browser.newContext({viewport:{width:390,height:844}});await ec49.addInitScript(()=>{if(!localStorage.getItem('learning-v1'))localStorage.setItem('learning-v1','{broken-profile')});
+  const ep49=await ec49.newPage();ep49.on('dialog',d=>d.accept());await ep49.goto(url);await parentSettings(ep49);
+  const rawDownload=ep49.waitForEvent('download');await ep49.getByRole('button',{name:'원본 긴급 백업'}).click();
+  const broken=JSON.parse(fs.readFileSync(await (await rawDownload).path(),'utf8'));assert.equal(broken.records.find(([k])=>k==='learning-v1')[1],'{broken-profile');
+  assert.equal(await ep49.evaluate(()=>localStorage.getItem('learning-v1')),'{broken-profile');assert(!broken.records.some(([k])=>k==='learning-parent-lock-v1'));
+  await ec49.close();console.log('Actual Chrome v49: measured storage panel, normal dated backup and emergency raw backup, corrupt original preserved and PIN excluded.');
   // Actual local PIN lifecycle with synthetic credentials. No user PIN is used.
   const lc=await browser.newContext({viewport:{width:390,height:800}});const lp=await lc.newPage();lp.on('dialog',d=>d.accept());await lp.goto(url);
   await lp.getByRole('button',{name:'용돈기입장'}).click();await lp.locator('#allowance-amount').fill('1000');await lp.getByRole('button',{name:'기록 추가'}).click();
