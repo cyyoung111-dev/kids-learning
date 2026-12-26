@@ -275,3 +275,13 @@ main.study-focus-on:has(#app>.study-screen) .study-screen{margin-top:8px}
 .pre-report{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}.pre-report article{padding:10px;background:#eef7ff;border-radius:12px}.pre-report p{margin:5px 0}#pre-cue{padding:12px;background:#fff5d8;border-radius:12px;font-size:1.15rem}
 
 .storage-health{margin:12px 0;padding:14px;background:#eff7ff;border:1px solid #b7d3ed;border-radius:12px}.storage-health p{margin:7px 0;overflow-wrap:anywhere}
+
+/* v0.56: first-use primary action and parent settings shortcuts. */
+.diagnostic-intro{background:#f5fcf6;border:1px solid #c6e2cc}
+.diagnostic-intro h2{font-size:clamp(20px,4.8vw,26px);margin:0 0 4px;line-height:1.3}
+.diagnostic-intro .diagnostic-start{display:block;width:100%;background:#245d58;color:white;font-weight:750;border:1px solid #245d58;margin:5px 0 8px}
+.diagnostic-intro p{margin:4px 0 0;font-size:16px;line-height:1.4}
+.parent-settings-shortcuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin:8px 0 12px}
+.parent-settings-shortcuts button{margin:0;min-height:48px;background:#e1f0e9;color:#245d58;font-weight:700;font-size:15px}
+#parent-settings-top,#kids-cloud-card,#storage-health-card,#family-backup-tools{scroll-margin-top:12px}
+@media(max-width:599px){.diagnostic-intro{margin:4px 0 8px;padding:10px 12px}.diagnostic-intro .diagnostic-start{min-height:48px}}

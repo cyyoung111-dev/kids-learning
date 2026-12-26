@@ -58,12 +58,12 @@ function diagnosticRecommendation(subject,g){const d=state.diagnostic;return val
 function diagnosticOfferNeeded(){if(preschoolActive())return false;return !validDiagnostic(state.diagnostic)||state.diagnostic.grade!==diagnosticGrade(grade(today()))}
 function diagnosticHasPending(){const g=diagnosticGrade(grade(today()));return !!(readDraft(activeProfile,'diagnostic-progress')||readDraft(activeProfile,'diagnostic-answer:'+g+':0')||readDraft(activeProfile,'diagnostic-answer:v2:'+g+':0')||readDraft(activeProfile,'diagnostic-answer:v3:'+g+':0'))}
 function diagnosticOffer(){
- draftReset();current=null;$('app').innerHTML='<span id="kids-cloud-idle-home" hidden></span><p id="kids-cloud-child-status" role="status" hidden></p><section><h2>학습 시작 전 기초 진단</h2><p>문해력, 수학, 영어를 조금씩 풀어 보고 알맞은 난이도로 시작해요. 점수 경쟁이 아니라 나에게 맞는 문제를 고르기 위한 15문항입니다. 모르는 문제는 모르겠어요를 누르고 넘어갈 수 있어요.</p><button onclick="startDiagnostic()">'+(diagnosticHasPending()?'기초 진단 이어하기':'기초 진단 시작')+'</button></section>';if(typeof kidsAutoStatus==='function')kidsAutoStatus(kidsAutoNotice)
+ draftReset();current=null;$('app').innerHTML='<span id="kids-cloud-idle-home" hidden></span><p id="kids-cloud-child-status" role="status" hidden></p><section class="diagnostic-intro"><h2>학습 시작 전 기초 진단</h2><button class="diagnostic-start" onclick="startDiagnostic()">'+(diagnosticHasPending()?'기초 진단 이어하기':'기초 진단 시작')+'</button><p>문해력·수학·영어 15문항으로 나에게 맞는 난이도를 찾아요. 모르면 모르겠어요를 눌러도 돼요.</p></section>';if(typeof placeAppForIntro==='function')placeAppForIntro(true);if(typeof kidsAutoStatus==='function')kidsAutoStatus(kidsAutoNotice)
 }
 
 let diagnosticSession=null;
 function startDiagnostic(){
- if(parentMode||holdLearning())return;if(preschoolActive()){preschoolHome();return}stopVoice();practiceSession=null;draftReset();
+ if(parentMode||holdLearning())return;if(preschoolActive()){preschoolHome();return}if(typeof placeAppForIntro==='function')placeAppForIntro(false);stopVoice();practiceSession=null;draftReset();
  const g=diagnosticGrade(grade(today()));let prev;
  try{prev=JSON.parse(readDraft(activeProfile,'diagnostic-progress')?.progress||'null')}catch{}
  const validProgress=prev?.grade===g&&Array.isArray(prev.results)&&prev.results.length<=15&&prev.results.every(v=>v===true||v===false||v===null);
@@ -82,7 +82,8 @@ function renderDiagnostic(){
  draftBind({key:'diagnostic-answer:'+(d.version===1?'':'v'+d.version+':')+d.grade+':'+i,ids:['answer']});syncStudyLayout(current,current.subject)
 }
 function diagnosticAnswer(a,skip=false){
- const d=diagnosticSession;if(!d||parentMode||!current||d.qs[d.results.length]!==current||holdLearning()||(!skip&&!a.trim()))return;
+ const d=diagnosticSession;if(!d||parentMode||!current||d.qs[d.results.length]!==current||holdLearning())return;
+ if(!skip&&!a.trim()){$('feedback').textContent='답을 입력하거나 보기를 선택해 주세요. 모르면 모르겠어요를 눌러도 돼요.';return}
  const results=[...d.results,skip?null:matchesQuestion(a,current)];
  if(!writeDraft(activeProfile,'diagnostic-progress',{progress:JSON.stringify({grade:d.grade,bankVersion:d.version,results})})){$('feedback').textContent='진행 저장을 확인하지 못했어요. 이 화면에서 다시 시도해 주세요.';return}
  draftClear();d.results=results;renderDiagnostic()

@@ -17,18 +17,18 @@ const server=http.createServer((req,res)=>{try{const f=path.resolve(root,'.'+(ne
   const {c,p,errors}=await open(w,h);
   const primary=await pos(p,ask(p));report('fresh-'+w,{...await layout(p),diagnostic:primary,errors});
   assert.equal(await p.locator('.profile-card').count(),2);
-  if(w===360||w===390)if(!primary.fullyVisible)findings.push('initial-diagnostic-below-fold-'+w);
+  if(w===360||w===390)assert(primary.fullyVisible,'diagnostic CTA must be visible in first mobile viewport '+w);assert.equal((await layout(p)).docWidth,w);
   if(w!==390){await c.close();continue}
   await ask(p).click();await settle(p);assert(await p.locator('#q').isVisible());
   const heading=await pos(p,p.locator('.study-screen h2'));report('diagnostic-1',{heading,question:await pos(p,p.locator('#q')),submit:await pos(p,p.locator('[data-study-submit]'))});
   await p.locator('[data-study-submit]').click();await settle(p);
-  const blankDx=await p.locator('#feedback').innerText();report('diagnostic-blank',{feedback:blankDx,progress:await p.locator('.study-screen progress').getAttribute('value')});if(!blankDx.trim())findings.push('blank-diagnostic-no-feedback');
+  const blankDx=await p.locator('#feedback').innerText();report('diagnostic-blank',{feedback:blankDx,progress:await p.locator('.study-screen progress').getAttribute('value')});assert.match(blankDx,/답을 입력하거나/);assert.equal(await p.locator('.study-screen progress').getAttribute('value'),'0');
   // Real UI: 15 intentional skips. No answer or score is fabricated.
   for(let i=0;i<15;i++){await p.getByRole('button',{name:'모르겠어요 · 다음',exact:true}).click();await settle(p)}
   const done=p.getByRole('heading',{name:'기초 진단 완료!',exact:true});report('diagnostic-complete',{heading:await pos(p,done),start:await pos(p,p.getByRole('button',{name:'학습 시작',exact:true}))});
   await p.getByRole('button',{name:'학습 시작',exact:true}).click();await settle(p);
   await p.getByRole('button',{name:'학습 시작 / 이어 풀기',exact:true}).nth(1).click();await settle(p);
-  await p.locator('[data-study-submit]').click();let blank=await p.locator('#feedback').innerText();report('daily-blank',{feedback:blank});if(!blank.trim())findings.push('blank-learning-no-feedback');
+  await p.locator('[data-study-submit]').click();let blank=await p.locator('#feedback').innerText();report('daily-blank',{feedback:blank});assert.match(blank,/답을 입력하거나/);assert.equal(await p.evaluate(()=>state.history?.length||0),0);
   await p.locator('#answer').fill('999999');await p.locator('[data-study-submit]').click();assert.match(await p.locator('#feedback').innerText(),/다시 생각/);
   await p.locator('#next').click();await settle(p);report('daily-next',{question:await pos(p,p.locator('#q'))});
   await p.locator('#study-pause').click();await settle(p);report('pause-to-home',{heading:await pos(p,p.getByRole('heading',{name:'기초 진단 완료',exact:true})),scrollY:await p.evaluate(()=>scrollY)});
@@ -41,7 +41,15 @@ const server=http.createServer((req,res)=>{try{const f=path.resolve(root,'.'+(ne
   await p.locator('#open-parent').click();await p.locator('#pin-new').fill('482619');await p.locator('#pin-repeat').fill('482619');await p.getByRole('button',{name:'PIN 설정',exact:true}).click();await p.getByRole('button',{name:'코드를 보관했어요 · 부모 모드 열기'}).click();await settle(p);
   await p.getByRole('button',{name:'학습 설정',exact:true}).click();await settle(p);
   const settingsHeading=await pos(p,p.getByRole('heading',{name:'부모 설정',exact:true})),syncHeading=await pos(p,p.getByRole('heading',{name:'☁️ 가족 기기 동기화'}));
-  const settingsData={heading:settingsHeading,syncHeading,syncDistance:syncHeading.top+syncHeading.scrollY-(settingsHeading.top+settingsHeading.scrollY),layout:await layout(p)};report('parent-settings-from-report',settingsData);if(!settingsHeading.fullyVisible)findings.push('parent-settings-open-scroll-position');if(settingsData.syncDistance>2*settingsHeading.viewport)findings.push('sync-buried-in-long-settings');
+  const settingsData={heading:settingsHeading,syncHeading,syncDistance:syncHeading.top+syncHeading.scrollY-(settingsHeading.top+settingsHeading.scrollY),layout:await layout(p)};report('parent-settings-from-report',settingsData);assert(settingsHeading.fullyVisible,'parent settings must open at its heading');
+  const shortcut=p.getByRole('button',{name:'☁️ 가족 기기 연결 바로가기',exact:true});
+  assert((await pos(p,shortcut)).fullyVisible,'parent sync shortcut must be visible');
+  await shortcut.click();await settle(p);assert((await pos(p,p.getByRole('heading',{name:'☁️ 가족 기기 동기화'}))).fullyVisible);report('sync-shortcut',{heading:await pos(p,p.getByRole('heading',{name:'☁️ 가족 기기 동기화'}))});
+  await p.locator('#kids-cloud-card').getByRole('button',{name:'설정 바로가기로',exact:true}).click();await settle(p);assert((await pos(p,p.getByRole('heading',{name:'부모 설정',exact:true}))).fullyVisible);
+  await p.getByRole('button',{name:'📦 백업·복원 바로가기',exact:true}).click();await settle(p);assert((await pos(p,p.getByRole('heading',{name:'백업 및 복원',exact:true}))).fullyVisible);
+  await p.locator('#family-backup-tools').getByRole('button',{name:'설정 바로가기로',exact:true}).click();await settle(p);assert((await pos(p,p.getByRole('heading',{name:'부모 설정',exact:true}))).fullyVisible);
+  await p.getByRole('button',{name:'💾 저장 상태 바로가기',exact:true}).click();await settle(p);assert((await pos(p,p.getByRole('heading',{name:'학습 기록 보관 상태',exact:true}))).fullyVisible);
+
   await p.locator('#kids-cloud-email').fill('example@example.invalid');await p.getByRole('button',{name:'학습 리포트',exact:true}).click();await p.getByRole('button',{name:'부모 설정',exact:true}).click();
   report('email-revisit',{emailRetained:await p.locator('#kids-cloud-email').inputValue()!==''}); // Do not persist passwords; email may be intentionally transient.
   await p.locator('#exit-parent').click();await p.locator('.profile-card[data-profile="secondary"]').click();await p.waitForFunction(()=>document.querySelector('#grade').textContent.includes('둘째'));
