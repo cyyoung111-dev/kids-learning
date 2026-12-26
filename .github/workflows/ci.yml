@@ -20,11 +20,11 @@ jobs:
       - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.58.2
       - uses: actions/checkout@v4
         with:
-          ref: 716e40775a46eef2408833869d2ab8574147cd0f
-          path: baseline-v34
+          ref: 7d99e21e6ca7379e49abb4077039241040635f73
+          path: baseline-v35
       - name: Real runner Chrome (no browser download)
         run: |
           CHROME_BIN="$(command -v google-chrome || command -v chromium)"
           test -n "$CHROME_BIN"
           CHROME_BIN="$CHROME_BIN" node test-browser.cjs
-          CHROME_BIN="$CHROME_BIN" node test-upgrade.cjs baseline-v34
+          CHROME_BIN="$CHROME_BIN" node test-upgrade.cjs baseline-v35

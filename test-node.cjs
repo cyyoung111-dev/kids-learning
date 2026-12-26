@@ -93,7 +93,7 @@ const checks21=[
 ];for(const e of checks21)assert(vm.runInContext(e,ctx),e);console.log(checks21.length+' v21 assertions passed');
 const checks22=[
  "(()=>{const old=state;try{state=freshProfile();state.records[today()]={version:8,targets:[1,0,0],answers:{},questions:{}};return diagnosticOfferNeeded()}finally{state=old}})()",
- "(()=>{const old=state;try{state=freshProfile();let d=today();state.diagnostic=scoreDiagnostic(grade(d),Array(15).fill(false),d);state.records[d]={version:8,targets:[1,0,0],answers:{},questions:{}};return refreshDiagnosticPlan(d,true)&&state.records[d].version===15&&Object.values(state.records[d].levels).every(x=>x===0)&&Object.keys(state.records[d].answers).length===0}finally{state=old}})()",
+ "(()=>{const old=state;try{state=freshProfile();let d=today();state.diagnostic=scoreDiagnostic(grade(d),Array(15).fill(false),d);state.records[d]={version:8,targets:[1,0,0],answers:{},questions:{}};return refreshDiagnosticPlan(d,true)&&state.records[d].version===16&&Object.values(state.records[d].levels).every(x=>x===0)&&Object.keys(state.records[d].answers).length===0}finally{state=old}})()",
  "(()=>{let p={targets:[1,0,0],answers:{'문해력:0':{first:true}},questions:{}};return !canRebuildUntouched(today(),p)})()",
  "(()=>{const old=state;try{state=freshProfile();state.history=[{mode:'daily',assigned:today()}];return !canRebuildUntouched(today(),{targets:[1,0,0],answers:{}})}finally{state=old}})()",
  "(()=>{const d=today(),p={targets:[1,0,0],answers:{}};writeDraft(activeProfile,'daily:'+d+':문해력:0',{answer:'작성중'});let x=canRebuildUntouched(d,p);removeDraft(activeProfile,'daily:'+d+':문해력:0');return !x})()",
@@ -304,3 +304,29 @@ for(const expr of [
 "unitQuestions('math-ratio','2027-03-01',6,1).length===5&&unitQuestions('math-ratio','2027-03-01',3,1).length===0",
 "(()=>{const q=makeQuestion({date:'2027-03-01',subject:'수학',plan:{version:14,grade:6,levels:{수학:1}}},0);return q.upperStyle==null})()"
 ])assert(vm.runInContext(expr,c17),expr);console.log('7 v35 checks: Korean fraction and decimal input, units and strict numeric separators, grade/semester unit rules and earlier v14 preserved.');
+const english16Result=vm.runInContext(`(()=>{
+ let total=0,ids=new Set(),types=new Set();
+ for(let g=1;g<=6;g++)for(let level=0;level<=2;level++)for(const focus of [null,...english16Skills])for(let d=1;d<=4;d++){
+  const date='2027-03-0'+d,plan={version:16,grade:g,levels:{영어:level},englishFocus:focus},pool=english16Pool(g),seen=new Set(),counts={};
+  for(let i=0;i<16;i++){const q=makeQuestion({date,subject:'영어',plan},i),row=pool.find(r=>r.id===q.englishId);
+   if(!row||seen.has(q.englishId)||!validQuestion(q)||q.audio!==row.phrase||q.unit!==row.unit||q.ex!==row.phrase+' = '+row.meaning||!matchesQuestion(q.answer,q))return false;
+   if(q.answer!==(q.englishSkill==='표현 연습'?row.phrase:row.meaning))return false;
+   if(q.opts&&(q.opts.length!==3||new Set(q.opts).size!==3||q.opts.filter(x=>matchesQuestion(x,q)).length!==1))return false;
+   if(q.englishSkill==='듣기 이해'&&q.q.includes(row.phrase))return false;
+   if(q.englishSkill==='표현 연습'&&(!answerAudioReveals(q)||q.aliases.some(x=>!matchesQuestion(x,q))))return false;
+   counts[q.englishSkill]=(counts[q.englishSkill]||0)+1;types.add(q.englishSkill);seen.add(q.englishId);ids.add(q.englishId);total++;
+  }
+  if(Object.keys(counts).length!==3||focus&&counts[focus]!==8)return false;
+ }
+ return {total,ids:ids.size,skills:types.size}
+})()`,c17);assert(english16Result&&english16Result.ids===144&&english16Result.total===4608&&english16Result.skills===3);console.log('v36 English: 144 original expressions, 4,608 generated grade/level/focus cases, unique sessions, exact meaning, distractor, alias and gating checks.');
+for(const expr of [
+"(()=>{for(let g=1;g<=6;g++){const qs=diagnosticBank(g,3);if(qs.length!==15||qs.slice(10).some(q=>!q.englishId.startsWith('en16-'+g+'-')||!matchesQuestion(q.answer,q)))return false;const d=scoreDiagnostic(g,[...Array(10).fill(true),false,false,true,true,true],'2027-03-01',3);if(!validDiagnostic(d)||d.englishSkills['듣기 이해'].correct!==0||english16Focus({diagnostic:d},g,'2027-03-01')!=='듣기 이해')return false}return true})()",
+"(()=>{const d=scoreDiagnostic(3,Array(15).fill(true),'2027-03-01',3);d.englishSkills['듣기 이해'].correct=0;return !validDiagnostic(d)})()",
+"(()=>{const day='2027-03-02',d=scoreDiagnostic(3,[...Array(10).fill(true),false,false,true,true,true],'2027-03-01',3),records={[day]:{grade:3,answers:{'영어:0':{first:true},'영어:1':{first:true},'영어:2':{first:true},'영어:3':{first:false},'영어:4':{first:false},'영어:5':{first:false}},questions:Object.fromEntries(Array.from({length:6},(_,i)=>['영어:'+i,{englishSkill:i<3?'듣기 이해':'읽기 이해'}]))}};return english16Focus({diagnostic:d,records},3,'2027-03-03')==='읽기 이해'})()",
+"(()=>{for(let g=1;g<=6;g++){const d=scoreDiagnostic(g,Array(15).fill(true),'2027-03-01',2);if(!validDiagnostic(d)||d.englishSkills||diagnosticBank(g,2).slice(10).some(q=>q.englishBank))return false}return true})()",
+"(()=>{const q=makeQuestion({date:'2027-03-01',subject:'영어',plan:{version:15,grade:4,levels:{영어:2}}},1);return q.englishBank==null&&q.unit==='english-dialogue'})()",
+"(()=>{const q={englishBank:16,responseType:'english-phrase',answer:'I like cats.',aliases:[]};return matchesQuestion('i LIKE cats!',q)&&!matchesQuestion('I likecats',q)&&!matchesQuestion('Ilikecats',q)})()",
+"(()=>{const u=unitQuestions('english-dialogue','2027-03-01',3,2);return u.length===5&&new Set(u.map(q=>q.englishId)).size===5&&u.every(q=>q.unit==='english-dialogue')})()"
+])assert(vm.runInContext(expr,c17),expr);console.log('7 v36 diagnostic/focus/legacy/practice assertions passed.');
+assert(vm.runInContext(`(()=>{for(let g=1;g<=6;g++){const day='2027-09-01',plan={version:16,grade:g,levels:{영어:1}},qs=Array.from({length:24},(_,i)=>generateEnglish16({date:day,subject:'영어',plan},i));if(new Set(qs.map(q=>q.englishId)).size!==24||new Set(english16Pool(g).map(r=>r.phrase)).size!==24||new Set(english16Pool(g).map(r=>r.meaning)).size!==24)return false}return true})()`,c17));console.log('v36 full 24-item grade pools: no duplicate IDs, English phrases or Korean meanings.');

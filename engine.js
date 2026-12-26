@@ -37,6 +37,7 @@ function matchesQuestion(a,q){
   const k=t.match(/^([영공일이삼사오육칠팔구])점([영공일이삼사오육칠팔구])$/);
   return (k?d[k[1]]+'.'+d[k[2]]:t)===q.answer
  }
+ if(q.englishBank===16&&q.responseType==='english-phrase'){const clean=x=>x.trim().toLowerCase().replace(/[’‘]/g,"'").replace(/[,.!?]/g,' ').replace(/\s+/g,' ').trim();return [q.answer,...(q.aliases||[])].some(x=>clean(a)===clean(x))}
  if(q.responseType==='english-phrase')return [q.answer,...(Array.isArray(q.aliases)?q.aliases:[])].some(x=>matches(a.replace(/’/g,"'"),x));
  if(/^\d+$/.test(q.answer)){
   const t=mathInput(a,q);
