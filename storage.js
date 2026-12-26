@@ -2,6 +2,7 @@ function profileKey(id){return id==='secondary'?'learning-v1-secondary':'learnin
 function freshProfile(){return {records:{},config:{weekday:25,weekend:20},stars:0}}
 const objectRecord=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
 function validProfile(s,id){if(!objectRecord(s)||!objectRecord(s.records)||!objectRecord(s.config)||!Number.isSafeInteger(s.stars)||s.stars<0||(s.profile&&s.profile!==id))return false;
+if(s.diagnostic!=null&&!validDiagnostic(s.diagnostic))return false;
 if(s.allowance!=null&&!validAllowance(s.allowance))return false;
 if(s.history!=null&&(!Array.isArray(s.history)||!s.history.every(validAttempt)))return false;
 const c=s.config;if(c.entryYear!=null&&!validEntryYear(c.entryYear))return false;for(const k of ['weekday','weekend','friday','sunday'])if(c[k]!=null&&(!Number.isInteger(c[k])||c[k]<0||c[k]>60))return false;
