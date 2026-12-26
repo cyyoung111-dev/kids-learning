@@ -118,3 +118,11 @@ const checks24=[
 "lockFailure({failures:0,blockedUntil:0},1000).failures===1",
 "(()=>{const d=familyBackup('primary',freshProfile());return !JSON.stringify(d).includes('pinHash')})()"
 ];for(const e of checks24)assert(vm.runInContext(e,ctx),e);console.log(checks24.length+' v24 assertions passed');
+const checks25=[
+"answerAudioReveals({audio:'Apple',lang:'en-US',answer:'Apple'})",
+"!answerAudioReveals({audio:'Apple',answer:'사과'})",
+"(()=>{const old=state,oldCurrent=current,oldDate=date,oldSubject=subject;try{state=freshProfile();state.config.difficulty='auto';state.diagnostic=scoreDiagnostic(grade(today()),Array(15).fill(true),today());date=today();start('수학');let a=current.answer;submit(a);const first=state.history.length;submit(a);return state.history.length===first&&plan().answers['수학:0'].attempts===1&&current.attemptSaved}catch{return false}finally{state=old;current=oldCurrent;date=oldDate;subject=oldSubject}})()",
+"(()=>{const old=state;try{state=freshProfile();const p={id:'math-add',sessionId:'test-session',qs:unitQuestions('math-add','2026-12-26',2,1),i:1,correct:0,answered:false};state.history=[{day:'2026-12-26',subject:'수학',unit:'math-add',mode:'practice',ok:true,practiceSession:p.sessionId,practiceIndex:0},{day:'2026-12-26',subject:'수학',unit:'math-add',mode:'practice',ok:false,practiceSession:p.sessionId,practiceIndex:1}];const x=reconcilePractice(p);return x.i===1&&x.correct===1&&x.answered&&x.lastOk===false}finally{state=old}})()",
+"!validAttempt({day:'2026-12-26',subject:'수학',unit:'math-add',mode:'practice',ok:true,practiceSession:'sample-id',practiceIndex:5})",
+"validAttempt({day:'2026-12-26',subject:'수학',unit:'math-add',mode:'practice',ok:true})"
+];for(const e of checks25)assert(vm.runInContext(e,ctx),e);console.log(checks25.length+' v25 assertions passed');

@@ -1,10 +1,10 @@
 // An entry-before-school play path, not a placement exam.
 const preschoolItems=[
  {q:'사과가 몇 개 있나요?',picture:'🍎 🍎 🍎',opts:['2개','3개','4개'],answer:1},
- {q:'동그라미는 어느 것일까요?',picture:'🔵　🟨　🔺',opts:['동그라미','세모','네모'],answer:0},
+ {q:'동그라미는 어느 것일까요?',picture:'🔵　🟨　🔺',opts:['🔵 동그라미','🔺 세모','🟨 네모'],answer:0},
  {q:'별이 더 많은 쪽은 어디일까요?',picture:'왼쪽 ⭐ ⭐　/　오른쪽 ⭐ ⭐ ⭐ ⭐',opts:['왼쪽','오른쪽'],answer:1},
- {q:'영어로 Apple은 무슨 그림일까요?',audio:'Apple',picture:'🍎　🐱　🚗',opts:['사과','고양이','자동차'],answer:0},
- {q:'영어로 Cat은 무엇일까요?',audio:'Cat',picture:'🐶　🐱　🐰',opts:['강아지','고양이','토끼'],answer:1}
+ {q:'영어로 Apple은 무슨 그림일까요?',audio:'Apple',picture:'🍎　🐱　🚗',opts:['🍎 사과','🐱 고양이','🚗 자동차'],answer:0},
+ {q:'영어로 Cat은 무엇일까요?',audio:'Cat',picture:'🐶　🐱　🐰',opts:['🐶 강아지','🐱 고양이','🐰 토끼'],answer:1}
 ];
 let preschoolIndex=0,preschoolAnswered=false;
 function preschoolActive(){return grade(today())<1}
