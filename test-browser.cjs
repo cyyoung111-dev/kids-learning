@@ -36,7 +36,7 @@ const server=http.createServer((req,res)=>{
    const p=await c.newPage(),errors=[];
    p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
    await p.goto(url);await p.getByRole('heading',{name:'우리들의 배움탐험'}).waitFor();
-   assert(await p.getByRole('heading',{name:'학습 달력'}).isVisible());passed++;
+   assert(await p.getByRole('heading',{name:'학습 달력'}).isVisible());assert.equal(await p.locator('#child-nav .menu-icon[aria-hidden=true]').count(),5);assert(await p.getByRole('button',{name:'오늘의 학습',exact:true}).isVisible());passed++;
    assert(await p.locator('#parent-nav').isHidden());assert.equal(await p.getByRole('button',{name:'마트 게임',exact:true}).count(),0);assert.equal(await p.getByRole('button',{name:'부모 설정',exact:true}).count(),0);passed++;
    // Select the first actual daily math question and answer through the UI.
    await p.getByRole('button',{name:'학습 시작 / 이어 풀기'}).nth(1).click();
@@ -199,10 +199,10 @@ const server=http.createServer((req,res)=>{
   await qp.getByRole('button',{name:'단원별 연습'}).click();await qp.getByRole('button',{name:'덧셈 이어 하기'}).click();
   assert.equal(await qp.locator('#answer').inputValue(),'연습 임시 입력');assert.match(await qp.locator('#app h2').innerText(),/2\/5/);
   assert.equal(await qp.evaluate(()=>practiceSession.sessionId),practiceFirst);
-  assert.equal(await qp.evaluate(()=>state.history.filter(e=>e.practiceSession===practiceFirst).length),1);
+  assert.equal(await qp.evaluate(id=>state.history.filter(e=>e.practiceSession===id).length,practiceFirst),1);
   await qp.locator('#answer').fill(await qp.evaluate(()=>current.answer));await qp.getByRole('button',{name:'확인',exact:true}).click();await qp.getByRole('button',{name:'잠시 쉬기'}).click();
   await qp.getByRole('button',{name:'덧셈 이어 하기'}).click();assert.match(await qp.locator('#feedback').innerText(),/저장된 풀이/);
-  assert.equal(await qp.evaluate(()=>state.history.filter(e=>e.practiceSession===practiceFirst).length),2);
+  assert.equal(await qp.evaluate(id=>state.history.filter(e=>e.practiceSession===id).length,practiceFirst),2);
   await qp.getByRole('button',{name:'용돈기입장'}).click();await qp.locator('#allowance-amount').fill('1200');await qp.getByRole('button',{name:'기록 추가'}).click();
   await parentSettings(qp);
   const downloading=qp.waitForEvent('download');await qp.getByRole('button',{name:'전체 자녀 백업'}).click();const dl=await downloading;
