@@ -14,7 +14,12 @@ const server=http.createServer((req,res)=>{
 (async()=>{
  await new Promise((r,j)=>{server.once('error',j);server.listen(0,r)});
  const url='http://localhost:'+server.address().port+'/';
- const openParent=async p=>{const b=p.getByRole('button',{name:'부모 모드',exact:true});if(await b.isVisible())await b.click()};
+ const openParent=async p=>{const b=p.getByRole('button',{name:'부모 모드',exact:true});if(!(await b.isVisible()))return;await b.click();
+  if(await p.getByRole('heading',{name:'보호자 PIN 최초 설정'}).count()){
+   await p.locator('#pin-new').fill('482619');await p.locator('#pin-repeat').fill('482619');await p.getByRole('button',{name:'PIN 설정',exact:true}).click();await p.getByRole('button',{name:'코드를 보관했어요 · 부모 모드 열기'}).click()
+  }else{await p.locator('#pin-login').fill('482619');await p.getByRole('button',{name:'잠금 해제',exact:true}).click()}
+  await p.locator('#parent-nav').waitFor({state:'visible'});
+ };
  const parentSettings=async p=>{await openParent(p);await p.getByRole('button',{name:'부모 설정',exact:true}).click()};
  const browser=await chromium.launch({headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});
  let passed=0;
@@ -174,6 +179,38 @@ const server=http.createServer((req,res)=>{
   await openParent(vp);await vp.getByRole('button',{name:'음성 설정',exact:true}).click();assert.equal(await vp.locator('#voice-ko').inputValue(),'');assert.equal(await vp.locator('#voice-ko-rate').inputValue(),'0.85');
   assert.equal(await vp.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).config.voice.koVoice),'ko2');
   await vc.close();console.log('Chrome TTS selection fixture: simulated language-filtered voices, preview, draft, saved profile, unavailable voice fallback and two-child isolation passed.');
+  // Actual local PIN lifecycle with synthetic credentials. No user PIN is used.
+  const lc=await browser.newContext({viewport:{width:390,height:800}});const lp=await lc.newPage();lp.on('dialog',d=>d.accept());await lp.goto(url);
+  await lp.getByRole('button',{name:'용돈기입장'}).click();await lp.locator('#allowance-amount').fill('1000');await lp.getByRole('button',{name:'기록 추가'}).click();
+  const initialLedger=await lp.evaluate(()=>JSON.stringify(state.allowance));
+  await lp.getByRole('button',{name:'부모 모드',exact:true}).click();
+  await lp.locator('#pin-new').fill('246810');await lp.locator('#pin-repeat').fill('246811');await lp.getByRole('button',{name:'PIN 설정',exact:true}).click();assert.match(await lp.locator('#pin-status').innerText(),/서로 같은/);assert.equal(await lp.evaluate(()=>localStorage.getItem('learning-parent-lock-v1')),null);
+  await lp.locator('#pin-repeat').fill('246810');await lp.getByRole('button',{name:'PIN 설정',exact:true}).click();await lp.locator('#recovery-code').waitFor();
+  const firstRecovery=await lp.locator('#recovery-code').innerText();assert.equal(firstRecovery.length,12);
+  const rec=await lp.evaluate(()=>readParentLock().record);assert.equal(rec.pinHash.length,64);assert.equal(rec.recoveryHash.length,64);assert(!('pin' in rec)&&!('recoveryCode' in rec));
+  assert(await lp.locator('#parent-nav').isHidden());await lp.getByRole('button',{name:'코드를 보관했어요 · 부모 모드 열기'}).click();
+  assert(await lp.locator('#parent-nav').isVisible());await lp.getByRole('button',{name:'아이 화면으로'}).click();
+  assert(await lp.locator('#parent-nav').isHidden());await lp.getByRole('button',{name:'부모 모드',exact:true}).click();await lp.locator('#pin-login').fill('0000');await lp.getByRole('button',{name:'잠금 해제'}).click();await lp.getByText('PIN이 일치하지 않습니다.',{exact:true}).waitFor();assert(await lp.locator('#parent-nav').isHidden());
+  await lp.locator('#pin-login').fill('246810');await lp.getByRole('button',{name:'잠금 해제'}).click();await lp.locator('#parent-nav').waitFor({state:'visible'});
+  // Simulate Android app backgrounding; it must relock without data mutation.
+  await lp.evaluate(()=>{Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));Object.defineProperty(document,'hidden',{value:false,configurable:true})});
+  await lp.getByRole('heading',{name:'부모 모드가 잠겼어요'}).waitFor();assert(await lp.locator('#parent-nav').isHidden());
+  await lp.getByRole('button',{name:'부모 모드',exact:true}).click();await lp.locator('#pin-login').fill('246810');await lp.getByRole('button',{name:'잠금 해제'}).click();await lp.locator('#parent-nav').waitFor({state:'visible'});
+  await lp.getByRole('button',{name:'부모 설정',exact:true}).click();await lp.getByRole('button',{name:'부모 PIN 관리'}).click();await lp.locator('#pin-old').fill('246810');await lp.locator('#pin-new').fill('135790');await lp.locator('#pin-repeat').fill('135790');await lp.getByRole('button',{name:'PIN 변경'}).click();await lp.locator('#recovery-code').waitFor();
+  const secondRecovery=await lp.locator('#recovery-code').innerText();assert.notEqual(secondRecovery,firstRecovery);await lp.getByRole('button',{name:'코드를 보관했어요 · 부모 모드 열기'}).click();
+  await lp.reload();assert(await lp.locator('#parent-nav').isHidden());await lp.getByRole('button',{name:'부모 모드',exact:true}).click();
+  await lp.getByRole('button',{name:'PIN을 잊었어요'}).click();await lp.locator('#pin-recovery').fill(secondRecovery);await lp.locator('#pin-new').fill('987654');await lp.locator('#pin-repeat').fill('987654');await lp.getByRole('button',{name:'PIN 복구'}).click();await lp.locator('#recovery-code').waitFor();
+  assert.notEqual(await lp.locator('#recovery-code').innerText(),secondRecovery);await lp.getByRole('button',{name:'코드를 보관했어요 · 부모 모드 열기'}).click();
+  assert.equal(await lp.evaluate(()=>JSON.stringify(state.allowance)),initialLedger);
+  assert(!(await lp.evaluate(()=>JSON.stringify(familyBackup(activeProfile,state)))).includes('pinHash'));
+  await lp.getByRole('button',{name:'아이 화면으로'}).click();await lp.getByRole('button',{name:'부모 모드',exact:true}).click();
+  for(let i=0;i<5;i++){
+   await lp.locator('#pin-login').fill('1111');await lp.getByRole('button',{name:'잠금 해제'}).click();await lp.getByText('PIN이 일치하지 않습니다.',{exact:true}).waitFor();await lp.waitForFunction(()=>!gateBusy);
+  }
+  assert(await lp.evaluate(()=>readParentLock().record.blockedUntil>Date.now()));
+  await lp.locator('#pin-login').fill('987654');await lp.getByRole('button',{name:'잠금 해제'}).click();await lp.getByText('여러 번 틀렸어요. 잠시 기다린 뒤 다시 시도해 주세요.',{exact:true}).waitFor();
+  assert(await lp.locator('#parent-nav').isHidden());await lc.close();
+  console.log('Actual Chrome parental lock: first PIN, mismatch, login, exit/reload/background lock, PIN change, recovery rotation, 5-try throttling, protected data intact; local-only UX.');
   // Browser-reported manifest and installability, plus isolated install UI events.
   const nativeDir=fs.mkdtempSync(path.join(os.tmpdir(),'kids-install-'));
   const native=await chromium.launchPersistentContext(nativeDir,{headless:true,viewport:{width:800,height:900},...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});

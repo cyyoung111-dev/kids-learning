@@ -1,15 +1,15 @@
-// Isolated genuine v22 -> v23 cache transition using the immutable deployed baseline checkout.
+// Isolated genuine v23 -> v24 cache transition using the immutable deployed baseline checkout.
 const assert=require('node:assert/strict'),http=require('node:http'),path=require('node:path'),fs=require('node:fs');
 const {chromium}=require('playwright');
 const os=require('node:os');
-const old=path.resolve(process.argv[2]||'baseline-v22'),fresh=__dirname;
-assert(fs.readFileSync(path.join(old,'sw.js'),'utf8').includes("+'v22'"));
+const old=path.resolve(process.argv[2]||'baseline-v23'),fresh=__dirname;
+assert(fs.readFileSync(path.join(old,'sw.js'),'utf8').includes("+'v23'"));
 let root=old;
 const types={'.js':'text/javascript','.html':'text/html','.css':'text/css','.png':'image/png','.webmanifest':'application/manifest+json'};
 const server=http.createServer((req,res)=>{try{
  const url=new URL(req.url,'http://localhost'),file=path.resolve(root,'.'+(url.pathname==='/'?'/index.html':url.pathname));
  if(!file.startsWith(root+path.sep)||!fs.statSync(file).isFile())throw Error();
- if(url.pathname.endsWith('/sw.js'))console.log('SW served',root===old?'v22':'v23');
+ if(url.pathname.endsWith('/sw.js'))console.log('SW served',root===old?'v23':'v24');
  res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream','Cache-Control':url.pathname.endsWith('/sw.js')?'no-store':'public, max-age=600'});res.end(fs.readFileSync(file));
  }catch{res.writeHead(404);res.end()}})
 ;(async()=>{
@@ -25,18 +25,18 @@ const server=http.createServer((req,res)=>{try{
   await p.getByRole('button',{name:'학습 시작 / 이어 풀기'}).nth(1).click();await p.locator('#answer').fill(await p.evaluate(()=>current.answer));await p.getByRole('button',{name:'확인',exact:true}).click();
   await p.getByRole('button',{name:'용돈기입장'}).click();await p.locator('#allowance-amount').fill('3000');await p.getByRole('button',{name:'기록 추가'}).click();
   const original=await p.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')));
-  assert.equal(await p.locator('button[onclick="navigate(voiceControls)"]').count(),0);
+  assert.equal(await p.locator('script[src="parent-lock.js"]').count(),0);
   root=fresh;
   await p.evaluate(async()=>{await (await navigator.serviceWorker.getRegistration()).update()});
   let prepared=false;const installDeadline=Date.now()+20000;
   while(Date.now()<installDeadline&&!prepared){
-   const status=await p.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration(),keys=await caches.keys(),key=keys.find(k=>k.endsWith(':v23'));let hasNew=false;if(key){const cache=await caches.open(key),html=await cache.match('./index.html');hasNew=!!html&&(await html.text()).includes('voice.js')}return {waiting:r?.waiting?.state,installing:r?.installing?.state,keys,hasNew}});
+   const status=await p.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration(),keys=await caches.keys(),key=keys.find(k=>k.endsWith(':v24'));let hasNew=false;if(key){const cache=await caches.open(key),html=await cache.match('./index.html');hasNew=!!html&&(await html.text()).includes('parent-lock.js')}return {waiting:r?.waiting?.state,installing:r?.installing?.state,keys,hasNew}});
    console.log('Install status',JSON.stringify(status));
    prepared=status.waiting==='installed'&&status.hasNew;
    if(!prepared)await new Promise(r=>setTimeout(r,300));
   }
-  assert(prepared,'v23 worker must be fully installed and its actual new HTML cached before exit');
-  assert.equal(await p.locator('button[onclick="navigate(voiceControls)"]').count(),0); // old tab never mixes assets
+  assert(prepared,'v24 worker must be fully installed and its actual new HTML cached before exit');
+  assert.equal(await p.locator('script[src="parent-lock.js"]').count(),0); // old tab never mixes assets
   assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).history),original.history);
   // Restart the actual browser with the same disk profile. Closing a single
   // Playwright page did not establish activation in the earlier headless run.
@@ -44,18 +44,18 @@ const server=http.createServer((req,res)=>{try{
   c=await chromium.launchPersistentContext(profile,options);
   p=c.pages()[0]||await c.newPage();await p.goto(url);
   const deadline=Date.now()+20000;
-  while(!await p.locator('button[onclick="navigate(voiceControls)"]').count()&&Date.now()<deadline){
+  while(!await p.locator('script[src="parent-lock.js"]').count()&&Date.now()<deadline){
    const status=await p.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();return {active:r?.active?.state,waiting:r?.waiting?.state,keys:await caches.keys()}});
    console.log('Restart state',status);
    // Leave scope completely before navigating back, so no old app client remains.
    await p.goto('about:blank');await new Promise(r=>setTimeout(r,500));await p.goto(url);
   }
-  await p.locator('button[onclick="navigate(voiceControls)"]').waitFor({state:'attached',timeout:2000});
+  await p.locator('script[src="parent-lock.js"]').waitFor({state:'attached',timeout:2000});
   assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).history),original.history);
   const keys=await p.evaluate(()=>caches.keys());
-  assert(keys.some(k=>k.endsWith(':v23')));assert(!keys.some(k=>k.endsWith(':v22')));
+  assert(keys.some(k=>k.endsWith(':v24')));assert(!keys.some(k=>k.endsWith(':v23')));
   await p.getByRole('button',{name:'용돈기입장'}).click();assert.match(await p.locator('#allowance-summary').innerText(),/3,000원/);assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).allowance),original.allowance);
-  p.on('dialog',d=>d.accept());await p.getByRole('button',{name:'부모 모드',exact:true}).click();await p.getByRole('button',{name:'음성 설정',exact:true}).click();assert(await p.getByRole('heading',{name:'읽어주는 목소리'}).isVisible());
-  await c.close();c=null;console.log('v22 -> v23 actual Chrome service-worker upgrade: old tab remains old; new assets, cache and original learning history verified.');
+  p.on('dialog',d=>d.accept());await p.getByRole('button',{name:'부모 모드',exact:true}).click();await p.getByRole('heading',{name:'보호자 PIN 최초 설정'}).waitFor();assert(await p.locator('#parent-nav').isHidden());
+  await c.close();c=null;console.log('v23 -> v24 actual Chrome service-worker upgrade: old tab remains old; new assets, cache and original learning history verified.');
  }finally{if(c)await c.close();fs.rmSync(profile,{recursive:true,force:true});await new Promise(r=>server.close(r))}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1});

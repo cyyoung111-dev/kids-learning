@@ -128,3 +128,8 @@ Child-first UI: larger controls, progress indicator, avatar emoji, game and vill
 - v0.22 main f90a8c54, [PR #6 최종 증빙](https://github.com/cyyoung111-dev/kids-learning/pull/6#issuecomment-8084694724): 모의 158, Chrome 75/75+진단/미풀이/입학 전 놀이, 실제 캐시 전환, 공개 첫 진단 화면.
 - 부모 모드 음성 설정에 한국어/영어 기기 음성 목록(voice URI, language filtering), 속도 0.7/0.85/1/1.15, 무료 기기 TTS 미리 듣기·저장과 자녀별 임시저장. voice URI가 다른 기기에 없으면 language 기반 시스템 기본 fallback. 기존 기본 0.85, 인식 로직과 기존 학습 기록 유지. 실제 음성 종류는 OS 의존, 외부 음성 유료 API 미사용. 실제 모바일 음량/발음 실청 별도.
 - Chrome UI 합성 TTS 이벤트 테스트와 기존 158/75 및 v22→v23 업데이트 회귀 예정. 기기간 공유와 앱 종료 알림은 외부 서버 및 가족 접근 보호가 필요하여 별도 검토.
+
+## v0.24 기기 부모 PIN
+- v0.23 main c6b9b51b [PR #7 최종 증빙](https://github.com/cyyoung111-dev/kids-learning/pull/7#issuecomment-8084816072), 모의 166, 실제 Chrome 75, 기기 음성 합성 테스트, 캐시 전환 및 공개 음성 화면 검증. 실물 태블릿 음성 목록/청취 별도.
+- 로컬 4~8자리 PIN 최초 보호자 설정, PIN/복구코드는 솔트 PBKDF2 SHA-256 600k 해시(OWASP 권장 참고)만 별도 저장. 기존 가족 기록에 포함 안 함. 첫 인증 전 부모 보고/설정/복원 열리지 않음. 보호자 모드 종료/새로고침/백그라운드 숨김/다른 탭 PIN 변경 때 재잠금. 5회 실패 30초 지연, 현재 PIN 변경과 복구 코드로 새 PIN 발급, 코드 한 번 표시·보관 필요. 실제 서버 인증이나 악의적 브라우저 개발도구 사용자에 대한 방어는 아님. 첫 설정 전에 보호자가 직접 PIN 지정.
+- 실제 Chrome 샘플 PIN 및 복구/재잠금/실패 제한/학습·용돈 기록 보존 후보 검증. 이후 기능 추가보다 실물 태블릿 학습 시나리오와 QA, 개인정보 공유 및 푸시 설계가 우선.
