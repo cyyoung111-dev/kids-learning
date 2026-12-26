@@ -43,10 +43,14 @@ const server=http.createServer((req,res)=>{
    assert(await p.locator('.question-art').isVisible());passed++;
    await p.locator('#answer').fill('임시 답안');await p.getByRole('button',{name:'탐험 놀이터',exact:true}).click();assert(await p.getByRole('button',{name:'탐험 도감'}).isVisible());assert(await p.getByRole('button',{name:'탐험 마을'}).isVisible());await p.getByRole('button',{name:'오늘의 학습',exact:true}).click();await p.getByRole('button',{name:'학습 시작 / 이어 풀기'}).nth(1).click();assert.equal(await p.locator('#answer').inputValue(),'임시 답안');passed++;
    await p.reload();await p.getByRole('button',{name:'학습 시작 / 이어 풀기'}).nth(1).click();assert.equal(await p.locator('#answer').inputValue(),'임시 답안');passed++;
+   assert(!(await p.locator('#answer-explanation').isEnabled()));
    const answer=await p.evaluate(()=>current.answer);
    const countBeforeVoice=await p.evaluate(()=>state.history?.length||0);await p.getByRole('button',{name:'말로 답하기'}).click();assert.match(await p.locator('#feedback').innerText(),/지원하지 않습니다/);assert.equal(await p.evaluate(()=>state.history?.length||0),countBeforeVoice);passed++;
    await p.locator('#answer').fill(answer);await p.getByRole('button',{name:'확인',exact:true}).click();
-   assert.match(await p.locator('#feedback').innerText(),/정답!/);
+   assert.match(await p.locator('#feedback').innerText(),/정답!/);assert(await p.locator('#answer-explanation').isEnabled());
+   const once=await p.evaluate(()=>({a:plan().answers['수학:0'].attempts,h:state.history.length}));
+   await p.getByRole('button',{name:'확인',exact:true}).click();
+   assert.deepEqual(await p.evaluate(()=>({a:plan().answers['수학:0'].attempts,h:state.history.length})),once);
    const before=await p.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')));
    assert(before.history.some(e=>e.subject==='수학'&&e.ok));passed++;
    await p.reload();await p.getByRole('heading',{name:'학습 달력'}).waitFor();
@@ -179,6 +183,36 @@ const server=http.createServer((req,res)=>{
   await openParent(vp);await vp.getByRole('button',{name:'음성 설정',exact:true}).click();assert.equal(await vp.locator('#voice-ko').inputValue(),'');assert.equal(await vp.locator('#voice-ko-rate').inputValue(),'0.85');
   assert.equal(await vp.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).config.voice.koVoice),'ko2');
   await vc.close();console.log('Chrome TTS selection fixture: simulated language-filtered voices, preview, draft, saved profile, unavailable voice fallback and two-child isolation passed.');
+  // actual independent practice interruption and recovery, then family backup UI.
+  const qc=await browser.newContext({viewport:{width:800,height:900}});await qc.addInitScript(()=>{
+   const d=new Date(),year=d.getFullYear()-(d.getMonth()<2?1:0)-1,day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+   if(!localStorage.getItem('learning-v1'))localStorage.setItem('learning-v1',JSON.stringify({records:{},config:{weekday:25,weekend:20,entryYear:year,difficulty:'auto'},stars:0,diagnostic:{version:1,grade:2,day,scores:Object.fromEntries(['문해력','수학','영어'].map(s=>[s,{total:5,correct:3,skipped:0,level:1}]))}}));
+  });
+  const qp=await qc.newPage();qp.on('dialog',d=>d.accept());await qp.goto(url);
+  await qp.getByRole('button',{name:'단원별 연습'}).click();await qp.getByRole('button',{name:'덧셈 자유학습'}).click();
+  const practiceFirst=await qp.evaluate(()=>practiceSession.sessionId);
+  assert(!(await qp.locator('#answer-explanation').isEnabled()));
+  await qp.locator('#answer').fill(await qp.evaluate(()=>current.answer));await qp.getByRole('button',{name:'확인',exact:true}).click();
+  assert(await qp.locator('#answer-explanation').isEnabled());await qp.getByRole('button',{name:'다음',exact:true}).click();
+  await qp.locator('#answer').fill('연습 임시 입력');
+  await qp.getByRole('button',{name:'오늘의 학습',exact:true}).click();await qp.reload();
+  await qp.getByRole('button',{name:'단원별 연습'}).click();await qp.getByRole('button',{name:'덧셈 이어 하기'}).click();
+  assert.equal(await qp.locator('#answer').inputValue(),'연습 임시 입력');assert.match(await qp.locator('#app h2').innerText(),/2\/5/);
+  assert.equal(await qp.evaluate(()=>practiceSession.sessionId),practiceFirst);
+  assert.equal(await qp.evaluate(()=>state.history.filter(e=>e.practiceSession===practiceFirst).length),1);
+  await qp.locator('#answer').fill(await qp.evaluate(()=>current.answer));await qp.getByRole('button',{name:'확인',exact:true}).click();await qp.getByRole('button',{name:'잠시 쉬기'}).click();
+  await qp.getByRole('button',{name:'덧셈 이어 하기'}).click();assert.match(await qp.locator('#feedback').innerText(),/저장된 풀이/);
+  assert.equal(await qp.evaluate(()=>state.history.filter(e=>e.practiceSession===practiceFirst).length),2);
+  await qp.getByRole('button',{name:'용돈기입장'}).click();await qp.locator('#allowance-amount').fill('1200');await qp.getByRole('button',{name:'기록 추가'}).click();
+  await parentSettings(qp);
+  const downloading=qp.waitForEvent('download');await qp.getByRole('button',{name:'전체 자녀 백업'}).click();const dl=await downloading;
+  const family=JSON.parse(fs.readFileSync(await dl.path(),'utf8'));
+  assert.equal(family.profiles.primary.allowance.entries[0].amount,1200);assert(!JSON.stringify(family).includes('pinHash'));
+  await qp.getByRole('button',{name:'아이 화면으로'}).click();await qp.getByRole('button',{name:'용돈기입장'}).click();await qp.locator('#allowance-amount').fill('800');await qp.getByRole('button',{name:'기록 추가'}).click();
+  await parentSettings(qp);await qp.locator('input[onchange="restoreFamily(this.files[0])"]').setInputFiles({name:'isolated-family.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(family))});
+  await qp.waitForFunction(()=>!parentMode&&state.allowance?.entries.length===1);
+  assert.equal(await qp.evaluate(()=>state.allowance.entries[0].amount),1200);assert.equal(await qp.evaluate(()=>readParentLock().status),'ok');
+  await qc.close();console.log('Pre-child QA: saved explanation gating and repeat prevention, interrupted practice session and attempt reconciliation, family backup download/restore and PIN independence passed.');
   // Actual local PIN lifecycle with synthetic credentials. No user PIN is used.
   const lc=await browser.newContext({viewport:{width:390,height:800}});const lp=await lc.newPage();lp.on('dialog',d=>d.accept());await lp.goto(url);
   await lp.getByRole('button',{name:'용돈기입장'}).click();await lp.locator('#allowance-amount').fill('1000');await lp.getByRole('button',{name:'기록 추가'}).click();
