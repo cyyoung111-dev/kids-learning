@@ -108,3 +108,10 @@ content.js의 factualTopics에 주제별 공식 원문 URL, 자체 작성한 지
 | 비상금 | [CFPB Emergency Fund](https://www.consumerfinance.gov/an-essential-guide-to-building-an-emergency-fund/) | 예상하지 못한 지출 대비 저축 |
 
 신규 10가지 주제의 교육용 출처와 답의 사실을 대조했으며, 교과서별 세부 성취기준·실제 학습효과 평가와는 별개다.
+
+## v0.58 초3 수학 대표 단원 매핑 (2026-12-27)
+- [교육부 고시 제2022-33호](https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=141&boardSeq=93458&lev=0&m=040401&opType=N&page=1&s=moe) 별책 8 수학과 교육과정 HWP 공식 첨부에서 3~4학년군 성취기준 대조. 초3·4 적용 시점 2025-03-01. 예제·해설은 직접 제작했으며 교과서 원문 문항을 사용하지 않음.
+- [EBS 초3 1학기](https://primary.ebs.co.kr/course/view?courseId=100006149&lectId=LS00000000152379166), [EBSMath 초3 과정](https://primary.ebs.co.kr/course/series/list?seriesId=S00086), [비바샘 초3 2학기 그림그래프](https://v.vivasam.com/themeplace/digital/sub?lnbMenuSeq=930) 대표 학기 단원 참고. 출판사별 순서 차이 가능.
+- 1학기: 세 자리 덧뺄셈(4수01-03,08), 곱셈·나눗셈(01-04,05), 평면도형(03-01,02,09), 길이·시간(03-13,14,16), 분수·소수(01-09,11,12,14).
+- 2학기: 곱셈·몫/나머지(01-04,06), 원(03-06), 분수(01-09,10,11), 들이·무게(03-18,19,21,23), 그림그래프(04-01). 돈 계산 및 2학기 소수 연습은 보충 과정.
+- 22개 관련 성취기준 코드의 일부 연습 유형만 제공. 실제 자/저울/컴퍼스 측정, 자료 수집과 그래프 직접 작성, 전체 성취기준·교과서 단원 완전 매핑은 별도. 교육부 검정 교재 또는 문항 인증이 아님.

@@ -35,6 +35,12 @@ function questionArt(q,s){
 
  if(s==='수학'&&q.art&&typeof q.art==='object'){
   const x=q.art;
+  if(x.kind==='grade3-line'&&[0,1,2].includes(x.shape)){
+   return '<svg class="question-art" viewBox="0 0 320 110" role="img" aria-label="가로선, '+(x.shape===0?'양끝에 점':x.shape===1?'왼쪽에 점과 오른쪽에 화살표':'양끝에 화살표')+'"><rect width="320" height="110" rx="14" fill="#edf8f1"/><path d="M45 55 H275" stroke="#315f9e" stroke-width="4"/>'+(x.shape<2?'<circle cx="45" cy="55" r="6" fill="#315f9e"/>':'<path d="M58 43 L45 55 L58 67" fill="none" stroke="#315f9e" stroke-width="4"/>')+(x.shape===0?'<circle cx="275" cy="55" r="6" fill="#315f9e"/>':'<path d="M262 43 L275 55 L262 67" fill="none" stroke="#315f9e" stroke-width="4"/>')+'</svg>';
+  }
+  if(x.kind==='grade3-picture'&&Array.isArray(x.values)&&x.values.length===3&&x.values.every(v=>Number.isInteger(v)&&v>=1&&v<=7)&&[1,2,5].includes(x.scale)){
+   const labels=['월','화','수'];return '<figure class="question-art"><svg viewBox="0 0 320 176" role="img" aria-label="독서 그림그래프, 책 그림 하나는 '+x.scale+'권, '+labels.map((v,i)=>v+'요일 그림 '+x.values[i]+'개').join(', ')+'"><rect width="320" height="176" rx="14" fill="#edf8f1"/>'+labels.map((v,i)=>'<text x="12" y="'+(30+i*39)+'" font-size="15">'+v+'</text>'+Array.from({length:x.values[i]},(_,j)=>'<rect x="'+(54+j*32)+'" y="'+(10+i*39)+'" width="21" height="25" rx="3" fill="#f1bf67" stroke="#41685d"/><path d="M'+(60+j*32)+' '+(13+i*39)+' v19" stroke="#41685d"/>').join('')).join('')+'<rect x="54" y="137" width="21" height="25" rx="3" fill="#f1bf67" stroke="#41685d"/><text x="85" y="155" font-size="15">책 그림 1개 = '+x.scale+'권</text></svg><figcaption>요일별 독서량</figcaption></figure>';
+  }
   if(x.kind==='fraction'&&Number.isInteger(x.total)&&x.total>=2&&x.total<=10&&Number.isInteger(x.filled)&&x.filled>0&&x.filled<x.total){
    const width=280/x.total;
    return '<svg class="question-art" viewBox="0 0 320 118" role="img" aria-label="똑같이 나눈 '+x.total+'칸 중 색칠한 '+x.filled+'칸"><rect x="0" y="0" width="320" height="118" rx="15" fill="#f4faf5"/>'+Array.from({length:x.total},(_,i)=>'<rect x="'+(20+i*width)+'" y="32" width="'+width+'" height="54" fill="'+(i<x.filled?'#f0a34d':'#fff')+'" stroke="#43695e" stroke-width="1.4"/>').join('')+'</svg>';
