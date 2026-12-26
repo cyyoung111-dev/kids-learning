@@ -19,16 +19,18 @@ jobs:
           node test-update-state.cjs
           node test-draft-state.cjs
           node test-storage-health.cjs
+          node test-segmented-model.cjs
           node test-node.cjs
           for file in *.js *.cjs; do node --check "$file"; done
       - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.58.2
       - uses: actions/checkout@v4
         with:
-          ref: d83f5a44f8f2d2f72b39b814560484a59c30ea33
-          path: baseline-v49
+          ref: e3719e8fc18f2c1ac4f1485ec72510696bb4f093
+          path: baseline-v50
       - name: Real runner Chrome (no browser download)
         run: |
           CHROME_BIN="$(command -v google-chrome || command -v chromium)"
           test -n "$CHROME_BIN"
           CHROME_BIN="$CHROME_BIN" node test-browser.cjs
-          CHROME_BIN="$CHROME_BIN" node test-upgrade.cjs baseline-v49
+          CHROME_BIN="$CHROME_BIN" node test-segmented.cjs
+          CHROME_BIN="$CHROME_BIN" node test-upgrade.cjs baseline-v50

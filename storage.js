@@ -70,7 +70,7 @@ function applyFamilyTransaction(target){
  catch(e){recoverPendingFamily();for(const id of familyIds)rememberSnapshot(id);auxObserved.clear();throw e}
 }
 function loadProfile(id){try{recoverPendingFamily();let raw=localStorage.getItem(profileKey(id));loadedRaw.set(id,raw);if(raw===null)return freshProfile();let s=JSON.parse(raw);if(validProfile(s,id))return s;throw Error('invalid profile')}catch{storageBlocked=true;return freshProfile()}}
-function persistProfile(id,s){if(storageBlocked)throw Error('storage blocked');if(!validProfile(s,id))throw Error('invalid profile');checkSnapshot(id);localStorage.setItem(profileKey(id),JSON.stringify(s));rememberSnapshot(id)}
+function persistProfile(id,s){if(storageBlocked)throw Error('storage blocked');if(!validProfile(s,id))throw Error('invalid profile');checkSnapshot(id);localStorage.setItem(profileKey(id),JSON.stringify(s));rememberSnapshot(id);if(typeof scheduleSegmentedMirror==="function")scheduleSegmentedMirror()}
 function replaceProfile(id,s){if(!validProfile(s,id))throw Error('invalid backup');let key=profileKey(id),raw=localStorage.getItem(key);if(raw!==null)localStorage.setItem(key+'-before-restore',raw);localStorage.setItem(key,JSON.stringify(s));rememberSnapshot(id);storageBlocked=false;return s}
 
 function validEntryYear(y){return Number.isInteger(y)&&y>=2000&&y<=2100}

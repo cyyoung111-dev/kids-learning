@@ -11,7 +11,7 @@ function checkAuxRaw(key){
 function writeAuxRaw(key,raw){
  checkAuxRaw(key);
  if(raw===null)localStorage.removeItem(key);else localStorage.setItem(key,raw);
- auxObserved.set(key,localStorage.getItem(key))
+ auxObserved.set(key,localStorage.getItem(key));if(typeof scheduleSegmentedMirror==="function")scheduleSegmentedMirror()
 }
 function readDraft(profile,key){
  try{const raw=readAuxRaw(draftStorageKey(profile,key));return raw?JSON.parse(raw):null}catch{return null}
