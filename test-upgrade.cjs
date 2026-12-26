@@ -1,7 +1,7 @@
-// Real Chrome transition from deployed v0.27: no restart or cache clearing is allowed.
+// Real Chrome transition from deployed v0.28: no restart or cache clearing is allowed.
 const assert=require('node:assert/strict'),http=require('node:http'),path=require('node:path'),fs=require('node:fs'),os=require('node:os');
-const {chromium}=require('playwright');const old=path.resolve(process.argv[2]||'baseline-v27'),fresh=__dirname;
-assert(fs.readFileSync(path.join(old,'sw.js'),'utf8').includes("+'v27'"));
+const {chromium}=require('playwright');const old=path.resolve(process.argv[2]||'baseline-v28'),fresh=__dirname;
+assert(fs.readFileSync(path.join(old,'sw.js'),'utf8').includes("+'v28'"));
 let root=old;
 const types={'.js':'text/javascript','.html':'text/html','.css':'text/css','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'};
 const server=http.createServer((req,res)=>{try{const url=new URL(req.url,'http://localhost'),file=path.resolve(root,'.'+(url.pathname==='/'?'/index.html':url.pathname));if(!file.startsWith(root+path.sep)||!fs.statSync(file).isFile())throw Error();res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream','Cache-Control':url.pathname.endsWith('/sw.js')?'no-store':'public, max-age=600'});res.end(fs.readFileSync(file))}catch{res.writeHead(404);res.end()}});
@@ -21,19 +21,19 @@ const server=http.createServer((req,res)=>{try{const url=new URL(req.url,'http:/
   await p.getByRole('button',{name:'학습 시작 / 이어 풀기'}).nth(1).click();await p.locator('#answer').fill('12345');
   const protectedData=()=>p.evaluate(()=>Object.fromEntries(Object.keys(localStorage).filter(k=>/^(learning-v1(?:-secondary)?|learning-draft-v1:.*)$/.test(k)).sort().map(k=>[k,localStorage.getItem(k)])));
   const original=await protectedData();assert(Object.values(original).some(x=>x.includes('12345')));
-  assert.equal(await p.locator('meta[name="learning-build"][content="v0.27"]').count(),1);
+  assert.equal(await p.locator('meta[name="learning-build"][content="v0.28"]').count(),1);
   const peer=await c.newPage();await peer.goto(url);await peer.waitForFunction(()=>!!navigator.serviceWorker.controller);
   root=fresh;await p.getByRole('button',{name:'업데이트 확인'}).click();await p.getByRole('button',{name:'새 버전 적용'}).waitFor({timeout:20000});
   await p.getByRole('button',{name:'새 버전 적용'}).click();await p.getByText('다른 배움탐험 탭이 열려 있어요.',{exact:false}).waitFor();
-  assert.equal(await p.locator('meta[name="learning-build"][content="v0.27"]').count(),1);
+  assert.equal(await p.locator('meta[name="learning-build"][content="v0.28"]').count(),1);
   await peer.close();await p.getByRole('button',{name:'새 버전 적용'}).click();
-  await p.locator('meta[name="learning-build"][content="v0.28"]').waitFor({state:'attached',timeout:20000});
+  await p.locator('meta[name="learning-build"][content="v0.29"]').waitFor({state:'attached',timeout:20000});
   assert.deepEqual(await protectedData(),original);
-  const keys=await p.evaluate(()=>caches.keys());assert(keys.some(k=>k.endsWith(':v28')));assert(!keys.some(k=>k.endsWith(':v27')));
-  assert.equal(await p.evaluate(()=>plan().version),10); // previously attempted today remains old plan
+  const keys=await p.evaluate(()=>caches.keys());assert(keys.some(k=>k.endsWith(':v29')));assert(!keys.some(k=>k.endsWith(':v28')));
+  assert.equal(await p.evaluate(()=>plan().version),11); // previously attempted today remains old plan
   await p.getByRole('button',{name:'학습 시작 / 이어 풀기'}).nth(1).click();assert.equal(await p.locator('#answer').inputValue(),'12345');
   await p.getByRole('button',{name:'용돈기입장'}).click();assert.match(await p.locator('#allowance-summary').innerText(),/3,000원/);
   assert.equal(await p.evaluate(()=>profileCharacter('secondary')),2);
-  console.log('Actual v0.27 -> v0.28 button upgrade: competing tab blocked; one click; new cache, original plan, two profiles, draft, history and allowance exact preservation verified.');
+  console.log('Actual v0.28 -> v0.29 button upgrade: competing tab blocked; one click; new cache, original plan, two profiles, draft, history and allowance exact preservation verified.');
  }finally{if(c)await c.close();fs.rmSync(profile,{recursive:true,force:true});await new Promise(r=>server.close(r))}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1});
