@@ -12,12 +12,11 @@ const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://l
  assert.equal(await p.evaluate(()=>segmentedEnabled()),false);
  assert.equal(await p.evaluate(async()=>(await segmentedHeads()).latest),null);
  await p.getByRole('button',{name:'자동 복사 시작',exact:true}).click();
- await p.waitForFunction(async()=>!!(await segmentedHeads()).latest);
- await p.waitForFunction(()=>!segmentedBusy);
+ const waitCopy=async(stars,secondaryDraft=false)=>{const end=Date.now()+20000;while(Date.now()<end){const x=await p.evaluate(async()=>{if(segmentedBusy)return null;const x=await readSegmentedFamily();return x&&{revision:x.revision,stars:x.data.profiles.primary.stars,secondaryDraft:x.data.auxiliary.some(([k,v])=>k.includes('secondary')&&v.includes('둘째 임시'))}});if(x&&(stars===undefined||x.stars===stars)&&(!secondaryDraft||x.secondaryDraft))return x;await new Promise(r=>setTimeout(r,150))}throw Error('segmented copy did not verify: '+await p.locator('#segmented-status').innerText())};
+ await waitCopy(undefined);
  const first=await p.evaluate(async()=>{const x=await readSegmentedFamily();return {revision:x.revision,entries:x.entries.length}});
  await p.evaluate(()=>{state.stars=7;save();writeDraft('secondary','market',{change:'둘째 임시'})});
- await p.waitForFunction(async()=>{const x=await readSegmentedFamily();return x?.data.profiles.primary.stars===7&&x.data.auxiliary.some(([k,v])=>k.includes('secondary')&&v.includes('둘째 임시'))});
- await p.waitForFunction(()=>!segmentedBusy);
+ await waitCopy(7,true);
  const second=await p.evaluate(async()=>{const x=await readSegmentedFamily(),prev=await readSegmentedFamily('previous');return {revision:x.revision,prev:prev.revision,stars:x.data.profiles.primary.stars}});
  assert.notEqual(second.revision,first.revision);assert.equal(second.prev,first.revision);
  await p.getByRole('button',{name:'자동 복사 중지',exact:true}).click();
