@@ -151,6 +151,29 @@ const server=http.createServer((req,res)=>{
   await openParent(pp);assert.match(await pp.locator('#app').innerText(),/놀이한 날짜 1일/);await pc.close();
   console.log('Mandatory initial gate, untouched existing plan regeneration and preschool play participation proven in isolated Chromium.');
   console.log('Actual Chrome placement: initial 15 checks, resumed draft, score 5/2/3 -> levels 2/0/1, no false learning history, first version 9 plan and parent report confirmed.');
+  // Simulated OS TTS voices exercise real Chrome selectors, persistence, preview and fallback.
+  const vc=await browser.newContext({viewport:{width:390,height:800}});
+  await vc.addInitScript(()=>{
+   const voices=[{voiceURI:'ko1',name:'Korean A',lang:'ko-KR',default:true,localService:true},{voiceURI:'ko2',name:'Korean B',lang:'ko-KR',localService:true},{voiceURI:'en1',name:'English A',lang:'en-US',default:true,localService:true},{voiceURI:'en2',name:'English B',lang:'en-GB',localService:true}];
+   const synth=new EventTarget();synth.getVoices=()=>voices;synth.cancel=()=>{};synth.speak=u=>{window.lastUtterance={text:u.text,lang:u.lang,voice:u.voice?.voiceURI||null,rate:u.rate}};
+   Object.defineProperty(window,'speechSynthesis',{value:synth,configurable:true});Object.defineProperty(window,'SpeechSynthesisUtterance',{value:class{constructor(text){this.text=text}},configurable:true});
+   window.removeKoreanB=()=>{voices.splice(voices.findIndex(v=>v.voiceURI==='ko2'),1);synth.dispatchEvent(new Event('voiceschanged'))};
+  });
+  const vp=await vc.newPage();vp.on('dialog',d=>d.accept());await vp.goto(url);await openParent(vp);await vp.getByRole('button',{name:'음성 설정',exact:true}).click();
+  assert.match(await vp.locator('#voice-info').innerText(),/한국어 2개 · 영어 2개/);
+  await vp.locator('#voice-ko').selectOption('ko2');await vp.locator('#voice-en').selectOption('en2');await vp.locator('#voice-ko-rate').selectOption('0.7');await vp.locator('#voice-en-rate').selectOption('1.15');
+  await vp.getByRole('button',{name:'한국어 미리 듣기'}).click();assert.deepEqual(await vp.evaluate(()=>({voice:lastUtterance.voice,rate:lastUtterance.rate,lang:lastUtterance.lang})),{voice:'ko2',rate:0.7,lang:'ko-KR'});
+  await vp.getByRole('button',{name:'영어 미리 듣기'}).click();assert.deepEqual(await vp.evaluate(()=>({voice:lastUtterance.voice,rate:lastUtterance.rate,lang:lastUtterance.lang})),{voice:'en2',rate:1.15,lang:'en-GB'});
+  assert.equal(await vp.evaluate(()=>state.config.voice??null),null);
+  await vp.getByRole('button',{name:'학습 리포트',exact:true}).click();await vp.getByRole('button',{name:'음성 설정',exact:true}).click();assert.equal(await vp.locator('#voice-ko').inputValue(),'ko2');
+  await vp.getByRole('button',{name:'음성 설정 저장'}).click();
+  await vp.reload();await openParent(vp);await vp.getByRole('button',{name:'음성 설정',exact:true}).click();assert.equal(await vp.locator('#voice-en').inputValue(),'en2');
+  await vp.evaluate(()=>removeKoreanB());assert.match(await vp.locator('#voice-info').innerText(),/한국어 1개/);assert.equal(await vp.locator('#voice-ko').inputValue(),'ko2');
+  await vp.getByRole('button',{name:'한국어 미리 듣기'}).click();assert.equal(await vp.evaluate(()=>lastUtterance.voice),null);assert.equal(await vp.evaluate(()=>lastUtterance.rate),0.7);
+  await vp.getByRole('button',{name:'부모 설정',exact:true}).click();await vp.getByRole('button',{name:'다른 자녀로 전환'}).click();await vp.waitForFunction(()=>document.querySelector('#grade').textContent.includes('둘째'));
+  await openParent(vp);await vp.getByRole('button',{name:'음성 설정',exact:true}).click();assert.equal(await vp.locator('#voice-ko').inputValue(),'');assert.equal(await vp.locator('#voice-ko-rate').inputValue(),'0.85');
+  assert.equal(await vp.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).config.voice.koVoice),'ko2');
+  await vc.close();console.log('Chrome TTS selection fixture: simulated language-filtered voices, preview, draft, saved profile, unavailable voice fallback and two-child isolation passed.');
   // Browser-reported manifest and installability, plus isolated install UI events.
   const nativeDir=fs.mkdtempSync(path.join(os.tmpdir(),'kids-install-'));
   const native=await chromium.launchPersistentContext(nativeDir,{headless:true,viewport:{width:800,height:900},...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});
