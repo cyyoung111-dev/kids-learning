@@ -436,3 +436,38 @@ for(const expr of [
 "(()=>{const report=mathWorkReport({history:[{day:'2027-03-01',subject:'수학',mode:'daily',ok:true,workNote:'<img src=x>',workQuestion:'<script>'}]},'2027-03-01','2027-03-02');return report.includes('&lt;img src=x&gt;')&&!report.includes('<img')&&report.includes('&lt;script&gt;')})()"
 ])assert(vm.runInContext(expr,c17),expr);console.log('6 v39 legacy generator, contextual art, safe model, draft and note validation checks.');
 assert(vm.runInContext(`(()=>{const old=state;try{activeProfile='primary';parentMode=false;saveFailed=false;storageBlocked=false;loadProfile(activeProfile);state=freshProfile();date=today();subject='수학';const g=grade(date);state.diagnostic=scoreDiagnostic(g,Array(15).fill(true),date);const p={version:17,grade:g,levels:{수학:1,영어:1,문해력:1},targets:[0,1,0],answers:{},questions:{}};const q=generateMath17({date,subject,plan:p},0,'math-add');p.questions['수학:0']=q;state.records[date]=p;save();show(0);$('work-note').value='동화책과 과학책을 더할래요';submit(current.answer);const e=state.history.at(-1);return e.workNote==='동화책과 과학책을 더할래요'&&e.workQuestion===q.q&&e.ok&&p.answers['수학:0'].first===true&&state.stars===1&&validProfile(state,'primary')}finally{state=old}})()`,c17));console.log('v39 optional reasoning is stored separately from first numeric accuracy and stars.');
+
+// v40: a frozen review queue cannot reach a new daily question or another date accidentally.
+const review40Fixture=`(()=>{
+ const day=today(),d1=periodStart(day,3),d2=periodStart(day,2),future=nextDue(1),q={q:'3 + 4는?',answer:'7',ex:'3 + 4 = 7',unit:'math-add'},r={q:'근거를 고르세요',answer:'책',ex:'책',unit:'reading-facts'},e={q:'Hello 뜻?',answer:'안녕',ex:'인사',unit:'english-words'};
+ const wrong={first:false,last:false,stage:0,due:d1,attempts:1,ever:false},spaced={first:false,last:true,stage:4,due:day,attempts:3,ever:true},later={first:false,last:true,stage:1,due:future,attempts:2,ever:true};
+ return {day,d1,d2,future,records:{[d1]:{version:17,grade:2,targets:[0,3,0],answers:{'수학:0':wrong,'수학:2':later},questions:{'수학:0':q,'수학:1':q,'수학:2':q}},[d2]:{version:17,grade:2,targets:[1,1,1],answers:{'문해력:0':{...wrong,first:true,ever:true,due:d2},'영어:0':spaced,'수학:0':{...wrong,due:d2}},questions:{'문해력:0':r,'영어:0':e}}}}
+})()`;
+const review40Result=vm.runInContext(`(()=>{
+ activeProfile='primary';parentMode=false;saveFailed=false;storageBlocked=false;clearReviewView();loadProfile(activeProfile);const f=${review40Fixture},g=grade(today());state={...freshProfile(),stars:3,records:f.records,diagnostic:scoreDiagnostic(g,Array(15).fill(true),f.day)};save();date=f.day;month=new Date(date+'T12:00:00');subject='수학';
+ const begin=reviewRows(state,f.day);if(begin.due.length!==3||begin.future.length!==1||begin.missing.length!==1||begin.future[0].date!==f.future)return false;
+ startReview();if(reviewSession.items.length!==3||date!==f.d1||current.i!==0||!current.reviewMode)return false;
+ submit('7');const history=state.history.length;submit('999');if(state.history.length!==history||state.records[f.d1].answers['수학:0'].last!==true)return false;
+ advance();if(date!==f.d2||subject!=='문해력'||current.i!==0)return false;submit('틀린 답');advance();
+ if(date!==f.d2||subject!=='영어'||current.i!==0)return false;submit('안녕');advance();
+ const summary=reviewRows(state,f.day),h=historySummary(state,f.day,f.day);
+ if(reviewSession!==null||date!==f.day||state.records[f.d1].answers['수학:1']||state.records[f.d2].answers['문해력:0'].first!==true||state.records[f.d2].answers['영어:0'].stage!==5||state.records[f.d2].answers['영어:0'].due!==null)return false;
+ if(summary.due.length!==1||summary.future.length!==2||summary.missing.length!==1||h.review!==3||h.daily!==0||h.practice!==0||state.stars!==4)return false;
+ if(state.history.some(x=>x.mode!=='review'||!x.reviewKey)||!validProfile(state,'primary'))return false;
+ return {dueBefore:begin.due.length,dueAfter:summary.due.length,future:summary.future.length,missing:summary.missing.length,history:h.review,stars:state.stars}
+})()`,c17);assert(review40Result,'review session must isolate assigned records');console.log('v40 independent review queue:',JSON.stringify(review40Result));
+for(const expr of [
+"validReviewDay('2028-02-29')&&!validReviewDay('2027-02-29')&&!validReviewDay('2027-99-99')",
+"(()=>{const a={first:false,last:true,stage:1,due:'2027-01-02'};return !reviewEligibility(a,'2027-01-01','2027-01-01').due&&reviewEligibility(a,'2027-01-01','2027-01-01').future==='2027-01-02'&&reviewEligibility(a,'2027-01-01','2027-01-02').due&&reviewEligibility(a,'2027-01-01','2027-01-03').due})()",
+"(()=>{const a={first:true,last:true,needsReview:true,stage:1,due:'2027-01-01'};return reviewEligibility(a,'2026-12-31','2027-01-01').due&&!reviewEligibility({...a,needsReview:false},'2026-12-31','2027-01-01').due&&!reviewEligibility({...a,stage:5},'2026-12-31','2027-01-01').due})()",
+"reviewEligibility({first:false,last:true,stage:2,due:'invalid'},'2027-01-01','2027-01-02').due",
+"(()=>{const e={day:'2027-01-01',assigned:'2026-12-31',subject:'수학',unit:'math-add',mode:'review',reviewKey:'수학:0',ok:true};return validAttempt(e)&&!validAttempt({...e,reviewKey:'영어:0'})&&!validAttempt({...e,assigned:null})})()",
+"(()=>{const f=familyBackup('primary',state);return validFamily(f)&&f.profiles.primary.history.filter(e=>e.mode==='review').length===3})()"
+])assert(vm.runInContext(expr,c17),expr);console.log('6 v40 calendar boundary, legacy/explicit review eligibility, review history and family backup tests passed.');
+// Failed saving a review result restores the exact memory and file snapshot.
+const review40Before=vm.runInContext(`(()=>{saveFailed=false;storageBlocked=false;clearReviewView();startReview();return JSON.stringify(state)})()`,c17);const disk40Before=disk17.get('learning-v1');quota17=true;
+assert(vm.runInContext("(()=>{submit(current.answer);return saveFailed&&!current.attemptSaved&&reviewSession.done===0})()",c17));assert.equal(vm.runInContext('JSON.stringify(state)',c17),review40Before);assert.equal(disk17.get('learning-v1'),disk40Before);quota17=false;
+console.log('v40 failed review write rolls back answer, star and review history together.');
+
+assert(vm.runInContext(`(()=>{saveFailed=false;storageBlocked=false;clearReviewView();loadProfile(activeProfile);const day=today(),d=periodStart(day,2),q={q:'1+1?',answer:'2',ex:'2',unit:'math-add'},p={targets:[0,12,0],answers:{},questions:{}};for(let j=0;j<12;j++){p.answers['수학:'+j]={first:true,last:false,stage:0,due:d};p.questions['수학:'+j]=q}state={...freshProfile(),stars:10,records:{[d]:p}};save();date=day;startReview();if(reviewSession.items.length!==10||reviewRows(state,day).due.length!==12)return false;submit('2');let ok=state.stars===10&&p.answers['수학:0'].ever===true&&p.answers['수학:0'].needsReview===true;clearReviewView();return ok})()`,c17));console.log('v40 ten-item cap and legacy first-correct reward protection verified.');
+assert(vm.runInContext(`(()=>{let results=[];for(let stage=0;stage<5;stage++){const old={first:false,last:stage>0,stage,due:today(),needsReview:true};const n=reviewStage(old,true),due=reviewDue(old,true);if(n!==stage+1||due!==(n===5?null:nextDue(n)))return false;results.push(n)}return results.join()==='1,2,3,4,5'})()`,c17));console.log('v40 full five-stage review schedule verified: 1, 3, 7, 14 days then complete.');

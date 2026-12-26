@@ -211,3 +211,15 @@ input[type=file]{width:100%}
 .saved-work-note{background:#fffdf5;border:1px solid #e3d8ba;border-radius:9px;padding:10px}
 .story-model{width:min(100%,480px)}.economy-context-art{width:min(100%,430px)}
 @media(max-width:480px){.reading-passage,.reading-prompt{padding:11px}.reading-passage p,.reading-prompt p{font-size:19px}}
+
+/* v0.40 small independent review batches and consistent due-date summary. */
+.review-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.review-metrics article{background:#eaf6ed;border:1px solid #c8e0cb;border-radius:14px;padding:12px;min-width:0}
+.review-metrics small,.review-metrics span{display:block;color:#4d6859;font-size:14px}
+.review-metrics strong{display:block;font-size:clamp(21px,4vw,29px);margin:5px 0;color:#275d4c}
+.review-start{display:block;width:100%;min-height:54px;background:#25785c;color:white;font-weight:700;margin:12px 0}
+.review-rows{display:grid;gap:8px}
+.review-row{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f7faf8;border:1px solid #d2e4d7;padding:10px;border-radius:13px;min-width:0}
+.review-row div{min-width:0;overflow-wrap:anywhere}
+.review-row small{display:block;color:#526c60;font-size:14px}
+.review-row button{margin:0;flex-shrink:0;padding:9px 12px}
