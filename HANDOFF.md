@@ -92,3 +92,5 @@ Child-first UI: larger controls, progress indicator, avatar emoji, game and vill
 - 별도 자체 리뷰: 새 SW 설치 시 동일 파일 경로에 대한 브라우저 HTTP 캐시의 구 스크립트 혼입 방지를 위해 precache 요청 cache:reload 명시. 실제 전환 시험에서 SW 이외 응답 max-age=600을 적용해 운영 캐시 조건을 재현한다.
 
 - 같은 헤드리스 탭 종료 방식에서는 새 SW 활성 확인이 계속 실패했다. Chrome 공식 SW 생명주기(https://developer.chrome.com/docs/workbox/service-worker-lifecycle/)의 기존 클라이언트 종료 조건대로, 같은 디스크 프로필을 보존한 실제 브라우저 종료·재실행을 별도 검증하도록 전환하고 상태 로그를 추가. 활성·구 캐시 제거·학습 기록 보존을 그대로 요구한다.
+
+- 재시작 시험에서도 v17 캐시만 남는 상태 확인. 기존 시험은 update() 완료를 await하지 않았으므로 실제 네트워크 v18 SW 요청·waiting installed 상태·v18 캐시의 용돈기입장 HTML 존재를 명시적으로 확인하고 종료하도록 변경. 추정 원인은 검증 통과 후 판정한다.

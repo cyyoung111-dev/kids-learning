@@ -9,6 +9,7 @@ const types={'.js':'text/javascript','.html':'text/html','.css':'text/css','.png
 const server=http.createServer((req,res)=>{try{
  const url=new URL(req.url,'http://localhost'),file=path.resolve(root,'.'+(url.pathname==='/'?'/index.html':url.pathname));
  if(!file.startsWith(root+path.sep)||!fs.statSync(file).isFile())throw Error();
+ if(url.pathname.endsWith('/sw.js'))console.log('SW served',root===old?'v17':'v18');
  res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream','Cache-Control':url.pathname.endsWith('/sw.js')?'no-store':'public, max-age=600'});res.end(fs.readFileSync(file));
  }catch{res.writeHead(404);res.end()}})
 ;(async()=>{
@@ -24,8 +25,15 @@ const server=http.createServer((req,res)=>{try{
   const original=await p.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')));
   assert.equal(await p.getByRole('button',{name:'용돈기입장'}).count(),0);
   root=fresh;
-  await p.evaluate(async()=>{(await navigator.serviceWorker.getRegistration()).update()});
-  await p.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting);
+  await p.evaluate(async()=>{await (await navigator.serviceWorker.getRegistration()).update()});
+  let prepared=false;const installDeadline=Date.now()+20000;
+  while(Date.now()<installDeadline&&!prepared){
+   const status=await p.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration(),keys=await caches.keys(),key=keys.find(k=>k.endsWith(':v18'));let hasNew=false;if(key){const cache=await caches.open(key),html=await cache.match('./index.html');hasNew=!!html&&(await html.text()).includes('allowanceScreen')}return {waiting:r?.waiting?.state,installing:r?.installing?.state,keys,hasNew}});
+   console.log('Install status',JSON.stringify(status));
+   prepared=status.waiting==='installed'&&status.hasNew;
+   if(!prepared)await new Promise(r=>setTimeout(r,300));
+  }
+  assert(prepared,'v18 worker must be fully installed and its actual new HTML cached before exit');
   assert.equal(await p.getByRole('button',{name:'용돈기입장'}).count(),0); // old tab never mixes assets
   assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).history),original.history);
   // Restart the actual browser with the same disk profile. Closing a single
