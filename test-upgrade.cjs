@@ -25,6 +25,19 @@ const server=http.createServer((req,res)=>{try{
   assert.equal(await p.getByRole('button',{name:'용돈기입장'}).count(),0); // old tab never mixes assets
   assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).history),original.history);
   await p.close();
+  // All controlled clients are closed. Wait for the new worker's activation to
+  // complete before opening the next app window; opening immediately can keep
+  // the previous service worker alive with a new client.
+  const deadline=Date.now()+20000;
+  let activated=false;
+  while(Date.now()<deadline&&!activated){
+   for(const w of c.serviceWorkers()){
+    try{activated=await w.evaluate(async()=>{const keys=await caches.keys();return self.registration.active?.state==='activated'&&keys.some(k=>k.endsWith(':v18'))&&!keys.some(k=>k.endsWith(':v17'))})}catch{}
+    if(activated)break;
+   }
+   if(!activated)await new Promise(r=>setTimeout(r,250));
+  }
+  assert(activated,'new service worker did not activate after all app clients closed');
   p=await c.newPage();await p.goto(url);await p.getByRole('button',{name:'용돈기입장'}).waitFor();
   assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).history),original.history);
   const keys=await p.evaluate(()=>caches.keys());
