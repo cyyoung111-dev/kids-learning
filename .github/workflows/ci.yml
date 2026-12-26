@@ -36,6 +36,7 @@ jobs:
         run: |
           CHROME_BIN="$(command -v google-chrome || command -v chromium)"
           test -n "$CHROME_BIN"
+          CHROME_BIN="$CHROME_BIN" node test-use-journey.cjs
           CHROME_BIN="$CHROME_BIN" node test-browser.cjs
           CHROME_BIN="$CHROME_BIN" node test-cloud-browser.cjs
           CHROME_BIN="$CHROME_BIN" node test-cloud-auto-browser.cjs
