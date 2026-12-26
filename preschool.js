@@ -136,6 +136,7 @@ function preschoolAnswer(i){
 function preschoolNext(skip=false){
  if(!preschoolActive()||parentMode||!preschoolSession||(!skip&&!preschoolAnswered)||holdLearning())return;const s=preschoolSession;
  if(s.index+1<s.ids.length){const next={...s,index:s.index+1,answered:false};if(!savePreschoolSession(next)){$('pre-feedback').textContent='진행 저장 확인 필요';return}preschoolSession=next;preschoolShow();return}
+ try{checkAuxRaw(draftStorageKey(activeProfile,preschoolProgressKey(s.day,s.mode)))}catch(e){auxWarning(e);return}
  if(s.interacted){
   const oldDays=state.preschoolDays,oldAreas=state.preschoolParticipation;
   if(s.mode==='daily')state.preschoolDays=[...new Set([...(oldDays||[]),s.day])];
@@ -143,6 +144,6 @@ function preschoolNext(skip=false){
   if(categories.length){const type=s.mode==='daily'?'daily':'free',row=oldAreas?.[s.day]||{};state.preschoolParticipation={...oldAreas,[s.day]:{...row,[type]:[...new Set([...(row[type]||[]),...categories])]}}}
   if((s.mode==='daily'||categories.length)&&!save()){if(oldDays===undefined)delete state.preschoolDays;else state.preschoolDays=oldDays;if(oldAreas===undefined)delete state.preschoolParticipation;else state.preschoolParticipation=oldAreas;return}
  }
- removeDraft(activeProfile,preschoolProgressKey(s.day,s.mode));preschoolSession=null;preschoolAnswered=false;stopVoice();
+ if(!removeDraft(activeProfile,preschoolProgressKey(s.day,s.mode)))return;preschoolSession=null;preschoolAnswered=false;stopVoice();
  $('app').innerHTML='<section><h2>오늘의 놀이 끝! 🌟</h2><p>즐겁게 함께해서 기뻐요. 오늘은 여기까지만 해도 좋아요.</p><button onclick="'+(s.mode==='daily'?'preschoolHome()':'preschoolGameHub()')+'">놀이 홈</button></section>'
 }

@@ -620,6 +620,24 @@ const server=http.createServer((req,res)=>{
   await mp45.getByRole('button',{name:'다음',exact:true}).click();assert.equal(await mp45.locator('.place-model').getAttribute('data-place-skill'),'sub-no-borrow');assert.equal(await mp45.evaluate(()=>JSON.stringify(state.records)),original45);assert.equal(await mp45.evaluate(()=>state.stars),0);
   await mp45.getByRole('button',{name:'학습 나가기',exact:true}).click();await openParent(mp45);assert.match(await mp45.locator('.parent-plan-overview').innerText(),/수학 추천 유형: 받아내림 있는 뺄셈/);
   assert.deepEqual(err45,[]);await mc45.close();console.log('Actual Chrome v45: first-result weak-type recommendation, mixed word/borrow/no-borrow diagram, hint, draft exit/resume, 4 sizes, separate practice and daily records, parent report.');
+  // v48 same-profile tabs independently bind the same draft; the stale
+  // tab cannot replace, delete or submit over the newer stored entry.
+  const dc48=await browser.newContext({viewport:{width:390,height:844}});
+  await dc48.addInitScript(()=>{if(localStorage.getItem('learning-v1'))return;const d=new Date(),day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),year=d.getFullYear()-(d.getMonth()<2?1:0)-1;localStorage.setItem('learning-v1',JSON.stringify({records:{},config:{weekday:25,weekend:20,entryYear:year,difficulty:'auto'},stars:0,diagnostic:{version:1,grade:2,day,scores:Object.fromEntries(['문해력','수학','영어'].map(s=>[s,{total:5,correct:3,skipped:0,level:1}]))}}))});
+  const a48=await dc48.newPage();a48.on('dialog',d=>d.accept());await a48.goto(url);
+  await a48.getByRole('button',{name:'학습 시작 / 이어 풀기'}).nth(1).click();
+  const b48=await dc48.newPage();b48.on('dialog',d=>d.accept());await b48.goto(url);await b48.getByRole('button',{name:'학습 시작 / 이어 풀기'}).nth(1).click();
+  const key48=await a48.evaluate(()=>draftStorageKey(activeProfile,draftGroups[0].key));
+  await a48.locator('#answer').fill('123');await b48.locator('#answer').fill('456');
+  assert.match(await b48.locator('#draft-warning').innerText(),/다른 탭/);assert.equal(await a48.evaluate(k=>JSON.parse(localStorage.getItem(k)).answer,key48),'123');
+  await b48.getByRole('button',{name:'확인',exact:true}).click();assert.equal(await b48.evaluate(()=>Object.keys(plan().answers).length),0);
+  await b48.reload();await b48.getByRole('button',{name:'학습 시작 / 이어 풀기'}).nth(1).click();assert.equal(await b48.locator('#answer').inputValue(),'123');await b48.close();
+  await a48.locator('#answer').fill(await a48.evaluate(()=>current.answer));await a48.getByRole('button',{name:'확인',exact:true}).click();assert.equal(await a48.evaluate(k=>localStorage.getItem(k),key48),null);
+  await a48.locator('.profile-card[data-profile="secondary"]').click();await a48.locator('.profile-card[data-profile="secondary"][aria-pressed="true"]').waitFor({state:'visible'});
+  assert.equal(await a48.evaluate(k=>localStorage.getItem(k),key48),null);
+  await a48.locator('.profile-card[data-profile="primary"]').click();await a48.locator('.profile-card[data-profile="primary"][aria-pressed="true"]').waitFor({state:'visible'});
+  assert.equal(await a48.evaluate(()=>Object.keys(plan().answers).length),1);
+  await dc48.close();console.log('Actual Chrome v48: competing draft and submission blocked, reloaded newest draft, completed answer not recreated by sibling switch, recorded result preserved.');
   // Browser-reported manifest and installability, plus isolated install UI events.
   const nativeDir=fs.mkdtempSync(path.join(os.tmpdir(),'kids-install-'));
   const native=await chromium.launchPersistentContext(nativeDir,{headless:true,viewport:{width:800,height:900},...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});

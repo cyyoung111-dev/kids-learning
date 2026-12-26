@@ -10,9 +10,9 @@ function unitQuestions(id,day,g,level){const u=units.find(x=>x.id===id);if(!u)re
 function practiceStorageKey(profile,id){return 'learning-practice-v1:'+profile+':'+id}
 function newPracticeId(){try{return window.crypto.randomUUID()}catch{return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)}}
 function validPracticeSnapshot(p,id){return !!p&&p.id===id&&typeof p.sessionId==='string'&&p.sessionId.length>=6&&p.sessionId.length<=100&&Array.isArray(p.qs)&&p.qs.length>0&&p.qs.length<=5&&p.qs.every(q=>validQuestion(q)&&q.unit===id&&typeof q.id==='string')&&Number.isInteger(p.i)&&p.i>=0&&p.i<p.qs.length}
-function readPracticeSnapshot(id){try{const raw=localStorage.getItem(practiceStorageKey(activeProfile,id));if(!raw||raw.length>30000)return null;const p=JSON.parse(raw);return validPracticeSnapshot(p,id)?p:null}catch{return null}}
-function storePracticeSnapshot(p){try{if(!validPracticeSnapshot(p,p.id))return false;const raw=JSON.stringify(p);if(raw.length>30000)return false;localStorage.setItem(practiceStorageKey(activeProfile,p.id),raw);return true}catch{draftWarn();return false}}
-function clearPracticeSnapshot(id){try{localStorage.removeItem(practiceStorageKey(activeProfile,id))}catch{draftWarn()}}
+function readPracticeSnapshot(id){try{const raw=readAuxRaw(practiceStorageKey(activeProfile,id));if(!raw||raw.length>30000)return null;const p=JSON.parse(raw);return validPracticeSnapshot(p,id)?p:null}catch{return null}}
+function storePracticeSnapshot(p){try{if(!validPracticeSnapshot(p,p.id))return false;const raw=JSON.stringify(p);if(raw.length>30000)return false;writeAuxRaw(practiceStorageKey(activeProfile,p.id),raw);return true}catch(e){auxWarning(e);return false}}
+function clearPracticeSnapshot(id){try{writeAuxRaw(practiceStorageKey(activeProfile,id),null);return true}catch(e){auxWarning(e);return false}}
 function practiceAttempts(p){const result=new Map();for(const e of state.history||[])if(e.mode==='practice'&&e.practiceSession===p.sessionId&&e.unit===p.id&&Number.isInteger(e.practiceIndex)&&e.practiceIndex>=0&&e.practiceIndex<p.qs.length&&!result.has(e.practiceIndex))result.set(e.practiceIndex,e);return result}
 function reconcilePractice(p){
  const attempts=practiceAttempts(p);let firstMissing=0;while(firstMissing<p.qs.length&&attempts.has(firstMissing))firstMissing++;
@@ -41,6 +41,7 @@ function renderPractice(){
 }
 function practiceAnswer(a){
  const p=practiceSession;if(!p||p.answered||!current||!a.trim()||holdLearning())return;
+ try{checkAuxRaw(practiceStorageKey(activeProfile,p.id))}catch(e){auxWarning(e);return}
  if(practiceAttempts(p).has(p.i)){reconcilePractice(p);renderPractice();return}
  const ok=matchesQuestion(a,current);p.answered=true;p.correct+=Number(ok);p.lastOk=ok;
  recordAttempt(state,{day:today(),subject:units.find(u=>u.id===p.id).subject,unit:p.id,mode:'practice',ok,practiceSession:p.sessionId,practiceIndex:p.i,...mathWorkEntry(current)});
@@ -51,5 +52,5 @@ function practiceAnswer(a){
 function practiceNext(){
  const p=practiceSession;if(!p?.answered||!current?.attemptSaved||holdLearning())return;
  if(p.i+1<p.qs.length){const next={...p,i:p.i+1,answered:false,lastOk:null};if(!storePracticeSnapshot(next)){$('feedback').textContent+=' · 다음 연습 저장 실패';return}practiceSession=next;renderPractice();return}
- clearPracticeSnapshot(p.id);practiceSession=null;current=null;draftReset();$('app').innerHTML=`<section><h2>자유학습 완료</h2><p>${p.correct}/${p.qs.length} 정답</p><button onclick="unitOverview()">단원 목록</button></section>`
+ if(!clearPracticeSnapshot(p.id))return;practiceSession=null;current=null;draftReset();$('app').innerHTML=`<section><h2>자유학습 완료</h2><p>${p.correct}/${p.qs.length} 정답</p><button onclick="unitOverview()">단원 목록</button></section>`
 }
