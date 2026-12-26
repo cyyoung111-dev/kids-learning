@@ -112,7 +112,7 @@ async function archiveRead(id,sha){
  try{
   const tx=db.transaction(['heads','blocks'],'readonly'),done=txDone(tx);
   h=await longtermRequest(tx.objectStore('heads').get(archiveRef(id,sha)));
-  if(!h||h.id!==id||h.sha!==sha||!Array.isArray(h.entries)||h.entries.length<1) {await done;throw Error('archive head missing')}
+  if(!h||h.id!==id||h.sha!==sha||!Array.isArray(h.entries)||h.entries.length<1||h.entries.length>10000||new Set(h.entries.map(e=>e?.key)).size!==h.entries.length||h.entries.some(e=>!e||typeof e.key!=='string'||!/^([a-f0-9]{64})$/.test(e.sha)||!Number.isSafeInteger(e.length)||e.length<0)) {await done;throw Error('archive head missing')}
   rows=await Promise.all(h.entries.map(e=>longtermRequest(tx.objectStore('blocks').get(archiveBlockKey(id,e.key,e.sha)))));await done
  }finally{db.close()}
  if(await longtermDigest(archiveJson([id,h.entries]))!==sha)throw Error('archive head digest');
@@ -144,7 +144,7 @@ async function archiveStage(id,p){
 }
 // Read only the known profile/recovery keys, not other site/account values.
 function archiveBootRefs(){
- const refs=new Map(),add=(id,raw)=>{try{const x=archiveEnvelopeValue(raw);if(x&&archiveEnvelopeValid(x,id))refs.set(archiveRef(id,x.base),[id,x.base])}catch{}};
+ const refs=new Map(),add=(id,raw)=>{try{const x=archiveEnvelopeValue(raw);if(x&&x.id===id&&typeof x.base==='string'&&/^[a-f0-9]{64}$/.test(x.base))refs.set(archiveRef(id,x.base),[id,x.base])}catch{}};
  const pids=['primary','secondary'];for(const id of pids)for(const k of [profileKey(id),profileKey(id)+'-before-restore'])add(id,localStorage.getItem(k));
  for(const key of [familyRecoveryKey,pendingFamilyKey,'learning-family-recovery']){
   try{const j=JSON.parse(localStorage.getItem(key)||'null');
@@ -196,7 +196,7 @@ function archiveSchedule(id){
 }
 function archiveCard(){
  const enabled=archiveProfileEnabled(activeProfile);
- return '<article class="storage-health" id="archive-card"><h3>장기 학습 기록 저장</h3><p>'+(enabled?'이 자녀는 날짜와 풀이 기록을 기기 내 장기 저장소에 보관합니다. 새 기록은 즉시 저장하고, 일정 크기마다 안전하게 정리합니다.':'기존 학습 기록이 많아지면 장기 저장소로 전환할 수 있습니다.')+'</p><p id="archive-message" role="status"></p><button id="archive-enable" onclick="archiveEnable()">'+(enabled?'보관 상태 새로 정리':'이 자녀 장기 저장 사용')+'</button><p class="muted">기존 날짜·풀이·임시 입력은 유지됩니다. 다른 앱 탭을 닫고 진행하세요. 기기 초기화에 대비하여 가족 백업을 별도로 보관하세요.</p></article>'
+ return '<article class="storage-health" id="archive-card"><h3>장기 학습 기록 저장</h3><p>'+(enabled?'이 자녀는 날짜와 풀이 기록을 기기 내 장기 저장소에 보관합니다. 새 기록은 즉시 저장하고, 일정 크기마다 안전하게 정리합니다.':'기존 학습 기록이 많아지면 장기 저장소로 전환할 수 있습니다.')+'</p><p id="archive-message" role="status"></p><button id="archive-enable" onclick="archiveEnable()">'+(enabled?'보관 상태 새로 정리':'이 자녀 장기 저장 사용')+'</button>'+(enabled?'<button type="button" onclick="archiveExportBase()">마지막 기준 복사본 내려받기</button><p class="muted">기록 오류가 있을 때 복구용으로 이용하세요. 기준 복사본에는 이후 변경분이 없을 수 있습니다.</p>':'')+'<p class="muted">기존 날짜·풀이·임시 입력은 유지됩니다. 다른 앱 탭을 닫고 진행하세요. 기기 초기화에 대비하여 가족 백업을 별도로 보관하세요.</p></article>'
 }
 async function archiveEnable(){
  if(!parentOnly()||archiveManualBusy||holdLearning())return;
@@ -218,7 +218,7 @@ function archiveRestoreNeeded(x){
 }
 async function replaceFamilyPrepared(x,guard=()=>{}){
  if(!validFamily(x))throw Error('invalid family');
- if(!archiveRestoreNeeded(x)){guard();return replaceFamily(x)}
+ if(!archiveRestoreNeeded(x)){await guard(false);return replaceFamily(x)}
  if(archiveRestoreBusy)throw Error('archive restore busy');archiveRestoreBusy=true;try{
  recoverPendingFamily();const old=archivePhysicalFamilySnapshot(),oldByKey=new Map(old.values),prepared=new Map(),prior=new Map(old.values);
  for(const id of familyIds){
@@ -227,8 +227,9 @@ async function replaceFamilyPrepared(x,guard=()=>{}){
   else prepared.set(key,archiveJson(p));
   if(oldRaw!==null&&!archiveEnvelopeValue(oldRaw)&&oldRaw.length*2>=1024*1024)prior.set(key,(await archiveStage(id,archiveDecode(id,oldRaw))).encoded)
  }
- guard();
- if(!archiveEqual(archivePhysicalFamilySnapshot(),old))throw Error('source changed');
+ if(typeof kidsAutoNoOtherTab!=='function'||!(await kidsAutoNoOtherTab()))throw Error('other tabs');
+ await guard(true);
+ if(!(await kidsAutoNoOtherTab())||localStorage.getItem(pendingFamilyKey)!==null||!archiveEqual(archivePhysicalFamilySnapshot(),old))throw Error('source changed');
  const pending=new Map(x.version===2?x.auxiliary:[]),keys=[...new Set([...auxiliaryKeys(),...pending.keys()])];
  const target={version:2,values:[...familyIds.map(id=>[profileKey(id),prepared.get(profileKey(id))]),...keys.map(k=>[k,pending.get(k)??null])]};
  const prev={version:2,values:[...familyIds.map(id=>[profileKey(id),prior.get(profileKey(id))??null]),...keys.map(k=>[k,prior.get(k)??null])]};
@@ -243,7 +244,8 @@ async function replaceProfilePrepared(id,p,guard=()=>{}){
  if(archiveRestoreBusy)throw Error('archive restore busy');archiveRestoreBusy=true;try{
  const target=await archiveStage(id,p);let prior=raw;
  if(raw!==null&&!archiveEnvelopeValue(raw)){let before;try{before=archiveDecode(id,raw)}catch{}if(before&&validProfile(before,id))prior=(await archiveStage(id,before)).encoded}
- guard();if(localStorage.getItem(key)!==raw)throw Error('source changed');
+ if(typeof kidsAutoNoOtherTab!=='function'||!(await kidsAutoNoOtherTab()))throw Error('other tabs');
+ await guard(true);if(!(await kidsAutoNoOtherTab())||localStorage.getItem(pendingFamilyKey)!==null||localStorage.getItem(key)!==raw)throw Error('source changed');
  if(prior!==null){localStorage.setItem(key+'-before-restore',prior);if(localStorage.getItem(key+'-before-restore')!==prior)throw Error('recovery readback')}
  localStorage.setItem(key,target.encoded);if(localStorage.getItem(key)!==target.encoded||!archiveEqual(committedProfile(id),p))throw Error('archive replace readback');
  rememberSnapshot(id);storageBlocked=false;return p
@@ -277,4 +279,17 @@ function verifyPreparedArchiveRecovery(original,prepared){
 
 function archiveTrimMemory(){
  try{const refs=new Set(archiveBootRefs().map(([id,sha])=>archiveRef(id,sha)));for(const k of archiveCache.keys())if(!refs.has(k))archiveCache.delete(k)}catch{}
+}
+
+async function archiveExportBase(){
+ if(!parentOnly())return;
+ const id=activeProfile,screen=document.getElementById('archive-card');
+ try{
+  const x=archiveEnvelopeValue(localStorage.getItem(profileKey(id)));
+  if(!x||x.id!==id||!/^([a-f0-9]{64})$/.test(x.base))throw Error('archive reference unavailable');
+  const base=await archiveRead(id,x.base);
+  if(!parentMode||id!==activeProfile||document.getElementById('archive-card')!==screen)return;
+  exportJson({...JSON.parse(base.raw),profile:id},'learning-archive-baseline-'+id+'-'+today()+'.json');
+  archiveNotice='기준 복사본을 내려받았어요. 이후 작성한 변경분은 포함되지 않을 수 있습니다.';archiveShow()
+ }catch{if(parentMode&&id===activeProfile){archiveNotice='검증 가능한 기준 복사본을 읽지 못했어요. 기존 백업을 확인해 주세요.';archiveShow()}}
 }

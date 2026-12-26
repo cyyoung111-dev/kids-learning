@@ -35,9 +35,9 @@ function validAuxEntry(pair){
 }
 function validAuxiliary(list){return Array.isArray(list)&&list.length<=5000&&list.every(validAuxEntry)&&new Set(list.map(x=>x[0])).size===list.length}
 function validJournal(j){return j?.version===2&&Array.isArray(j.values)&&j.values.length>=2&&j.values.length<=10002&&new Set(j.values.map(x=>x?.[0])).size===j.values.length&&j.values.every(x=>Array.isArray(x)&&x.length===2&&journalKey(x[0])&&(x[1]===null||typeof x[1]==='string'))&&familyIds.every(id=>j.values.some(x=>x[0]===profileKey(id)))}
-function applyJournal(j){
+function applyJournal(j,allowInvalidArchive=false){
  if(!validJournal(j))throw Error('invalid recovery journal');
- if(typeof validateArchiveJournal==='function')validateArchiveJournal(j);
+ if(!allowInvalidArchive&&typeof validateArchiveJournal==='function')validateArchiveJournal(j);
  // Remove/shrink before expanding to reduce quota pressure during both
  // restore and rollback.
  for(const [key,raw] of j.values)if(raw===null)localStorage.removeItem(key);
@@ -51,7 +51,7 @@ function recoverPendingFamily(){
  if(Array.isArray(previous)){
   if(previous.length!==2||!previous.every(x=>x===null||typeof x==='string'))throw Error('invalid legacy recovery journal');
   for(let i=0;i<familyIds.length;i++){const key=profileKey(familyIds[i]);if(previous[i]===null)localStorage.removeItem(key);else localStorage.setItem(key,previous[i])}
- }else if(previous?.version===3&&previous.recovery===familyRecoveryKey){const j=JSON.parse(localStorage.getItem(familyRecoveryKey)||'null');applyJournal(j)}else applyJournal(previous);
+ }else if(previous?.version===3&&previous.recovery===familyRecoveryKey){const j=JSON.parse(localStorage.getItem(familyRecoveryKey)||'null');applyJournal(j,true)}else applyJournal(previous,true);
  localStorage.removeItem(pendingFamilyKey)
 }
 function snapshotJournal(keys){const uniq=[...new Set([...familyIds.map(profileKey),...keys])];return {version:2,values:uniq.map(k=>[k,localStorage.getItem(k)])}}
@@ -61,7 +61,6 @@ function applyFamilyTransaction(target,preparedPrevious=null){
  recoverPendingFamily();const previous=preparedPrevious||snapshotJournal(target.values.map(x=>x[0]));
  if(!validJournal(previous))throw Error('invalid prepared recovery');
  if(preparedPrevious&&typeof verifyPreparedArchiveRecovery==='function')verifyPreparedArchiveRecovery(snapshotJournal(target.values.map(x=>x[0])),preparedPrevious);
- if(typeof validateArchiveJournal==='function')validateArchiveJournal(previous);
  // Persist recovery before modifying any records. Quota failure must not
  // result in partial restoration or silent loss.
  // One full recovery copy plus tiny pending pointer, rather than two

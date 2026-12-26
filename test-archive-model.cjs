@@ -18,7 +18,15 @@ assert.throws(()=>run("archiveDecode('primary',localStorage.getItem(profileKey('
 run("localStorage.setItem('learning-parent-lock-v1','PRIVATE-PIN');");
 assert(!run("JSON.stringify(emergencyBackup('primary',state)).includes('PRIVATE-PIN')"));
 assert.equal(run("emergencyBackup('primary',state).archive.bases.length"),1);
-const physical=disk.get('learning-v1');run("archiveCache.clear()");
+const physical=disk.get('learning-v1');
+const damaged=JSON.parse(physical);damaged.check='00000000';disk.set('learning-v1',JSON.stringify(damaged));
+assert.equal(run("emergencyBackup('primary',state).archive.bases.length"),1);
+assert.throws(()=>run("committedProfile('primary')"),/checksum/);
+const corrupt=disk.get('learning-v1');run("replaceFamily(familyBackup('primary',freshProfile()))");
+assert.equal(run("committedProfile('primary').stars"),0);
+assert.equal(run("readFamilyRecovery().values.find(x=>x[0]===profileKey('primary'))[1]"),corrupt);
+assert.equal(run("canRecoverFamily()"),false);
+disk.set('learning-v1',physical);run("archiveCache.clear()");
 assert.throws(()=>run("committedProfile('primary')"),/unavailable/);
 assert(run("loadProfile('primary'),storageBlocked"));
 assert.equal(disk.get('learning-v1'),physical);

@@ -80,8 +80,21 @@ const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://l
   assert.equal(await fingerprint(p),previous);assert.equal(await p.evaluate(()=>localStorage.getItem('learning-parent-lock-v1')),pin);
   // Failing guard after staging cannot change the active family or recovery journal.
   const guarded=await p.evaluate(async()=>{const x=familyBackupLatest(),before=JSON.stringify(rawRecoveryKeys().map(k=>[k,localStorage.getItem(k)]));x.profiles.primary.stars++;
-   try{await replaceFamilyPrepared(x,()=>{throw Error('source changed')})}catch(e){return e.message==='source changed'&&before===JSON.stringify(rawRecoveryKeys().map(k=>[k,localStorage.getItem(k)]))}return false});
+   try{await replaceFamilyPrepared(x,async staged=>{if(staged!==true)throw Error('staging guard not called');await Promise.resolve();throw Error('source changed')})}catch(e){return e.message==='source changed'&&before===JSON.stringify(rawRecoveryKeys().map(k=>[k,localStorage.getItem(k)]))}return false});
   assert(guarded);
+  // A corrupt small delta must not hide the independently verified baseline.
+  const goodRaw=await p.evaluate(()=>{const raw=localStorage.getItem(profileKey('primary')),x=JSON.parse(raw);x.check='00000000';localStorage.setItem(profileKey('primary'),JSON.stringify(x));return raw});
+  await p.reload();await ready(p);assert.equal(await p.evaluate(()=>storageBlocked),true);
+  await p.getByRole('button',{name:'부모 모드',exact:true}).click();await p.locator('#pin-login').fill('482619');await p.getByRole('button',{name:'잠금 해제',exact:true}).click();
+  await p.getByRole('button',{name:'부모 설정',exact:true}).click();
+  const dl=p.waitForEvent('download');await p.getByRole('button',{name:'마지막 기준 복사본 내려받기',exact:true}).click();
+  const file=JSON.parse(fs.readFileSync(await (await dl).path(),'utf8'));
+  assert.equal(file.profile,'primary');assert(Object.keys(file.records).length>=32);
+  await p.waitForFunction(()=>kidsAutoPresence);
+  await p.evaluate(async raw=>{await replaceFamilyPrepared(JSON.parse(raw));},previous);
+  assert.equal(await fingerprint(p),previous);
+  assert.equal(await p.evaluate(()=>canRecoverFamily()),false); // corrupt physical prior preserved but not presented as valid restore
+  await p.reload();await ready(p);assert.equal(await fingerprint(p),previous);
   // Simulate a corrupt native block; missing/corrupt archive must not be mistaken for a new child.
   const raw=await p.evaluate(async()=>{
    const raw=localStorage.getItem(profileKey('primary')),x=archiveEnvelopeValue(raw),db=await archiveOpen();
