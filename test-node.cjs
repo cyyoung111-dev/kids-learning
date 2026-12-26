@@ -220,3 +220,26 @@ for(const expr of [
 "matchesQuestion('60초',{answer:'60',answerUnit:'초'})&&matchesQuestion('2300미터',{answer:'2300',answerUnit:'m'})",
 "(()=>{const q=makeQuestion({date:'2027-03-01',subject:'수학',plan:{version:13,grade:3,levels:{수학:1}}},0);return q.mathStyle==null})()"
 ])assert(vm.runInContext(expr,c17),expr);console.log('6 v32 assertions: reflection source, validation/revision, no score and measurement grading, old math v13 preserved.');
+assert(vm.runInContext(`(()=>{
+const original=localStorage,old=state,oldBlocked=storageBlocked,m=new Map();let fail=false,failed=false;
+try{
+ localStorage={get length(){return m.size},key:i=>[...m.keys()][i]??null,getItem:k=>m.get(k)??null,setItem:(k,v)=>{if(fail&&!failed&&k===profileKey('secondary')&&String(v).includes('"stars":999')){failed=true;throw Error('simulated quota/interruption')}m.set(k,String(v))},removeItem:k=>m.delete(k)};
+ const p=freshProfile(),s={...freshProfile(),stars:7};m.set(profileKey('primary'),JSON.stringify(p));m.set(profileKey('secondary'),JSON.stringify(s));
+ const k1=draftStorageKey('primary','reflection:2026-12-26:0'),k2=draftStorageKey('secondary','market');
+ m.set(k1,JSON.stringify({answer:'원본 아이 입력'}));m.set(k2,JSON.stringify({change:'원래 둘째 입력'}));m.set('learning-parent-lock-v1','PIN PLACEHOLDER');
+ const q=unitQuestions('math-add','2026-12-26',2,1),pk=practiceStorageKey('primary','math-add');
+ m.set(pk,JSON.stringify({id:'math-add',sessionId:'synthetic-session',qs:q,i:1,correct:1,answered:false}));
+ const family=familyBackup('primary',p);if(family.version!==2||family.auxiliary.length!==3||!validFamily(family)||JSON.stringify(family).includes('PIN PLACEHOLDER')||validFamily({...family,auxiliary:[...family.auxiliary,['learning-parent-lock-v1','{}']]}))return false;
+ const before=JSON.stringify([...m.entries()].filter(([k])=>journalKey(k)).sort());
+ const target=JSON.parse(JSON.stringify(family));target.profiles.primary.stars=101;target.profiles.secondary.stars=999;target.auxiliary=[[k1,JSON.stringify({answer:'새 입력'})]];
+ fail=true;try{replaceFamily(target);return false}catch{}
+ fail=false;if(!failed||JSON.stringify([...m.entries()].filter(([k])=>journalKey(k)).sort())!==before||m.has(pendingFamilyKey)||m.get('learning-parent-lock-v1')!=='PIN PLACEHOLDER')return false;
+ replaceFamily(target);if(loadProfile('secondary').stars!==999||m.has(k2)||m.has(pk)||!canRecoverFamily())return false;
+ recoverPreviousFamily();if(JSON.stringify([...m.entries()].filter(([k])=>journalKey(k)).sort())!==before)return false;
+ const legacy={format:family.format,version:1,profiles:family.profiles};replaceFamily(legacy);if(m.has(k1)||m.has(pk)||!canRecoverFamily())return false;
+ recoverPreviousFamily();if(!m.has(k1)||!m.has(k2)||!m.has(pk)||m.get('learning-parent-lock-v1')!=='PIN PLACEHOLDER')return false;
+ // Simulate a process ending after a partial write with new tiny pointer.
+ const journal=snapshotJournal(auxiliaryKeys());m.set(familyRecoveryKey,JSON.stringify(journal));m.set(pendingFamilyKey,JSON.stringify({version:3,recovery:familyRecoveryKey}));m.set(k1,JSON.stringify({answer:'중단 후 오염'}));m.delete(pk);
+ recoverPendingFamily();return m.get(k1)===JSON.stringify({answer:'원본 아이 입력'})&&m.has(pk)&&!m.has(pendingFamilyKey)
+}finally{localStorage=original;state=old;storageBlocked=oldBlocked;loadedRaw.clear()}
+})()`,c17));console.log('v33 synthetic family transaction: both profiles, draft + practice, simulated quota failure rollback, v1 import undo, crash recovery pointer and PIN exclusion verified.');
