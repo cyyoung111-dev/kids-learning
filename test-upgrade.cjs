@@ -1,6 +1,7 @@
 // Isolated genuine v17 -> v18 cache transition using the immutable deployed baseline checkout.
 const assert=require('node:assert/strict'),http=require('node:http'),path=require('node:path'),fs=require('node:fs');
 const {chromium}=require('playwright');
+const os=require('node:os');
 const old=path.resolve(process.argv[2]||'baseline-v17'),fresh=__dirname;
 assert(fs.readFileSync(path.join(old,'sw.js'),'utf8').includes("+'v17'"));
 let root=old;
@@ -12,9 +13,12 @@ const server=http.createServer((req,res)=>{try{
  }catch{res.writeHead(404);res.end()}})
 ;(async()=>{
  await new Promise(r=>server.listen(0,r));const url='http://localhost:'+server.address().port+'/';
- const b=await chromium.launch({headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});
+ const profile=fs.mkdtempSync(path.join(os.tmpdir(),'learning-upgrade-'));
+ const options={headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})};
+ let c;
  try{
-  const c=await b.newContext();let p=await c.newPage();
+  c=await chromium.launchPersistentContext(profile,options);
+  let p=c.pages()[0]||await c.newPage();
   await p.goto(url);await p.evaluate(async()=>{await navigator.serviceWorker.ready});await p.reload();await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
   await p.getByRole('button',{name:'학습 시작 / 이어 풀기'}).nth(1).click();await p.locator('#answer').fill(await p.evaluate(()=>current.answer));await p.getByRole('button',{name:'확인',exact:true}).click();
   const original=await p.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')));
@@ -24,25 +28,23 @@ const server=http.createServer((req,res)=>{try{
   await p.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting);
   assert.equal(await p.getByRole('button',{name:'용돈기입장'}).count(),0); // old tab never mixes assets
   assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).history),original.history);
-  await p.close();
-  // All controlled clients are closed. Wait for the new worker's activation to
-  // complete before opening the next app window; opening immediately can keep
-  // the previous service worker alive with a new client.
+  // Restart the actual browser with the same disk profile. Closing a single
+  // Playwright page did not establish activation in the earlier headless run.
+  await c.close();c=null;
+  c=await chromium.launchPersistentContext(profile,options);
+  p=c.pages()[0]||await c.newPage();await p.goto(url);
   const deadline=Date.now()+20000;
-  let activated=false;
-  while(Date.now()<deadline&&!activated){
-   for(const w of c.serviceWorkers()){
-    try{activated=await w.evaluate(async()=>{const keys=await caches.keys();return self.registration.active?.state==='activated'&&keys.some(k=>k.endsWith(':v18'))&&!keys.some(k=>k.endsWith(':v17'))})}catch{}
-    if(activated)break;
-   }
-   if(!activated)await new Promise(r=>setTimeout(r,250));
+  while(!await p.getByRole('button',{name:'용돈기입장'}).count()&&Date.now()<deadline){
+   const status=await p.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();return {active:r?.active?.state,waiting:r?.waiting?.state,keys:await caches.keys()}});
+   console.log('Restart state',status);
+   // Leave scope completely before navigating back, so no old app client remains.
+   await p.goto('about:blank');await new Promise(r=>setTimeout(r,500));await p.goto(url);
   }
-  assert(activated,'new service worker did not activate after all app clients closed');
-  p=await c.newPage();await p.goto(url);await p.getByRole('button',{name:'용돈기입장'}).waitFor();
+  await p.getByRole('button',{name:'용돈기입장'}).waitFor({timeout:2000});
   assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).history),original.history);
   const keys=await p.evaluate(()=>caches.keys());
   assert(keys.some(k=>k.endsWith(':v18')));assert(!keys.some(k=>k.endsWith(':v17')));
   await p.getByRole('button',{name:'용돈기입장'}).click();assert.match(await p.locator('#allowance-summary').innerText(),/0원/);
-  await c.close();console.log('v17 -> v18 actual Chrome service-worker upgrade: old tab remains old; new assets, cache and original learning history verified.');
- }finally{await b.close();await new Promise(r=>server.close(r))}
+  await c.close();c=null;console.log('v17 -> v18 actual Chrome service-worker upgrade: old tab remains old; new assets, cache and original learning history verified.');
+ }finally{if(c)await c.close();fs.rmSync(profile,{recursive:true,force:true});await new Promise(r=>server.close(r))}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1});
