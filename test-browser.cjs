@@ -132,7 +132,7 @@ const server=http.createServer((req,res)=>{
   const placement=await dp.evaluate(()=>({d:state.diagnostic,records:Object.keys(state.records).length,history:state.history?.length||0,stars:state.stars}));
   assert.deepEqual(Object.values(placement.d.scores).map(s=>s.level),[2,0,1]);assert.equal(placement.d.version,2);assert.equal(placement.d.readingSkills['이유·관계 생각하기'].correct,2);assert.equal(placement.records,0);assert.equal(placement.history,0);assert.equal(placement.stars,0);
   await dp.getByRole('button',{name:'학습 시작',exact:true}).click();
-  const firstPlan=await dp.evaluate(()=>plan());assert.equal(firstPlan.version,14);assert.deepEqual(firstPlan.levels,{'문해력':2,'수학':0,'영어':1});
+  const firstPlan=await dp.evaluate(()=>plan());assert.equal(firstPlan.version,15);assert.deepEqual(firstPlan.levels,{'문해력':2,'수학':0,'영어':1});
   await openParent(dp);assert.match(await dp.locator('#app').innerText(),/기초 진단.*추천 시작 수준/);
   assert.match(await dp.locator('#app').innerText(),/수학 2\/5/);
   await dc.close();
@@ -147,7 +147,7 @@ const server=http.createServer((req,res)=>{
   for(let i=0;i<15;i++)await up.getByRole('button',{name:'모르겠어요 · 다음'}).click();
   assert.match(await up.locator('#app').innerText(),/오늘 아직 풀지 않은 계획/);
   const rebuilt=await up.evaluate(()=>state.records[today()]);
-  assert.equal(rebuilt.version,14);assert.deepEqual(rebuilt.levels,{'문해력':0,'수학':0,'영어':0});assert.equal(Object.keys(rebuilt.answers).length,0);assert.notEqual(rebuilt.questions['문해력:0'].q,'이전 미풀이 문항');
+  assert.equal(rebuilt.version,15);assert.deepEqual(rebuilt.levels,{'문해력':0,'수학':0,'영어':0});assert.equal(Object.keys(rebuilt.answers).length,0);assert.notEqual(rebuilt.questions['문해력:0'].q,'이전 미풀이 문항');
   await uc.close();
   // 2021-born pre-school path: no school diagnostic or daily 25-question plan, only play participation.
   const pc=await browser.newContext();await pc.addInitScript(()=>{localStorage.setItem('learning-active-profile','secondary')});
@@ -168,7 +168,7 @@ const server=http.createServer((req,res)=>{
   assert.deepEqual(await pp.evaluate(()=>({days:state.preschoolDays.length,history:state.history?.length||0,stars:state.stars})),{days:1,history:0,stars:0});
   await openParent(pp);assert.match(await pp.locator('#app').innerText(),/놀이한 날짜 1일/);await pc.close();
   console.log('Mandatory initial gate, untouched existing plan regeneration and preschool play participation proven in isolated Chromium.');
-  console.log('Actual Chrome placement: initial 15 checks, resumed draft, score 5/2/3 -> levels 2/0/1, no false learning history, first version 14 plan and parent report confirmed.');
+  console.log('Actual Chrome placement: initial 15 checks, resumed draft, score 5/2/3 -> levels 2/0/1, no false learning history, first version 15 plan and parent report confirmed.');
   // Simulated OS TTS voices exercise real Chrome selectors, persistence, preview and fallback.
   const vc=await browser.newContext({viewport:{width:390,height:800}});
   await vc.addInitScript(()=>{
@@ -371,6 +371,28 @@ const server=http.createServer((req,res)=>{
   await sr.getByRole('button',{name:'아이 화면으로'}).click();await sr.locator('.profile-card[data-profile="secondary"]').click();await sr.waitForFunction(()=>activeProfile==='secondary');
   assert.equal(await sr.evaluate(()=>Object.keys(state.reflections||{}).length),0);await sc.close();
   console.log('Actual Chrome reflection: draft survives menu/reload; literal text safe; no auto score/history; PIN parent review/revise/encourage, both attempts retained and sibling isolated.');
+  // Responsive portrait/landscape and upper-grade actual UI, isolated synthetic profiles.
+  let responsive=0;
+  for(const [width,height] of [[320,640],[360,780],[390,844],[600,960],[768,1024],[1024,768],[1280,800],[844,390]]){
+   const c=await browser.newContext({viewport:{width,height},hasTouch:true});
+   await c.addInitScript(()=>{const d=new Date(),year=d.getFullYear()-(d.getMonth()<2?1:0)-5,day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(!localStorage.getItem('learning-v1'))localStorage.setItem('learning-v1',JSON.stringify({records:{},config:{weekday:25,weekend:20,entryYear:year,difficulty:'auto'},stars:0,diagnostic:{version:1,grade:6,day,scores:Object.fromEntries(['문해력','수학','영어'].map(s=>[s,{total:5,correct:3,skipped:0,level:1}]))}}))});
+   const p=await c.newPage(); const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(url);
+   const check=async label=>{const data=await p.evaluate(()=>({w:document.documentElement.scrollWidth,v:innerWidth,small:[...document.querySelectorAll('button')].filter(b=>b.getClientRects().length&&b.getBoundingClientRect().height<43).map(b=>b.textContent)}));assert(data.w<=data.v+1,width+' '+label+' overflow '+JSON.stringify(data));assert.equal(data.small.length,0,width+' '+label+' small '+data.small);responsive++};
+   await check('home');if(width>=900&&width>height)assert.equal(await p.locator('#app').evaluate(e=>getComputedStyle(e).display),'grid');
+   await p.getByRole('button',{name:'단원별 연습',exact:true}).click();await check('units');
+   assert(await p.getByRole('button',{name:'비와 비율 자유학습',exact:true}).isVisible());assert.equal(await p.getByRole('button',{name:'각도 자유학습',exact:true}).count(),0);
+   await p.getByRole('button',{name:'비와 비율 자유학습',exact:true}).click();await check('practice');
+   await p.locator('#answer').fill(String(await p.evaluate(()=>current.answer))+'%');await p.getByRole('button',{name:'확인',exact:true}).click();assert.match(await p.locator('#feedback').innerText(),/정답/);
+   // Daily fixture draws actual circle diagram and checks typed decimal with unit.
+   await p.getByRole('button',{name:'오늘의 학습',exact:true}).click();
+   await p.evaluate(()=>{const p=plan(),ctx={date:'2027-09-01',subject:'수학',plan:{version:15,grade:6,levels:{수학:1}}};const circle=Array.from({length:20},(_,i)=>generateMath15(ctx,i,'math-circle')).find(q=>q.upperStyle==='circle-area');p.targets=[0,1,0];p.answers={};p.questions={'수학:0':circle};save();home()});
+   await p.getByRole('button',{name:'학습 시작 / 이어 풀기',exact:true}).click();await check('circle question');
+   assert(await p.locator('#question-art svg').isVisible());const a=String(await p.evaluate(()=>current.answer));await p.locator('#answer').fill((a.includes('.')?a+'0':a+'.0')+'cm²');await p.getByRole('button',{name:'확인',exact:true}).click();assert.match(await p.locator('#feedback').innerText(),/정답/);
+   await p.getByRole('button',{name:'용돈기입장',exact:true}).click();await check('allowance');
+   await openParent(p);await check('parent report');await p.getByRole('button',{name:'부모 설정',exact:true}).click();await check('parent settings');
+   assert.deepEqual(errors,[]);await c.close();
+  }
+  console.log('Responsive actual Chrome: '+responsive+' screen checks across 8 viewport sizes, no horizontal overflow, 44px button targets; grade 6 ratio, circle art and typed units correct.');
   // Browser-reported manifest and installability, plus isolated install UI events.
   const nativeDir=fs.mkdtempSync(path.join(os.tmpdir(),'kids-install-'));
   const native=await chromium.launchPersistentContext(nativeDir,{headless:true,viewport:{width:800,height:900},...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});
