@@ -177,9 +177,14 @@ if(typeof document.addEventListener==='function')document.addEventListener('keyd
 });
 if(storageBlocked)alert('저장 기록을 읽을 수 없습니다. 원본은 보존됩니다. 부모 설정에서 백업을 복원하세요.');renderRole();home();if(typeof scheduleSegmentedMirror==="function")scheduleSegmentedMirror();if((location.protocol==='https:'||location.hostname==='localhost')&&'serviceWorker' in navigator)setupAppUpdates();
 async function setupAppUpdates(){
- const el=$('update-notice'),apply=$('apply-update'),check=$('check-update');
+ const el=$('update-notice'),detail=$('update-detail'),apply=$('apply-update'),check=$('check-update');
  let applying=false,requested=false,timer;
- function say(message){el.hidden=false;el.textContent=message}
+ function say(message,important=true){
+  // The learning header shows only actionable update states. Routine checks
+  // and a fresh installation are reported in the compact footer.
+  el.hidden=!important;el.textContent=message;
+  if(detail){detail.textContent=important?(!apply.hidden?'새 버전 준비 완료 · 상단에서 적용':''):message;detail.hidden=!detail.textContent}
+ }
  function release(message){clearTimeout(timer);applying=false;requested=false;apply.disabled=false;document.querySelector('main').inert=false;say(message)}
  try{
   const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
@@ -189,9 +194,9 @@ async function setupAppUpdates(){
    const controlled=!!navigator.serviceWorker.controller;
    if(reg.waiting&&controlled){apply.hidden=false;say('새 버전이 준비됐어요. 학습 기록을 유지하며 업데이트할 수 있어요.');return}
    apply.hidden=true;
-   if(reg.installing&&reg.installing.state!=='redundant'){say('새 버전을 준비하고 있어요.');return}
-   if(installFailed){say('새 버전 준비에 실패했어요. 기존 버전과 학습 기록은 유지됩니다. 다시 확인해 주세요.');return}
-   if(message)say(message);else if(el.textContent==='새 버전을 준비하고 있어요.')say('현재 최신 버전이에요.')
+   if(reg.installing&&reg.installing.state!=='redundant'){say('새 버전을 준비하고 있어요.',controlled);return}
+   if(installFailed){say('새 버전 준비에 실패했어요. 기존 버전과 학습 기록은 유지됩니다. 다시 확인해 주세요.',controlled);return}
+   if(message)say(message,false);else if(el.textContent==='새 버전을 준비하고 있어요.'||el.textContent.startsWith('새 버전이 준비됐어요.'))say('현재 최신 버전이에요.',false)
   }
   function watchInstalling(){
    const w=reg.installing;
@@ -209,7 +214,7 @@ async function setupAppUpdates(){
   async function checkVersion(manual=false){
    if(applying||checking)return;
    if(reg.installing&&reg.installing.state!=='redundant'){watchInstalling();return}
-   if(reg.waiting){notice();return}
+   if(reg.waiting){notice();if(manual&&!apply.hidden&&typeof el.scrollIntoView==='function')el.scrollIntoView({block:'center',behavior:'auto'});return}
    checking=true;installFailed=false;check.disabled=true;
    try{await reg.update();watchInstalling();notice(manual?'현재 최신 버전이에요.':null)}
    catch{notice('업데이트를 확인할 수 없어요. 인터넷 연결을 확인해 주세요.')}
@@ -230,7 +235,7 @@ async function setupAppUpdates(){
    try{reg.waiting.postMessage({type:'APPLY_UPDATE'},[channel.port2])}catch{release('업데이트를 적용하지 못했어요. 다시 시도해 주세요.')}
   };
   checkVersion();
- }catch{say('앱 업데이트 기능을 사용할 수 없어요. 브라우저에서 새로고침해 주세요.')}
+ }catch{say('앱 업데이트 기능을 사용할 수 없어요. 브라우저에서 새로고침해 주세요.',false)}
 }
 function unitOverview(){if(preschoolActive()){preschoolHome();return}if(diagnosticOfferNeeded()){diagnosticOffer();return}practiceSession=null;current=null;const shown=units.filter(u=>practiceHasPending(u.id)||unitQuestions(u.id,today(),grade(today()),chooseLevel(u.subject,today())).length);const focus=math20Focus(state,grade(today()),today(),true);const rows=Object.values(state.records).flatMap(r=>Object.entries(r.answers).map(([k,a])=>({q:r.questions?.[k],a,s:k.split(':')[0]}))).filter(x=>x.q);$('app').innerHTML='<section><h2>단원별 연습</h2>'+(focus?'<article class="math-focus-card"><h3>오늘의 수학 추천</h3><p>'+math20Names[focus.skill]+' · 최근 최초 풀이 '+focus.n+'문항 중 '+focus.correct+'문항 정답. '+(practiceHasPending(focus.unit)?'저장된 연습을 먼저 이어서 끝내요.':'같은 유형을 더 연습해요.')+'</p><button onclick="startUnit(\''+focus.unit+'\')">추천 수학 연습 '+(practiceHasPending(focus.unit)?'이어 하기':'시작')+'</button></article>':'')+shown.map(u=>{let a=rows.filter(x=>(x.q.unit||questionUnit(x.s,x.q))===u.id);return `<p>${u.name} · ${a.length}문항 · ${a.length?'풀어 본 단원':'학습 전'}</p>`}).join('')+shown.map(u=>`<button onclick="startUnit('${u.id}')">${u.name} ${practiceHasPending(u.id)?'이어 하기':'자유학습'}</button>`).join('')+'<p>학년·학기와 난이도에 맞는 연습을 보여 줍니다. 초등 1~6학년 학기별 대표 수학 단원, 전체 교과 범위는 보강 중입니다.</p></section>'}
 

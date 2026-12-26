@@ -699,7 +699,7 @@ const server=http.createServer((req,res)=>{
   await ip.getByRole('button',{name:'앱 설치',exact:true}).click();assert.match(await ip.locator('#install-status').innerText(),/취소/);assert.equal(await ip.evaluate(()=>window.promptCalls),1);
   await ip.evaluate(()=>{let e=new Event('beforeinstallprompt',{cancelable:true});e.prompt=async()=>{window.promptCalls++};e.userChoice=Promise.resolve({outcome:'accepted'});window.dispatchEvent(e)});
   await ip.getByRole('button',{name:'앱 설치',exact:true}).click();assert.match(await ip.locator('#install-status').innerText(),/승인/);assert.equal(await ip.evaluate(()=>window.promptCalls),2);
-  await ip.evaluate(()=>window.dispatchEvent(new Event('appinstalled')));assert(await ip.locator('#install-app').isHidden());assert.match(await ip.locator('#install-status').innerText(),/설치했어요/);
+  await ip.evaluate(()=>window.dispatchEvent(new Event('appinstalled')));assert(await ip.locator('#install-app').isHidden());assert(await ip.locator('#install-status').isHidden());assert.match(await ip.locator('#install-status').textContent(),/설치했어요/);
   await ci.close();
   const si=await browser.newContext();await si.addInitScript(()=>{const original=window.matchMedia.bind(window);window.matchMedia=q=>q.includes('display-mode: standalone')?{matches:true,addEventListener(){}}:original(q)});
   const sp=await si.newPage();await sp.goto(url);assert(await sp.locator('#install-app').isHidden());await si.close();

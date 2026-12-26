@@ -285,3 +285,7 @@ main.study-focus-on:has(#app>.study-screen) .study-screen{margin-top:8px}
 .parent-settings-shortcuts button{margin:0;min-height:48px;background:#e1f0e9;color:#245d58;font-weight:700;font-size:15px}
 #parent-settings-top,#kids-cloud-card,#storage-health-card,#family-backup-tools{scroll-margin-top:12px}
 @media(max-width:599px){.diagnostic-intro{margin:4px 0 8px;padding:10px 12px}.diagnostic-intro .diagnostic-start{min-height:48px}}
+/* Routine maintenance belongs outside the child's primary learning header. */
+.app-maintenance{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 8px;margin:4px 0}
+.app-maintenance button{min-height:44px;min-width:44px;padding:4px 9px;margin:0;background:transparent;color:#425967;border-color:transparent;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.app-maintenance p{font-size:13px;line-height:1.45;margin:4px 0;flex-basis:100%}

@@ -59,6 +59,17 @@ const server=http.createServer((req,res)=>{try{const f=path.resolve(root,'.'+(ne
   report('preschool-end',{errors});assert.deepEqual(errors,[]);
   await c.close()
  }
+ const installed=await b.newContext({viewport:{width:390,height:740},locale:'ko-KR',timezoneId:'Asia/Seoul'});
+ await installed.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+ await installed.addInitScript(()=>Object.defineProperty(navigator,'standalone',{value:true,configurable:true}));
+ const ip=await installed.newPage();await ip.goto(url);await ip.locator('#check-update').waitFor({state:'visible'});
+ await ip.evaluate(async()=>{await navigator.serviceWorker.ready});await ip.reload();await ip.locator('#check-update').waitFor({state:'visible'});
+ assert.equal(await ip.locator('header #check-update').count(),0);assert(await ip.locator('#install-app').isHidden());assert(await ip.locator('#install-status').isHidden());assert(await ip.locator('#update-notice').isHidden());
+ const compactHeader=await pos(ip,ip.locator('header'));
+ await ip.locator('#check-update').click();await ip.waitForFunction(()=>document.getElementById('update-detail')?.textContent.includes('최신 버전'));
+ assert(await ip.locator('#update-notice').isHidden());assert(await ip.locator('#update-detail').isVisible());
+ report('installed-compact-header',{header:compactHeader,manualStatus:await ip.locator('#update-detail').innerText(),updateLocation:await ip.locator('#check-update').evaluate(el=>el.closest('footer')!==null)});
+ await installed.close();
  console.log('USE_JOURNEY_FINDINGS '+JSON.stringify(findings));
  }finally{await b.close();server.close()}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1});
