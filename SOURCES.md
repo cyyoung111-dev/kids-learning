@@ -39,3 +39,21 @@ content.js의 factualTopics에 주제별 공식 원문 URL, 자체 작성한 지
 
 ## v0.29 읽기 난이도 맞춤
 기존 24개 사실 출처를 그대로 사용하여 핵심만 담은 짧은 지문과 논리 연결 문장을 덧붙인 도전 지문을 각각 자체 작성(총 72개). 각 주제의 추론 문제는 지문 근거를 바탕으로 적용·판단하거나 두 사실을 연결하도록 작성. 출처/지문/문항/해설/보기/별칭을 조합별로 대조(168개). 독립적 서술형 채점 혹은 공식 표준화 읽기 검사 결과로 해석하지 않는다.
+
+## v0.31 주제 추가
+새 계획 v13에서 24→34개 주제(수준별 102개 글, 질문 원형 102개; 허용되는 지문/질문 조합 238개). 초2 추천 범위는 16→24개 주제. 새 주제 10개, 3단계 맞춤 글과 사실/핵심/추론 질문 자체 작성. 시사 자료는 날짜를 명시하고 논쟁적 정치 소재 제외.
+
+| 주제 | 출처 |
+|---|---|
+| 무지개 | [NOAA NWS](https://forecast.weather.gov/glossary.php?word=rainbow) |
+| 산호초 | [NOAA](https://www.noaa.gov/explainers/coral-reefs-essential-and-threatened) |
+| 직지 | [UNESCO 기록유산](https://www.unesco.org/en/memory-world/baegun-hwasang-chorok-buljo-jikji-simche-yojeol-volii-second-volume-anthology-great-buddhist-priests) — 현존하는 금속활자 인쇄물이라는 점 구분 |
+| 팔만대장경·장경판전 | [UNESCO 세계유산](https://whc.unesco.org/en/list/737) |
+| 목성 | [NASA](https://science.nasa.gov/jupiter/) |
+| 보이저 과학 자료 전송 재개 | [NASA, 2026-12-22](https://science.nasa.gov/blogs/voyager/2026/12/22/nasas-voyager-1-returns-science-data-to-earth-again/) — 전송 재개 및 남은 점검 구분 |
+| 지하수 | [USGS](https://www.usgs.gov/water-science-school/science/infiltration-and-water-cycle) |
+| 신체활동 | [CDC](https://www.cdc.gov/physical-activity-basics/health-benefits/children.html) |
+| 구매력 | [Investor.gov](https://www.investor.gov/introduction-investing/investing-basics/glossary/purchasing-power) |
+| 필요와 욕구·소비 계획 | [CFPB](https://www.consumerfinance.gov/consumer-tools/educator-tools/youth-financial-education/learn/financial-knowledge-decision-making-skills/) |
+
+공개 이용 가능한 실물 그림 6개 추가: 무지개, 산호초, 직지, 장경판전, 목성, 보이저(1977 동일 설계 탐사선). 별도 ASSET_CREDITS.md에 저작자와 라이선스 기록.
