@@ -99,3 +99,5 @@ Child-first UI: larger controls, progress indicator, avatar emoji, game and vill
 - v0.18 최종 실증: main 37beb459, [PR #2 최종 증빙](https://github.com/cyyoung111-dev/kids-learning/pull/2#issuecomment-8083950484). CI 모의 129·실제 Chrome 51/51, v17→v18 SW 전환, GitHub Pages, 공개 용돈기입장 확인.
 - Android Chrome 중심 설치 요청. 기존 PWA origin/start_url/standalone·기존 icon 유지. manifest id는 이전 start_url과 같은 경로. app 설치 UI는 beforeinstallprompt 지원 시 브라우저의 동의창, 미지원 시 메뉴 안내, appinstalled/standalone 인식. 강제 자동 설치·저장 데이터 초기화 없음.
 - v18→v19 캐시 전환 시험: 기존 실제 v18 소스, 동일 로컬 프로필의 학습·용돈 기록, v19 새 설치 UI/캐시. 물리 Android WebAPK·마이크 검증 별도.
+
+- Chrome CDP 설치 자격 최초 확인은 in-incognito(Playwright 격리 시크릿 세션 자체에서 설치 불가) 오류만 발생. 일반 새 임시 디스크 프로필로 실행하여 실제 설치 자격 0 오류를 다시 검증한다. 시크릿 제한을 앱 코드 문제로 보지 않고, 설치 UI 테스트는 계속 별도 합성 이벤트를 사용한다.

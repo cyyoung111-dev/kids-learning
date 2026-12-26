@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict');
 const http=require('node:http'),path=require('node:path'),fs=require('node:fs');
 const {chromium}=require('playwright');
+const os=require('node:os');
 const types={'.html':'text/html;charset=utf-8','.js':'text/javascript;charset=utf-8','.css':'text/css;charset=utf-8','.png':'image/png','.webmanifest':'application/manifest+json'};
 const root=__dirname;
 const server=http.createServer((req,res)=>{
@@ -85,15 +86,16 @@ const server=http.createServer((req,res)=>{
    await c.close();
   }
   // Browser-reported manifest and installability, plus isolated install UI events.
-  const native=await browser.newContext({viewport:{width:800,height:900}});
-  const np=await native.newPage();await np.goto(url);await np.evaluate(async()=>{await navigator.serviceWorker.ready});await np.reload();await np.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  const nativeDir=fs.mkdtempSync(path.join(os.tmpdir(),'kids-install-'));
+  const native=await chromium.launchPersistentContext(nativeDir,{headless:true,viewport:{width:800,height:900},...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});
+  try{const np=native.pages()[0]||await native.newPage();await np.goto(url);await np.evaluate(async()=>{await navigator.serviceWorker.ready});await np.reload();await np.waitForFunction(()=>!!navigator.serviceWorker.controller);
   const cdp=await native.newCDPSession(np);
   const manifest=await cdp.send('Page.getAppManifest');assert(!manifest.errors.some(e=>e.critical)); 
   const errors=await cdp.send('Page.getInstallabilityErrors');console.log('Chrome installability errors:',JSON.stringify(errors.installabilityErrors));assert.equal(errors.installabilityErrors.length,0);
   const parsed=JSON.parse(await np.evaluate(async()=>(await fetch('manifest.webmanifest')).text()));
   assert.equal(parsed.display,'standalone');assert.equal(new URL(parsed.id,url).href,new URL(parsed.start_url,url).href);
   assert(parsed.icons.some(i=>i.sizes==='192x192')&&parsed.icons.some(i=>i.sizes==='512x512'));
-  await native.close();
+  }finally{await native.close();fs.rmSync(nativeDir,{recursive:true,force:true})}
   const ci=await browser.newContext({viewport:{width:390,height:800}});
   await ci.addInitScript(()=>window.addEventListener('beforeinstallprompt',e=>{if(e.isTrusted){e.preventDefault();e.stopImmediatePropagation()}},true));
   const ip=await ci.newPage();await ip.goto(url);await ip.getByRole('button',{name:'앱 설치',exact:true}).click();
