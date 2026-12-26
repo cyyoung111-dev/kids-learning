@@ -14,6 +14,7 @@ if(c.difficulty!=null&&!['auto','0','1','2'].includes(String(c.difficulty)))retu
 if(s.buildings!=null&&(!Array.isArray(s.buildings)||new Set(s.buildings).size!==s.buildings.length||!s.buildings.every(n=>Number.isInteger(n)&&n>=0&&n<4)))return false;
 if(s.visited!=null&&(!Array.isArray(s.visited)||!s.visited.every(n=>Number.isInteger(n)&&n>=0&&n<4)))return false;
 if(s.games!=null&&!objectRecord(s.games))return false;
+if(s.miniGameSessions!=null&&!validMiniSessions(s.miniGameSessions))return false;
 return Object.entries(s.records).every(([d,r])=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&objectRecord(r)&&Array.isArray(r.targets)&&r.targets.length===3&&r.targets.every(n=>Number.isInteger(n)&&n>=0&&n<=60)&&objectRecord(r.answers)&&Object.entries(r.answers).every(([k,a])=>{let m=/^(문해력|수학|영어):(\d+)$/.exec(k);return m&&Number(m[2])<r.targets[['문해력','수학','영어'].indexOf(m[1])]&&objectRecord(a)&&typeof a.first==='boolean'&&typeof a.last==='boolean'})&&(r.questions==null||(objectRecord(r.questions)&&Object.values(r.questions).every(validQuestion))));}
 let storageBlocked=false;
 const loadedRaw=new Map();
