@@ -1,7 +1,12 @@
 // Independent practice: never changes daily assignment, first accuracy or stars.
 // Pending session snapshots are keyed per child and unit, not counted as attempts.
 let practiceSession=null;
-function unitQuestions(id,day,g,level){const u=units.find(x=>x.id===id);if(!u)return [];const p={version:9,grade:g,levels:{[u.subject]:level}};const seen=new Set(),out=[];for(let i=0;i<120&&out.length<5;i++){const q=makeQuestion({date:day,subject:u.subject,plan:p},i);const key=q.contentId||q.q;if(q.unit===id&&!seen.has(key)){seen.add(key);out.push(q)}}return out}
+function unitQuestions(id,day,g,level){const u=units.find(x=>x.id===id);if(!u)return [];const p={version:10,grade:g,levels:{[u.subject]:level}};const seen=new Set(),out=[],term=Number(day.slice(5,7))>=3&&Number(day.slice(5,7))<=8?1:2;if(u.subject==='수학'&&!math10Units(g,term,level).includes(id))return [];
+ for(let i=0;i<120&&out.length<5;i++){let q;
+ if(u.subject==='수학')q={...generateMath10({date:day,subject:u.subject,plan:p},i,id),schema:1,id:day+':practice:'+id+':'+i,grade:g,level,term,verified:false};
+ else if(id==='english-dialogue')q={...generateEnglish10({date:day,subject:u.subject,plan:p},i,true),schema:1,id:day+':practice:'+id+':'+i,grade:g,level,term,verified:false};
+ else q=makeQuestion({date:day,subject:u.subject,plan:p},i);
+ const key=q.contentId||q.q+JSON.stringify(q.art||{});if(q.unit===id&&!seen.has(key)&&validQuestion(q)){seen.add(key);out.push(q)}}return out}
 function practiceStorageKey(profile,id){return 'learning-practice-v1:'+profile+':'+id}
 function newPracticeId(){try{return window.crypto.randomUUID()}catch{return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)}}
 function validPracticeSnapshot(p,id){return !!p&&p.id===id&&typeof p.sessionId==='string'&&p.sessionId.length>=6&&p.sessionId.length<=100&&Array.isArray(p.qs)&&p.qs.length>0&&p.qs.length<=5&&p.qs.every(q=>validQuestion(q)&&q.unit===id&&typeof q.id==='string')&&Number.isInteger(p.i)&&p.i>=0&&p.i<p.qs.length}
