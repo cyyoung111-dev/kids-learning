@@ -26,6 +26,7 @@ const artThemes={
  'legacy-fact-0':['🌙','⭐','우주 탐험'],'legacy-fact-1':['🌍','⭐','우주 탐험'],'legacy-fact-2':['📜','🖌️','우리 역사']
 };
 function questionArt(q,s){
+ if(s==='수학'&&validPlace20(q.place20))return place20Art(q.place20);
  if(s==='수학'&&validStory17(q.story17))return story17Art(q.story17);
  if(s==='문해력'&&Object.hasOwn(photoArt,q.contentId)){const [file,title,credit,url]=photoArt[q.contentId];return '<figure class="photo-art question-art"><img src="assets/'+file+'.webp" alt="'+title+'"><figcaption>'+title+' · <a href="https://commons.wikimedia.org/wiki/File:'+url+'" target="_blank" rel="noopener noreferrer">'+credit+'</a></figcaption></figure>'}
 
@@ -186,7 +187,7 @@ const story17Hints={
  ribbons:'리본 두 개의 길이가 각각 몇 cm인지 확인해 보세요.'
 };
 function learningHintControls(q,s){
- const hint=s==='수학'&&validStory17(q.story17)?story17Hints[q.story17.type]:s==='문해력'&&q.readingSkill?({'글 속 단서 찾기':'질문에 나온 낱말을 먼저 찾고, 비슷한 뜻을 가진 문장이 글에 있는지 확인해 보세요.','핵심 내용 짧게 답하기':'글에서 가장 중요한 대상이나 내용을 찾아 짧게 표현해 보세요.','이유·관계 생각하기':'글에 직접 나온 사실과 그 사실로부터 알 수 있는 이유를 구분해 보세요.'}[q.readingSkill]||'질문을 먼저 읽고 글의 근거를 찾아보세요.'):null;
+ const hint=s==='수학'&&validPlace20(q.place20)?(q.place20.op==='+'?'일의 자리끼리 먼저 더해요. 10이 되거나 넘으면 십의 자리로 한 묶음을 옮길 수 있어요.':'일의 자리끼리 먼저 빼요. 모자라면 십의 자리에서 한 묶음을 가져와 일의 자리 10개로 바꿔요.'):s==='수학'&&validStory17(q.story17)?story17Hints[q.story17.type]:s==='문해력'&&q.readingSkill?({'글 속 단서 찾기':'질문에 나온 낱말을 먼저 찾고, 비슷한 뜻을 가진 문장이 글에 있는지 확인해 보세요.','핵심 내용 짧게 답하기':'글에서 가장 중요한 대상이나 내용을 찾아 짧게 표현해 보세요.','이유·관계 생각하기':'글에 직접 나온 사실과 그 사실로부터 알 수 있는 이유를 구분해 보세요.'}[q.readingSkill]||'질문을 먼저 읽고 글의 근거를 찾아보세요.'):null;
  return hint?'<details class="learning-hint"><summary>💡 생각할 힌트</summary><p>'+learningEscape(hint)+'</p></details>':''
 }
 function renderLearningText(q,s){
@@ -245,3 +246,12 @@ const reading14Art={
 function reading14Scene(id){const r=reading14Art[id];return '<svg class="question-art reading14-scene" viewBox="0 0 320 122" role="img" aria-label="'+r[0]+'"><rect width="320" height="122" rx="16" fill="'+r[1]+'"/>'+r[2]+'<text x="160" y="117" text-anchor="middle" font-size="13" fill="#385d59">'+r[0]+'</text></svg>'}
 
 const english19Art={'일상':['🏠','💬','일상 영어'],'학교':['🏫','🎧','학교 영어'],'친구':['👋','💬','친구와 영어'],'이동':['🗺️','💬','길에서 영어'],'음식':['🍽️','💬','음식점 영어'],'자연':['🌿','💬','자연 탐험 영어'],'날씨':['☁️','💬','날씨 영어'],'여행':['🧳','💬','여행 영어'],'경제':['🛍️','💬','생활 경제 영어']};
+
+function place20Art(m){
+ if(!validPlace20(m))return '';
+ const digits=n=>[Math.floor(n/10),n%10],ink='#285257';
+ const text=(x,y,t,size=16,weight=600)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-family="system-ui,sans-serif" font-size="'+size+'" fill="'+ink+'" font-weight="'+weight+'">'+learningEscape(t)+'</text>';
+ const block=(x,y,n,ten)=>Array.from({length:n},(_,i)=>ten?'<rect x="'+(x+i*10)+'" y="'+y+'" width="7" height="30" rx="2" fill="#83b5d7" stroke="#4c809e"/>':'<rect x="'+(x+(i%5)*10)+'" y="'+(y+Math.floor(i/5)*10)+'" width="8" height="8" rx="2" fill="#f6cb75" stroke="#bd9252"/>').join('');
+ const row=(n,y)=>{const [t,o]=digits(n);return text(50,y+21,n,24,700)+block(88,y,t,true)+block(220,y+4,o,false)};
+ return '<svg class="question-art place-model" data-place-skill="'+place20Skill(m)+'" viewBox="0 0 320 168" role="img" aria-label="'+learningEscape('십의 자리와 일의 자리: '+m.a+' '+m.op+' '+m.b+' = ?')+'"><rect width="320" height="168" rx="16" fill="#f0f9f4"/>'+text(130,20,'십의 자리',13)+text(247,20,'일의 자리',13)+row(m.a,30)+text(25,93,m.op,24,700)+row(m.b,72)+'<path d="M25 111h270" stroke="#8eaaa0" stroke-width="2"/><rect x="83" y="120" width="100" height="32" rx="8" fill="#fff5d4" stroke="#bda55f"/><rect x="205" y="120" width="84" height="32" rx="8" fill="#fff5d4" stroke="#bda55f"/>'+text(133,143,'?',23,700)+text(247,143,'?',23,700)+'</svg>';
+}
