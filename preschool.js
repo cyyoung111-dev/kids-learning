@@ -35,9 +35,65 @@ const preschoolBank2=[
  ['l3','life','목이 마를 때 마실 수 있는 것은?','💧',['🖍️ 색연필','🧩 퍼즐','🚰 물'],2],
  ['l4','life','날씨가 아주 추울 때 입으면 좋은 것은?','❄️',['🧥 따뜻한 외투','👙 수영복','👒 여름 모자'],0],
  ['l5','life','책을 읽고 싶으면 어디에 가면 좋을까요?','📖',['🚗 주차장','📚 도서관','🍳 부엌'],1],
- ['l6','life','잠자리에 들기 전에 이를 닦는 데 쓰는 것은?','🌙',['🪥 칫솔','🥄 숟가락','🖍️ 크레파스'],0]
+ ['l6','life','잠자리에 들기 전에 이를 닦는 데 쓰는 것은?','🌙',['🪥 칫솔','🥄 숟가락','🖍️ 크레파스'],0],
+ ['n7','number','딸기를 하나씩 세어 봐요. 모두 몇 개일까요?','🍓 🍓 🍓 🍓 🍓 🍓',['5개','6개','7개'],1],
+ ['n8','number','나비가 모두 몇 마리인가요?','🦋 🦋 🦋 🦋　🦋 🦋 🦋',['6마리','8마리','7마리'],2],
+ ['n9','number','두 접시에 쿠키가 있어요. 모두 몇 개일까요?','🍪 🍪 🍪　＋　🍪 🍪',['5개','4개','6개'],0],
+ ['n10','number','귤 여섯 개 중 한 개를 먹으면 몇 개 남나요?','🍊 🍊 🍊 🍊 🍊 🍊',['4개','5개','6개'],1],
+ ['n11','number','4 다음에 오는 수는 무엇인가요?','1　2　3　4　❔',['3','6','5'],2],
+ ['n12','number','연필을 한 자루씩 나눠 줘요. 아이 수와 연필 수는 같나요?','👧 👦 👧　/　✏️ ✏️ ✏️',['같아요','연필이 더 많아요','아이가 더 많아요'],0],
+ ['s7','shape','바퀴처럼 둥근 물건은 무엇인가요?','🚲',['⚽ 공','📕 책','📐 삼각자'],0],
+ ['s8','shape','초록색 물건을 찾아요.','🍎　🍋　🥒',['🍎 사과','🥒 오이','🍋 레몬'],1],
+ ['s9','shape','왼쪽보다 오른쪽이 더 긴 것은 무엇인가요?','━━　━━━━━━',['왼쪽','오른쪽'],1],
+ ['s10','shape','세모는 모두 몇 개일까요?','🔺 🔵 🔺 🟨 🔺',['2개','4개','3개'],2],
+ ['s11','shape','상자처럼 네모난 물건을 골라요.','📦',['🏀 농구공','📒 공책','🍊 귤'],1],
+ ['s12','shape','서로 같은 모양 두 개는 어떤 것인가요?','🔵　🔺　🔵',['동그라미 두 개','세모 두 개','네모 두 개'],0],
+ ['k7','korean','바다의 첫 글자를 골라요.','🌊 바다',['다','바','사'],1],
+ ['k8','korean','기차의 마지막 글자는?','🚆 기차',['기','치','차'],2],
+ ['k9','korean','그림을 보고 같은 말을 골라요.','🐘',['코끼리','기린','참새'],0],
+ ['k10','korean','하늘은 몇 글자일까요?','☁️ 하늘',['한 글자','두 글자','세 글자'],1],
+ ['k11','korean','그림의 이름인 ‘손’과 같은 글자는?','✋ 손',['솜','산','손'],2],
+ ['k12','korean','책을 읽는 그림과 어울리는 말을 골라요.','📖',['읽어요','달려요','먹어요'],0],
+ ['e7','english','영어를 듣고 과일 그림을 골라요.','🍌　🍎　🍇',['🍇 포도','🍌 바나나','🍎 사과'],1,'Banana'],
+ ['e8','english','영어를 듣고 탈것을 골라요.','🚌　🚗　🚲',['🚲 자전거','🚗 자동차','🚌 버스'],2,'Bus'],
+ ['e9','english','영어를 듣고 숫자를 골라요.','1　2　3',['2','1','3'],0,'Two'],
+ ['e10','english','영어를 듣고 색깔을 골라요.','🔴　🔵　🟢',['🔴 빨강','🔵 파랑','🟢 초록'],1,'Blue'],
+ ['e11','english','영어를 듣고 알맞은 그림을 골라요.','🐟　🐶　🐱',['🐱 고양이','🐶 강아지','🐟 물고기'],2,'Fish'],
+ ['e12','english','영어로 어떤 물건을 말했을까요?','🖍️　✏️　📚',['✏️ 연필','📚 책','🖍️ 크레파스'],0,'Pencil'],
+ ['p7','pattern','다음에 나올 그림은?','🍎 🍐 🍌 🍎 🍐 ❔',['🍐','🍌','🍎'],1],
+ ['p8','pattern','다른 동물 하나를 골라요.','🐱 🐱 🐶 🐱',['🐶 강아지','🐱 고양이'],0],
+ ['p9','pattern','다음에는 어떤 색이 올까요?','🟡 🟡 🔵 🟡 🟡 ❔',['🟡','🔴','🔵'],2],
+ ['p10','pattern','작은 것, 큰 것이 번갈아 나와요. 다음은?','• ● • ● ❔',['큰 동그라미','작은 동그라미'],1],
+ ['p11','pattern','그림 순서에서 빠진 것을 골라요.','🌞 🌙 🌞 ❔ 🌞',['🌙','🌞','☁️'],0],
+ ['p12','pattern','그림이 하나씩 늘어나요. 다음은 몇 개일까요?','⭐　/ ⭐⭐　/ ⭐⭐⭐　/ ❔',['2개','4개','5개'],1],
+ ['l7','life','신호등이 빨간불일 때 횡단보도 앞에서 어떻게 할까요?','🚦',['멈춰서 기다려요','뛰어서 건너요','눈을 감아요'],0],
+ ['l8','life','친구가 넘어졌어요. 무엇을 하면 좋을까요?','🧒',['웃어요','괜찮은지 물어봐요','밀어요'],1],
+ ['l9','life','다 읽은 책은 어디에 둘까요?','📚',['바닥','싱크대','책장'],2],
+ ['l10','life','먹을 만큼만 담고 싶어요. 어떻게 할까요?','🍽️',['조금 담고 더 필요하면 받아요','한꺼번에 많이 담아요','먹지 않고 버려요'],0],
+ ['l11','life','물건을 사기 전에 무엇을 확인하면 좋을까요?','🛒',['물건의 그림만 봐요','가격과 필요한 물건인지 봐요','아무거나 골라요'],1],
+ ['l12','life','종이 상자를 버리려면 어떻게 할까요?','📦',['물에 넣어요','길에 놓아요','어른과 종이 분리배출 장소를 찾아요'],2]
 ].map(([id,category,q,picture,opts,answer,audio])=>({id,category,q,picture,opts,answer,audio}));
-const preschoolModes=['daily','number','english','pattern'];
+const preschoolCategories={
+ number:['🔢','숫자 그림 놀이','하나씩 손가락으로 짚으며 세어 봐요.'],
+ shape:['🔺','모양·색깔 놀이','모양, 크기, 색깔을 천천히 비교해 봐요.'],
+ korean:['🔤','한글 그림 카드','말을 천천히 소리 내고 글자를 찾아봐요.'],
+ english:['🎧','영어 그림 카드','영어를 다시 듣고 그림과 연결해 봐요.'],
+ pattern:['🧩','그림 규칙 놀이','앞에서부터 같은 순서가 반복되는지 살펴봐요.'],
+ life:['🌱','생활 탐험 놀이','우리 생활에서 어떻게 하면 좋을지 생각해 봐요.']
+};
+const preschoolModes=['daily',...Object.keys(preschoolCategories)];
+function validPreschoolParticipation(x){
+ return !!x&&typeof x==='object'&&!Array.isArray(x)&&Object.entries(x).every(([day,r])=>/^\d{4}-\d{2}-\d{2}$/.test(day)&&!!r&&typeof r==='object'&&!Array.isArray(r)&&Object.keys(r).every(k=>['daily','free'].includes(k))&&['daily','free'].every(k=>r[k]===undefined||(Array.isArray(r[k])&&new Set(r[k]).size===r[k].length&&r[k].every(c=>Object.hasOwn(preschoolCategories,c)))))
+}
+function preschoolParticipationSummary(profile,from,to){
+ const rows=Object.entries(profile.preschoolParticipation||{}).filter(([day])=>day>=from&&day<=to);
+ const daily=(profile.preschoolDays||[]).filter(d=>d>=from&&d<=to);
+ return {daily:daily.length,free:rows.filter(([,r])=>r.free?.length).length,legacy:daily.filter(d=>!profile.preschoolParticipation?.[d]?.daily?.length).length,areas:Object.keys(preschoolCategories).map(c=>({category:c,daily:rows.filter(([,r])=>r.daily?.includes(c)).length,free:rows.filter(([,r])=>r.free?.includes(c)).length}))}
+}
+function preschoolParticipationReport(days=7){
+ const end=today(),from=periodStart(end,days),r=preschoolParticipationSummary(state,from,end);
+ return '<p>최근 '+days+'일 · '+from+' ~ '+end+'</p><button onclick="parentDashboard(7)">최근 7일</button><button onclick="parentDashboard(30)">최근 30일</button><div class="metrics"><article>일일 놀이<strong>'+r.daily+'일</strong></article><article>자유 놀이<strong>'+r.free+'일</strong></article></div><h3>실제로 답을 골라 본 영역</h3><div class="pre-report">'+r.areas.map(a=>'<article><strong>'+preschoolCategories[a.category][0]+' '+preschoolCategories[a.category][1]+'</strong><p>일일 '+a.daily+'일 · 자유 '+a.free+'일</p></article>').join('')+'</div>'+(r.legacy?'<p>이전 형식 참여 '+r.legacy+'일은 영역 정보가 없어 일수에만 포함합니다.</p>':'')+'<p class="muted">완료한 놀이에서 보기 선택에 참여한 날을 집계합니다. 건너뛰기만 한 영역은 제외하며, 정답률이나 능력 등급은 기록하지 않습니다.</p>'
+}
 let preschoolSession=null,preschoolIndex=0,preschoolAnswered=false;
 function preschoolActive(){return grade(today())<1}
 function preschoolEpoch(day){return Math.floor(Date.parse(day+'T00:00:00Z')/86400000)}
@@ -48,14 +104,14 @@ function preschoolIds(day,profile,mode='daily'){
  return cats.map(cat=>{const pool=preschoolBank2.filter(x=>x.category===cat),n=used.get(cat)||0;used.set(cat,n+1);let sequence=epoch+n;if(mode==='daily'&&extras.includes(cat)){const included=k=>extras[k]===cat||extras[(k+1)%3]===cat;sequence=Math.floor(epoch/3)*2+Array.from({length:rot},(_,k)=>k).filter(included).length}return pool[((sequence)%pool.length+pool.length)%pool.length].id})
 }
 function preschoolProgressKey(day,mode){return 'preschool-play-v2:'+day+':'+mode}
-function validPreschoolSession(x,day,mode){return !!x&&x.version===2&&x.day===day&&x.mode===mode&&preschoolModes.includes(mode)&&Array.isArray(x.ids)&&x.ids.length===(mode==='daily'?5:3)&&new Set(x.ids).size===x.ids.length&&x.ids.every(id=>preschoolBank2.some(q=>q.id===id))&&Number.isInteger(x.index)&&x.index>=0&&x.index<x.ids.length&&typeof x.answered==='boolean'&&typeof x.interacted==='boolean'}
+function validPreschoolSession(x,day,mode){return !!x&&x.version===2&&x.day===day&&x.mode===mode&&preschoolModes.includes(mode)&&Array.isArray(x.ids)&&x.ids.length===(mode==='daily'?5:3)&&new Set(x.ids).size===x.ids.length&&x.ids.every(id=>preschoolBank2.some(q=>q.id===id))&&Number.isInteger(x.index)&&x.index>=0&&x.index<x.ids.length&&typeof x.answered==='boolean'&&typeof x.interacted==='boolean'&&(x.tried===undefined||(Array.isArray(x.tried)&&new Set(x.tried).size===x.tried.length&&x.tried.every(id=>x.ids.slice(0,x.index+1).includes(id))))}
 function readPreschoolSession(day,mode){try{const x=JSON.parse(readDraft(activeProfile,preschoolProgressKey(day,mode))?.progress||'null');return validPreschoolSession(x,day,mode)?x:null}catch{return null}}
 function savePreschoolSession(x){return validPreschoolSession(x,x.day,x.mode)&&writeDraft(activeProfile,preschoolProgressKey(x.day,x.mode),{progress:JSON.stringify(x)})}
 function preschoolHome(){stopVoice();draftReset();current=null;preschoolSession=null;$('app').innerHTML='<section><h2>입학 전 놀이 학습 🌱</h2><p>숫자, 글자, 그림, 쉬운 영어를 만나 봐요. 날마다 다른 놀이 5개를 준비해요. 시험 점수나 등급은 매기지 않아요.</p>'+((state.preschoolDays||[]).includes(today())?'<p>오늘 놀이를 끝냈어요. 더 놀아도 좋아요!</p>':'')+'<button onclick="preschoolStart(\'daily\')">'+(readPreschoolSession(today(),'daily')?'그림 놀이 이어하기':'그림 놀이 시작')+'</button></section>'}
-function preschoolGameHub(){if(!preschoolActive()||parentMode)return;stopVoice();draftReset();current=null;preschoolSession=null;const games=[['number','🔢','숫자 그림 놀이'],['english','🎧','영어 그림 카드'],['pattern','🧩','그림 규칙 놀이']];$('app').innerHTML='<section><h2>그림 놀이터 🎮</h2><p>원하는 놀이를 고르고 짧게 3개씩 즐겨요. 점수 없이 자유롭게 놀아요.</p>'+games.map(([id,icon,title])=>'<article class="game-card"><div class="item-art">'+icon+'</div><h3>'+title+'</h3><button onclick="preschoolStart(\''+id+'\')">'+title+(readPreschoolSession(today(),id)?' 이어하기':' 시작')+'</button></article>').join('')+'</section>'}
+function preschoolGameHub(){if(!preschoolActive()||parentMode)return;stopVoice();draftReset();current=null;preschoolSession=null;const games=Object.entries(preschoolCategories).map(([id,[icon,title]])=>[id,icon,title]);$('app').innerHTML='<section><h2>그림 놀이터 🎮</h2><p>원하는 놀이를 고르고 짧게 3개씩 즐겨요. 점수 없이 자유롭게 놀아요.</p>'+games.map(([id,icon,title])=>'<article class="game-card"><div class="item-art">'+icon+'</div><h3>'+title+'</h3><button onclick="preschoolStart(\''+id+'\')">'+title+(readPreschoolSession(today(),id)?' 이어하기':' 시작')+'</button></article>').join('')+'</section>'}
 function preschoolStart(mode='daily'){
  if(!preschoolActive()||parentMode||holdLearning()||!preschoolModes.includes(mode))return;const day=today();
- const x=readPreschoolSession(day,mode)||{version:2,day,mode,ids:preschoolIds(day,activeProfile,mode),index:0,answered:false,interacted:false};
+ const x=readPreschoolSession(day,mode)||{version:2,day,mode,ids:preschoolIds(day,activeProfile,mode),index:0,answered:false,interacted:false,tried:[]};
  if(!savePreschoolSession(x)){alert('놀이 임시 저장을 확인해 주세요.');return}
  preschoolSession=x;preschoolShow()
 }
@@ -66,19 +122,27 @@ function preschoolCurrent(){
 function preschoolShow(){
  if(!preschoolActive()||parentMode||!preschoolSession)return;stopVoice();const s=preschoolSession,q=preschoolCurrent();preschoolIndex=s.index;preschoolAnswered=s.answered;current=null;
  const title=s.mode==='daily'?'그림 놀이터':'자유 그림 놀이';
- $('app').innerHTML='<section class="study-screen" data-study-kind="preschool"><h2>'+title+' '+(s.index+1)+' / '+s.ids.length+'</h2><p id="pre-q"></p><div class="preschool-picture" id="pre-picture" role="img"></div><button onclick="speak(preschoolCurrent().q)">문제 듣기</button>'+(q.audio?'<button onclick="speak(preschoolCurrent().audio,\'en-US\')">영어 듣기</button>':'')+'<div class="pre-choices">'+q.opts.map((_,i)=>'<button id="pre-choice-'+i+'" onclick="preschoolAnswer('+i+')"></button>').join('')+'</div><p id="pre-feedback" aria-live="polite"></p><button id="pre-next" onclick="preschoolNext()" '+(s.answered?'':'disabled')+'>다음 놀이</button><button onclick="preschoolNext(true)">건너뛰기</button><button onclick="preschoolPause()">쉬기</button></section>';
- $('pre-q').textContent=q.q;$('pre-picture').textContent=q.picture;$('pre-picture').setAttribute?.('aria-label',q.picture);q.opts.forEach((v,i)=>$('pre-choice-'+i).textContent=v);if(s.answered)$('pre-feedback').textContent='잘했어요! 다음 놀이로 가도 좋아요.';syncStudyLayout(null,'')
+ $('app').innerHTML='<section class="study-screen" data-study-kind="preschool"><h2>'+title+' '+(s.index+1)+' / '+s.ids.length+'</h2><p id="pre-q"></p><div class="preschool-picture" id="pre-picture" role="img"></div><button onclick="speak(preschoolCurrent().q)">문제 듣기</button>'+(q.audio?'<button onclick="speak(preschoolCurrent().audio,\'en-US\')">영어 듣기</button><button onclick="preschoolTextCue()">소리가 안 들려요</button><p id="pre-cue" hidden></p>':'')+'<button onclick="preschoolReadChoices()">보기 듣기</button>'+'<div class="pre-choices">'+q.opts.map((_,i)=>'<button id="pre-choice-'+i+'" onclick="preschoolAnswer('+i+')"></button>').join('')+'</div><p id="pre-feedback" aria-live="polite"></p><button id="pre-next" onclick="preschoolNext()" '+(s.answered?'':'disabled')+'>다음 놀이</button><button onclick="preschoolNext(true)">건너뛰기</button><button onclick="preschoolPause()">쉬기</button></section>';
+ $('pre-q').textContent=q.q;$('pre-picture').textContent=q.picture;$('pre-picture').setAttribute?.('aria-label',q.picture);q.opts.forEach((v,i)=>$('pre-choice-'+i).textContent=v);if(s.answered)$('pre-feedback').textContent='잘했어요! '+q.opts[q.answer]+' · 다음 놀이로 가도 좋아요.';syncStudyLayout(null,'')
 }
+function preschoolReadChoices(){const q=preschoolCurrent();if(q)speak(q.opts.map((v,i)=>(i+1)+'번, '+v).join('. '))}
+function preschoolTextCue(){const q=preschoolCurrent();if(!q?.audio)return;const el=$('pre-cue');el.textContent='영어 글자: '+q.audio+' · 어른과 함께 읽어 봐요.';el.hidden=false}
 function preschoolPause(){if(preschoolSession?.mode==='daily')preschoolHome();else preschoolGameHub()}
 function preschoolAnswer(i){
- if(!preschoolActive()||parentMode||!preschoolSession||preschoolAnswered)return;const q=preschoolCurrent();if(!q.opts[i])return;
- const next={...preschoolSession,interacted:true,answered:i===q.answer};if(!savePreschoolSession(next)){$('pre-feedback').textContent='임시 저장을 확인해 주세요.';return}preschoolSession=next;
- if(next.answered){preschoolAnswered=true;$('pre-feedback').textContent='잘했어요!';$('pre-next').disabled=false}else $('pre-feedback').textContent='괜찮아요. 그림을 다시 보며 천천히 골라 볼까요?'
+ if(!preschoolActive()||parentMode||!preschoolSession||preschoolAnswered||holdLearning())return;const q=preschoolCurrent();if(!q.opts[i])return;
+ const next={...preschoolSession,interacted:true,answered:i===q.answer,tried:[...new Set([...(preschoolSession.tried||[]),q.id])]};if(!savePreschoolSession(next)){$('pre-feedback').textContent='임시 저장을 확인해 주세요.';return}preschoolSession=next;
+ if(next.answered){preschoolAnswered=true;$('pre-feedback').textContent='잘했어요! '+q.opts[q.answer];$('pre-next').disabled=false}else $('pre-feedback').textContent='괜찮아요. '+preschoolCategories[q.category][2]
 }
 function preschoolNext(skip=false){
  if(!preschoolActive()||parentMode||!preschoolSession||(!skip&&!preschoolAnswered)||holdLearning())return;const s=preschoolSession;
  if(s.index+1<s.ids.length){const next={...s,index:s.index+1,answered:false};if(!savePreschoolSession(next)){$('pre-feedback').textContent='진행 저장 확인 필요';return}preschoolSession=next;preschoolShow();return}
- if(s.mode==='daily'&&s.interacted){state.preschoolDays ||= [];if(!state.preschoolDays.includes(s.day)){state.preschoolDays.push(s.day);if(!save()){alert('놀이 기록 저장 미확인. 부모 모드에서 백업해 주세요.');return}}}
+ if(s.interacted){
+  const oldDays=state.preschoolDays,oldAreas=state.preschoolParticipation;
+  if(s.mode==='daily')state.preschoolDays=[...new Set([...(oldDays||[]),s.day])];
+  const categories=[...new Set((s.tried||[]).map(id=>preschoolBank2.find(q=>q.id===id)?.category).filter(Boolean))];
+  if(categories.length){const type=s.mode==='daily'?'daily':'free',row=oldAreas?.[s.day]||{};state.preschoolParticipation={...oldAreas,[s.day]:{...row,[type]:[...new Set([...(row[type]||[]),...categories])]}}}
+  if((s.mode==='daily'||categories.length)&&!save()){if(oldDays===undefined)delete state.preschoolDays;else state.preschoolDays=oldDays;if(oldAreas===undefined)delete state.preschoolParticipation;else state.preschoolParticipation=oldAreas;return}
+ }
  removeDraft(activeProfile,preschoolProgressKey(s.day,s.mode));preschoolSession=null;preschoolAnswered=false;stopVoice();
  $('app').innerHTML='<section><h2>오늘의 놀이 끝! 🌟</h2><p>즐겁게 함께해서 기뻐요. 오늘은 여기까지만 해도 좋아요.</p><button onclick="'+(s.mode==='daily'?'preschoolHome()':'preschoolGameHub()')+'">놀이 홈</button></section>'
 }
