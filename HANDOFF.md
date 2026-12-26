@@ -77,3 +77,5 @@ Child-first UI: larger controls, progress indicator, avatar emoji, game and vill
 - 실제 저장 실패 시 성공 표시나 프로필 전환·추가 학습으로 진행하지 않고 메모리 기록 백업 안내. 백업에서 불러온 보기와 출처 텍스트를 HTML로 삽입하지 않는다. 부모 설정에 음성 인식 서비스 개인정보 안내 추가. 13개 추가 모의 검증으로 112개 통과.
 - PWA 캐시 v17. GitHub CI Node 및 1280/800/390 px 실제 Chromium 후보 테스트 포함. 별도 물리 Android·마이크·PWA 설치는 아직 미검증. 자녀 기록이나 실제 음성 원본·백업 파일은 저장소에 커밋하지 않음.
 - 차기: 실제 브라우저/오프라인 및 업데이트 검증, 교육부 공식 2022 개정 학년·학기·단원 매핑, 출처 검증 지문 및 과목별 콘텐츠 확충. 다중 탭의 진정한 atomic write는 후속 과제.
+
+- 첫 GitHub CI의 Node 112 통과, Ubuntu 26.04 기본 runner의 구 Playwright 의존성 설치 불가로 실제 브라우저 미실행. Ubuntu 24.04 + 제공 Chrome 실행파일 사용, 브라우저 없으면 명시적 실패로 유지. 최신 CI 재확인 예정.

@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -18,5 +18,8 @@ jobs:
           node test-node.cjs
           for file in *.js *.cjs; do node --check "$file"; done
       - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.58.2
-      - run: npx playwright install --with-deps chromium
-      - run: node test-browser.cjs
+      - name: Real runner Chrome (no browser download)
+        run: |
+          CHROME_BIN="$(command -v google-chrome || command -v chromium)"
+          test -n "$CHROME_BIN"
+          CHROME_BIN="$CHROME_BIN" node test-browser.cjs

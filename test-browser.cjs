@@ -13,7 +13,7 @@ const server=http.createServer((req,res)=>{
 (async()=>{
  await new Promise((r,j)=>{server.once('error',j);server.listen(0,r)});
  const url='http://localhost:'+server.address().port+'/';
- const browser=await chromium.launch({headless:true});
+ const browser=await chromium.launch({headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});
  let passed=0;
  try{
   for(const width of [1280,800,390]){
