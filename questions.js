@@ -651,7 +651,7 @@ function generateMath22Raw(ctx,i,forcedUnit,retry=0){
  const slot=(forcedUnit?i:Math.floor(i/pool.length))+retry,seed=hash(ctx.date+':math22:'+unit),h=hash(ctx.date+':math22:'+unit+':'+i+':'+level+':'+retry),n=(a,b,d=1)=>a+Math.floor(h/d)%(b-a+1),variant=Math.floor(slot/2)+seed;
  const prior=()=>generateMath21Raw(ctx,i,forcedUnit,retry);
  // Alternate established calculation types with new reasoning tasks.
- if((slot+seed)%2===0||unit==='math-money')return prior();
+ if((slot+seed)%2===0||unit==='math-money'||forcedUnit&&i===0&&['math-add','math-sub'].includes(unit))return prior();
  const pack=(q,answer,ex,standard,skill,data,extra={})=>({q,answer:String(answer),ex,unit,grade3Bank:22,grade3:{standard,skill,...data},...extra});
  const shuffle=a=>a.slice().sort((x,y)=>hash(x+':'+h)-hash(y+':'+h));
  switch(unit){
