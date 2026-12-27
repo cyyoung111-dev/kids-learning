@@ -39,6 +39,7 @@ jobs:
           node test-hangul93.cjs
           node test-placement93.cjs
           node test-evidence94.cjs
+          node test-art95.cjs
           node test-storage-health.cjs
           node test-archive-model.cjs
           node test-segmented-model.cjs
@@ -56,18 +57,31 @@ jobs:
       - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.58.2
       - uses: actions/checkout@v4
         with:
-          ref: 95a615d5b7f3271003423961d00d0770a7b74019
-          path: baseline-v93
+          ref: 7d0c9c3128f504f819f054f7e0c3d0dc9ec2921e
+          path: baseline-v94
+      - name: Korean screenshot font
+        continue-on-error: true
+        run: |
+          mkdir -p "$HOME/.local/share/fonts"
+          curl -fsSL --max-time 35 "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanskr/NotoSansKR%5Bwght%5D.ttf" -o "$HOME/.local/share/fonts/noto-sans-kr.ttf"
+          fc-cache -f
       - name: Real runner Chrome (no browser download)
         run: |
-          node test-evidence94.cjs baseline-v93
+          node test-evidence94.cjs baseline-v94
+          node test-art95.cjs baseline-v94
           CHROME_BIN="$(command -v google-chrome || command -v chromium)"
           test -n "$CHROME_BIN"
           status=0
-          if CHROME_BIN="$CHROME_BIN" node test-evidence94-browser.cjs baseline-v93 --baseline; then echo "BROWSER_SUITE_PASS evidence94-baseline"; else echo "BROWSER_SUITE_FAIL evidence94-baseline"; status=1; fi
-          for suite in test-navigation.cjs test-use-journey.cjs test-browser.cjs test-cloud-browser.cjs test-cloud-auto-browser.cjs test-segmented.cjs test-archive-browser.cjs test-p1-ux-browser.cjs test-p1-root-browser.cjs test-rotation-p1-browser.cjs test-p1-math-browser.cjs test-continuity79-browser.cjs test-save-recovery80-browser.cjs test-ledger-reward81-browser.cjs test-adaptive82-browser.cjs test-playground83-browser.cjs test-preschool84-browser.cjs test-placement85-browser.cjs test-thinking86-browser.cjs test-english87-browser.cjs test-calendar88-browser.cjs test-variants89-browser.cjs test-language90-browser.cjs test-family91-browser.cjs test-usage92-browser.cjs test-listening93-browser.cjs test-muse93-browser.cjs test-hangul93-browser.cjs test-placement93-browser.cjs test-literacy93-browser.cjs test-evidence94-browser.cjs; do
+          for suite in test-navigation.cjs test-use-journey.cjs test-browser.cjs test-cloud-browser.cjs test-cloud-auto-browser.cjs test-segmented.cjs test-archive-browser.cjs test-p1-ux-browser.cjs test-p1-root-browser.cjs test-rotation-p1-browser.cjs test-p1-math-browser.cjs test-continuity79-browser.cjs test-save-recovery80-browser.cjs test-ledger-reward81-browser.cjs test-adaptive82-browser.cjs test-playground83-browser.cjs test-preschool84-browser.cjs test-placement85-browser.cjs test-thinking86-browser.cjs test-english87-browser.cjs test-calendar88-browser.cjs test-variants89-browser.cjs test-language90-browser.cjs test-family91-browser.cjs test-usage92-browser.cjs test-listening93-browser.cjs test-muse93-browser.cjs test-hangul93-browser.cjs test-placement93-browser.cjs test-literacy93-browser.cjs test-evidence94-browser.cjs test-art95-browser.cjs; do
             echo "BROWSER_SUITE_START $suite"
             if CHROME_BIN="$CHROME_BIN" node "$suite"; then echo "BROWSER_SUITE_PASS $suite"; else echo "BROWSER_SUITE_FAIL $suite"; status=1; fi
           done
-          if CHROME_BIN="$CHROME_BIN" node test-upgrade.cjs baseline-v93; then echo "BROWSER_SUITE_PASS test-upgrade.cjs"; else echo "BROWSER_SUITE_FAIL test-upgrade.cjs"; status=1; fi
+          if CHROME_BIN="$CHROME_BIN" node test-upgrade.cjs baseline-v94; then echo "BROWSER_SUITE_PASS test-upgrade.cjs"; else echo "BROWSER_SUITE_FAIL test-upgrade.cjs"; status=1; fi
           exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always() && github.event_name == 'pull_request'
+        with:
+          name: art95-actual-browser
+          path: art95-shots/
+          if-no-files-found: warn
+          retention-days: 2
