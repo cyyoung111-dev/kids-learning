@@ -26,6 +26,7 @@ const artThemes={
  'legacy-fact-0':['🌙','⭐','우주 탐험'],'legacy-fact-1':['🌍','⭐','우주 탐험'],'legacy-fact-2':['📜','🖌️','우리 역사']
 };
 function questionArt(q,s){
+ if(s==='수학'&&validGraph23(q))return graph23Art(q);
  if(s==='수학'&&validPlace20(q.place20))return place20Art(q.place20);
  if(s==='수학'&&validStory17(q.story17))return story17Art(q.story17);
  if(s==='수학'&&validGrade3Place(q))return grade3PlaceArt(q);
@@ -241,6 +242,7 @@ const mathPrinciples={
  decimal:['십분의 일과 소수','전체 1을 똑같이 10개로 나누면 한 조각은 0.1이에요. 소수점 왼쪽은 일의 자리, 오른쪽 첫 자리는 십분의 일 자리예요.','온전한 전체가 몇 개이고 작은 조각이 몇 개인지 생각해요.','전체 2개와 0.1 조각 3개 = 2.3','2.3','소수점 양쪽 숫자가 나타내는 크기가 어떻게 다른가요?'],
  decimalCompare:['소수의 자릿값 비교','가장 큰 자리부터 같은 자리끼리 비교해요. 앞자리가 같을 때 다음 자리로 넘어가요.','정수 부분이 같은지부터 살펴보세요.','1.4와 1.7은 일의 자리가 같고 십분의 일 자리는 4보다 7이 커요.','1.7','왜 소수점 아래 숫자의 개수만 비교하면 안 될까요?'],
  measure:['들이와 무게의 단위','큰 단위와 작은 단위의 관계를 확인해요. 1L는 1000mL, 1kg은 1000g이에요.','모두 같은 단위로 바꾼 다음 필요한 계산을 해요.','2kg 300g = 2000g + 300g = 2300g','2300','큰 단위 하나를 작은 단위 1000개로 바꿔도 양이 같은 이유는 무엇인가요?'],
+ graphBuild:['표의 수를 그림으로 바꾸기','표의 수는 실제 물건의 양이에요. 그래프 그림 한 개가 여러 물건을 나타낼 수 있으므로 범례를 먼저 봐요.','표에 있는 양을 그림 한 개가 나타내는 양으로 나누거나, 그림 수와 범례를 곱해 표의 값과 비교해요.',null,null,'그림을 몇 개 그리는지 어떻게 결정했는지 설명해 보세요.'],
  graph:['그림이나 그래프 읽기','제목과 범례, 단위를 먼저 봐요. 그림 하나가 실제 여러 개를 나타낼 수도 있어요.','필요한 항목의 그림 수와 한 그림이 나타내는 양으로 실제 수를 알아봐요.','별 그림 1개가 책 2권이라면 그림 4개는 책 8권','8','왜 범례를 먼저 확인해야 하나요?'],
  money:['생활 속 돈의 크기','가진 돈, 물건 가격, 개수, 사용한 돈을 구분해요. 각각의 수가 어떤 뜻인지 생각해요.','무엇을 합하거나 빼야 하는지 말하고 계산해요.','5000원에서 1800원을 쓰면 3200원이 남아요.','3200','계산하기 전에 무엇을 알아야 하나요?'],
  shape:['도형의 성질을 살펴보기','변, 꼭짓점, 각을 각각 찾아요. 크기나 방향만 달라져도 같은 성질을 가진 도형일 수 있어요.','길이가 같은 변과 각의 모양을 비교해요.',null,null,'그 도형을 구별한 기준은 무엇인가요?'],
@@ -270,7 +272,7 @@ const mathPrinciples={
 };
 function mathPrincipleKey(q){
  const skill=q?.grade3?.skill;
- const grade3={add:'add',sub:'sub','estimate-add':'estimate','estimate-sub':'estimate',mul:'multi',quotient:'div',remainder:'div','circle-ratio':'circle',radius:'circle',diameter:'circle',line:'line',right:'angle',length:'length',seconds:'time','seconds-add':'time','seconds-sub':'time','fraction-of':'fracOf','fraction-type':'fracType','mixed-fraction':'fracType','fraction-picture':'frac','fraction-compare':'fracCompare',tenths:'decimal','decimal-compare':'decimalCompare',measure:'measure','measure-add':'measure','measure-sub':'measure','picture-difference':'graph','picture-total':'graph','part-missing':'sub','start-missing':'add','partial-product':'multi','division-inverse':'div','division-check':'div','quadrilateral':'shape','compass-radius':'circle','length-unit':'length','time-regroup':'time','unit-fraction-compare':'unitFracCompare','fraction-kind-balanced':'fracType','improper-from-mixed':'fracType','mixed-compare':'mixedCompare','fraction-wholes':'fracType','decimal-diagram':'decimal','measure-unit':'measure','picture-row':'graph'};
+ const grade3={add:'add',sub:'sub','estimate-add':'estimate','estimate-sub':'estimate',mul:'multi',quotient:'div',remainder:'div','circle-ratio':'circle',radius:'circle',diameter:'circle',line:'line',right:'angle',length:'length',seconds:'time','seconds-add':'time','seconds-sub':'time','fraction-of':'fracOf','fraction-type':'fracType','mixed-fraction':'fracType','fraction-picture':'frac','fraction-compare':'fracCompare',tenths:'decimal','decimal-compare':'decimalCompare',measure:'measure','measure-add':'measure','measure-sub':'measure','picture-difference':'graph','picture-total':'graph','part-missing':'sub','start-missing':'add','partial-product':'multi','division-inverse':'div','division-check':'div','quadrilateral':'shape','compass-radius':'circle','length-unit':'length','time-regroup':'time','unit-fraction-compare':'unitFracCompare','fraction-kind-balanced':'fracType','improper-from-mixed':'fracType','mixed-compare':'mixedCompare','fraction-wholes':'fracType','decimal-diagram':'decimal','measure-unit':'measure','picture-row':'graph','graph-build':'graphBuild','graph-scale':'graphBuild'};
  if(Object.hasOwn(grade3,skill))return grade3[skill];
  if(validPlace20(q?.place20))return q.place20.op==='+'?'add':'sub';
  if(validStory17(q?.story17)){const t=q.story17.type;if(['join','increase'].includes(t))return 'add';if(['remaining','comparison','missing-start'].includes(t))return 'sub';if(t==='two-step')return 'mixed';if(t==='groups')return 'multi';if(t==='share')return 'div';if(t==='ribbons')return 'length';return 'money'}
@@ -440,6 +442,7 @@ const mathConceptBank={
  measure:[
  ['들이나 무게 단위를 바꿀 때 변하지 않는 것은?','실제 들어 있는 양 또는 무게','표시하는 숫자 자체','단위 크기가 달라지면 숫자는 변해도 실제 양은 같아요.'],
  ['서로 다른 들이 단위의 수를 더하기 전에?','같은 단위로 바꿔요.','숫자만 더해요.','같은 크기의 단위끼리 더해야 실제 양을 알 수 있어요.']],
+ graphBuild:[['표에서 실제 물건이 12개예요. 그림 하나가 여러 물건을 나타낼 때 확인해야 할 것은?','그림 한 개가 나타내는 실제 물건 수','그림의 색깔만 확인해요.','범례를 확인한 뒤 표의 수를 그림의 수로 바꿀 수 있어요.']],
  graph:[
  ['그림 그래프에서 그림 하나가 무엇을 뜻하는지 어디서 확인할까요?','범례','그래프의 색깔만','범례는 그림 하나가 나타내는 실제 양을 알려 줘요.'],
  ['두 그림 그래프의 그림 개수만 같은데 실제 수가 다를 수 있나요?','한 그림의 양이 다르면 그럴 수 있어요.','항상 실제 양이 같아요.','범례가 다르면 같은 그림 개수도 다른 실제 양을 표현해요.']],
@@ -521,3 +524,47 @@ const reading15Art={
  'map-scale':['지도 여행','#ecf7e9','<rect x="24" y="21" width="130" height="82" rx="8" fill="#fffdf2" stroke="#9cb799" stroke-width="3"/><rect x="166" y="16" width="130" height="88" rx="8" fill="#fffdf2" stroke="#9cb799" stroke-width="3"/><path d="M29 86 Q72 36 150 57 M170 35 Q220 95 292 51" fill="none" stroke="#7db9cf" stroke-width="12"/><g fill="#b5d695" stroke="#7bab79" stroke-width="2"><rect x="42" y="32" width="26" height="23" rx="3"/><rect x="115" y="72" width="22" height="21" rx="3"/><rect x="183" y="64" width="24" height="32" rx="3"/><rect x="251" y="28" width="27" height="22" rx="3"/></g><path d="M34 95h24 M173 95h49" stroke="#d18f5e" stroke-width="4" stroke-linecap="round"/>']
 };
 function reading15Scene(id){const r=reading15Art[id];return '<svg class="question-art reading15-scene" viewBox="0 0 320 122" role="img" aria-label="'+r[0]+'"><rect width="320" height="122" rx="16" fill="'+r[1]+'"/>'+r[2]+'<rect x="90" y="105" width="140" height="15" rx="7" fill="#fff" opacity=".9"/><text x="160" y="116" text-anchor="middle" font-size="12" fill="#385d59">'+r[0]+'</text></svg>'}
+
+// A small table-to-graph editor. The existing answer draft is the only input
+// state, so profile switching, backups, grades and review remain independent.
+function graph23Dots(n){return Array.from({length:n},(_,i)=>'<circle data-graph-dot="1" cx="'+(111+i*25)+'" cy="0" r="8" fill="#e9ad4d" stroke="#74591e" stroke-width="1.2"/>').join('')}
+function graph23Art(q){
+ if(!validGraph23(q))return '';
+ const m=q.graph23,t=graph23Themes[m.theme],labels=t.labels,build=m.kind==='build',esc=learningEscape;
+ const table='<table class="graph23-table"><caption>① '+esc(t.title)+' 자료표</caption><thead><tr><th scope="col">종류</th><th scope="col">수 ('+esc(t.unit)+')</th></tr></thead><tbody>'+labels.map((l,i)=>'<tr><th scope="row">'+esc(l)+'</th><td>'+m.values[i]*m.scale+'</td></tr>').join('')+'</tbody></table>';
+ const title='② '+esc(t.title)+' 그림그래프',legend='● 그림 1개 = '+(build?m.scale:'?')+esc(t.unit);
+ const svg='<svg class="graph23-chart" viewBox="0 0 320 146" role="img" aria-label="'+esc(t.title+' 그림그래프. '+(build?labels[m.row]+' 행은 아직 비어 있어요.':'범례를 완성하세요.')+' '+labels.map((l,i)=>build&&i===m.row?l+' 빈 행':l+' 그림 '+m.values[i]+'개').join(', '))+'"><rect width="320" height="146" rx="12" fill="#f1f9f4"/>'+labels.map((l,i)=>{const y=30+44*i,missing=build&&i===m.row;return '<text x="12" y="'+(y+5)+'" font-size="15" font-weight="650">'+esc(l)+'</text><rect x="98" y="'+(y-17)+'" width="208" height="34" rx="5" fill="'+(missing?'#fff3d8':'#fff')+'" stroke="'+(missing?'#bd852e':'#c6dcd0')+'"'+(missing?' stroke-dasharray="4 3"':'')+'/><g '+(missing?'id="graph23-preview"':'')+' transform="translate(0 '+y+')">'+(missing?'':graph23Dots(m.values[i]))+'</g>'}).join('')+'</svg>';
+ const controls=build?'<div class="graph23-editor"><strong>③ '+esc(labels[m.row])+' 행 직접 채우기</strong><div class="graph23-step"><button type="button" id="graph23-minus" onclick="adjustGraph23(-1)" aria-label="그림 하나 빼기">−</button><span id="graph23-count" aria-live="polite">아직 비어 있어요</span><button type="button" id="graph23-plus" onclick="adjustGraph23(1)" aria-label="그림 하나 더하기">+</button></div><button type="button" id="graph23-clear" onclick="clearGraph23()">처음부터 그리기</button><small>그림을 추가한 뒤 아래 확인 버튼을 눌러요. 숫자 직접 입력도 가능해요.</small></div><div id="graph23-solution" class="graph23-solution" hidden></div>':'';
+ return '<figure class="graph23-lesson">'+table+'<div class="graph23-visual"><h3>'+title+'</h3><p class="graph23-legend">'+legend+'</p>'+svg+'</div>'+controls+'</figure>';
+}
+function graph23Count(value,q){
+ if(!validGraph23(q)||q.graph23.kind!=='build'||typeof value!=='string'||!value.trim())return null;
+ // Accept the same spoken/typed numbers as the established grader.
+ for(let n=0;n<=8;n++)if(matchesQuestion(value,{...q,answer:String(n)}))return n;
+ return null
+}
+function graph23Locked(q){
+ const kind=activeStudyPanel()?.dataset?.studyKind;
+ return !!q?.attemptSaved&&(kind==='review'||kind==='practice')
+}
+function renderGraph23(){
+ if(!validGraph23(current)||current.graph23.kind!=='build')return;
+ const preview=$('graph23-preview'),count=$('graph23-count'),answer=$('answer');if(!preview||!count||!answer)return;
+ const value=graph23Count(answer.value,current),locked=graph23Locked(current),invalid=value===null&&!!answer.value.trim();
+ preview.innerHTML=value===null?'':graph23Dots(value);
+ count.textContent=invalid?'0~8개 그림을 사용할 수 있어요.':value===null?'아직 비어 있어요':'그림 '+value+'개';
+ if(typeof preview.setAttribute==='function')preview.setAttribute('aria-label',count.textContent);
+ const minus=$('graph23-minus'),plus=$('graph23-plus'),clear=$('graph23-clear');
+ if(minus)minus.disabled=locked||value===null||value===0;if(plus)plus.disabled=locked||value===8;if(clear)clear.disabled=locked||!answer.value;
+ if(locked)answer.readOnly=true;
+ const solution=$('graph23-solution');if(solution){solution.hidden=!current.attemptSaved;solution.textContent=current.attemptSaved?'채점 후 정답 그림: '+graph23Themes[current.graph23.theme].labels[current.graph23.row]+' · '+Array.from({length:Number(current.answer)},()=> '●').join(' ')+' ('+current.answer+'개)':''}
+}
+function adjustGraph23(delta){
+ if(![-1,1].includes(delta)||parentMode||!validGraph23(current)||current.graph23.kind!=='build'||graph23Locked(current)||holdLearning())return;
+ const el=$('answer');if(!el)return;const n=graph23Count(el.value,current)??0;el.value=String(Math.max(0,Math.min(8,n+delta)));draftSaveId('answer');renderGraph23()
+}
+function clearGraph23(){
+ if(parentMode||!validGraph23(current)||current.graph23.kind!=='build'||graph23Locked(current)||holdLearning())return;
+ const el=$('answer');if(!el)return;el.value='';draftSaveId('answer');renderGraph23()
+}
+if(typeof document.addEventListener==='function')document.addEventListener('input',e=>{if(e.target?.id==='answer')renderGraph23()});

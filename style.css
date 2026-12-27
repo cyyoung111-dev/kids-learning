@@ -392,3 +392,17 @@ main:has(#app>.daily-overview) #home-quick{display:block;margin:6px 0}
 .pin-field input{min-width:0;flex:1;font-size:20px;margin:0}
 .pin-field button{min-width:66px;min-height:44px;margin:0;padding:8px 10px;font-size:15px}
 #pin-detail{margin:4px 0 12px;overflow-wrap:anywhere}
+
+/* Table-to-picture graph, no answer display before grading. */
+.graph23-lesson{margin:10px 0;max-width:650px;border:1px solid #bfd9ce;border-radius:15px;padding:12px;background:#f8fcf9}
+.graph23-table{border-collapse:collapse;width:100%;font-size:clamp(15px,2.5vw,18px);margin:0 0 12px}
+.graph23-table caption,.graph23-visual h3{font-weight:800;text-align:left;margin:0 0 6px;font-size:17px;color:#245d58}
+.graph23-table th,.graph23-table td{border:1px solid #b9d2c6;padding:7px 10px;text-align:center;background:white}
+.graph23-table th{background:#e7f4e9}.graph23-visual{min-width:0}
+.graph23-legend{font-weight:700;font-size:15px;margin:0 0 6px;color:#795517}.graph23-chart{display:block;width:min(100%,520px);margin:auto}
+.graph23-editor{border:1px dashed #d2ad62;border-radius:12px;background:#fff6e3;padding:10px;margin-top:9px}
+.graph23-editor strong,.graph23-editor small{display:block}.graph23-step{display:flex;align-items:center;justify-content:space-between;gap:7px;margin:8px 0}
+.graph23-step button{width:56px;min-height:48px;font-size:24px;font-weight:800;margin:0}.graph23-step span{font-size:16px;font-weight:700;text-align:center;flex:1}
+#graph23-clear{min-height:44px;margin:0 0 6px;font-size:14px}.graph23-solution{border-radius:9px;background:#e2f6e6;padding:10px;font-weight:700;color:#285c37;margin-top:8px}
+#graph23-solution[hidden]{display:none!important}
+@media(min-width:800px){.graph23-lesson{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px;align-items:start}.graph23-editor,.graph23-solution{grid-column:1/-1}}
