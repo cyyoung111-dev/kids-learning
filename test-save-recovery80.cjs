@@ -1,0 +1,19 @@
+const vm=require('vm'),fs=require('fs'),assert=require('node:assert/strict'),disk=new Map(),nodes={},ctx=vm.createContext({document:{getElementById:k=>nodes[k]??={}},localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,String(v)),removeItem:k=>disk.delete(k)},location:{protocol:'file:'},navigator:{},console,alert:()=>{}});
+vm.runInContext(['question-art.js','drafts.js','content.js','engine.js','history.js','allowance.js','parent-lock.js','voice.js','preschool.js','diagnostic.js','storage.js','longterm.js','questions.js','games.js','parent.js','practice.js','reflection.js','app.js'].map(f=>fs.readFileSync(__dirname+'/'+f,'utf8')).join('\n'),ctx);
+const result=vm.runInContext(`(()=>{
+ const real=localStorage.setItem,del=localStorage.removeItem,fail=()=>{localStorage.setItem=(k,v)=>{if(k===profileKey(activeProfile))return;real(k,v)}},restore=()=>{localStorage.setItem=real};
+ date=today();state.diagnostic=scoreDiagnostic(grade(today()),[true,true,true,false,false,true,true,true,false,false,true,true,true,false,false],today());delete state.records[date];save();const prior=JSON.stringify(state);fail();const blocked=plan();
+ if(!blocked.saveBlocked||!blocked.retry||JSON.stringify(state)!==prior||saveFailed)throw Error('plan rollback');
+ restore();const newPlan=plan();if(newPlan.saveBlocked||!state.records[date]||!newPlan.targets.some(Boolean))throw Error('retry plan');
+ const q=reflectionQuestion(date);state.reflections={[date]:{day:date,sourceQ:q,attempts:[]}};reflectionDay=date;current=q;save();$('answer').value='내 설명';const before=JSON.stringify(state);fail();submitReflection();
+ if(JSON.stringify(state)!==before||saveFailed||!$('feedback').textContent.includes('다시 시도'))throw Error('reflection ghost');
+ restore();state.reflections[date].attempts=[{text:'아이 설명',submitted:date,review:null}];save();parentMode=true;parentReflectionDay=date;$('reflection-feedback').value='다시 생각해요';const beforeReview=JSON.stringify(state);fail();saveReflectionReview('revise');
+ if(JSON.stringify(state)!==beforeReview||saveFailed||!$('feedback').textContent.includes('다시 시도'))throw Error('parent review ghost');
+ restore();parentMode=false;activeProfile='secondary';state=loadProfile('secondary');state.config.entryYear=2028;const ids=preschoolIds(today(),activeProfile,'daily');preschoolSession={version:2,day:today(),mode:'daily',ids,index:ids.length-1,answered:true,interacted:true,tried:[ids[0]]};preschoolAnswered=true;savePreschoolSession(preschoolSession);save();const savedPlay=JSON.stringify(state);fail();preschoolNext();
+ if(JSON.stringify(state)!==savedPlay||saveFailed||!$('pre-feedback').textContent.includes('다시 눌러'))throw Error('preschool failed write blocks retry');
+ restore();localStorage.removeItem=(k)=>{if(!k.includes('preschool-play-v2'))del(k)};preschoolNext();const rewarded=explorerRewardSummary(state);
+ if(rewarded.xp!==15||rewarded.coins!==3||!preschoolSession||!$('pre-feedback').textContent.includes('중복되지'))throw Error('cleanup failure');
+ localStorage.removeItem=del;preschoolNext();if(preschoolSession||JSON.stringify(explorerRewardSummary(state))!==JSON.stringify(rewarded))throw Error('cleanup duplicate rewards');
+ const previous=shiftReviewDay78(today(),-1);preschoolSession={version:2,day:previous,mode:'daily',ids:preschoolIds(previous,activeProfile,'daily'),index:0,answered:false,interacted:false,tried:[]};preschoolAnswered=false;const priorDay=JSON.stringify(state);preschoolNext(true);if(JSON.stringify(state)!==priorDay||preschoolSession.index!==0||!$('pre-feedback').textContent.includes('날짜가 바뀌었어요'))throw Error('midnight');
+ return {planRetry:true,reflectionRollback:true,parentReviewRollback:true,preschoolProfileRetry:true,cleanupIdempotent:true,preschoolMidnight:true}
+})()`,ctx);console.log('v80 save recovery:',JSON.stringify(result));assert(Object.values(result).every(Boolean));
