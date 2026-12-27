@@ -599,3 +599,53 @@ function hanjaQuestionInfo(q){
  if(verifiedHanja72(q))return {root:hanja72Roots[q.hanja72.root],type:q.hanja72.type};
  return null
 }
+
+// v16 verified factual topics: original Korean passages and application questions.
+const readingExtra16=[
+ ['ocean-salt',1,'과학·지구','NOAA — Why is the ocean salty?','https://oceanservice.noaa.gov/facts/whysalty.html?v=2',[
+ '비가 바위를 조금씩 깎으면 물에 여러 물질이 녹아요. 그 물은 강을 따라 바다로 흘러가고, 바닷물에 녹은 소금 성분이 쌓일 수 있어요.',
+ '바닷물이 짠 까닭 중 하나는 땅의 바위에서 나온 물질 때문입니다. 비와 흐르는 물이 바위를 깎으면서 물질의 일부가 물에 녹습니다. 강물은 이 물질을 바다로 운반합니다. 바다 밑의 뜨거운 물이 나오는 곳에서도 물질이 더해집니다.',
+ '바닷물의 소금 성분은 땅에서 흘러온 물과 바다 밑에서 나온 물질 등에 의해 공급됩니다. 빗물이 바위를 깎으면 광물 성분이 녹아 강으로 이동하고 결국 바다에 들어갑니다. 바다 생물은 일부 성분을 이용하지만, 다른 성분은 바닷물에 남기도 합니다. 바다 밑의 뜨거운 물이 나오는 구멍도 여러 성분이 공급되는 곳입니다.'
+ ],['바위에서 나온 물질을 바다까지 옮기는 것은 무엇인가요?',['강물','별빛','바람개비'],0,'강물이 물에 녹은 물질을 바다로 운반해요.'],['바위에서 녹은 물질이 강을 따라 어디로 흘러가나요?','바다',['바닷물'],'글에서 강물이 바다까지 물질을 옮긴다고 설명해요.'],['산에서 비가 내린 뒤 강으로 물이 흘러가는 그림을 봤어요. 바닷물의 소금 성분과 어떤 관련이 있나요?',['바위에서 녹은 물질이 강물로 바다에 들어갈 수 있다','강물이 바다의 모든 소금을 없앤다','바다의 소금은 오직 햇빛에서 생긴다'],0,'비와 강물은 바위 성분을 옮기는 한 가지 경로예요.'],'왜 강 주변의 돌과 바닷물을 함께 살펴보면 좋을지 이야기해요.'],
+ ['fossil-traces',1,'과학·지질','USGS — Find-A-Feature: Fossil','https://www.usgs.gov/educational-resources/find-a-feature-fossil',[
+ '아주 옛날에 살았던 동물이나 식물의 흔적이 돌에 남을 때가 있어요. 뼈나 조개껍데기, 발자국처럼 남은 흔적을 화석이라고 해요.',
+ '화석은 옛날 생물의 몸이나 활동이 남긴 흔적입니다. 돌 속에 뼈나 조개껍데기가 남을 수도 있고 발자국이 남을 수도 있습니다. 연구자는 이런 흔적을 통해 그때 어떤 생물이 있었으며 어떤 곳에서 살았는지 알아봅니다.',
+ '화석은 오래전 생물이 남긴 몸의 일부나 활동의 흔적을 말합니다. 뼈, 껍데기, 식물의 자국은 생물의 모양을 알려 줄 수 있습니다. 발자국이나 집을 파고 간 흔적은 생물이 움직이거나 생활한 일을 알려 줍니다. 모든 생물이 화석으로 남는 것은 아니어서 발견한 증거를 주의 깊게 해석해야 합니다.'
+ ],['옛날 생물이 남긴 흔적을 무엇이라고 하나요?',['화석','온도계','구름'],0,'화석에는 몸의 일부와 활동의 흔적이 포함될 수 있어요.'],['돌에 남아 옛날 생물의 활동을 알려 주는 흔적 한 가지를 쓰세요.','발자국',['발 자국'],'발자국은 생물이 걸었던 활동을 보여 줄 수 있습니다.'],['친구가 뼈가 없는 발자국이 화석일 수 없다고 말해요. 글의 내용으로 어떻게 설명할까요?',['발자국도 옛날 생물의 활동 흔적이라 화석일 수 있다','화석은 반드시 뼈로만 이루어진다','발자국은 현재의 날씨만 알려 준다'],0,'몸이 남은 화석뿐 아니라 옛날 활동의 흔적도 화석이 될 수 있어요.'],'어떤 흔적만 보고 생물이 무엇인지 알 수 있을지, 무엇은 아직 알 수 없을지 말해요.'],
+ ['money-exchange',1,'경제·생활','한국은행 — 19. 화폐란?','https://www.bok.or.kr/portal/bbs/B0000216/view.do?menuNo=200647&nttId=165636&pageIndex=',[
+ '돈이 없으면 사과를 가진 사람이 빵을 가진 친구를 만나 서로 원하는 물건을 바꾸어야 해요. 돈을 사용하면 필요한 물건을 더 편리하게 구할 수 있어요.',
+ '물물교환에서는 두 사람이 서로 상대방의 물건을 원해야 거래하기 쉽습니다. 돈은 물건을 사고팔 때 사이를 이어 주는 역할을 합니다. 물건의 가격을 같은 단위로 표시하는 데도 쓰입니다. 돈을 모아 나중에 쓸 수도 있지만, 나중의 가격은 달라질 수 있습니다.',
+ '화폐에는 거래를 쉽게 이어 주는 기능, 여러 상품의 가격을 같은 단위로 비교할 수 있게 하는 기능, 나중에 쓰기 위해 구매력을 보관하는 기능이 있습니다. 사과를 팔아 돈을 받은 사람은 빵을 파는 사람이 사과를 원하지 않아도 빵을 살 수 있습니다. 다만 같은 금액으로 미래에 반드시 같은 양을 살 수 있는 것은 아닙니다.'
+ ],['물건을 직접 바꾸는 불편을 줄이는 것이 무엇인가요?',['돈','빵의 모양','날씨'],0,'돈은 필요한 물건의 거래를 이어 주므로 서로 원하는 물건을 직접 바꿀 필요가 줄어들어요.'],['상품의 가치를 같은 단위로 나타낼 때 쓰는 것은 무엇인가요?','돈',['화폐'],'화폐는 상품의 가격을 같은 단위로 표시하는 수단이 됩니다.'],['사과를 파는 사람은 빵을 원하지만 빵집에서는 사과가 필요 없어요. 돈을 쓰면 어떻게 달라지나요?',['사과를 돈으로 팔고 그 돈으로 빵을 살 수 있다','두 사람은 반드시 사과와 빵을 직접 바꿔야 한다','돈을 쓰면 모든 물건의 가격이 같아진다'],0,'돈을 매개로 삼으면 서로 원하는 물건이 일치하지 않아도 거래할 수 있어요.'],'가족끼리 가상 물물교환 놀이와 동전 놀이를 해 보고 어떤 점이 달랐는지 이야기해요.'],
+ ['solar-electricity',2,'과학·에너지','미국 에너지부 — Solar Photovoltaic Technology Basics','https://www.energy.gov/cmei/systems/solar-photovoltaic-technology-basics',[
+ '햇빛을 받아 전기를 만드는 장치가 있어요. 여러 개의 작은 태양전지를 모으면 큰 태양광 패널을 만들 수 있어요.',
+ '태양전지는 햇빛을 전기 에너지로 바꾸는 장치입니다. 작은 태양전지를 여러 개 연결하면 태양광 패널을 만들 수 있습니다. 패널을 더 많이 연결하여 필요한 전력을 얻도록 설계하기도 합니다. 햇빛이 잘 드는 장소와 빛의 방향이 중요합니다.',
+ '태양광 발전은 태양전지를 이용해 빛 에너지를 전기 에너지로 바꿉니다. 하나의 작은 전지가 낼 수 있는 전력은 한정되어 있어서 여러 전지를 연결해 패널을 만듭니다. 여러 패널로 구성된 설비는 전기 사용 규모에 맞게 조정할 수 있습니다. 전지에 빛이 얼마나 도달하는지에 따라 얻을 수 있는 전력이 달라집니다.'
+ ],['태양전지는 무엇을 받아 전기를 만드나요?',['햇빛','종이','흙'],0,'태양전지는 태양의 빛 에너지를 전기 에너지로 바꾸어요.'],['여러 작은 태양전지를 묶은 큰 장치를 무엇이라고 하나요?','태양광 패널',['패널','태양광 발전 패널'],'여러 셀을 연결해 패널을 만들어요.'],['같은 종류의 태양광 패널 두 장을 놓았는데 하나는 두꺼운 종이로 덮었어요. 햇빛으로 전기를 얻기에는 어떤 장이 유리할까요?',['햇빛이 직접 닿는 패널','두꺼운 종이로 덮은 패널','햇빛이 없어도 두 장이 반드시 같다'],0,'태양전지는 도달한 햇빛의 에너지를 이용하므로 빛을 가리지 않는 것이 유리해요.'],'햇빛을 잘 받는 곳이 어디인지 집에서 창문 방향을 관찰해요. 전기 장치를 직접 분해하지는 않아요.'],
+ ['mars-rotation',2,'과학·우주','NASA — Mars Rotation','https://science.nasa.gov/asset/hubble/mars-rotation/',[
+ '화성은 붉게 보이는 행성이에요. 바위와 흙에 있는 철 성분이 산소와 반응해 붉은 색에 영향을 줘요.',
+ '화성은 붉은 행성으로도 불립니다. 표면의 바위와 흙 속 철 성분이 산소와 결합하면서 붉게 보이는 데 영향을 줍니다. 화성도 자기 축을 중심으로 도는 자전을 합니다. 한 바퀴를 도는 시간은 지구의 하루보다 조금 깁니다.',
+ '화성이 붉게 보이는 까닭에는 표면의 철 성분이 산화된 것이 관련됩니다. 철 성분이 있는 물질이 산소와 반응하면 붉은 색을 띨 수 있습니다. 화성이 자기 축을 중심으로 도는 움직임은 자전입니다. 화성의 자전 한 바퀴에는 약 24시간 37분이 걸립니다. 지구와 화성이 모두 자전하더라도 하루 길이는 꼭 같지 않습니다.'
+ ],['화성의 붉은 색과 관련 있는 성분은 무엇인가요?',['철','종이','소금물'],0,'화성 표면의 철 성분이 산화되는 현상이 색과 관련 있어요.'],['화성이 자기 축을 중심으로 도는 움직임은 무엇인가요?','자전',['자전 운동'],'행성이 자기 축을 중심으로 도는 움직임을 자전이라고 해요.'],['두 행성의 하루 길이가 꼭 같을 것이라고 말한 친구에게 글을 근거로 무엇을 알려 줄까요?',['자전하는 데 걸리는 시간이 서로 다를 수 있다','모든 행성은 같은 시간에 한 바퀴 돈다','행성의 색만 알면 하루 길이가 항상 같다'],0,'화성의 하루는 지구의 하루보다 조금 길어요. 자전 시간이 행성마다 다를 수 있어요.'],'행성의 색과 하루 길이가 서로 다른 특징이라는 점을 그림으로 나누어 설명해요.'],
+ ['silla-crown',2,'역사·문화','국립중앙박물관 — 천마총 금관','https://www.museum.go.kr/MUSEUM/contents/M0202030000.do?exhiSpThemId=4124&listType=list&menuId=past&schM=view',[
+ '경주 천마총에서는 신라 시대 금관이 발견되었어요. 둥근 머리띠에 나뭇가지와 사슴뿔을 닮은 금 장식이 달려 있어요.',
+ '천마총 금관은 경주의 신라 무덤에서 나온 유물입니다. 금으로 만든 둥근 테두리 위에 나뭇가지 같은 장식과 사슴뿔을 닮은 장식이 세워져 있습니다. 작은 옥과 금장식도 달려 있습니다. 이러한 유물을 통해 당시의 금속 공예를 살펴볼 수 있습니다.',
+ '신라 천마총에서 출토된 금관은 둥근 금 테두리와 위쪽에 세운 장식으로 이루어져 있습니다. 나뭇가지 형태의 장식 세 개와 사슴뿔을 닮은 장식 두 개가 있고 옥과 작은 금장식이 매달려 있습니다. 금관은 신라 시대의 정교한 공예를 보여 주는 자료입니다. 연구자는 생김새와 발견 장소를 다른 유물의 증거와 함께 살피면서 당시 문화를 연구합니다.'
+ ],['천마총 금관은 어느 시대의 유물인가요?',['신라','고려','조선'],0,'천마총에서 발견된 금관은 신라 시대의 유물이에요.'],['금관의 장식이 닮은 자연의 모양 하나를 쓰세요.','나뭇가지',['사슴뿔','나무 가지','사슴의 뿔'],'나뭇가지 또는 사슴뿔 형태를 닮은 장식이 있어요.'],['박물관에 전시된 금관을 보며 신라에 대해 무엇을 연구할 수 있을까요?',['당시 사람들이 금을 어떻게 다루고 장식했는지','내일 신라에 내릴 비의 양','현대 자동차의 최고 속도'],0,'금관의 모양과 제작 방법은 그 시대의 공예를 이해하는 자료입니다.'],'사진 대신 말로 설명한 금관을 먼저 그려 보고 박물관의 실제 유물과 비교해요.']
+];
+const newReading16=readingExtra16.map(r=>({id:r[0],min:r[1],topic:r[2],source:r[3]+': '+r[4],reviewed:'2026-12-27',passages:r[5],variants:[{skill:'글 속 단서 찾기',prompt:r[6][0],opts:r[6][1],answer:r[6][1][r[6][2]],ex:r[6][3]},{skill:'핵심 내용 짧게 답하기',prompt:r[7][0],answer:r[7][1],aliases:r[7][2],ex:r[7][3]},{skill:'이유·관계 생각하기',prompt:r[8][0],opts:r[8][1],answer:r[8][1][r[8][2]],ex:r[8][3]}],think:r[9]}));
+const readingBank16=readingBank15.concat(newReading16);
+function readingPool16(g,level=1){return readingBank16.filter(r=>r.min<=readingEligible15(g,level))}
+function readingSchedule16(s,g,level,day){return readingSchedule12(typeof adaptiveProfile82==='function'?adaptiveProfile82(s):s,g,level,day,readingBank16,readingEligible15(g,level))}
+function makeReading16(g,day,i,level,order,focus){const q=makeReading12(g,day,i,level,order,focus,readingBank16,16,readingEligible15(g,level)),r=newReading16.find(x=>x.id===q.contentId);return r?{...q,thinkPrompt90:r.think}:{...q,readingBank:15}}
+const oldReadingVerifier90=isVerifiedReadingSource;
+isVerifiedReadingSource=function(q){if(q?.readingBank!==16)return oldReadingVerifier90(q);const r=newReading16.find(x=>x.id===q.contentId);if(!r||![0,1,2].includes(q.readingTier)||q.sourceVerified!==true||q.sourceReviewed!==r.reviewed||q.src!==r.source||q.topic!==r.topic)return false;return r.variants.some((v,i)=>(q.readingTier!==0||i===0)&&q.q===r.passages[q.readingTier]+'\n'+v.prompt&&q.answer===v.answer&&q.ex===v.ex&&q.readingSkill===v.skill&&(q.thinkPrompt90===undefined||q.thinkPrompt90===r.think)&&(v.opts?Array.isArray(q.opts)&&JSON.stringify(q.opts.slice().sort())===JSON.stringify(v.opts.slice().sort())&&q.responseType==null:q.responseType==='short'&&!q.opts&&JSON.stringify(q.aliases)===JSON.stringify(v.aliases)))};
+const oldEvidence90=readingEvidenceFor;
+readingEvidenceFor=function(q){if(q?.readingBank!==16)return oldEvidence90(q);if(!isVerifiedReadingSource(q))return '';const r=newReading16.find(x=>x.id===q.contentId);const v=r.variants.findIndex(x=>x.skill===q.readingSkill&&q.q.endsWith('\n'+x.prompt)),sentences=r.passages[q.readingTier].split(/(?<=[.!?])\s+/),table={
+ 'ocean-salt':[[[0,1],[],[]],[[2],[2],[0,1,2]],[[1],[1],[0,1]]],
+ 'fossil-traces':[[[0,1],[],[]],[[0,1],[1],[0,1]],[[0],[2],[0,2]]],
+ 'money-exchange':[[[0,1],[],[]],[[0,1],[2],[0,1]],[[0],[0],[0,1]]],
+ 'solar-electricity':[[[0],[],[]],[[0],[1],[0,3]],[[0],[1],[0,3]]],
+ 'mars-rotation':[[[0,1],[],[]],[[1],[2],[3]],[[0,1],[2],[3,4]]],
+ 'silla-crown':[[[0],[],[]],[[0],[1],[3]],[[0],[1],[2,3]]]
+ };const idx=table[r.id]?.[q.readingTier]?.[v]||[];return idx.length&&idx.every(i=>sentences[i])?idx.map(i=>sentences[i]).join(' '):r.passages[q.readingTier]};

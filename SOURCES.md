@@ -162,3 +162,17 @@ v0.72의 12단어 유지, 아래 12단어 추가. 직접 대조한 의미 및 �
 - 休: [휴식](https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=88433), [휴일](https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=73252)
 - 生: [생물](https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=29038), [생명](https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=29034)
 - 金: [현금](https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=73071), [예금](https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=71102). 여기서는 돈 관련 의미만 학습(쇠 의미 및 성씨와 구분).
+
+## v0.90 신규 문해력 6주제 (2026-12-27 KST 확인)
+아래 기관의 공개 사실 설명을 직접 읽어 독자적인 한국어 지문·보기·해설·부모 대화 질문으로 재구성했다. 원문 번역·사진 복제 없이 사실만 참고하고 삽화는 자체 SVG 개념 그림이다. 전체 교육과정 공식 인증을 의미하지 않는다.
+
+| 주제 | 공식 원천 및 확인 범위 |
+|---|---|
+| 바닷물 | [NOAA](https://oceanservice.noaa.gov/facts/whysalty.html?v=2) — 바위의 풍화, 강을 통한 성분 이동, 해저 열수 |
+| 화석 | [USGS](https://www.usgs.gov/educational-resources/find-a-feature-fossil) — 생물의 몸과 활동 흔적 |
+| 돈의 역할 | [한국은행](https://www.bok.or.kr/portal/bbs/B0000216/view.do?menuNo=200647&nttId=165636&pageIndex=) — 교환 매개, 가치 척도, 저장 |
+| 태양전지 | [미국 에너지부](https://www.energy.gov/cmei/systems/solar-photovoltaic-technology-basics) — 빛에서 전기, 셀과 패널 |
+| 화성 | [NASA](https://science.nasa.gov/asset/hubble/mars-rotation/) — 철 산화와 붉은 표면, 자전 24시간 37분 |
+| 천마총 금관 | [국립중앙박물관](https://www.museum.go.kr/MUSEUM/contents/M0202030000.do?exhiSpThemId=4124&listType=list&menuId=past&schM=view) — 신라 금관 형태와 장식 |
+
+영어는 자체 작성한 가상 일상 상황이며 실제 학생의 경험이나 가격 자료를 수집하지 않는다.

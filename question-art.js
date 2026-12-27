@@ -33,6 +33,7 @@ function questionArt(q,s){
  if(s==='수학'&&validGrade3Place(q))return grade3PlaceArt(q);
 
  if(s==='문해력'&&q.contentId==='pensive-bodhisattva')return '<figure class="photo-art question-art"><img src="assets/pensive-bodhisattva.webp" alt="국립중앙박물관 소장 금동 반가사유상 덕수3312"><figcaption>국립중앙박물관 소장 사진 · <a href="https://www.museum.go.kr/MUSEUM/contents/M0502000000.do?relicId=1256&amp;schM=view" target="_blank" rel="noopener noreferrer">국립중앙박물관 · 공공누리 제1유형(출처 표시)</a></figcaption></figure>';
+ if(s==='문해력'&&Object.hasOwn(reading90Art,q.contentId))return reading90Scene(q.contentId);
  if(s==='문해력'&&Object.hasOwn(reading15Art,q.contentId))return reading15Scene(q.contentId);
  if(s==='문해력'&&Object.hasOwn(photoArt,q.contentId)){const [file,title,credit,url]=photoArt[q.contentId];return '<figure class="photo-art question-art"><img src="assets/'+file+'.webp" alt="'+title+'"><figcaption>'+title+' · <a href="https://commons.wikimedia.org/wiki/File:'+url+'" target="_blank" rel="noopener noreferrer">'+credit+'</a></figcaption></figure>'}
 
@@ -364,7 +365,7 @@ function mathSolution(q){
  }
  return original
 }
-function learningSolution(q){const evidence=readingEvidenceFor(q);return evidence?q.ex+' 글 속 단서: '+evidence:mathSolution(q)}
+function learningSolution(q){const evidence=readingEvidenceFor(q),solution=evidence?q.ex+' 글 속 단서: '+evidence:mathSolution(q);return q.thinkPrompt90?solution+' · 부모와 생각: '+q.thinkPrompt90:solution}
 function readMathPrinciple(){
  if(!mathWorkEligible(current))return false;const [title,understand,apply]=mathPrinciples[mathPrincipleKey(current)];
  // Read the displayed teaching instructions, not the problem solution.
@@ -637,3 +638,14 @@ function clearGraph23(){
  const el=$('answer');if(!el)return;el.value='';draftSaveId('answer');renderGraph23()
 }
 if(typeof document.addEventListener==='function')document.addEventListener('input',e=>{if(e.target?.id==='answer')renderGraph23()});
+
+// Original concept illustrations; not source photographs or answer labels.
+const reading90Art={
+ 'ocean-salt':['자연 탐험','#e6f5ff','<path d="M0 76 L61 24 135 81 193 44 251 82 320 64 V122H0Z" fill="#8db8a1"/><path d="M0 92Q90 77 154 97T320 88V122H0Z" fill="#70bedb"/><path d="M10 103Q65 92 119 103T229 103T320 101" fill="none" stroke="#def7ff" stroke-width="3"/><circle cx="266" cy="26" r="14" fill="#ffd76f"/>'],
+ 'fossil-traces':['지질 탐험','#f6ead8','<path d="M0 44Q80 29 160 48T320 44V122H0Z" fill="#cbae85"/><path d="M0 70Q85 55 167 77T320 65V122H0Z" fill="#b89570"/><path d="M0 96Q80 83 153 100T320 89V122H0Z" fill="#98765a"/><path d="M220 21l-34 45" stroke="#725b4c" stroke-width="10" stroke-linecap="round"/><path d="M172 14q40-17 72 14" fill="none" stroke="#859398" stroke-width="9" stroke-linecap="round"/>'],
+ 'money-exchange':['생활 탐험','#fff0d9','<rect x="27" y="42" width="116" height="66" rx="8" fill="#e4ad73"/><rect x="177" y="42" width="116" height="66" rx="8" fill="#e4ad73"/><path d="M20 42h130l-13-23H34Z M170 42h130l-13-23H184Z" fill="#e28c84"/><g fill="#f7e4bd"><rect x="42" y="56" width="86" height="23" rx="5"/><rect x="192" y="56" width="86" height="23" rx="5"/></g><path d="M144 89h32" stroke="#7299ae" stroke-width="4" stroke-dasharray="5 5"/>'],
+ 'solar-electricity':['에너지 탐험','#e6f4f5','<path d="M0 86Q95 53 194 88T320 83V122H0Z" fill="#a6c98d"/><path d="M96 98V52l49-32 49 32v46Z" fill="#ffe2b7" stroke="#b28b66" stroke-width="3"/><path d="M83 55l62-40 63 40" fill="none" stroke="#a46e53" stroke-width="8" stroke-linecap="round"/><rect x="137" y="66" width="20" height="32" fill="#9baec2"/><g fill="#8acbd3"><rect x="110" y="61" width="15" height="17" rx="2"/><rect x="168" y="61" width="15" height="17" rx="2"/></g>'],
+ 'mars-rotation':['우주 탐험','#172842','<g fill="#e3efff"><circle cx="36" cy="21" r="2"/><circle cx="82" cy="90" r="3"/><circle cx="272" cy="23" r="3"/><circle cx="282" cy="91" r="2"/></g><circle cx="151" cy="60" r="40" fill="#bd856d"/><path d="M123 34Q151 20 173 29L190 54 175 63 150 49 123 58Z M118 76Q145 64 165 86L160 99 138 98Z" fill="#8b655c" opacity=".8"/><ellipse cx="151" cy="60" rx="62" ry="18" fill="none" stroke="#d6e5fd" stroke-width="1" stroke-dasharray="4 5" transform="rotate(-20 151 60)"/>'],
+ 'silla-crown':['박물관 탐험','#f4eddc','<rect x="76" y="94" width="168" height="14" rx="3" fill="#b4a389"/><rect x="105" y="23" width="110" height="71" rx="5" fill="#d7e9ec" opacity=".65" stroke="#86aab1" stroke-width="2"/><path d="M126 80Q157 64 194 80L190 86H130Z" fill="#b7954f"/><path d="M133 80V56 M160 76V42 M187 80V56" stroke="#c8a55e" stroke-width="5" stroke-linecap="round"/><rect x="120" y="13" width="80" height="6" rx="3" fill="#a8c0c4"/>']
+};
+function reading90Scene(id){const r=reading90Art[id];return '<svg class="question-art reading15-scene" viewBox="0 0 320 122" role="img" aria-label="'+r[0]+' · 개념 그림"><rect width="320" height="122" rx="16" fill="'+r[1]+'"/>'+r[2]+'<rect x="66" y="105" width="188" height="15" rx="7" fill="#fff" opacity=".92"/><text x="160" y="116" text-anchor="middle" font-size="11" fill="#385d59">'+r[0]+' · 개념 그림</text></svg>'}

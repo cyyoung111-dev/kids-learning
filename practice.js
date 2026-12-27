@@ -16,27 +16,27 @@ function unitQuestionsRotated78(id,day,g,level){
   // merely to move an unseen context before its root; label repeats.
   return unitQuestions(id,day,g,level).map(q=>rotationMarked78(q,questionRotationKey78(q,u.subject,g),last,day))
  }else{
-  const p={version:26,grade:g,levels:{[u.subject]:level},englishFocus:englishFocus82(state,g,day),englishOrder:english20Schedule(state,g,day).order,mathFocus:mathFocus82(state,g,day,true,level)?.skill||null};if(u.subject==='문해력'){const reading=readingSchedule82(state,g,level,day);p.readingOrder=reading.order;p.readingFocus=reading.focus}
+  const p={version:27,grade:g,levels:{[u.subject]:level},englishFocus:englishFocus82(state,g,day),englishOrder:english90Schedule(state,g,day).order,mathFocus:mathFocus82(state,g,day,true,level)?.skill||null};if(u.subject==='문해력'){const reading=readingSchedule16(state,g,level,day);p.readingOrder=reading.order;p.readingFocus=reading.focus}
   if(u.subject==='수학'&&!math21PracticeUnits(g,term,level).includes(id))return [];
   // Rotate phrase identities before rendering, not finished question objects.
   // This preserves the learner's listening/reading/expression skill cycle.
   if(u.subject==='영어'){
-   const pool=english20Pool(g,id),keys=new Map(pool.map(r=>[r.id,rotationEnglishKey78(r.phrase)]));
-   p.englishOrder=rotationOrder78(english20Schedule(state,g,day,id).order,key=>keys.get(key)||key,last);
+   const pool=english90Pool(g,id),keys=new Map(pool.map(r=>[r.id,rotationEnglishKey78(r.phrase)]));
+   const scheduled=english90Schedule(state,g,day,id);p.englishFrame90=scheduled.frame;p.englishOrder=rotationOrder78(scheduled.order,key=>keys.get(key)||key,last);
    const used=new Set(),out=[];
    for(let i=0;i<p.englishOrder.length&&out.length<5;i++){
-    const q={...generateEnglish20({date:day,subject:u.subject,plan:p},i,id),schema:1,id:day+':practice:'+id+':'+i,grade:g,level,term,verified:false},key=questionRotationKey78(q,u.subject,g);
+    const q={...generateEnglish90({date:day,subject:u.subject,plan:p},i,id),schema:1,id:day+':practice:'+id+':'+i,grade:g,level,term,verified:false},key=questionRotationKey78(q,u.subject,g);
     if(used.has(key)||!validQuestion(q)||q.unit!==id)continue;used.add(key);out.push(rotationMarked78(q,key,last,day))
    }
    return out
   }
-  const cap=u.subject==='영어'?english20Pool(g,id).length:u.subject==='문해력'?readingPool15(g,level).length:48;
+  const cap=u.subject==='영어'?english90Pool(g,id).length:u.subject==='문해력'?readingPool16(g,level).length:48;
   for(let index=0;index<cap;index++){
    let q;
    if(u.subject==='수학'){
     const generator=typeof generateMath24==='function'?generateMath24:generateMath23;
     q={...generator({date:day,subject:u.subject,plan:p},index,id),schema:1,id:day+':practice:'+id+':'+index,grade:g,level,term,verified:false}
-   }else if(u.subject==='영어')q={...generateEnglish20({date:day,subject:u.subject,plan:p},index,id),schema:1,id:day+':practice:'+id+':'+index,grade:g,level,term,verified:false};
+   }else if(u.subject==='영어')q={...generateEnglish90({date:day,subject:u.subject,plan:p},index,id),schema:1,id:day+':practice:'+id+':'+index,grade:g,level,term,verified:false};
    else q=makeQuestion({date:day,subject:u.subject,plan:p},index);
    if(q.unit===id&&validQuestion(q))candidates.push({index,q})
   }
