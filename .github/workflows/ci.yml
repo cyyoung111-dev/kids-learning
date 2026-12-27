@@ -64,6 +64,10 @@ jobs:
         with:
           ref: 416439633f768b70d61ab8a152ac59e4e61d9285
           path: baseline-v96
+      - uses: actions/checkout@v4
+        with:
+          ref: 7a30e5ac08831afad7f267f927d39d1d2eeff68b
+          path: baseline-v97
       - name: Korean screenshot font
         continue-on-error: true
         run: |
@@ -82,7 +86,8 @@ jobs:
             echo "BROWSER_SUITE_START $suite"
             if CHROME_BIN="$CHROME_BIN" node "$suite"; then echo "BROWSER_SUITE_PASS $suite"; else echo "BROWSER_SUITE_FAIL $suite"; status=1; fi
           done
-          if CHROME_BIN="$CHROME_BIN" node test-upgrade.cjs baseline-v96; then echo "BROWSER_SUITE_PASS test-upgrade.cjs"; else echo "BROWSER_SUITE_FAIL test-upgrade.cjs"; status=1; fi
+          if CHROME_BIN="$CHROME_BIN" node test-shop98-browser.cjs baseline-v97; then echo "BROWSER_SUITE_PASS test-shop98-browser.cjs"; else echo "BROWSER_SUITE_FAIL test-shop98-browser.cjs"; status=1; fi
+          if CHROME_BIN="$CHROME_BIN" node test-upgrade.cjs baseline-v97; then echo "BROWSER_SUITE_PASS test-upgrade.cjs"; else echo "BROWSER_SUITE_FAIL test-upgrade.cjs"; status=1; fi
           exit "$status"
       - uses: actions/upload-artifact@v4
         if: always() && github.event_name == 'pull_request'
