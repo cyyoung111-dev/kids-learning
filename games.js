@@ -143,28 +143,34 @@ function miniGameSummary(s){return miniGameDefinitions.map(g=>({id:g.id,name:g.n
 
 // v0.38 original vector illustrations: kept in code so offline sprite states and
 // map construction change together. The six identity indices and old reward IDs are unchanged.
-const explorerNames=['새싹','토끼','여우','부엉이','고양이','곰','숲 탐험가','별빛 탐험가','과학 탐험가','책별 탐험가','판다','펭귄','사자','강아지'];
-const explorerAccessories=['기본','탐험 모자','별 배지','목도리','동그란 안경','꽃 머리띠','음악 헤드폰','우주 헬멧','탐험 가방','무지개 리본'];
-const explorerBackgrounds=['기본 배경','푸른 숲','별빛 밤','바닷가','벚꽃 정원','도서관','우주 여행','눈꽃 마을'];
+const explorerNames=['새싹','토끼','여우','부엉이','고양이','곰','숲 탐험가','별빛 탐험가','과학 탐험가','책별 탐험가','판다','펭귄','사자','강아지','레서판다','고슴도치','꼬마 공룡','귤빛 펭귄','정원 탐험가','지도 탐험가','보라빛 탐험가','바람 탐험가'];
+const explorerAccessories=['기본','탐험 모자','별 배지','목도리','동그란 안경','꽃 머리띠','음악 헤드폰','우주 헬멧','탐험 가방','무지개 리본','항해 모자','보석 왕관','나비 머리핀','뜨개 모자','빨간 선글라스','민트 나비넥타이','노란 비옷 모자','가죽 책가방'];
+const explorerBackgrounds=['기본 배경','푸른 숲','별빛 밤','바닷가','벚꽃 정원','도서관','우주 여행','눈꽃 마을','한옥 꽃마당','바다 항구','단풍 숲','별 관측소','향긋한 빵집','정글 폭포','공룡 박물관','산속 눈집'];
 // v0.95: original painted atlas art. All catalog indices are unchanged.
 // SVG viewports crop the atlases without duplicating raster payloads; each
 // equipped item's placement is relative to the measured character face.
 const explorerArt95={"characters":{"size":[1254,1254],"cells":[[73,26,172,281],[391,6,158,303],[652,16,227,292],[989,54,213,254],[46,321,213,299],[363,324,209,296],[676,319,198,301],[957,320,269,300],[54,630,201,305],[345,638,238,297],[670,644,220,290],[982,657,224,276],[38,946,229,300],[341,956,256,286]]},"accessories":{"size":[1293,1216],"cells":[[40,30,386,327],[476,24,344,327],[856,31,413,339],[26,484,408,177],[443,402,404,283],[867,381,399,351],[11,754,428,414],[451,763,384,410],[853,796,422,358]]},"backgrounds":{"size":[1774,887],"cells":[[0,0,444,444],[444,0,443,444],[887,0,443,444],[1330,0,444,444],[0,444,444,443],[444,444,443,443],[887,444,443,443],[1330,444,444,443]]},"menus":{"size":[1448,1086],"cells":[[0,0,362,362],[362,0,362,362],[724,0,362,362],[1086,0,362,362],[0,362,362,362],[362,362,362,362],[724,362,362,362],[1086,362,362,362],[0,724,362,362],[362,724,362,362],[724,724,362,362],[1086,724,362,362]]},"actors":[[40.2,24.0,77.12,126.0,89.94,33.18,114.68,"#e9d59a"],[46.52,24.0,65.7,126.0,79.91,25.55,103.9,"#f6e9ca"],[22.61,24.0,97.95,126.0,73.91,29.76,98.26,"#e6a461"],[25.06,24.0,105.66,126.0,62.53,32.97,93.01,"#f1e5cf"],[30.69,24.0,89.76,126.0,71.57,31.71,94.82,"#eabd85"],[35.95,24.0,88.97,126.0,59.57,33.63,85.72,"#be8c57"],[37.52,24.0,82.88,126.0,65.27,28.35,85.74,"#f2c59a"],[20.04,24.0,112.98,126.0,62.88,29.49,91.32,"#c18a56"],[34.96,24.0,83.04,126.0,49.7,27.97,74.57,"#e8b885"],[26.86,24.0,100.97,126.0,60.83,25.54,86.9,"#f1c29e"],[33.3,24.0,95.59,126.0,62.93,32.69,86.35,"#554a41"],[27.39,24.0,102.26,126.0,58.97,30.91,84.73,"#f1e7ce"],[28.54,24.0,96.18,126.0,60.14,29.49,82.26,"#e9b86b"],[23.61,24.0,112.78,126.0,48.66,29.28,79.6,"#e9d0a0"]]};
+// v0.97 collection is appended; original atlas coordinates and item IDs stay fixed.
+Object.assign(explorerArt95,{"characters97":{"size":[1774,887],"cells":[[46,18,329,409],[514,19,310,407],[948,20,302,407],[1407,39,293,389],[55,455,328,422],[516,455,300,422],[921,462,366,415],[1413,456,270,421]]},"accessories97":{"size":[1774,887],"cells":[[17,74,415,297],[464,68,403,284],[900,100,410,344],[1355,10,387,412],[16,562,412,188],[474,549,380,210],[906,444,395,429],[1363,460,391,404]]},"backgrounds97":{"size":[1774,887],"cells":[[0,0,444,444],[444,0,443,444],[887,0,443,444],[1330,0,444,444],[0,444,444,443],[444,444,443,443],[887,444,443,443],[1330,444,444,443]]}});
+explorerArt95.actors.push(...[[20.08,24,101.35,126,64.51,28.65,90.85,"#f2d0a5"],[30.62,24,95.97,126,67.19,30.65,94.28,"#f1d6af"],[20.41,24,93.49,126,63.32,36.84,90.56,"#c3bd74"],[31.74,24,94.9,126,61.25,39.52,90.4,"#f7e5ca"],[27.45,24,97.93,126,67.0,26.27,88.79,"#f2c39a"],[32.82,24,89.57,126,67.44,25.68,89.39,"#efc094"],[21.71,24,111.12,126,65.6,26.72,90.19,"#d4a579"],[38.1,24,80.81,126,66.5,24.54,86.55,"#f2c399"]]);
+const explorerAtlasBoundary97={characters:14,accessories:9,backgrounds:8};
+function explorerAtlas97(sheet,index){const boundary=explorerAtlasBoundary97[sheet];if(boundary!==undefined&&index>=boundary)return {sheet:sheet+"97",index:index-boundary,folder:"art97"};return {sheet,index,folder:"art95"}}
+function explorerCell97(sheet,index){const p=explorerAtlas97(sheet,index);return explorerArt95[p.sheet]?.cells[p.index]}
 function explorerSprite95(sheet,index,x,y,w,h,cls=''){
- const spec=explorerArt95[sheet],c=spec?.cells[index];if(!c)return '';
+ const mapped=explorerAtlas97(sheet,index),spec=explorerArt95[mapped.sheet],c=spec?.cells[mapped.index];if(!c)return '';
  const n=v=>Math.round(v*10000)/10000,[aw,ah]=spec.size,sx=w/c[2],sy=h/c[3],left=c[0]/aw*100,top=c[1]/ah*100,right=(1-(c[0]+c[2])/aw)*100,bottom=(1-(c[1]+c[3])/ah)*100;
  // A fill-box clip is local to the scaled atlas image, avoiding duplicate
  // clip identifiers or nested SVG elements in every costume preview.
- return '<image class="art95-sprite '+cls+'" data-art-sheet="'+sheet+'" data-art-index="'+index+'" x="'+n(x-c[0]*sx)+'" y="'+n(y-c[1]*sy)+'" width="'+n(aw*sx)+'" height="'+n(ah*sy)+'" href="assets/art95/'+sheet+'.webp" preserveAspectRatio="none" style="clip-path:inset('+[top,right,bottom,left].map(v=>n(v)+'%').join(' ')+') fill-box" aria-hidden="true"/>'
+ return '<image class="art95-sprite '+cls+'" data-art-sheet="'+sheet+'" data-art-index="'+index+'" x="'+n(x-c[0]*sx)+'" y="'+n(y-c[1]*sy)+'" width="'+n(aw*sx)+'" height="'+n(ah*sy)+'" href="assets/'+mapped.folder+'/'+mapped.sheet+'.webp" preserveAspectRatio="none" style="clip-path:inset('+[top,right,bottom,left].map(v=>n(v)+'%').join(' ')+') fill-box" aria-hidden="true"/>'
 }
 function explorerItemArt95(kind,index){
  if(kind==='accessory'&&index===0)return '<svg class="explorer-portrait art95-item" viewBox="0 0 160 160" aria-hidden="true"><rect x="4" y="4" width="152" height="152" rx="28" fill="#efe8d6"/><path d="M56 83l17 18 32-37" fill="none" stroke="#58775d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
- const sheet=kind==='background'?'backgrounds':'accessories',i=kind==='background'?index:index-1,c=explorerArt95[sheet].cells[i],w=kind==='background'?152:116,h=kind==='background'?152:w*c[3]/c[2],fit=Math.min(1,120/h);
+ const sheet=kind==='background'?'backgrounds':'accessories',i=kind==='background'?index:index-1,c=explorerCell97(sheet,i),w=kind==='background'?152:116,h=kind==='background'?152:w*c[3]/c[2],fit=Math.min(1,120/h);
  return '<svg class="explorer-portrait art95-item" viewBox="0 0 160 160" aria-hidden="true"><rect x="4" y="4" width="152" height="152" rx="28" fill="#efe8d6"/>'+explorerSprite95(sheet,i,kind==='background'?4:(160-w*fit)/2,kind==='background'?4:(160-h*fit)/2,kind==='background'?152:w*fit,kind==='background'?152:h*fit)+'</svg>'
 }
 function explorerAccessoryArt95(i,a){
  if(!a)return {back:'',front:''};
- const [x,y,w,h,eye,sep,neck]=explorerArt95.actors[i],c=explorerArt95.accessories.cells[a-1],ratio=c[3]/c[2],min=(n,l,u)=>Math.max(l,Math.min(u,n));
+ const [x,y,w,h,eye,sep,neck]=explorerArt95.actors[i],c=explorerCell97('accessories',a-1),ratio=c[3]/c[2],min=(n,l,u)=>Math.max(l,Math.min(u,n));
  let ww,hh,xx,yy,back=false;
  switch(a){
   case 1:ww=Math.min(sep*2.55,(eye-13)/ratio);hh=ww*ratio*([0,1].includes(i)?.65:[2,4].includes(i)?.80:1);xx=80-ww/2;yy=eye-hh-7;break;
@@ -176,10 +182,19 @@ function explorerAccessoryArt95(i,a){
   case 7:ww=Math.max(78,sep*3.05);hh=ww*ratio;xx=80-ww/2;yy=eye-hh*.51;break;
   case 8:ww=49;hh=ww*ratio;xx=88;yy=neck+3;back=true;break;
   case 9:ww=38;hh=ww*ratio;xx=78+sep*.40;yy=eye-hh+2;break;
+  case 10:ww=Math.min(sep*2.8,(eye-7)/ratio);hh=ww*ratio;xx=80-ww/2;yy=eye-hh-6;break;
+  case 11:ww=Math.min(sep*2.2,(eye-9)/ratio);hh=ww*ratio;xx=80-ww/2;yy=eye-hh-9;break;
+  case 12:ww=32;hh=ww*ratio;xx=80+sep*.65;yy=eye-hh-2;break;
+  case 13:ww=Math.min(sep*2.45,(eye-8)/ratio);hh=ww*ratio;xx=80-ww/2;yy=eye-hh-6;break;
+  case 14:ww=sep/.50;hh=ww*ratio;xx=80-ww/2;yy=eye-hh/2;break;
+  case 15:ww=29;hh=ww*ratio;xx=80-ww/2;yy=neck-3;break;
+  case 16:ww=Math.min(125,sep*3.5);hh=Math.min(125,ww*ratio);xx=80-ww/2;yy=eye-hh*.55;back=true;break;
+  case 17:ww=44;hh=ww*ratio;xx=85;yy=neck+15;break;
   default:return {back:'',front:''};
  }
  xx=min(xx,5,155-ww);yy=min(yy,5,153-hh);
  const art=explorerSprite95('accessories',a-1,xx,yy,ww,hh,'art95-wear');
+ if(a===16)return {back:art,front:''};
  return back?{back:art,front:'<path d="M'+(80+sep*.45)+' '+(neck+6)+' q4 12 7 23" stroke="#805e31" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".82"/>'}:{back:'',front:art}
 }
 function explorerPortrait(index,accessory=0,decorative=true,background=0,motion='static'){
@@ -235,14 +250,14 @@ function explorerBackgroundArt(b){
  }
 }
 const explorerPrices={
- character:[0,0,0,0,0,0,0,0,8,12,6,8,14,10],
- accessory:[0,0,0,0,4,5,8,15,9,7],
- background:[0,0,5,6,8,10,15,9]
+ character:[0,0,0,0,0,0,0,0,8,12,6,8,14,10,0,0,0,0,0,0,0,0],
+ accessory:[0,0,0,0,4,5,8,15,9,7,0,0,0,0,0,0,0,0],
+ background:[0,0,5,6,8,10,15,9,0,0,0,0,0,0,0,0]
 };
 const explorerLevels={
- character:[1,1,1,1,1,1,1,1,2,3,1,2,4,2],
- accessory:[1,1,1,1,1,1,2,4,2,2],
- background:[1,1,1,1,2,2,4,3]
+ character:[1,1,1,1,1,1,1,1,2,3,1,2,4,2,3,4,5,6,7,8,10,12],
+ accessory:[1,1,1,1,1,1,2,4,2,2,3,8,4,5,6,7,9,12],
+ background:[1,1,1,1,2,2,4,3,3,4,5,6,7,8,10,12]
 };
 const explorerLevelGate95={'character:3':2,'character:5':2,'character:6':2,'character:7':3,'accessory:1':2,'accessory:2':2,'accessory:3':3,'background:1':2};
 function explorerItem(kind,i){
@@ -258,17 +273,27 @@ function explorerOwned(s,item){return !!item&&(item.price===0||Array.isArray(s?.
 function legacyEquipped95(s,item){
  if(!s||!item)return false;return s.explorerStyle?.[item.kind]===item.index||(item.kind==='character'&&s.profileCharacter===item.index)||(item.kind==='accessory'&&s.profileAccessory===item.index)
 }
+const explorerNewBoundary97={character:14,accessory:10,background:8};
+function explorerNewItem97(item){return !!item&&item.index>=explorerNewBoundary97[item.kind]}
+function explorerBaseToken97(s,kind){return JSON.stringify([s?.explorerStyle?.[kind]??null,kind==='character'?s?.profileCharacter??null:kind==='accessory'?s?.profileAccessory??null:null])}
+function explorerActive97(s,kind){const e=s?.explorerStyle?.extra97?.active?.[kind],item=e&&explorerItem(kind,e.index);return explorerNewItem97(item)&&s.explorerStyle.extra97.earned.includes(item.id)&&e.base===explorerBaseToken97(s,kind)?e.index:null}
+function validExplorerExtra97(e){
+ if(e===undefined)return true;
+ if(!e||e.version!==1||!Array.isArray(e.earned)||e.earned.length>24||new Set(e.earned).size!==e.earned.length||e.earned.some(id=>!explorerNewItem97(explorerItemById(id)))||!e.active||typeof e.active!=='object'||Array.isArray(e.active))return false;
+ return Object.entries(e.active).every(([k,v])=>Object.hasOwn(explorerNewBoundary97,k)&&v&&explorerNewItem97(explorerItem(k,v.index))&&e.earned.includes(k+':'+v.index)&&typeof v.base==='string'&&v.base.length<=64&&/^\[(?:null|[0-9]+),(?:null|[0-9]+)\]$/.test(v.base))
+}
 function explorerUnlocked95(s,item,level=null){
  if(!item)return false;
+ if(explorerNewItem97(item))return !!s?.explorerStyle?.extra97?.earned?.includes(item.id)||(level??explorerRewardSummary(s).level)>=item.level;
  if(item.price>0)return explorerOwned(s,item);
  if(!explorerLevelGate95[item.id]||legacyEquipped95(s,item)||s.explorerStyle?.freeEarned95?.includes(item.id))return true;
  return (level??explorerRewardSummary(s).level)>=explorerLevelGate95[item.id]
 }
 function validExplorerStyle(s){
  if(s===undefined||s===null)return true;
- if(!s||s.version!==1||s.freeEarned95!==undefined&&(!Array.isArray(s.freeEarned95)||new Set(s.freeEarned95).size!==s.freeEarned95.length||s.freeEarned95.some(id=>!Object.hasOwn(explorerLevelGate95,id)))||!Array.isArray(s.owned)||s.owned.length>32||new Set(s.owned).size!==s.owned.length||s.owned.some(id=>!explorerItemById(id)||explorerItemById(id).price===0))return false;
+ if(!s||s.version!==1||!validExplorerExtra97(s.extra97)||s.freeEarned95!==undefined&&(!Array.isArray(s.freeEarned95)||new Set(s.freeEarned95).size!==s.freeEarned95.length||s.freeEarned95.some(id=>!Object.hasOwn(explorerLevelGate95,id)))||!Array.isArray(s.owned)||s.owned.length>32||new Set(s.owned).size!==s.owned.length||s.owned.some(id=>!explorerItemById(id)||explorerItemById(id).price===0))return false;
  for(const kind of ['character','accessory','background'])if(s[kind]!=null){
-  const item=explorerItem(kind,s[kind]);if(!item||!explorerOwned({explorerStyle:s},item))return false;
+  const item=explorerItem(kind,s[kind]);if(!item||explorerNewItem97(item)||!explorerOwned({explorerStyle:s},item))return false;
   if(kind==='character'&&s[kind]<6||kind==='accessory'&&s[kind]<4)return false;
  }
  return true
