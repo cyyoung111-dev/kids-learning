@@ -363,3 +363,15 @@ main:has(#app>.study-screen) #profile-picker .explorer-actor,main:has(#app>.stud
 .dialogue-flow{display:flex;flex-wrap:wrap;gap:6px;font-size:14px;font-weight:700;color:#245e56}
 .dialogue-flow span{padding:6px 9px;border-radius:10px;background:#dcefe9}
 #english-reply-audio[hidden]{display:none!important}
+
+/* v65 money-learning: read-only summary, planning and educational cases. */
+.money-learning{min-width:0;overflow-wrap:anywhere}.money-flow-grid,.money-lesson-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0}
+.money-flow-grid article{min-width:0;background:#f2f9f6;border:1px solid #bad7ca;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:5px}
+.money-flow-grid small{color:#385c50;font-weight:700}.money-flow-grid strong{font-size:clamp(18px,3vw,23px);color:#245d48}
+.money-equation,.money-balance{white-space:pre-line;background:#fff7e3;border:1px solid #e9d4a0;border-radius:12px;padding:12px;line-height:1.65;overflow-wrap:anywhere}
+.money-balance p{margin:7px 0}.money-lesson-grid button{margin:0;min-height:48px;text-align:left;white-space:normal}
+.money-advanced{margin:12px 0;border:1px solid #c6d6e1;background:#f3f7fc;border-radius:12px;padding:12px}.money-advanced summary{cursor:pointer;font-weight:800}
+.money-lesson-card{margin-top:12px;padding:13px;border:1px solid #b9d4e0;border-radius:14px;background:#f4fbff}
+.money-lesson-options{display:grid;gap:7px}.money-lesson-options button{width:100%;text-align:left;margin:0;min-height:48px}
+#allowance-lesson-feedback{font-weight:700;white-space:pre-line}
+@media(max-width:360px){.money-lesson-grid{grid-template-columns:1fr}}

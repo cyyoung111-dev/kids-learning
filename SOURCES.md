@@ -131,3 +131,7 @@ content.js의 factualTopics에 주제별 공식 원문 URL, 자체 작성한 지
 | 지도 축척 | [USGS Map Scales](https://pubs.usgs.gov/fs/0038-00/report.pdf#page=1) | L13–20 지도 길이와 실제 거리 관계, 지도 용도에 따른 축척. 본문 A/B 지도 길이는 자체 가상 예시. |
 
 은행 14/13/12 및 과거 문제는 변경하지 않는다. 새 은행 15의 신규 지문만 2026-12-27 원문 확인으로 표시하며 기존 주제의 출처 확인 날짜는 유지. 초3은 기초 난이도에서도 해당 학년 대표 주제를 쉬운 지문으로 읽을 수 있게 조정한다. 정규 진단은 기존 독립 은행 그대로 유지한다.
+
+## v0.65 용돈·실생활 경제 탐험
+- CFPB [School-age children and saving](https://www.consumerfinance.gov/consumer-tools/money-as-you-grow/school-age-children-preteens/explore-saving/): 작은 목표 단위로 나누어 저축, 저축계좌와 이자 이해. [Financial knowledge and decision-making skills](https://www.consumerfinance.gov/consumer-tools/educator-tools/youth-financial-education/learn/financial-knowledge-decision-making-skills/): 필요/원함, 예산, 가격 비교, 현금 흐름과 선택. 자체 작성한 숫자 예제는 실제 이율·물가가 아님.
+- SEC Investor.gov [Stocks](https://www.investor.gov/introduction-investing/investing-basics/investment-products/stocks), [Bonds](https://www.investor.gov/introduction-investing/investing-basics/investment-products/bonds-or-fixed-income-products/bonds), [What is Risk?](https://www.investor.gov/introduction-investing/investing-basics/what-risk): 주식은 소유 지분, 채권은 발행자에 대한 대여, 손실 가능성·조건·비용. 자산 종류 비교는 기존 [민법 제99조](https://www.law.go.kr/LSW/lsSideInfoP.do?docCls=jo&joBrNo=00&joNo=0099&lsiSeq=284415&urlMode=lsScJoRltInfoR) 및 [Investment options](https://www.investor.gov/introduction-investing/investing-basics/save-and-invest/learn-about-investment-options) 참고. 심화는 부모 동반 개념 학습, 특정 상품 권유·수익 예측·실제 투자 없음.
