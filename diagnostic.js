@@ -84,7 +84,7 @@ function renderDiagnostic(){
 function diagnosticAnswer(a,skip=false){
  const d=diagnosticSession;if(!d||parentMode||!current||d.qs[d.results.length]!==current||holdLearning())return;
  if(!skip&&!a.trim()){$('feedback').textContent='답을 입력하거나 보기를 선택해 주세요. 모르면 모르겠어요를 눌러도 돼요.';return}
- const results=[...d.results,skip?null:matchesQuestion(a,current)];
+ stopVoice();const results=[...d.results,skip?null:matchesQuestion(a,current)];
  if(!writeDraft(activeProfile,'diagnostic-progress',{progress:JSON.stringify({grade:d.grade,bankVersion:d.version,results})})){$('feedback').textContent='진행 저장을 확인하지 못했어요. 이 화면에서 다시 시도해 주세요.';return}
  draftClear();d.results=results;renderDiagnostic()
 }
