@@ -147,5 +147,5 @@ function preschoolNext(skip=false){
   if((s.mode==='daily'||categories.length)&&!save()){if(oldDays===undefined)delete state.preschoolDays;else state.preschoolDays=oldDays;if(oldAreas===undefined)delete state.preschoolParticipation;else state.preschoolParticipation=oldAreas;return}
  }
  if(!removeDraft(activeProfile,preschoolProgressKey(s.day,s.mode)))return;preschoolSession=null;preschoolAnswered=false;stopVoice();
- $('app').innerHTML='<section><h2>오늘의 놀이 끝! 🌟</h2><p>즐겁게 함께해서 기뻐요. 오늘은 여기까지만 해도 좋아요.</p>'+(rewardPlay?'<p>🏅 +15 XP · 🪙 +3 코인 획득!</p>'+explorerCelebrationMarkup('오늘의 놀이 완료!'):'')+'<button onclick="'+(s.mode==='daily'?'preschoolHome()':'preschoolGameHub()')+'">놀이 홈</button></section>';screenStart()
+ $('app').innerHTML='<section><h2>오늘의 놀이 끝! 🌟</h2><p>즐겁게 함께해서 기뻐요. 오늘은 여기까지만 해도 좋아요.</p>'+(rewardPlay?'<p>🏅 +15 XP · 🪙 +3 코인 획득!</p>'+explorerCelebrationMarkup('오늘의 놀이 완료!'):'')+'<button onclick="'+(s.mode==='daily'?'navigate(preschoolHome)':'navigate(preschoolGameHub)')+'">놀이 홈</button></section>';screenStart()
 }

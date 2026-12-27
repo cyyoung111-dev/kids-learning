@@ -378,7 +378,7 @@ main:has(#app>.study-screen) #profile-picker .explorer-actor,main:has(#app>.stud
 
 /* v66: a quick learning entry without adding another persistent navigation row. */
 #home-quick{display:none}
-@media(max-width:899px){main:has(#app>.daily-overview) #home-quick{display:block;margin:6px 0}}
+main:has(#app>.daily-overview) #home-quick{display:block;margin:6px 0}
 .quick-learning{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#e5f5ea;border:1px solid #b0d9c1;border-radius:14px;padding:8px 10px;color:#245d58}
 .quick-learning>div{display:flex;flex-direction:column;gap:2px}.quick-learning small{font-size:13px}
 .quick-learning button{margin:0;min-height:44px;background:#276647;color:white;border-color:#205839;font-weight:800;font-size:15px}

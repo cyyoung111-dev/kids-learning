@@ -14,10 +14,10 @@ const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://l
    await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
    await c.addInitScript(()=>{if(localStorage.getItem('learning-v1'))return;const scores=Object.fromEntries(['문해력','수학','영어'].map(s=>[s,{total:5,correct:3,skipped:0,level:1}]));localStorage.setItem('learning-v1',JSON.stringify({records:{},config:{weekday:12,weekend:12,entryYear:2025,difficulty:'auto'},stars:0,diagnostic:{version:1,grade:2,day:'2026-12-27',scores}}))});
    const p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());await p.clock.setFixedTime(new Date('2026-12-27T12:00:00+09:00'));await p.goto(url);await settle(p);
-   const quick=before||width>=900?p.getByRole('button',{name:'남은 학습 이어가기',exact:true}):p.getByRole('button',{name:'오늘 학습 바로 시작',exact:false});
+   const quick=before?p.getByRole('button',{name:'남은 학습 이어가기',exact:true}):p.getByRole('button',{name:'오늘 학습 바로 시작',exact:false});
    const primary=await rect(quick);const first=await p.locator('#app>section').first().locator('h2').innerText();
    console.log('NAV_'+(before?'BEFORE':'AFTER')+' first-'+width+' '+JSON.stringify({primary,first}));
-   if(!before&&width<=899)assert(primary.visible,'primary quick action offscreen '+width);
+   if(!before)assert(primary.visible,'primary quick action offscreen '+width);
    if(!before)assert.match(first,/오늘의 학습 지도/);
    await quick.click();await settle(p);await p.locator('#answer').fill('임시 입력 보존');await p.getByRole('button',{name:'학습 나가기',exact:true}).click();await settle(p);
    const destination=await rect(p.locator('.daily-overview h2'));const action=await rect(p.getByRole('button',{name:'남은 학습 이어가기',exact:true}));
