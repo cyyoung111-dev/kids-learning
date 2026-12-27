@@ -26,6 +26,7 @@ const artThemes={
  'legacy-fact-0':['🌙','⭐','우주 탐험'],'legacy-fact-1':['🌍','⭐','우주 탐험'],'legacy-fact-2':['📜','🖌️','우리 역사']
 };
 function questionArt(q,s){
+ if(s==='문해력'&&q?.hanja72&&verifiedHanja72(q)){const r=hanja72Roots[q.hanja72.root];return '<div class="hanja-card"><span lang="ko-Hani" class="hanja-glyph">'+r[0]+'</span><span class="hanja-sound">소리: '+r[1]+'</span></div>'}
  if(s==='수학'&&validGraph23(q))return graph23Art(q);
  if(s==='수학'&&validPlace20(q.place20))return place20Art(q.place20);
  if(s==='수학'&&validStory17(q.story17))return story17Art(q.story17);

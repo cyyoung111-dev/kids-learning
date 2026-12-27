@@ -419,3 +419,8 @@ button[data-tts-active="true"]::after{content:" · 멈추기";font-size:.86em;fo
 #cloud-report-status{background:#edf5ff;border-radius:10px;padding:10px;font-size:15px;line-height:1.5}
 .cloud-report-detail{border:1px solid #c9d9e4;border-radius:10px;padding:9px 12px;margin:8px 0;white-space:pre-line;background:#f7fbff}.cloud-report-detail summary{font-weight:750;cursor:pointer;min-height:44px;display:block;padding:8px 0}.cloud-report-detail p{margin:8px 0}
 #cloud-report-selector[hidden]{display:none!important}
+
+/* Large, uncluttered Hanja study card; meaning is not exposed before grading. */
+.hanja-card{display:flex;align-items:center;justify-content:center;gap:1rem;background:linear-gradient(135deg,#fff5dc,#f4f0ff);border:2px solid #e4d7b8;border-radius:18px;padding:12px;margin:8px auto;color:#273b59;max-width:340px}
+.hanja-glyph{font-size:clamp(3rem,12vw,5rem);font-weight:700;line-height:1.15;font-family:"Noto Serif CJK KR","Noto Sans CJK KR",serif}
+.hanja-sound{font-weight:600;font-size:1.05rem}
