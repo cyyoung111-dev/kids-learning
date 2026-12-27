@@ -519,7 +519,7 @@ async function restoreFamily(file){if(!parentOnly())return;if(!file)return;try{i
  function restoreFamilyPrevious(){if(!parentOnly())return;try{if(!canRecoverFamily())throw Error('missing');if(!confirm('전체 복원 직전의 두 자녀 기록과 임시 입력으로 되돌릴까요? 지금 기록도 복구점으로 저장합니다.'))return;recoverPreviousFamily();location.reload()}catch{alert('복구 가능한 전체 기록이 없거나 저장에 실패했습니다.')}}
 
 function stopRecognition(){const r=activeRecognition;activeRecognition=null;if(r)try{r.abort()}catch{}}
-function stopVoice(){stopRecognition();stopSpeechPlayback();if(typeof pianoStop85==='function')pianoStop85()}
+function stopVoice(){stopRecognition();stopSpeechPlayback();if(typeof pianoStop85==='function')pianoStop85();if(typeof pianoLeave96==='function')pianoLeave96()}
 function marketStep(id,delta){if(!['apple','milk'].includes(id)||![-1,1].includes(delta))return;const el=$(id);if(!el)return;el.value=String(Math.max(0,Math.min(id==='apple'?4:2,(Number(el.value)||0)+delta)));marketTotal();draftSaveId(id)}
 function marketTotal(){const a=Number($('apple').value),b=Number($('milk').value),t=a*1200+b*1800;if($('marketTotal'))$('marketTotal').textContent=Number.isFinite(t)?'장바구니 '+t.toLocaleString('ko-KR')+'원 / 5,000원'+(t>5000?' · 예산 초과':''):'수량을 확인하세요.'}
 function avatarArt(i){return ['🌱','🐰','🦊','🦉'][i]||'🌱'}
