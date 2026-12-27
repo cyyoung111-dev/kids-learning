@@ -256,7 +256,9 @@ function renderHomeQuick(p,day){
 function screenStart(){
  if(typeof requestAnimationFrame!=='function'||typeof document.querySelector!=='function')return;
  const section=document.querySelector('#app>section');if(!section||section.classList.contains('study-screen'))return;
- requestAnimationFrame(()=>{if(document.querySelector('#app>section')===section&&typeof section.scrollIntoView==='function'){section.scrollIntoView({block:'start',behavior:'auto'});const title=section.querySelector('h2');if(title){title.tabIndex=-1;title.focus({preventScroll:true})}}})
+ requestAnimationFrame(()=>{if(document.querySelector('#app>section')!==section||typeof section.scrollIntoView!=='function')return;const title=section.querySelector('h2'),focused=document.activeElement; // Don't steal input focus if the learner/parent already began interacting before the next frame.
+ if(focused&&focused!==document.body&&focused!==title&&section.contains?.(focused))return;
+ section.scrollIntoView({block:'start',behavior:'auto'});if(title){title.tabIndex=-1;title.focus({preventScroll:true})}})
 }
 function studyMenuTop(){if(typeof window!=='undefined')window.scrollTo({top:0,behavior:'auto'})}
 function pauseStudy(){

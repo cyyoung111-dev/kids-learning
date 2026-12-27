@@ -33,8 +33,8 @@ jobs:
       - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.58.2
       - uses: actions/checkout@v4
         with:
-          ref: c56c844071076af1a6bc30b675d16c0af829247b
-          path: baseline-v75
+          ref: a9a944e8951a56e201de0aa8cf33dcb450088dbd
+          path: baseline-v76
       - name: Real runner Chrome (no browser download)
         run: |
           CHROME_BIN="$(command -v google-chrome || command -v chromium)"
@@ -46,4 +46,4 @@ jobs:
           CHROME_BIN="$CHROME_BIN" node test-cloud-auto-browser.cjs
           CHROME_BIN="$CHROME_BIN" node test-segmented.cjs
           CHROME_BIN="$CHROME_BIN" node test-archive-browser.cjs
-          CHROME_BIN="$CHROME_BIN" node test-upgrade.cjs baseline-v75
+          CHROME_BIN="$CHROME_BIN" node test-upgrade.cjs baseline-v76
