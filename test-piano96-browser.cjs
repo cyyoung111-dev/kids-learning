@@ -1,0 +1,47 @@
+const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const root=__dirname,types={'.html':'text/html','.js':'application/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png'};
+const server=http.createServer((req,res)=>{try{const url=new URL(req.url,'http://localhost'),f=path.resolve(root,'.'+(url.pathname==='/'?'/index.html':url.pathname));if(!f.startsWith(root+path.sep)||!fs.statSync(f).isFile())throw Error();res.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream'});res.end(fs.readFileSync(f))}catch{res.writeHead(404);res.end()}});
+(async()=>{await new Promise(r=>server.listen(0,r));const url='http://localhost:'+server.address().port+'/',browser=await chromium.launch({headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});
+try{
+ fs.mkdirSync(path.join(root,'piano96-shots'),{recursive:true});
+ for(const supported of [true,false]){
+  const c=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:1,timezoneId:'Asia/Seoul'});
+  await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+  await c.addInitScript((supported)=>{
+   const day='2026-12-27',config={entryYear:2025,weekday:8,weekend:8,difficulty:'auto'},diagnostic={version:1,grade:2,day,scores:Object.fromEntries(['문해력','수학','영어'].map(s=>[s,{total:5,correct:4,skipped:0,level:1}]))};
+   if(!localStorage.getItem('learning-v1')){localStorage.setItem('learning-v1',JSON.stringify({records:{},config,stars:0,diagnostic}));localStorage.setItem('learning-v1-secondary',JSON.stringify({records:{},config:{...config,entryYear:2028},stars:0}))}
+   window.orientation96={requests:0,locks:[],unlocks:0,exits:0,element:null};
+   Object.defineProperty(document,'fullscreenElement',{configurable:true,get:()=>orientation96.element});
+   HTMLElement.prototype.requestFullscreen=async function(){orientation96.requests++;if(!supported)throw Error('blocked fullscreen');orientation96.element=this;document.dispatchEvent(new Event('fullscreenchange'))};
+   document.exitFullscreen=async()=>{orientation96.exits++;orientation96.element=null;document.dispatchEvent(new Event('fullscreenchange'))};
+   Object.defineProperty(screen,'orientation',{configurable:true,value:{lock:async(t)=>{orientation96.locks.push(t);if(!supported)throw Error('blocked orientation')},unlock:()=>{orientation96.unlocks++}}});
+  },supported);
+  const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.clock.setFixedTime(new Date('2026-12-27T12:00:00+09:00'));await p.goto(url);
+  await p.locator('#child-game').click();const records=await p.evaluate(()=>[localStorage.getItem('learning-v1'),localStorage.getItem('learning-v1-secondary'),JSON.stringify(state)]);
+  await p.getByRole('button',{name:'피아노 치기',exact:true}).click();
+  await p.waitForFunction(()=>orientation96.locks.length===1&&!pianoView96.pending);
+  assert.deepEqual(await p.evaluate(()=>[orientation96.requests,orientation96.locks,Boolean(pianoView96.locked)]),[1,['landscape'],supported]);
+  assert.equal(await p.locator('[data-piano-key]').count(),25);
+  if(!supported){assert.match(await p.locator('#piano-orientation96').innerText(),/가로로 돌리면/);await p.getByRole('button',{name:'높은 음 →',exact:true}).click();assert(await p.locator('#piano-scroll96').evaluate(e=>e.scrollLeft>200));await p.locator('[data-piano-key="24"]').tap();assert.match(await p.locator('#piano-feedback85').innerText(),/더 높은 도/);await p.getByRole('button',{name:'← 낮은 음',exact:true}).click();assert.equal(await p.locator('#piano-scroll96').evaluate(e=>e.scrollLeft),0);await p.screenshot({path:path.join(root,'piano96-shots','portrait-fallback.png')})}
+  for(const [width,height] of [[640,360],[844,390],[1024,600],[1280,800]]){
+   await p.setViewportSize({width,height});await p.waitForTimeout(100);
+   const geo=await p.evaluate(()=>{const w=[...document.querySelectorAll('.piano-white85')].map(e=>e.getBoundingClientRect()),b=[...document.querySelectorAll('.piano-black85')].map(e=>e.getBoundingClientRect()),bounds=document.querySelector('.piano-keyboard85').getBoundingClientRect(),exit=document.querySelector('.piano-toolbar96 button:last-child').getBoundingClientRect(),controls=document.querySelector('.piano-controls96').getBoundingClientRect(),scroll=document.querySelector('#piano-scroll96');return {white:w.length,black:b.length,visible:w.every(r=>r.left>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1)&&b.every(r=>r.left>=0&&r.right<=innerWidth+1),alignment:b.every((r,i)=>Math.abs(r.left+r.width/2-w[[0,1,3,4,5,7,8,10,11,12][i]].right)<3),minWhite:Math.round(Math.min(...w.map(r=>r.width))),keyHeight:Math.round(bounds.height),exit:exit.bottom<=innerHeight,controls:controls.bottom<=innerHeight,scroll:scroll.scrollWidth-scroll.clientWidth}});
+   assert.equal(geo.white,15);assert.equal(geo.black,10);assert(geo.visible&&geo.alignment&&geo.exit&&geo.controls,JSON.stringify({width,height,geo}));assert(geo.minWhite>=38&&geo.keyHeight>=130&&geo.scroll<=1,JSON.stringify({width,height,geo}));
+   if(supported&&width===844)await p.screenshot({path:path.join(root,'piano96-shots','landscape-phone.png')});
+   if(supported&&width===1024)await p.screenshot({path:path.join(root,'piano96-shots','landscape-tablet.png')});
+   console.log('PIANO96 layout',JSON.stringify({supported,width,height,...geo}));
+  }
+  // Actual Chrome touch dispatch, not just synthetic key-count assertions.
+  const points=await p.evaluate(()=>[0,4,24].map((i,id)=>{const b=document.querySelector('[data-piano-key="'+i+'"]').getBoundingClientRect();return {x:Math.round(b.x+b.width/2),y:Math.round(b.bottom-20),id:id+1}})),cdp=await c.newCDPSession(p);
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:points});await p.waitForFunction(()=>pianoHeld86.size===3);
+  assert.equal(await p.locator('.piano-pressed85').count(),3);
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForFunction(()=>pianoHeld86.size===0);
+  await p.getByRole('button',{name:'놀이터로',exact:true}).click();await p.locator('.piano-card85').waitFor();assert.equal(await p.locator('#piano-view96').count(),0);
+  assert.deepEqual(await p.evaluate(()=>[orientation96.unlocks,orientation96.exits,pianoView96===null,pianoHeld86.size]),[supported?1:0,supported?1:0,true,0]);
+  assert.deepEqual(await p.evaluate(()=>[localStorage.getItem('learning-v1'),localStorage.getItem('learning-v1-secondary'),JSON.stringify(state)]),records);
+  assert.deepEqual(errors,[]);
+  console.log('PIANO96 orientation',JSON.stringify({supported,threeTouch:true,released:true,exactProfiles:true}));
+  await c.close();
+ }
+}finally{await browser.close();await new Promise(r=>server.close(r))}})().catch(e=>{console.error(e);server.close();process.exitCode=1});

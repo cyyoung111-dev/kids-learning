@@ -353,16 +353,69 @@ if(typeof document.addEventListener==='function')document.addEventListener('keyd
 });
 
 // A virtual instrument, not a recorded song. Basic pitch exercises use isolated notes.
-const pianoKeys85=[['도','C4',261.626],['도♯','C♯4',277.183],['레','D4',293.665],['레♯','D♯4',311.127],['미','E4',329.628],['파','F4',349.228],['파♯','F♯4',369.994],['솔','G4',391.995],['솔♯','G♯4',415.305],['라','A4',440],['라♯','A♯4',466.164],['시','B4',493.883],['높은 도','C5',523.251]];
+// Two full octaves (C4–C6). Keep legacy indices 0–12, including C5 at 12.
+const pianoKeys85=[
+ ['도','C4',261.626],['도♯','C♯4',277.183],['레','D4',293.665],['레♯','D♯4',311.127],['미','E4',329.628],['파','F4',349.228],['파♯','F♯4',369.994],['솔','G4',391.995],['솔♯','G♯4',415.305],['라','A4',440],['라♯','A♯4',466.164],['시','B4',493.883],['높은 도','C5',523.251],
+ ['높은 도♯','C♯5',554.365],['높은 레','D5',587.330],['높은 레♯','D♯5',622.254],['높은 미','E5',659.255],['높은 파','F5',698.456],['높은 파♯','F♯5',739.989],['높은 솔','G5',783.991],['높은 솔♯','G♯5',830.609],['높은 라','A5',880],['높은 라♯','A♯5',932.328],['높은 시','B5',987.767],['더 높은 도','C6',1046.502]
+];
 const pianoExercises85=[[0,2,4],[7,4,2,0],[0,4,7,12],[12,11,9,7]];let pianoAudio85=null,pianoPlaying85=[],pianoExercise85=-1,pianoStep85=0;const pianoHeld86=new Map();
 function pianoStop85(){for(const id of [...pianoHeld86.keys()])pianoRelease86(id);for(const o of pianoPlaying85)try{o.stop()}catch{}pianoPlaying85=[]}
 function pianoRelease86(id){const h=pianoHeld86.get(id);if(!h)return;pianoHeld86.delete(id);clearTimeout(h.timer);try{const t=h.a.currentTime;h.g.gain.cancelScheduledValues(t);h.g.gain.setTargetAtTime(.001,t,.035);h.o.stop(t+.2)}catch{}if(![...pianoHeld86.values()].some(x=>x.i===h.i)){const el=typeof document!=='undefined'&&document.querySelector?.('[data-piano-key="'+h.i+'"]');el?.classList.remove('piano-pressed85')}}
 function pianoTone85(i,when=0,pointerId=null){if(!Number.isInteger(i)||!pianoKeys85[i])return false;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error('audio');if(!pianoAudio85||pianoAudio85.state==='closed')pianoAudio85=new C();const a=pianoAudio85;if(a.state==='suspended')a.resume().catch(()=>{});const t=a.currentTime+when,o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=pianoKeys85[i][2];g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.10,t+.018);if(pointerId===null)g.gain.exponentialRampToValueAtTime(.001,t+.43);else{g.gain.exponentialRampToValueAtTime(.025,t+.7);g.gain.exponentialRampToValueAtTime(.006,t+4.8)}o.connect(g);g.connect(a.destination);pianoPlaying85.push(o);o.onended=()=>{pianoPlaying85=pianoPlaying85.filter(x=>x!==o);o.disconnect();g.disconnect()};o.start(t);if(pointerId===null)o.stop(t+.45);else{if(pianoHeld86.has(pointerId))pianoRelease86(pointerId);const timer=setTimeout(()=>pianoRelease86(pointerId),5000);pianoHeld86.set(pointerId,{i,o,g,a,timer})}return true}catch{return false}}
 function pianoPointerDown86(e,i){if(e.pointerType==='mouse'&&e.button!==0)return;try{e.currentTarget.setPointerCapture(e.pointerId)}catch{}pianoPress85(i,e.pointerId)}
 function pianoPointerUp86(e){pianoRelease86(e.pointerId)}
-function pianoKeyMarkup86(){const white=[0,2,4,5,7,9,11,12],black=[1,3,6,8,10],button=(i,pos)=>{const [label,note]=pianoKeys85[i];return '<button class="piano-key85 '+(note.includes('♯')?'piano-black85':'piano-white85')+'" style="--piano-pos:'+pos+'" data-piano-key="'+i+'" onpointerdown="pianoPointerDown86(event,'+i+')" onpointerup="pianoPointerUp86(event)" onpointercancel="pianoPointerUp86(event)" onlostpointercapture="pianoPointerUp86(event)" onclick="if(event.detail===0)pianoPress85('+i+')" aria-label="'+label+' '+note+'"><span>'+label+'</span></button>'};return white.map((i,j)=>button(i,j+1)).join('')+black.map((i,j)=>button(i,[12.5,25,50,62.5,75][j]+'%')).join('')}
+function pianoKeyMarkup86(){
+ const white=pianoKeys85.map((k,i)=>k[1].includes('♯')?null:i).filter(i=>i!==null),black=pianoKeys85.map((k,i)=>k[1].includes('♯')?i:null).filter(i=>i!==null);
+ const button=(i,pos)=>{const [label,note]=pianoKeys85[i],short=label.replace(/^더 높은 |^높은 /,'');return '<button type="button" class="piano-key85 '+(note.includes('♯')?'piano-black85':'piano-white85')+'" style="--piano-pos:'+pos+'" data-piano-key="'+i+'" onpointerdown="pianoPointerDown86(event,'+i+')" onpointerup="pianoPointerUp86(event)" onpointercancel="pianoPointerUp86(event)" onlostpointercapture="pianoPointerUp86(event)" onclick="if(event.detail===0)pianoPress85('+i+')" aria-label="'+label+' '+note+'"><span>'+short+'<small>'+note.replace('♯','')+'</small></span></button>'};
+ return white.map((i,j)=>button(i,j+1)).join('')+black.map(i=>button(i,(white.filter(w=>w<i).length/white.length*100)+'%')).join('')
+}
+let pianoView96=null;
+function pianoLayoutStatus96(view=pianoView96){
+ if(!view||pianoView96!==view||!view.section.isConnected)return;
+ const portrait=window.matchMedia('(orientation: portrait)').matches, status=$('piano-orientation96'),retry=$('piano-wide96');
+ if(status)status.textContent=portrait?(view.pending?'가로 화면 전환 중…':'가로로 돌리면 모든 건반이 보여요. 세로에서는 음역 이동을 눌러요.'):'두 옥타브 · 25건반';
+ if(retry)retry.textContent=document.fullscreenElement===view.section?'가로 모드 다시 시도':'가로 전체화면';
+}
+async function pianoEnterOrientation96(section){
+ if(!section||!section.isConnected)return;
+ let view=pianoView96;
+ if(!view||view.section!==section){view={section,pending:false,locked:false,full:false};pianoView96=view}
+ if(view.pending)return;view.pending=true;pianoLayoutStatus96(view);
+ try{
+  if(!document.fullscreenElement&&typeof section.requestFullscreen==='function'){
+   try{await section.requestFullscreen();view.full=document.fullscreenElement===section}catch{}
+  }
+  if(pianoView96!==view||!section.isConnected){if(document.fullscreenElement===section)try{await document.exitFullscreen()}catch{}return}
+  if(typeof screen.orientation?.lock==='function'){
+   try{await screen.orientation.lock('landscape');if(pianoView96===view&&section.isConnected)view.locked=true;else if(!pianoView96)screen.orientation.unlock?.()}catch{}
+  }
+ }finally{view.pending=false;if(pianoView96===view)pianoLayoutStatus96(view)}
+}
+function pianoLeave96(){
+ const view=pianoView96;if(!view)return;pianoView96=null;
+ if(view.locked)try{screen.orientation.unlock?.()}catch{}
+ if(document.fullscreenElement===view.section)try{document.exitFullscreen().catch(()=>{})}catch{}
+}
+function pianoViewport96(){
+ const view=pianoView96;if(!view)return;
+ if(view.full&&document.fullscreenElement!==view.section){view.full=false;if(view.locked)try{screen.orientation.unlock?.()}catch{}view.locked=false}
+ pianoLayoutStatus96(view);
+}
+function pianoRange96(high){const sc=$('piano-scroll96');if(sc)sc.scrollTo({left:high?sc.scrollWidth-sc.clientWidth:0,behavior:'auto'})}
+if(typeof window!=='undefined'&&typeof window.addEventListener==='function'){
+ window.addEventListener('resize',()=>pianoLayoutStatus96());
+ window.addEventListener('pagehide',()=>{pianoStop85();pianoLeave96()});
+ document.addEventListener('fullscreenchange',pianoViewport96);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pianoStop85()});
+}
 function pianoCard85(){return '<article class="game-card piano-card85"><div class="piano-card-art" aria-hidden="true"><svg class="art95-cover" viewBox="0 0 160 130">'+explorerSprite95('menus',11,0,-15,160,160)+'</svg></div><h3>🎹 피아노 놀이터</h3><p>건반을 누르고 높은 소리와 낮은 소리를 비교해요.</p><button onclick="pianoScreen85()">피아노 치기</button></article>'}
-function pianoScreen85(){if(parentMode||holdLearning())return;stopVoice();draftReset();current=null;preschoolSession=null;miniScreen=null;markMainMenu('child-game');placeAppForIntro(false);pianoExercise85=-1;pianoStep85=0;$('app').innerHTML='<section class="piano-screen85"><h2>🎹 피아노 놀이터</h2><p>도·레·미를 마음껏 누르거나 짧은 음 순서를 따라 해요.</p><div class="piano-keyboard85">'+pianoKeyMarkup86()+'</div><p id="piano-feedback85" role="status">건반을 눌러 보세요.</p><div><button onclick="pianoExerciseStart85()">소리 순서 따라하기</button><button onclick="pianoDemo85()">다시 듣기</button><button onclick="pianoFree85()">자유 연주</button><button onclick="navigate(gameHub)">놀이터로</button></div><p class="muted">점수와 보상 없이 즐기는 음악 놀이입니다. 기기 소리 크기를 확인하세요.</p></section>';screenStart()}
+function pianoScreen85(){
+ if(parentMode||holdLearning())return;stopVoice();draftReset();current=null;preschoolSession=null;miniScreen=null;markMainMenu('child-game');placeAppForIntro(false);pianoExercise85=-1;pianoStep85=0;
+ $('app').innerHTML='<section class="piano-screen85" id="piano-view96"><div class="piano-toolbar96"><h2>피아노 놀이터</h2><button type="button" id="piano-wide96" onclick="pianoEnterOrientation96(this.closest(&quot;section&quot;))">가로 전체화면</button><button type="button" onclick="navigate(gameHub)">놀이터로</button></div><p id="piano-orientation96" role="status">두 옥타브 · 25건반</p><div class="piano-range96"><button type="button" onclick="pianoRange96(false)">← 낮은 음</button><button type="button" onclick="pianoRange96(true)">높은 음 →</button></div><div id="piano-scroll96" class="piano-scroll96"><div class="piano-keyboard85">'+pianoKeyMarkup86()+'</div></div><p id="piano-feedback85" role="status">건반을 눌러 보세요.</p><div class="piano-controls96"><button type="button" onclick="pianoExerciseStart85()">소리 순서 따라하기</button><button type="button" onclick="pianoDemo85()">다시 듣기</button><button type="button" onclick="pianoFree85()">자유 연주</button></div><p class="piano-note96">점수와 보상 없이 즐기는 음악 놀이예요.</p></section>';
+ const section=$('piano-view96');pianoView96={section,pending:false,locked:false,full:false};pianoLayoutStatus96();
+ if(window.matchMedia('(pointer: coarse)').matches||navigator.maxTouchPoints>0)pianoEnterOrientation96(section);
+ screenStart()
+}
 function pianoFree85(){pianoStop85();pianoExercise85=-1;pianoStep85=0;if($('piano-feedback85'))$('piano-feedback85').textContent='자유 연주 · 원하는 건반을 눌러요.'}
 function pianoPress85(i,pointerId=null){if(parentMode||!$('piano-feedback85')||!pianoKeys85[i])return;stopSpeechPlayback();const ok=pianoTone85(i,0,pointerId),el=document.querySelector('[data-piano-key="'+i+'"]');if(el){el.classList.add('piano-pressed85');if(pointerId===null||!ok||!pianoHeld86.has(pointerId))setTimeout(()=>el.classList.remove('piano-pressed85'),180)}if(!ok){$('piano-feedback85').textContent='소리를 낼 수 없어요. 기기 소리 설정을 확인해 주세요.';return}if(pianoExercise85<0){$('piano-feedback85').textContent=pianoKeys85[i][0]+' ♪';return}const row=pianoExercises85[pianoExercise85];if(row[pianoStep85]!==i){$('piano-feedback85').textContent='괜찮아요! '+pianoKeys85[row[pianoStep85]][0]+' 건반을 찾아요.';return}pianoStep85++;if(pianoStep85===row.length){$('piano-feedback85').textContent='잘했어요! 순서대로 연주했어요.';pianoStep85=0;return}$('piano-feedback85').textContent=pianoStep85+'/'+row.length+' · 다음은 '+pianoKeys85[row[pianoStep85]][0]}
 function pianoExerciseStart85(){pianoExercise85=(pianoExercise85+1)%pianoExercises85.length;pianoStep85=0;pianoDemo85()}
