@@ -899,3 +899,59 @@ main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) .preschool-i
 main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) .preschool-intro .pre-play-shortcut93{
  background:#eceedd!important;color:#24483e!important;border:1px solid #d4d7c6;border-radius:5px;box-shadow:none
 }
+
+/* v0.100 — four decorative illustrated chapters, never part of a question.
+   Shared palette with the main field journal; use one compact cached atlas. */
+.chapter-art100 {
+ display:block; flex:none; width:100%; aspect-ratio:1; background-color:#e9e1ce;
+ background-image:url("assets/art100/chapters.webp"); background-repeat:no-repeat; background-size:200% 200%;
+ border:0; border-radius:5px; box-shadow:none;
+}
+.chapter-art-reading{background-position:0 0}
+.chapter-art-math{background-position:100% 0}
+.chapter-art-english{background-position:0 100%}
+.chapter-art-preschool{background-position:100% 100%}
+.chapter-progress100{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0 12px}
+.chapter-progress-card100{min-width:0;background:#f0eee2;display:flex;align-items:center;gap:7px;padding:5px;border-radius:5px;border:0}
+.chapter-progress100 .chapter-art100{width:53px;aspect-ratio:1;border:0;padding:0;border-radius:4px;background-color:#e9e1ce}
+.chapter-progress-card100>div{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+.chapter-progress-card100 strong{color:#25483e;font-size:15px;line-height:1.3}
+.chapter-progress-card100 small{font-size:11px;line-height:1.3;color:#52685a;word-break:keep-all}
+.chapter-progress-card100 progress{appearance:none;width:100%;height:5px;border:0;border-radius:3px;background:#d7ddce;accent-color:#527d65;margin:0}
+.chapter-progress-card100 progress::-webkit-progress-bar{background:#d7ddce;border-radius:3px}
+.chapter-progress-card100 progress::-webkit-progress-value{background:#527d65;border-radius:3px}
+.chapter-progress-card100 progress::-moz-progress-bar{background:#527d65;border-radius:3px}
+.unit-chapter100{margin:17px 0 22px;background:#fcfaf3;border:0;border-top:1px solid #d9ddce;border-radius:5px;padding:0;overflow:hidden}
+.unit-chapter-heading100{display:flex;align-items:center;gap:14px;padding:8px 12px;background:#e5ecdf;color:#23483d}
+.unit-chapter-heading100 .chapter-art100{width:80px}
+.unit-chapter-heading100 h3{margin:0 0 5px;font-size:23px;color:#23483d;letter-spacing:-.03em}
+.unit-chapter-heading100 small{font-size:13px;line-height:1.4;color:#4b6456}
+.unit-rows100{padding:0 12px}
+.unit-row100{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #e4e0d2}
+.unit-row100:last-child{border-bottom:0}
+.unit-row100 p{min-width:0;flex:1;margin:3px 0;color:#435a4e;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.unit-row100 button{width:auto;max-width:50%;flex:none;background:#f2ecde;color:#23483d;border:1px solid #d4d9ca;box-shadow:none;border-radius:5px;margin:0;padding:8px 12px;font-size:14px;font-weight:750;min-height:48px;word-break:keep-all}
+.unit-row100 button:hover,.unit-row100 button:focus-visible{background:#e3eee0}
+.preschool-heading100{display:flex;align-items:center;gap:8px;color:#24483e}
+.preschool-heading100 .chapter-art100{width:45px}
+@media(max-width:600px){
+ .chapter-progress100{gap:5px}
+ .chapter-progress-card100{flex-direction:column;align-items:stretch;padding:4px;gap:5px}
+ .chapter-progress100 .chapter-art100{width:100%;height:clamp(40px,13vw,62px);aspect-ratio:auto;background-size:200% 200%}
+ .chapter-progress-card100>div{padding:0 2px 3px;gap:3px}
+ .chapter-progress-card100 strong{font-size:14px}
+ .chapter-progress-card100 small{font-size:10px}
+ .unit-row100{gap:6px;padding:6px 0}
+ .unit-row100 p{font-size:13px}
+ .unit-row100 button{font-size:13px;padding:6px 7px;max-width:52%}
+ .unit-chapter-heading100{gap:10px;padding:7px 10px}
+ .unit-chapter-heading100 .chapter-art100{width:64px}
+ .unit-chapter-heading100 h3{font-size:19px}
+ .preschool-heading100 .chapter-art100{width:32px}
+}
+/* Keep the atlas tile square even on a narrow phone, without adding height to
+   the first-fold preschool CTA. Dense tablet columns use the square cover. */
+@media(max-width:600px){
+ .chapter-progress100 .chapter-art100{width:100%;height:auto;aspect-ratio:1;max-width:54px;margin:0 auto}
+ .chapter-progress-card100>div{text-align:center}
+}
