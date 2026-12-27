@@ -42,3 +42,27 @@ async function cloudUpload(transport,data,expectedRevision,assertCurrent=()=>{})
  const reread=await cloudDownload(transport);if(!reread||reread.revision!==revision||JSON.stringify(reread.manifest)!==JSON.stringify(manifest)||JSON.stringify(partitionFamily(reread.data))!==JSON.stringify(partitionFamily(data)))throw Error('cloud commit unverified');
  return {revision,changed:missing.length,reused:prepared.parts.length-missing.length}
 }
+
+// Parent report-only projection: authenticated GETs, no stage/commit/restore,
+// no auxiliary draft downloads. The cache lives only in the current report.
+async function cloudReadParentReport(transport,prior=null){
+ const head=await transport.head();if(!head)return null;
+ if(!Number.isSafeInteger(head.revision)||head.revision<1||!Number.isFinite(Date.parse(head.updated_at)))throw Error('invalid report head');
+ const manifest=cloudManifest(head.manifest),signature=JSON.stringify(manifest);
+ if(prior?.revision===head.revision&&prior.signature===signature&&prior.updatedAt===head.updated_at)return {...prior,downloaded:0,reused:prior.blocks.size};
+ const profileManifest=manifest.filter(e=>!e.key.startsWith('aux/')),blocks=new Map(),parts=[];let downloaded=0,reused=0;
+ if(!profileManifest.every(e=>/^(primary|secondary)\/(meta|day\/\d{4}-\d{2}-\d{2}|history\/(0|[1-9]\d*))$/.test(e.key)))throw Error('invalid report segment');
+ for(let i=0;i<profileManifest.length;i+=6){
+  const chunk=await Promise.all(profileManifest.slice(i,i+6).map(async e=>{
+   const key=segmentBlockKey(e.key,e.sha);let raw=prior?.blocks?.get(key);
+   if(typeof raw==='string'){reused++}else{raw=await transport.block(e.key,e.sha);downloaded++}
+   if(typeof raw!=='string'||await longtermDigest(raw)!==e.sha)throw Error('report block integrity');
+   blocks.set(key,raw);return {key:e.key,raw}
+  }));parts.push(...chunk)
+ }
+ const result=joinSegmented(parts,head.updated_at);
+ const latest=await transport.head();
+ if(!latest||latest.revision!==head.revision||latest.updated_at!==head.updated_at||JSON.stringify(cloudManifest(latest.manifest))!==signature)throw Error('report revision changed');
+ // Report objects cannot be passed to family restoration (no family envelope).
+ return {revision:head.revision,updatedAt:head.updated_at,signature,profiles:result.profiles,blocks,downloaded,reused}
+}

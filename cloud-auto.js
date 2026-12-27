@@ -110,5 +110,5 @@ if(typeof window!=='undefined'&&window.addEventListener){
  window.addEventListener('storage',e=>{if(e.key===kidsCloudDeviceKey){const d=kidsAutoDevice();if(!d){kidsCloudSession=null;kidsAutoStatus('자동 동기화 중지')}else if(kidsAutoAuthPaused(d)){clearTimeout(kidsAutoTimer);kidsCloudSession=null;kidsCloudStatus('부모 계정이 만료되었습니다. 다시 로그인해 주세요.');kidsAutoStatus('부모 계정 로그인이 필요해요. 자동 동기화를 잠시 멈췄습니다.')}else{kidsAutoBlockedGeneration=null;kidsAutoResetRetry();kidsCloudSession=d.session;kidsCloudStatus('부모 계정 연결 확인 중');kidsAutoStatus('자동 동기화 연결 확인 중');kidsAutoSchedule(1500)}}else if(e.key===null||journalKey(e.key))kidsAutoSchedule()});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)kidsAutoSchedule(500)});
  document.addEventListener('input',()=>kidsAutoSchedule());
- setInterval(()=>{if(kidsAutoReady()&&Date.now()>=kidsAutoRetryAt&&Date.now()-kidsAutoLast>40000)kidsAutoTick()},45000)
+ setInterval(()=>{if(typeof cloudParentReportActive==='function'&&cloudParentReportActive()){if(kidsAutoReady()&&kidsCloudSession?.expires<=Date.now()+15000)kidsAutoTick().then(()=>cloudParentRefresh());else cloudParentRefresh();return}if(kidsAutoReady()&&Date.now()>=kidsAutoRetryAt&&Date.now()-kidsAutoLast>40000)kidsAutoTick()},45000)
 }

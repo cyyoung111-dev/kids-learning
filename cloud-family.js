@@ -39,6 +39,7 @@ function kidsCloudStatus(msg){
  if($('kids-cloud-auth'))$('kids-cloud-auth').hidden=active;
  if($('kids-cloud-controls'))$('kids-cloud-controls').hidden=!active;
  for(const id of ['kids-cloud-login','kids-cloud-signup','kids-cloud-sync','kids-cloud-restore','kids-cloud-export','kids-cloud-signout'])if($(id))$(id).disabled=kidsCloudBusy
+ cloudParentAccountChanged()
 }
 async function kidsCloudLogin(signup){
  if(!parentOnly()||kidsCloudBusy)return;
@@ -50,7 +51,7 @@ async function kidsCloudLogin(signup){
  catch{kidsCloudStatus('로그인 또는 계정 생성 실패. 이메일·비밀번호·인터넷을 확인하세요.')}
  finally{kidsCloudBusy=false;kidsCloudStatus(kidsCloudMessage)}
 }
-function kidsCloudLogout(){if(!parentOnly()||kidsCloudBusy)return;try{if(typeof kidsAutoForget==='function')kidsAutoForget()}catch{kidsCloudStatus('기기 연결 해제를 확인하지 못했습니다. 다시 시도하세요.');return}kidsCloudSession=null;const e=$('kids-cloud-password');if(e)e.value='';kidsCloudStatus('로그아웃했습니다. 기존 기기 기록은 유지됩니다.')}
+function kidsCloudLogout(){if(!parentOnly()||kidsCloudBusy)return;clearCloudParentReport();try{if(typeof kidsAutoForget==='function')kidsAutoForget()}catch{kidsCloudStatus('기기 연결 해제를 확인하지 못했습니다. 다시 시도하세요.');return}kidsCloudSession=null;const e=$('kids-cloud-password');if(e)e.value='';kidsCloudStatus('로그아웃했습니다. 기존 기기 기록은 유지됩니다.')}
 async function kidsCloudSync(){
  if(!parentOnly()||kidsCloudBusy)return;const session=kidsCloudSession,screen=$('kids-cloud-status');
  kidsCloudBusy=true;kidsCloudStatus('기기 및 서버 기록 비교 중');
@@ -95,4 +96,79 @@ async function kidsCloudRestore(){
   if(typeof replaceFamilyPrepared==="function")await replaceFamilyPrepared(x.data,async staged=>{const check=()=>{if(!parentMode||$('kids-cloud-status')!==screen||kidsCloudSession!==session||kidsCloudFingerprint(kidsCloudLocal())!==fingerprint)throw Error('source changed')};check();if(staged){const current=await t.head();check();if(current?.revision!==x.revision)throw Error("remote changed")}});else replaceFamily(x.data);try{kidsCloudSetBaseline(session.id,x.revision,x.manifest)}catch{}location.reload()
  }catch{kidsCloudStatus('서버 기록 적용을 확인하지 못했습니다. 기존 기록과 복구본을 확인해 주세요.')}
  finally{kidsCloudBusy=false;kidsCloudStatus(kidsCloudMessage)}
+}
+
+// Read-only server report for a parent's other device. It neither replaces
+// the phone's local profile nor starts automatic uploads or retains credentials.
+let cloudParentView=null;
+function clearCloudParentReport(){cloudParentView=null}
+function cloudParentReportActive(){return !!cloudParentView&&parentMode&&!!$('cloud-parent-report')&&cloudParentView.root===$('cloud-parent-report')}
+function cloudParentAccountChanged(){
+ if(!cloudParentReportActive())return;
+ if(cloudParentView.owner&&cloudParentView.owner!==kidsCloudSession?.id){
+  cloudParentView.snapshot=null;cloudParentView.owner=null;
+  const body=$('cloud-report-body');if(body)body.textContent='';const selector=$('cloud-report-selector');if(selector)selector.hidden=true;
+  const status=$('cloud-report-status');if(status)status.textContent='계정 연결이 바뀌었습니다. 다시 로그인한 뒤 새로고침해 주세요.'
+ }
+}
+function parentCloudReportEntry(){return '<button class="cloud-report-open" type="button" onclick="navigate(parentCloudReport)">☁️ 서버 학습 리포트</button>'}
+function openCloudReportSettings(){navigate(settings);parentSettingsJump('kids-cloud-card')}
+function parentCloudReport(){
+ if(!parentOnly())return;markMainMenu('parent-report-nav');stopVoice();draftReset();current=null;clearCloudParentReport();
+ $('app').innerHTML='<section class="cloud-parent-report" id="cloud-parent-report"><button type="button" onclick="navigate(parentDashboard)">← 이 기기 리포트</button><h2>☁️ 서버 학습 리포트</h2><p>아이 기기에서 동기화한 학습 기록을 읽기 전용으로 봅니다. 이 휴대폰의 학습 기록을 덮어쓰거나 서버에 올리지 않아요.</p><div class="cloud-report-actions"><button type="button" id="cloud-report-refresh" onclick="cloudParentRefresh()">↻ 서버 기록 새로고침</button><button type="button" onclick="openCloudReportSettings()">가족 기기 연결 설정</button></div><p id="cloud-report-status" role="status">서버 연결을 확인해요.</p><div id="cloud-report-selector" hidden><div class="cloud-report-actions"><button type="button" id="cloud-report-primary" onclick="cloudParentSelect(\'primary\')" aria-pressed="true">첫째</button><button type="button" id="cloud-report-secondary" onclick="cloudParentSelect(\'secondary\')" aria-pressed="false">둘째</button></div><div class="cloud-report-actions"><button type="button" id="cloud-report-7" onclick="cloudParentPeriod(7)" aria-pressed="true">최근 7일</button><button type="button" id="cloud-report-30" onclick="cloudParentPeriod(30)" aria-pressed="false">최근 30일</button></div></div><div id="cloud-report-body"></div><p class="muted">아이 기기가 인터넷에 연결되어 동기화한 뒤에 표시돼요. 이 화면을 열어 두면 약 45초 간격으로 새 기록을 확인합니다. 부모 계정 연결은 현재 기기에서 해야 합니다.</p></section>';
+ cloudParentView={root:$('cloud-parent-report'),owner:kidsCloudSession?.id||null,child:'primary',days:7,snapshot:null};
+ cloudParentRefresh()
+}
+function cloudParentSelect(id){
+ if(!cloudParentReportActive()||!familyIds.includes(id)||!cloudParentView.snapshot)return;
+ cloudParentView.child=id;renderCloudParentReport()
+}
+function cloudParentPeriod(days){
+ if(!cloudParentReportActive()||![7,30].includes(days)||!cloudParentView.snapshot)return;
+ cloudParentView.days=days;renderCloudParentReport()
+}
+function cloudReportKst(value){
+ return new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date(value))+' KST'
+}
+function cloudReportGrade(s,id,day){
+ const year=Number(day.slice(0,4)),month=Number(day.slice(5,7));return 1+year-(s.config.entryYear??(id==='primary'?2025:2028))-(month<3?1:0)
+}
+function cloudParentProfileMarkup(s,id,days,end){
+ const esc=learningEscape,g=cloudReportGrade(s,id,end),from=periodStart(end,days),name=id==='primary'?'첫째':'둘째';
+ if(g<1){const p=preschoolParticipationSummary(s,from,end);
+  return '<h3>'+name+' · 입학 전 놀이 참여</h3><p>'+from+' ~ '+end+'</p><div class="metrics"><article>일일 놀이<strong>'+p.daily+'일</strong></article><article>자유 놀이<strong>'+p.free+'일</strong></article></div><h3>놀이한 영역</h3><div class="pre-report">'+p.areas.map(a=>'<article><strong>'+esc(preschoolCategories[a.category][0]+' '+preschoolCategories[a.category][1])+'</strong><p>일일 '+a.daily+'일 · 자유 '+a.free+'일</p></article>').join('')+'</div><p class="muted">점수나 정답률을 평가하지 않습니다.</p>'
+ }
+ const r=learningSummary(s.records,from,end),actual=actualStudySummary(s.records,from,end),h=historySummary(s,from,end),rv=reviewRows(s,end),d=s.diagnostic;
+ const rows=Object.entries(s.records).flatMap(([day,p])=>Object.entries(p.answers||{}).filter(([k,a])=>(a.actual||day)>=from&&(a.actual||day)<=end).map(([k,a])=>({day,k,a,q:p.questions?.[k]}))).sort((a,b)=>(b.a.actual||b.day).localeCompare(a.a.actual||a.day)||b.day.localeCompare(a.day)||b.k.localeCompare(a.k)).slice(0,8);
+ const notes=(s.history||[]).filter(e=>e.day>=from&&e.day<=end&&e.workNote&&validWorkAttempt(e)).slice(-5).reverse();
+ const reflections=Object.entries(s.reflections||{}).filter(([day,r])=>reflectionLast(r)&&reflectionLast(r).submitted>=from&&reflectionLast(r).submitted<=end).sort(([a],[b])=>b.localeCompare(a)).slice(0,5);
+ return '<h3>'+name+' · '+(g>6?'초등 과정 종료':g+'학년')+'</h3><p>'+from+' ~ '+end+'</p><div class="metrics"><article>실제 풀이일<strong>'+actual.days+'일</strong></article><article>배정 진도<strong>'+r.attempted+'/'+r.planned+'</strong></article><article>완료일<strong>'+r.completed+'일</strong></article><article>최초 정답률<strong>'+percent(r.correct,r.attempted)+'</strong></article></div><h3>과목별 학습</h3>'+Object.entries(r.subjects).map(([k,v])=>'<p><b>'+esc(k)+'</b> '+v.attempted+'/'+v.planned+'문항 · 최초 정답률 '+percent(v.correct,v.attempted)+'</p><progress max="'+Math.max(1,v.planned)+'" value="'+v.attempted+'"></progress>').join('')+'<h3>학습·복습 이력</h3><p>일일 '+h.daily+'회 · 자유학습 '+h.practice+'회 · 복습 '+h.review+'회</p><p>오늘 복습 '+rv.due.length+'문항 · 예정 '+rv.future.length+'문항</p>'+(validDiagnostic(d)?'<h3>기초 진단 ('+esc(d.day)+')</h3>'+subjects.map(k=>'<p>'+esc(k)+' '+d.scores[k].correct+'/'+d.scores[k].total+' · '+studyLevelName(d.scores[k].level)+'</p>').join(''):'<p>저장된 기초 진단은 아직 없어요.</p>')+'<h3>최근 풀이 문제 (최대 8개)</h3><p class="muted">저장된 문제, 정답 기준과 최초/마지막 결과입니다. 아이가 입력한 답 원문이 저장되지 않은 경우는 표시하지 않아요.</p>'+(rows.length?rows.map(({day,k,a,q})=>'<details class="cloud-report-detail"><summary>'+esc(a.actual||day)+' · '+esc(k.split(':')[0])+' '+(Number(k.split(':')[1])+1)+'번 · '+(a.last?'정답':'오답')+'</summary><p>'+esc(q?.q||'이전 형식으로 문제 원문 없음')+'</p>'+(q?'<p>정답 기준: '+esc(q.answer)+'</p>':'')+'<p>최초 '+(a.first?'정답':'오답')+' · 마지막 '+(a.last?'정답':'오답')+' · '+(a.attempts||1)+'회</p></details>').join(''):'<p>아직 기간 내 풀이가 없어요.</p>')+'<h3>수학 풀이 생각</h3>'+(notes.length?notes.map(e=>'<article class="cloud-report-detail"><small>'+esc(e.day)+'</small><p>'+esc(e.workQuestion)+'</p><p>'+esc(e.workNote)+'</p></article>').join(''):'<p>저장된 풀이 글 없음</p>')+'<h3>문해력 생각 쓰기 · 확인 대기 '+reflectionPendingCount(s)+'건</h3>'+(reflections.length?reflections.map(([day,r])=>'<article class="cloud-report-detail"><small>'+esc(day)+' · '+esc(reflectionLabel(r))+'</small><p>'+esc(reflectionLast(r).text)+'</p></article>').join(''):'<p>저장된 생각 글 없음</p>')+'<p class="muted">서버에 저장된 기록을 읽기만 합니다. 이 화면에서 학습 기록이나 부모 피드백을 수정하지 않습니다.</p>'
+}
+function renderCloudParentReport(){
+ if(!cloudParentReportActive()||!cloudParentView.snapshot||cloudParentView.owner!==kidsCloudSession?.id)return;
+ const v=cloudParentView,s=v.snapshot.profiles[v.child];if(!validProfile(s,v.child))return;
+ $('cloud-report-selector').hidden=false;
+ for(const id of familyIds)$('cloud-report-'+id).setAttribute('aria-pressed',String(v.child===id));
+ for(const n of [7,30])$('cloud-report-'+n).setAttribute('aria-pressed',String(v.days===n));
+ $('cloud-report-body').innerHTML=cloudParentProfileMarkup(s,v.child,v.days,today());
+}
+async function cloudParentRefresh(){
+ if(!cloudParentReportActive()||document.hidden)return;
+ const view=cloudParentView,session=kidsCloudSession,status=$('cloud-report-status'),button=$('cloud-report-refresh');
+ if(!session||session.expires<=Date.now()){view.snapshot=null;view.owner=null;$('cloud-report-selector').hidden=true;$('cloud-report-body').textContent='';status.textContent='부모 계정 로그인이 필요해요. 가족 기기 연결 설정에서 로그인해 주세요.';return}
+ if(view.owner!==session.id){view.snapshot=null;view.owner=session.id;$('cloud-report-selector').hidden=true;$('cloud-report-body').textContent=''}
+ if(kidsCloudBusy||typeof kidsAutoBusy==='boolean'&&kidsAutoBusy){status.textContent='기기 동기화 확인 중이에요. 잠시 뒤 새로고침해 주세요.';return}
+ kidsCloudBusy=true;button.disabled=true;status.textContent='서버 학습 기록 확인 중…';
+ const valid=()=>cloudParentReportActive()&&cloudParentView===view&&kidsCloudSession===session&&!document.hidden;
+ try{
+  const snapshot=await cloudReadParentReport(kidsCloudTransport(session),view.snapshot);
+  if(!valid())return;
+  if(!snapshot){view.snapshot=null;$('cloud-report-selector').hidden=true;$('cloud-report-body').textContent='아직 서버에 학습 기록이 없어요. 아이 기기에서 부모 계정 로그인 → 기록 비교·동기화 → 자동 동기화 시작을 먼저 해 주세요.';status.textContent='서버 기록 없음';return}
+  view.snapshot=snapshot;renderCloudParentReport();status.textContent='서버 마지막 저장: '+cloudReportKst(snapshot.updatedAt)+' · 조회 확인: '+cloudReportKst(new Date().toISOString());
+ }catch(e){
+  if(!valid())return;
+  if(e?.status===401||e?.status===403){view.snapshot=null;$('cloud-report-selector').hidden=true;$('cloud-report-body').textContent='';status.textContent='부모 계정 확인이 필요해요. 가족 연결 설정에서 다시 로그인해 주세요.'}
+  else status.textContent='서버 조회 미확인 · '+(view.snapshot?'이전 확인본을 표시합니다 (저장: '+cloudReportKst(view.snapshot.updatedAt)+').':'다시 새로고침해 주세요.')
+ }
+ finally{kidsCloudBusy=false;if(cloudParentReportActive()&&cloudParentView===view)button.disabled=false}
 }
