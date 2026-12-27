@@ -533,14 +533,14 @@ const hanja72Roots=[
 ];
 function hanja72Source(r){return '국립국어원 한국어기초사전 · 한자 어원 대조'}
 function hanja72Question(day,g,level,i){
- const n=Math.floor(Date.parse(day+'T00:00:00Z')/86400000);if(!Number.isFinite(n)||g<1||g>6||![0,1,2].includes(level)||!Number.isInteger(i)||i<0||i>=5)return null;
+ const n=Math.floor(Date.parse(day+'T00:00:00Z')/86400000);if(!Number.isFinite(n)||!Number.isInteger(g)||g<1||g>6||![0,1,2].includes(level)||!Number.isInteger(i)||i<0||i>=5)return null;
  const ri=((n%6+6)%6+Math.floor(i/2))%6,r=hanja72Roots[ri],[glyph,sound,meaning,icon,a,b]=r,word=i%2===0?a:b;
  const type=i%2===0?'root':'context',answer=type==='root'?meaning:word[0];
  const distractors=type==='root'?[hanja72Roots[(ri+1)%6][2],hanja72Roots[(ri+3)%6][2]]:[hanja72Roots[(ri+1)%6][5][0],hanja72Roots[(ri+3)%6][5][0]];
  const opts=type==='root'||level===0||g===1?[answer,...distractors]:null;
  if(opts){const offset=((n+i)%3+3)%3;opts.push(...opts.splice(0,offset))}
- const q=type==='root'?glyph+' ('+sound+')가 들어 있는 '+a[0]+'('+a[1]+')은 '+a[2]+'을 뜻해요.\n여기서 '+glyph+'의 뜻은 무엇일까요?':glyph+' ('+sound+')의 뜻을 떠올려 보세요.\n'+b[3];
- return {schema:1,id:day+':practice:reading-hanja:'+i,unit:'reading-hanja',grade:g,term:Number(day.slice(5,7))>=3&&Number(day.slice(5,7))<=8?1:2,level,verified:false,hanja72:{root:ri,type},q,answer,...(opts?{opts}:{responseType:'short'}),ex:glyph+'는 '+meaning+'와 관련된 글자예요. '+a[0]+'('+a[1]+'): '+a[2]+'. '+b[0]+'('+b[1]+'): '+b[2]+'.',src:hanja72Source(r),sourceVerified:true,sourceReviewed:'2026-12-27'};
+ const q=type==='root'?'한자 '+glyph+' ('+sound+') · 낱말 '+a[0]+'('+a[1]+'): '+a[2]+'.\n이 한자는 무엇과 관련이 있을까요?':glyph+' ('+sound+')의 뜻을 떠올려 보세요.\n'+b[3];
+ return {schema:1,id:day+':practice:reading-hanja:'+i,unit:'reading-hanja',grade:g,term:Number(day.slice(5,7))>=3&&Number(day.slice(5,7))<=8?1:2,level,verified:false,hanja72:{root:ri,type},q,answer,...(opts?{opts}:{responseType:'short'}),ex:'한자 '+glyph+' ('+sound+')의 뜻: '+meaning+'. '+a[0]+'('+a[1]+'): '+a[2]+'. '+b[0]+'('+b[1]+'): '+b[2]+'.',src:hanja72Source(r),sourceVerified:true,sourceReviewed:'2026-12-27'};
 }
 function verifiedHanja72(q){
  if(q?.unit!=='reading-hanja'||typeof q.id!=='string')return false;
