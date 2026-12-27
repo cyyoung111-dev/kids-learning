@@ -15,6 +15,18 @@ function unitQuestionsRotated78(id,day,g,level){
  }else{
   const p={version:26,grade:g,levels:{[u.subject]:level},englishFocus:english16Focus(state,g,day),englishOrder:english20Schedule(state,g,day).order,mathFocus:math20Focus(state,g,day,true)?.skill||null};
   if(u.subject==='수학'&&!math21PracticeUnits(g,term,level).includes(id))return [];
+  // Rotate phrase identities before rendering, not finished question objects.
+  // This preserves the learner's listening/reading/expression skill cycle.
+  if(u.subject==='영어'){
+   const pool=english20Pool(g,id),keys=new Map(pool.map(r=>[r.id,rotationEnglishKey78(r.phrase)]));
+   p.englishOrder=rotationOrder78(english20Schedule(state,g,day,id).order,key=>keys.get(key)||key,last);
+   const used=new Set(),out=[];
+   for(let i=0;i<p.englishOrder.length&&out.length<5;i++){
+    const q={...generateEnglish20({date:day,subject:u.subject,plan:p},i,id),schema:1,id:day+':practice:'+id+':'+i,grade:g,level,term,verified:false},key=questionRotationKey78(q,u.subject,g);
+    if(used.has(key)||!validQuestion(q)||q.unit!==id)continue;used.add(key);out.push(rotationMarked78(q,key,last,day))
+   }
+   return out
+  }
   const cap=u.subject==='영어'?english20Pool(g,id).length:u.subject==='문해력'?readingPool15(g,level).length:48;
   for(let index=0;index<cap;index++){
    let q;
