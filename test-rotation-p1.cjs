@@ -24,7 +24,7 @@ const results=vm.runInContext(`(()=>{
    const diagnosticBefore=JSON.stringify(state.diagnostic);
    for(let d=2;d<=5;d++){
     const dt='2027-03-'+String(d).padStart(2,'0'),before=JSON.stringify(state),last=rotationSeen78(state,dt,g,true,false),p=buildLearningPlan(dt);
-    if(p.version!==27||JSON.stringify(state)!==before||JSON.stringify(state.diagnostic)!==diagnosticBefore)throw Error('plan mutated source');
+    if(p.version!==28||JSON.stringify(state)!==before||JSON.stringify(state.diagnostic)!==diagnosticBefore)throw Error('plan mutated source');
     if(Object.keys(p.questions).length!==p.targets.reduce((a,b)=>a+b,0))throw Error('target count');
     for(const [k,q] of Object.entries(p.questions)){
      const [s,i]=k.split(':'),key=questionRotationKey78(q,s,g),seen=last.get(key),label=seen===dt?'오늘 다시 복습':'최근 학습 복습';
