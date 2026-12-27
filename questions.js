@@ -1,8 +1,8 @@
 // Stable question contract. Existing snapshots remain unchanged.
 const units=[{id:'reading-economy',subject:'문해력',name:'경제와 자산'},{id:'reading-facts',subject:'문해력',name:'사실과 근거'},{id:'reading-hanja',subject:'문해력',name:'한자 어휘'},{id:'math-add',subject:'수학',name:'덧셈'},{id:'math-sub',subject:'수학',name:'뺄셈'},{id:'math-money',subject:'수학',name:'생활 속 돈 계산'},{id:'math-mul',subject:'수학',name:'곱셈'},{id:'math-div',subject:'수학',name:'나눗셈'},{id:'math-time',subject:'수학',name:'시간 계산'},{id:'english-words',subject:'영어',name:'단어와 표현'},{id:'math-shape',subject:'수학',name:'도형'},{id:'math-length',subject:'수학',name:'길이'},{id:'math-fraction',subject:'수학',name:'분수'},{id:'math-decimal',subject:'수학',name:'소수'},{id:'math-mass',subject:'수학',name:'들이와 무게'},{id:'math-data',subject:'수학',name:'자료 읽기'},{id:'english-dialogue',subject:'영어',name:'생활 영어 회화'},{id:'math-big-number',subject:'수학',name:'큰 수와 자릿값'},{id:'math-angle',subject:'수학',name:'각도'},{id:'math-pattern',subject:'수학',name:'규칙과 대응'},{id:'math-transform',subject:'수학',name:'평면도형 이동'},{id:'math-polygon',subject:'수학',name:'다각형'},{id:'math-mixed',subject:'수학',name:'혼합 계산'},{id:'math-factors',subject:'수학',name:'약수와 배수'},{id:'math-equivalent',subject:'수학',name:'약분과 통분'},{id:'math-area',subject:'수학',name:'둘레와 넓이'},{id:'math-rounding',subject:'수학',name:'수의 범위와 어림'},{id:'math-solid',subject:'수학',name:'입체도형'},{id:'math-average',subject:'수학',name:'평균'},{id:'math-probability',subject:'수학',name:'가능성'},{id:'math-ratio',subject:'수학',name:'비와 비율'},{id:'math-volume',subject:'수학',name:'겉넓이와 부피'},{id:'math-proportion',subject:'수학',name:'비례 배분'},{id:'math-circle',subject:'수학',name:'원의 둘레와 넓이'}];
 function questionUnit(s,q){if(s==='문해력')return q.unit==='reading-economy'?'reading-economy':'reading-facts';if(s==='영어')return q.unit==='english-dialogue'?'english-dialogue':'english-words';if(units.some(u=>u.subject===s&&u.id===q.unit))return q.unit;return q.ex.includes('×')?'math-mul':q.q.includes('원')?'math-money':q.ex.includes(' - ')?'math-sub':'math-add'}
-function validQuestion(q){return !!q&&(q.graph23==null||validGraph23(q))&&(q.story17==null||validStory17(q.story17))&&(q.place20==null||validPlace20(q.place20)&&q.unit===math20Unit(place20Skill(q.place20))&&q.answer===String(q.place20.op==='+'?q.place20.a+q.place20.b:q.place20.a-q.place20.b))&&['q','answer','ex'].every(k=>typeof q[k]==='string'&&q[k].trim())&&(!q.opts||(Array.isArray(q.opts)&&q.opts.every(x=>typeof x==='string')&&q.opts.includes(q.answer)))&&(q.aliases==null||(Array.isArray(q.aliases)&&q.aliases.length<=12&&q.aliases.every(x=>typeof x==='string'&&!!x.trim()&&x.length<=100)))}
-function makeQuestion(context,index){const v=context.plan.version,level=context.plan.levels?.[context.subject]??1;let q=context.subject==='문해력'&&v>=22?makeReading15(context.plan.grade,context.date,index,level,context.plan.readingOrder,context.plan.readingFocus):context.subject==='문해력'&&v>=18?makeReading14(context.plan.grade,context.date,index,level,context.plan.readingOrder,context.plan.readingFocus):context.subject==='문해력'&&v>=13?makeReading13(context.plan.grade,context.date,index,level,context.plan.readingOrder,context.plan.readingFocus):context.subject==='문해력'&&v>=12?makeReading12(context.plan.grade,context.date,index,level,context.plan.readingOrder,context.plan.readingFocus):context.subject==='문해력'&&v>=11?makeReading11(readingGradeForLevel(context.plan.grade,level),context.date,index,level):context.subject==='문해력'&&v>=7?factualQuestion(v>=9?readingGradeForLevel(context.plan.grade,level):context.plan.grade,context.date,index):context.subject==='수학'&&v>=25?generateMath23(context,index):context.subject==='수학'&&v>=24?generateMath22(context,index):context.subject==='수학'&&v>=21?generateMath21(context,index):context.subject==='수학'&&v>=20?generateMath20(context,index):context.subject==='수학'&&v>=17?generateMath17(context,index):context.subject==='수학'&&v>=15?generateMath15(context,index):context.subject==='수학'&&v>=14?generateMath14(context,index):context.subject==='수학'&&v>=10?generateMath10(context,index):context.subject==='수학'&&v>=9?generateMath9(context,index):context.subject==='영어'&&v>=23?generateEnglish20(context,index):context.subject==='영어'&&v>=19?generateEnglish19(context,index):context.subject==='영어'&&v>=16?generateEnglish16(context,index):context.subject==='영어'&&v>=10?generateEnglish10(context,index):generateLegacy(context,index);if(context.subject==='문해력'&&v<11&&(v===8&&index%2===1||v>=9&&(level===1&&index%2===1||level===2&&index%4!==0)))q=toShortReading(q);if(!validQuestion(q))throw Error('Invalid question');const source=context.subject==='문해력'&&context.plan.version>=6?readingSources[reading.findIndex(r=>q.q===r[0]+'\n'+r[1])]:null;return {...q,schema:1,id:`${context.date}:${context.subject}:${index}`,unit:questionUnit(context.subject,q),grade:context.plan.grade,level:context.plan.levels?.[context.subject]??context.plan.level??1,term:Number(context.date.slice(5,7))>=3&&Number(context.date.slice(5,7))<=8?1:2,verified:false,...(source?{src:source.label+': '+source.url,sourceVerified:true,sourceReviewed:source.reviewed}:{})}}
+function validQuestion(q){return !!q&&(q.mathDataBank==null||q.mathDataBank===26&&validMathData26(q))&&(q.graph23==null||validGraph23(q))&&(q.story17==null||validStory17(q.story17))&&(q.place20==null||validPlace20(q.place20)&&q.unit===math20Unit(place20Skill(q.place20))&&q.answer===String(q.place20.op==='+'?q.place20.a+q.place20.b:q.place20.a-q.place20.b))&&['q','answer','ex'].every(k=>typeof q[k]==='string'&&q[k].trim())&&(!q.opts||(Array.isArray(q.opts)&&q.opts.every(x=>typeof x==='string')&&q.opts.includes(q.answer)))&&(q.aliases==null||(Array.isArray(q.aliases)&&q.aliases.length<=12&&q.aliases.every(x=>typeof x==='string'&&!!x.trim()&&x.length<=100)))}
+function makeQuestion(context,index){const v=context.plan.version,level=context.plan.levels?.[context.subject]??1;let q=context.subject==='문해력'&&v>=22?makeReading15(context.plan.grade,context.date,index,level,context.plan.readingOrder,context.plan.readingFocus):context.subject==='문해력'&&v>=18?makeReading14(context.plan.grade,context.date,index,level,context.plan.readingOrder,context.plan.readingFocus):context.subject==='문해력'&&v>=13?makeReading13(context.plan.grade,context.date,index,level,context.plan.readingOrder,context.plan.readingFocus):context.subject==='문해력'&&v>=12?makeReading12(context.plan.grade,context.date,index,level,context.plan.readingOrder,context.plan.readingFocus):context.subject==='문해력'&&v>=11?makeReading11(readingGradeForLevel(context.plan.grade,level),context.date,index,level):context.subject==='문해력'&&v>=7?factualQuestion(v>=9?readingGradeForLevel(context.plan.grade,level):context.plan.grade,context.date,index):context.subject==='수학'&&v>=26?generateMath24(context,index):context.subject==='수학'&&v>=25?generateMath23(context,index):context.subject==='수학'&&v>=24?generateMath22(context,index):context.subject==='수학'&&v>=21?generateMath21(context,index):context.subject==='수학'&&v>=20?generateMath20(context,index):context.subject==='수학'&&v>=17?generateMath17(context,index):context.subject==='수학'&&v>=15?generateMath15(context,index):context.subject==='수학'&&v>=14?generateMath14(context,index):context.subject==='수학'&&v>=10?generateMath10(context,index):context.subject==='수학'&&v>=9?generateMath9(context,index):context.subject==='영어'&&v>=23?generateEnglish20(context,index):context.subject==='영어'&&v>=19?generateEnglish19(context,index):context.subject==='영어'&&v>=16?generateEnglish16(context,index):context.subject==='영어'&&v>=10?generateEnglish10(context,index):generateLegacy(context,index);if(context.subject==='문해력'&&v<11&&(v===8&&index%2===1||v>=9&&(level===1&&index%2===1||level===2&&index%4!==0)))q=toShortReading(q);if(!validQuestion(q))throw Error('Invalid question');const source=context.subject==='문해력'&&context.plan.version>=6?readingSources[reading.findIndex(r=>q.q===r[0]+'\n'+r[1])]:null;return {...q,schema:1,id:`${context.date}:${context.subject}:${index}`,unit:questionUnit(context.subject,q),grade:context.plan.grade,level:context.plan.levels?.[context.subject]??context.plan.level??1,term:Number(context.date.slice(5,7))>=3&&Number(context.date.slice(5,7))<=8?1:2,verified:false,...(source?{src:source.label+': '+source.url,sourceVerified:true,sourceReviewed:source.reviewed}:{})}}
 
 function generateLegacy(context,i){let {date,subject,plan:p}=context;let h=hash(date+subject),a=10+(h+i*7)%40,b=10+(h+i*13)%40;if(p.version>=5){let level=p.levels[subject];if(subject==='수학'){let x=level===0?1+a%9:level===2?20+a: a,y=level===0?1+b%9:b;if(p.grade>=3&&level===2&&i%4===0){let q=2+b%8;return {q:`연필 ${q}자루씩 ${x}묶음이 있어요. 모두 몇 자루인가요?`,answer:String(q*x),ex:`${q} × ${x} = ${q*x}`}}if(level>0&&i%4===0){let price=x*100;return {q:`${(x+y)*100}원 중 ${price}원을 썼어요. 얼마 남았나요?`,answer:String(y*100),ex:`${(x+y)*100} - ${price} = ${y*100}원`}}if(i%2)return {q:`사과 ${x+y}개 중 ${y}개를 팔았어요. 몇 개 남았나요?`,answer:String(x),ex:`${x+y} - ${y} = ${x}`};return {q:`사과 ${x}개와 배 ${y}개는 모두 몇 개일까요?`,answer:String(x+y),ex:`${x} + ${y} = ${x+y}`}}if(subject==='영어'){let bank=english.concat(englishExtra),[w,k]=bank[(h+i)%bank.length];if(level===2)return {q:`'${k}'을 영어로 말해 보세요.`,audio:w,lang:'en-US',answer:w,ex:`${w} = ${k}`};let opts=level===0?[k,bank[(h+i+1)%bank.length][1],bank[(h+i+2)%bank.length][1]]:null;if(opts&&h%2)opts.reverse();return {q:`${w}의 뜻은 무엇일까요?`,audio:w,opts,answer:k,ex:`${w} = ${k}`}}}if(subject==='수학'&&p.version>=4&&i%5===4){let price=100*(2+a%8),qty=2+b%4;return {q:`빵 한 개가 ${price}원이에요. ${qty}개를 사면 얼마인가요?`,answer:String(price*qty),ex:`${price} × ${qty} = ${price*qty}원`}}if(subject==='수학'&&p.version>=4&&i%5===0){let hour=1+a%10,mins=10+10*(b%4);return {q:`오후 ${hour}시부터 ${mins}분 동안 책을 읽었어요. 오후 ${hour}시 몇 분에 끝났나요?`,answer:String(mins),ex:`${hour}시 ${mins}분`}}if(subject==='수학' && p.version>=3 && i%4===3){return {q:`용돈 ${a+b}백 원 중 ${b}백 원을 썼어요. 남은 돈은 몇 원인가요?`,answer:String(a*100),ex:`${(a+b)*100} - ${b*100} = ${a*100}`}}if(subject==='수학' && p.level===2 && i%2===1)return {q:`마트에 사과 ${a+b}개가 있었는데 ${b}개를 팔았어요. 몇 개 남았나요?`,answer:String(a),ex:`${a+b} - ${b} = ${a}`};if(subject==='수학' && p.level===0){a=a%10;b=b%10}if(subject==='수학'&&p.version>=3&&i%4===2)return {q:`책 ${a+b}권 중 ${b}권을 읽었어요. 남은 책은 몇 권인가요?`,answer:String(a),ex:`${a+b} - ${b} = ${a}`};if(subject==='수학')return {q:`마트에서 사과 ${a}개와 배 ${b}개를 진열했어요. 모두 몇 개일까요?`,answer:String(a+b),ex:`${a} + ${b} = ${a+b}`};if(subject==='영어'){let bank=p.version>=4?english.concat(englishExtra):english;let [w,k]=bank[(h+i)%bank.length];return {q:`${w}의 뜻은 무엇일까요?`,audio:w,answer:k,ex:`${w} = ${k}`}}let [pass,q,opts,c,src]=reading[(h+i)%reading.length];return {q:pass+'\n'+q,opts,answer:opts[c],ex:pass,src}}
 // Version 9 only: bounded grade/level arithmetic for the initial learning path.
@@ -284,9 +284,9 @@ function english16Question(row,pool,skill,level,g,seed,placement=false){
 function english16Focus(profile,g,day){
  const d=profile.diagnostic,usable=d?.version===3&&d.grade===diagnosticGrade(g)&&d.day<=day&&validDiagnostic(d),rates={};
  for(const skill of english16Skills){
-  const rows=Object.entries(profile.records||{}).filter(([date,p])=>date<day&&(!usable||date>d.day)&&diagnosticGrade(p.grade)===diagnosticGrade(g)).sort(([a],[b])=>a.localeCompare(b)).flatMap(([_,p])=>Object.entries(p.answers||{}).filter(([k,v])=>k.startsWith('영어:')&&p.questions?.[k]?.englishSkill===skill&&typeof v.first==='boolean').map(([_,v])=>v.first)).slice(-8);
+  const rows=Object.entries(profile.records||{}).filter(([date,p])=>date<day&&(!usable||date>d.day)&&diagnosticGrade(p.grade)===diagnosticGrade(g)).sort(([a],[b])=>a.localeCompare(b)).flatMap(([_,p])=>Object.entries(p.answers||{}).filter(([k,v])=>k.startsWith('영어:')&&p.questions?.[k]?.englishSkill===skill&&typeof v.first==='boolean'&&(skill!=='듣기 이해'||v.firstEnglishMode!=='text')).map(([_,v])=>v.first)).slice(-8);
   if(rows.length>=3)rates[skill]=rows.filter(Boolean).length/rows.length;
-  else if(usable)rates[skill]=d.englishSkills[skill].correct/d.englishSkills[skill].total
+  else if(usable){const x=d.englishSkills[skill],sub=skill==='듣기 이해'?d.listeningSubstitute:null;const n=x.total-(sub?.total||0);if(n>0)rates[skill]=(x.correct-(sub?.correct||0))/n}
  }
  const weak=english16Skills.filter(k=>rates[k]!=null&&rates[k]<.8).sort((a,b)=>rates[a]-rates[b]);
  return weak[0]||null
@@ -738,4 +738,208 @@ function generateMath23Data(ctx,i,forcedUnit,retry){
  const common={unit:'math-data',grade3Bank:23,grade3:{standard:'4수04-01',skill:'graph-'+kind},graph23:m,art:{...m,kind:'grade3-graph-'+kind}};
  if(kind==='build')return {...common,q:'표에 있는 '+t.labels[row]+' 자료를 그림그래프로 옮겨요. 범례를 보고 빈 행에 필요한 그림을 직접 추가해 보세요. 그림은 몇 개가 필요한가요?',answer:String(values[row]),answerUnit:'개',ex:t.labels[row]+'은 모두 '+(values[row]*scale)+t.unit+'예요. 그림 한 개가 '+scale+t.unit+'에 해당하므로 '+(values[row]*scale)+' ÷ '+scale+' = '+values[row]+'개예요. 그림 '+values[row]+'개를 그리면 표와 같은 양을 나타내요.'};
  return {...common,q:'표와 그림그래프를 비교해요. 그림 한 개가 나타내는 실제 수가 몇 '+t.unit+'인지 범례를 완성해 보세요.',answer:String(scale),answerUnit:t.unit,opts:['1','2','5'].sort((a,b)=>hash(a+':'+h)-hash(b+':'+h)),ex:t.labels[row]+'은 표에서 '+(values[row]*scale)+t.unit+', 그림그래프에서는 그림 '+values[row]+'개예요. '+(values[row]*scale)+' ÷ '+values[row]+' = '+scale+'이므로 그림 하나는 '+scale+t.unit+'에 해당해요. 같은 범례를 모든 행에 적용해요.'}
+}
+
+// P1-5: a per-profile, three-day exposure window. Stored plans/drafts are
+// immutable: only a newly assigned version-26 plan/new practice is rotated.
+// P1-4: only NEW v26+ plans and new free sessions use varied table/chart
+// numbers. Existing frozen question objects (including identical old counts)
+// remain exact; do not retrofit answers, art values or explanations.
+function distinctData77(values,lo,hi){
+ const used=new Set();return values.map(v=>{
+  if(!used.has(v)){used.add(v);return v}
+  for(let step=1;step<=hi-lo;step++){const n=lo+(v-lo+step)%(hi-lo+1);if(!used.has(n)){used.add(n);return n}}
+  return v
+ })
+}
+function validMathData26(q){
+ const a=q?.art,v=a?.values;
+ if(q?.unit!=='math-data'||!Array.isArray(v)||v.length<3||v.length>4||v.some(n=>!Number.isSafeInteger(n)||n<1||n>100)||new Set(v).size!==v.length)return false;
+ if(a.kind==='data')return v.length===3&&v.every(n=>n<=20)&&q.q==='간식 투표 표에서 가장 많은 표를 받은 간식은 가장 적은 표를 받은 간식보다 몇 명 더 많나요?'&&q.answer===String(Math.max(...v)-Math.min(...v));
+ if(q.graph23)return validGraph23(q);
+ if(a.kind==='grade3-picture'){
+  if(v.length!==3||v.some(n=>n>7)||![1,2,5].includes(a.scale)||q.grade3?.scale!==a.scale||JSON.stringify(q.grade3?.values)!==JSON.stringify(v))return false;
+  const m=q.grade3,expected=m.skill==='picture-difference'?(v[1]-v[0])*a.scale:m.skill==='picture-total'?v.reduce((s,n)=>s+n,0)*a.scale:m.skill==='picture-row'&&[0,1,2].includes(m.row)?v[m.row]*a.scale:null;
+  return expected!==null&&q.answer===String(expected)
+ }
+ if(a.kind==='bar-chart')return v.length===3&&v.every(n=>n<=20)&&q.answer===['사과','바나나','당근'][v.indexOf(Math.max(...v))];
+ if(['upper-bars','line-chart'].includes(a.kind))return v.length===4&&q.answer===String(v[2]-v[1]);
+ if(a.kind==='pie-chart')return v.length===4&&v.reduce((s,n)=>s+n,0)===100&&q.answer===['월','화','수','목'][v.indexOf(Math.max(...v))];
+ return false
+}
+function generateMath24(ctx,i,forcedUnit){
+ const q=generateMath23(ctx,i,forcedUnit);
+ if(q.unit!=='math-data'||!Array.isArray(q.art?.values))return q;
+ const a=q.art;
+ if(a.kind==='data'){
+  const values=distinctData77(a.values,1,20),names=['사과','바나나','당근'],high=values.indexOf(Math.max(...values)),low=values.indexOf(Math.min(...values)),answer=values[high]-values[low];
+  return {...q,q:'간식 투표 표에서 가장 많은 표를 받은 간식은 가장 적은 표를 받은 간식보다 몇 명 더 많나요?',answer:String(answer),ex:names[high]+' '+values[high]+'명은 가장 많고, '+names[low]+' '+values[low]+'명은 가장 적어요. '+values[high]+' − '+values[low]+' = '+answer+'명이에요.',art:{...a,values},mathDataBank:26};
+ }
+ if(q.graph23&&validGraph23(q)){
+  const old=q.graph23,values=distinctData77(old.values,1,7);
+  if(values.every((v,j)=>v===old.values[j]))return {...q,mathDataBank:26};
+  const m={...old,values},t=graph23Themes[m.theme],amount=values[m.row]*m.scale;
+  return {...q,graph23:m,art:{...a,values},answer:String(m.kind==='build'?values[m.row]:m.scale),ex:m.kind==='build'?t.labels[m.row]+'은 모두 '+amount+t.unit+'예요. 그림 한 개가 '+m.scale+t.unit+'에 해당하므로 '+amount+' ÷ '+m.scale+' = '+values[m.row]+'개예요. 그림 '+values[m.row]+'개를 그리면 표와 같은 양을 나타내요.':t.labels[m.row]+'은 표에서 '+amount+t.unit+', 그림그래프에서는 그림 '+values[m.row]+'개예요. '+amount+' ÷ '+values[m.row]+' = '+m.scale+'이므로 그림 하나는 '+m.scale+t.unit+'에 해당해요. 같은 범례를 모든 행에 적용해요.',mathDataBank:26};
+ }
+ if(a.kind==='grade3-picture'&&q.grade3){
+  // Monday and Tuesday were deliberately generated in disjoint ranges.
+  // Vary the third value independently without changing their comparison.
+  const values=distinctData77(a.values,1,7),scale=a.scale,skill=q.grade3.skill,row=q.grade3.row;
+  if(values.every((v,j)=>v===a.values[j]))return {...q,mathDataBank:26};
+  const answer=skill==='picture-difference'?(values[1]-values[0])*scale:skill==='picture-total'?values.reduce((s,v)=>s+v,0)*scale:skill==='picture-row'&&[0,1,2].includes(row)?values[row]*scale:null;
+  if(answer===null)return q;
+  const stem=skill==='picture-difference'?'('+values[1]+' − '+values[0]+')':skill==='picture-total'?'('+values.join(' + ')+')':String(values[row]);
+  return {...q,answer:String(answer),ex:'그림 하나는 '+scale+'권이에요. '+(skill==='picture-row'?['월요일','화요일','수요일'][row]+' 그림은 '+values[row]+'개예요. ':'')+stem+' × '+scale+' = '+answer+'권.',grade3:{...q.grade3,values},art:{...a,values},mathDataBank:26};
+ }
+ if(['upper-bars','line-chart'].includes(a.kind)&&a.values.length===4){
+  // Asked Tuesday/Wednesday difference uses entries 1 and 2. Preserve their
+  // original values and answer; only disambiguate the unasked entries.
+  const values=a.values.slice(),used=new Set([values[1],values[2]]);
+  for(const j of [0,3]){for(let step=0;step<100;step++){const n=1+(values[j]-1+step)%100;if(!used.has(n)){values[j]=n;used.add(n);break}}}
+  if(values.every((v,j)=>v===a.values[j]))return {...q,mathDataBank:26};
+  return {...q,art:{...a,values},mathDataBank:26};
+ }
+ return {...q,mathDataBank:26}
+}
+
+function rotationNorm78(value){
+ return String(value??'').normalize('NFKC').toLowerCase().replace(/[\p{P}\p{S}\s]+/gu,'')
+}
+function rotationText78(value){return String(value??'').normalize('NFKC').replace(/\s+/g,' ').trim()}
+function rotationDigest78(value){
+ // Compact stable passport for question text. Two differently ordered hashes
+ // keep free-practice attempt metadata small instead of copying large prompts.
+ const a=String(value),b=Array.from(a).reverse().join('');
+ return hash(a).toString(36)+':'+hash('rotation78:'+b).toString(36)+':'+a.length
+}
+function rotationEnglishKey78(phrase){const v=rotationNorm78(phrase);return v?'en:'+v:''}
+function questionRotationKey78(q,s=q?.subject,g=q?.grade){
+ if(!q)return '';
+ if(s==='영어'||q.englishId||q.englishBank||String(q.unit||'').startsWith('english')){
+  const row=q.englishId?english20Pool(diagnosticGrade(g)).find(r=>r.id===q.englishId):null;
+  const phrase=row?.phrase||(q.lang==='en-US'?q.answer:q.audio);
+  if(phrase)return rotationEnglishKey78(phrase);
+  return 'enq:'+rotationDigest78(rotationText78(q.q)+'|'+rotationText78(q.answer))
+ }
+ if(q.contentId)return 'reading:'+q.contentId;
+ // The prompt+expected answer includes the concrete quantities of generated
+ // math. Intentionally treat same wording/value as one exposure even when a
+ // merely decorative image differs.
+ return (s==='수학'||String(q.unit||'').startsWith('math')?'math:':'q:')+
+  rotationDigest78(rotationText78(q.q)+'|'+rotationText78(q.answer))
+}
+function validRotationKey78(k){return k===undefined||typeof k==='string'&&k.length>0&&k.length<=300}
+function rotationRecent78(d,day){
+ if(typeof d!=='string'||d>day)return false;
+ const n=Date.parse(day+'T00:00:00Z')-Date.parse(d+'T00:00:00Z');
+ return Number.isFinite(n)&&n>=0&&n<=3*86400000
+}
+function rotationAttemptKey78(e,g){
+ if(typeof e.rotationKey==='string'&&validRotationKey78(e.rotationKey))return e.rotationKey;
+ const detail=e.answerDetail;if(e.mode!=='practice'||!detail?.prompt||!detail.expected||detail.promptCut||detail.expectedCut)return '';
+ if(e.subject==='문해력'&&e.unit!=='reading-hanja'){
+  const matches=readingBank15.filter(r=>r.passages.some(p=>detail.prompt.startsWith(p+'\n')));
+  if(matches.length===1)return 'reading:'+matches[0].id
+ }
+ if(e.subject==='영어'){
+  const exp=rotationNorm78(detail.expected),prompt=rotationNorm78(detail.prompt),pool=english20Pool(g);
+  // Prior records do not preserve the audio/English ID. Recover a key only
+  // from a unique answer or a phrase explicitly in the saved prompt.
+  let rows=pool.filter(r=>rotationNorm78(r.phrase)===exp);
+  if(!rows.length)rows=pool.filter(r=>rotationNorm78(r.meaning)===exp);
+  if(!rows.length)rows=pool.filter(r=>{const p=rotationNorm78(r.phrase);return p.length>=4&&prompt.startsWith(p)});
+  const keys=[...new Set(rows.map(r=>rotationEnglishKey78(r.phrase)))];
+  if(keys.length===1)return keys[0]
+ }
+ return questionRotationKey78({q:detail.prompt,answer:detail.expected,unit:e.unit},e.subject,g)
+}
+function rotationSeen78(profile,day,g,excludeCurrentPlan=false,includePending=false){
+ const last=new Map(),note=(key,d)=>{if(key&&validRotationKey78(key)&&rotationRecent78(d,day)&&(last.get(key)||'')<d)last.set(key,d)};
+ const d=profile.diagnostic;
+ if(d&&validDiagnostic(d)&&rotationRecent78(d.day,day))
+  for(const q of diagnosticBank(d.grade,d.version))note(questionRotationKey78(q,q.subject,d.grade),d.day);
+ for(const [when,p] of Object.entries(profile.records||{})){
+  const assigned=rotationRecent78(when,day)&&!(excludeCurrentPlan&&when===day);
+  if(!assigned&&!Object.values(p.answers||{}).some(a=>rotationRecent78(a.actual,day)))continue;
+  for(const [k,q] of Object.entries(p.questions||{})){
+   const actual=p.answers?.[k]?.actual;
+   if(!assigned&&!rotationRecent78(actual,day))continue;
+   const key=questionRotationKey78(q,k.split(':')[0],p.grade??g);
+   if(assigned)note(key,when);if(rotationRecent78(actual,day))note(key,actual)
+  }
+ }
+ for(const e of profile.history||[])if(rotationRecent78(e.day,day)){
+  if(e.mode==='practice')note(rotationAttemptKey78(e,g),e.day);
+  else if(e.mode==='review'||e.mode==='daily'){
+   const p=profile.records?.[e.assigned],q=p?.questions?.[e.reviewKey||e.answerDetail?.key];
+   if(q)note(questionRotationKey78(q,e.subject,p.grade??g),e.day)
+  }
+ }
+ // Reserve unfinished sessions in this same profile without touching their
+ // observations, answers, or draft keys. Never read the other child's slots.
+ if(includePending&&typeof localStorage!=='undefined'&&typeof practiceStorageKey==='function'&&typeof activeProfile!=='undefined'){
+  for(const u of units)try{
+   const raw=localStorage.getItem(practiceStorageKey(activeProfile,u.id));
+   const p=raw&&raw.length<=30000?JSON.parse(raw):null;
+   if(p&&validPracticeSnapshot(p,u.id))for(const q of p.qs){
+    const when=typeof q.id==='string'?q.id.slice(0,10):'';
+    if(rotationRecent78(when,day))note(questionRotationKey78(q,u.subject,q.grade??g),when)
+   }
+  }catch{}
+ }
+ return last
+}
+function rotationOrder78(order,keyFor,last){
+ const tagged=order.map((id,i)=>({id,i,key:keyFor(id)}));
+ tagged.sort((a,b)=>(last.get(a.key)||'').localeCompare(last.get(b.key)||'')||a.i-b.i);
+ const seen=new Set(),first=[],repeat=[];
+ for(const row of tagged){(seen.has(row.key)?repeat:first).push(row.id);seen.add(row.key)}
+ return first.concat(repeat)
+}
+function rotationMarked78(q,key,last,day){
+ const date=last.get(key),result=date?{...q,rotationReview:date===day?'오늘 다시 복습':'최근 학습 복습'}:q;
+ if(key)last.set(key,day);return result
+}
+function reviewBadge78(q){
+ return ['오늘 다시 복습','최근 학습 복습'].includes(q?.rotationReview)?'<p class="muted rotation-review-label">🌱 '+q.rotationReview+' · 이전에 만난 문제나 표현이에요.</p>':''
+}
+function rotationPick78(candidates,wanted,last,day,subject,g,preferred=[]){
+ const out=[],used=new Set();
+ // Prefer untouched material; within that group stay with the scheduled unit
+ // when possible. Previously seen material is chosen oldest first and marked.
+ for(let slot=0;slot<wanted&&used.size<candidates.length;slot++){
+  const rows=candidates.map((c,i)=>({c,i,key:questionRotationKey78(c.q,subject,g)})).filter(x=>!used.has(x.i));
+  rows.sort((a,b)=>(last.get(a.key)||'').localeCompare(last.get(b.key)||'')||
+   Number(b.c.q.unit===preferred[slot])-Number(a.c.q.unit===preferred[slot])||a.i-b.i);
+  const row=rows[0];if(!row)break;used.add(row.i);
+  out.push({...row.c,q:rotationMarked78(row.c.q,row.key,last,day)})
+ }
+ return out
+}
+function assignLearningRotation78(profile,p,day){
+ const g=p.grade,last=rotationSeen78(profile,day,g,true,true);
+ p.readingOrder=rotationOrder78(p.readingOrder,id=>'reading:'+id,last);
+ const englishKeys=new Map(english20Pool(g).map(r=>[r.id,rotationEnglishKey78(r.phrase)]));
+ p.englishOrder=rotationOrder78(p.englishOrder,id=>englishKeys.get(id)||id,last);
+ p.rotation78={indices:{},reviews:{}};
+ for(let si=0;si<subjects.length;si++){
+  const s=subjects[si],n=p.targets[si],ctx={date:day,subject:s,plan:p};
+  let selected=[];
+  if(s==='수학'&&n){
+   const candidates=Array.from({length:Math.max(n*2,n+24)},(_,index)=>({index,q:makeQuestion(ctx,index)}));
+   selected=rotationPick78(candidates,n,last,day,s,g,candidates.slice(0,n).map(x=>x.q.unit))
+  }else for(let index=0;index<n;index++){
+   const q=makeQuestion(ctx,index);selected.push({index,q:rotationMarked78(q,questionRotationKey78(q,s,g),last,day)})
+  }
+  p.rotation78.indices[s]=selected.map(x=>x.index);
+  p.rotation78.reviews[s]=selected.map(x=>x.q.rotationReview||null);
+  selected.forEach(({q},i)=>{p.questions[s+':'+i]={...q,id:day+':'+s+':'+i}})
+ }
+ return p
+}
+function rotationQuestionForSlot78(ctx,slot){
+ const p=ctx.plan,index=p.rotation78?.indices?.[ctx.subject]?.[slot];
+ if(!Number.isInteger(index)||index<0)return makeQuestion(ctx,slot);
+ const q=makeQuestion(ctx,index),review=p.rotation78?.reviews?.[ctx.subject]?.[slot];
+ return {...q,id:ctx.date+':'+ctx.subject+':'+slot,...(['오늘 다시 복습','최근 학습 복습'].includes(review)?{rotationReview:review}:{})}
 }

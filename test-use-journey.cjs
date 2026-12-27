@@ -47,10 +47,10 @@ const server=http.createServer((req,res)=>{try{const f=path.resolve(root,'.'+(ne
   await p.getByRole('button',{name:'학습 시작',exact:true}).click();await settle(p);
   await p.getByRole('button',{name:'학습 시작 / 이어 풀기',exact:true}).nth(1).click();await settle(p);
   await p.locator('[data-study-submit]').click();let blank=await p.locator('#feedback').innerText();report('daily-blank',{feedback:blank});assert.match(blank,/답을 입력하거나/);assert.equal(await p.evaluate(()=>state.history?.length||0),0);
-  await p.locator('#answer').fill('999999');await p.locator('[data-study-submit]').click();assert.match(await p.locator('#feedback').innerText(),/다시 생각/);
+  await p.locator('#answer').fill('999999');await p.locator('[data-study-submit]').click();assert.match(await p.locator('#feedback').innerText(),/다시 생각/);if(await p.locator('#hint-skip').isVisible()){assert(await p.locator('#next').isDisabled());await p.locator('#hint-skip').click()}
   await p.locator('#next').click();await settle(p);report('daily-next',{question:await pos(p,p.locator('#q'))});
   await p.locator('#study-pause').click();await settle(p);report('pause-to-home',{heading:await pos(p,p.getByRole('heading',{name:'기초 진단 완료',exact:true})),scrollY:await p.evaluate(()=>scrollY)});
-  await p.locator('#child-review').click();await p.getByRole('button',{name:'오늘 복습 시작 (최대 10문항)'}).click();await settle(p);
+  await p.locator('#child-review').click();assert.equal(await p.evaluate(()=>reviewRows(state,today()).due.length),0);const tomorrow=await p.evaluate(()=>new Date(today()+'T12:00:00').getTime()+86400000);await p.clock.setFixedTime(new Date(tomorrow));await p.locator('#child-review').click();await p.getByRole('button',{name:'오늘 복습 시작 (최대 10문항)'}).click();await settle(p);
   const correct=await p.evaluate(()=>current.answer);await p.locator('#answer').fill(correct);await p.locator('[data-study-submit]').click();assert.match(await p.locator('#feedback').innerText(),/정답/);await p.locator('#next').click();await settle(p);
   report('review-complete',{heading:await pos(p,p.getByRole('heading',{name:'🌟 복습 한 묶음 완료!'}))});
   await p.locator('#child-game').click();await p.getByRole('button',{name:'마트 게임',exact:true}).click();await p.locator('#apple').fill('2');await p.locator('#milk').fill('1');report('market',{total:await p.locator('#marketTotal').innerText()});

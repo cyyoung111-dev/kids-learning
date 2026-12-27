@@ -296,10 +296,10 @@ function explorerDailyReward(p){
  let attempts=0,subjectsDone=0,planned=0;
  if(Array.isArray(p?.targets)&&p.targets.length===3)for(let k=0;k<3;k++){
   const subject=['문해력','수학','영어'][k],target=p.targets[k];if(!Number.isInteger(target)||target<=0||target>60)continue;
-  planned+=target;let count=0;for(let i=0;i<target;i++)if(typeof p.answers?.[subject+':'+i]?.first==='boolean')count++;
-  attempts+=count;if(count===target)subjectsDone++;
+  planned+=target;let count=0,complete=0;for(let i=0;i<target;i++){const a=p.answers?.[subject+':'+i];if(typeof a?.first==='boolean'){count++;if(a.hintPending!=='daily')complete++}}
+  attempts+=count;if(complete===target)subjectsDone++;
  }
- const daysDone=planned>0&&attempts===planned?1:0;
+ const daysDone=planned>0&&attempts===planned&&subjectsDone===p.targets.filter(n=>n>0).length?1:0;
  return {attempts,subjectsDone,daysDone,xp:2*attempts+8*subjectsDone+10*daysDone,earned:Math.floor(attempts/5)+2*subjectsDone+3*daysDone}
 }
 function explorerRewardSummary(s){
@@ -309,7 +309,7 @@ function explorerRewardSummary(s){
  for(const e of s?.history||[]){
   if(!e||typeof e.day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(e.day))continue;
   if(e.mode==='review'&&e.ok===true&&typeof s.records?.[e.assigned]?.answers?.[e.reviewKey]?.first==='boolean')review.add(e.assigned+':'+e.reviewKey);
-  if(e.mode==='practice'&&e.practiceRetry!==true&&['문해력','수학','영어'].includes(e.subject)&&typeof e.practiceSession==='string'&&Number.isInteger(e.practiceIndex)&&e.practiceIndex>=0&&e.practiceIndex<5){
+  if(e.mode==='practice'&&e.practiceRetry!==true&&e.practiceHintPending!==true&&['문해력','수학','영어'].includes(e.subject)&&typeof e.practiceSession==='string'&&Number.isInteger(e.practiceIndex)&&e.practiceIndex>=0&&e.practiceIndex<5){
    const key=e.subject+':'+e.practiceSession,old=practice.get(key)||{indices:new Set(),last:e.day,subject:e.subject};
    if(!old.indices.has(e.practiceIndex)){old.indices.add(e.practiceIndex);if(e.day>old.last)old.last=e.day}practice.set(key,old)
   }

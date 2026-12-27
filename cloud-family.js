@@ -31,14 +31,17 @@ function kidsCloudTransport(session){
 function kidsCloudCard(){
  const connected=!!kidsCloudSession&&kidsCloudSession.expires>Date.now();
  const paused=typeof kidsAutoAuthPaused==='function'&&kidsAutoAuthPaused();
- return '<article class="storage-health" id="kids-cloud-card"><h3>☁️ 가족 기기 동기화</h3><button type="button" onclick="parentSettingsJump(\'parent-settings-top\')">설정 바로가기로</button><p>같은 부모 이메일 계정으로 두 기기를 연결합니다. 첫째·둘째 기록과 임시 입력을 클라우드에 보관할 수 있습니다. PIN·복구 코드는 전송하지 않습니다.</p><details><summary>처음 연결하거나 새 기기를 추가할 때</summary><ol><li>첫 기기에서 부모 계정 만들기 → 이메일 확인 → 로그인</li><li>기록 비교·동기화를 눌러 첫 기기의 기록 저장</li><li>다른 기기에서 같은 부모 계정으로 로그인 → 서버 기록 적용</li><li>각 기기에서 기기 자동 동기화 시작</li></ol><p>아이별 계정은 필요하지 않습니다. 앱을 닫으면 동기화가 멈추고, 다시 열면 이어집니다. 부모 계정 비밀번호와 기기 PIN, 데이터베이스 비밀번호는 서로 다릅니다.</p></details><p class="muted">자동 동기화는 부모가 기기별로 선택할 수 있습니다. 첫째와 둘째의 독립 변경은 안전하게 합치며, 같은 자녀의 동시 변경은 덮어쓰지 않습니다.</p><div id="kids-cloud-auth" '+(connected?'hidden':'')+'><label>부모 이메일 <input id="kids-cloud-email" type="email" autocomplete="username"></label><label>부모 계정 비밀번호 <input id="kids-cloud-password" type="password" autocomplete="current-password"></label><button type="button" id="kids-cloud-login" onclick="kidsCloudLogin(false)">로그인</button><button type="button" id="kids-cloud-signup" onclick="kidsCloudLogin(true)">부모 계정 만들기</button></div><div id="kids-cloud-controls" '+(!connected?'hidden':'')+'><button id="kids-cloud-sync" onclick="kidsCloudSync()">기록 비교·동기화</button><button id="kids-cloud-restore" onclick="kidsCloudRestore()">서버 기록 적용</button><button id="kids-cloud-export" onclick="kidsCloudExport()">서버 백업 내려받기</button><button id="kids-cloud-signout" onclick="kidsCloudLogout()">로그아웃</button></div><button id="kids-cloud-auto" onclick="kidsAutoToggle()">기기 자동 동기화 '+(typeof kidsAutoDevice==='function'&&kidsAutoDevice()?'중지':'시작')+'</button><p id="kids-cloud-auto-status" role="status">'+(typeof kidsAutoNotice==='string'?kidsAutoNotice:'자동 동기화 꺼짐')+'</p><p id="kids-cloud-status" role="status">'+(connected?'부모 계정 연결됨':paused?'부모 계정이 만료되었습니다. 같은 계정으로 다시 로그인하면 재개됩니다.':'아직 연결하지 않았습니다.')+'</p></article>'
+ const haveSession=!!kidsCloudSession||typeof kidsAutoDevice==='function'&&!!kidsAutoDevice();
+ const conflictCopies='<details id="kids-cloud-conflict-copies"><summary>동기화 충돌 복구본 내려받기</summary><p>부모가 충돌을 해결하기 전에 기기·서버 양쪽을 검증해 이 기기의 IndexedDB에 별도로 보관합니다. 복원은 내려받은 가족 백업 파일로 합니다. PIN·토큰은 포함하지 않으며 파일은 따로 보관하세요.</p><p id="kids-cloud-conflict-copy-status" role="status">복구본 확인 중</p><label>보관 시각 <select id="kids-cloud-conflict-copy-list"></select></label><button type="button" id="kids-cloud-conflict-local-export" onclick="exportCloudConflictCopy(\'local\')" disabled>기기 백업 내려받기</button><button type="button" id="kids-cloud-conflict-server-export" onclick="exportCloudConflictCopy(\'server\')" disabled>서버 백업 내려받기</button></details>';
+ return '<article class="storage-health" id="kids-cloud-card"><h3>☁️ 가족 기기 동기화</h3><button type="button" onclick="parentSettingsJump(\'parent-settings-top\')">설정 바로가기로</button><p>같은 부모 이메일 계정으로 두 기기를 연결합니다. 첫째·둘째 기록과 임시 입력을 클라우드에 보관할 수 있습니다. PIN·복구 코드는 전송하지 않습니다.</p><details><summary>처음 연결하거나 새 기기를 추가할 때</summary><ol><li>첫 기기에서 부모 계정 만들기 → 이메일 확인 → 로그인</li><li>기록 비교·동기화를 눌러 첫 기기의 기록 저장</li><li>다른 기기에서 같은 부모 계정으로 로그인 → 서버 기록 적용</li><li>각 기기에서 기기 자동 동기화 시작</li></ol><p>아이별 계정은 필요하지 않습니다. 앱을 닫으면 동기화가 멈추고, 다시 열면 이어집니다. 부모 계정 비밀번호와 기기 PIN, 데이터베이스 비밀번호는 서로 다릅니다.</p></details><p class="muted">자동 동기화는 부모가 기기별로 선택할 수 있습니다. 첫째와 둘째의 독립 변경은 안전하게 합치며, 같은 자녀의 동시 변경은 부모 선택 전까지 덮어쓰지 않습니다.</p><details><summary>자동 동기화의 로그인 정보 보관 위험</summary><p>자동 연결을 켜면 접근 토큰과 갱신 토큰을 이 브라우저의 localStorage에 평문으로 보관합니다. 부모 PIN은 이를 암호화하지 않으므로 이 기기나 사이트 스크립트에 접근 가능한 사람은 로그인 상태를 이용할 수 있습니다. 가족 전용 기기에서만 사용하세요.</p><p>접근 토큰은 서버가 정한 만료 시각에 맞추어 갱신합니다. 갱신 토큰은 서버 정책상 계속 유효할 수 있으며, 자동 연결 중지는 이 기기의 보관 토큰을 제거하되 현재 로그인은 유지합니다. 로그아웃은 기기 보관 정보를 제거하고 현재 세션의 서버 갱신 토큰 폐기를 요청합니다. 기존 접근 토큰은 자체 만료까지 유효할 수 있고, 인터넷 오류 시 서버 폐기는 미확인으로 표시합니다.</p><p><a href="https://supabase.com/docs/guides/auth/signout" target="_blank" rel="noopener noreferrer">Supabase 세션 폐기 안내</a></p></details><div id="kids-cloud-auth" '+(connected?'hidden':'')+'><label>부모 이메일 <input id="kids-cloud-email" type="email" autocomplete="username"></label><label>부모 계정 비밀번호 <input id="kids-cloud-password" type="password" autocomplete="current-password"></label><button type="button" id="kids-cloud-login" onclick="kidsCloudLogin(false)">로그인</button><button type="button" id="kids-cloud-signup" onclick="kidsCloudLogin(true)">부모 계정 만들기</button></div><div id="kids-cloud-controls" '+(!connected?'hidden':'')+'><button id="kids-cloud-sync" onclick="kidsCloudSync()">기록 비교·동기화</button><button id="kids-cloud-restore" onclick="kidsCloudRestore()">서버 기록 적용</button><button id="kids-cloud-export" onclick="kidsCloudExport()">서버 백업 내려받기</button><div id="kids-cloud-conflict" hidden><p><strong>같은 기록의 변경이 겹쳤어요.</strong> 선택한 쪽의 두 자녀 전체 기록을 일치시킵니다. 다른 자녀의 차이도 포함되므로 다음 비교를 확인하세요. 양쪽 복구본 저장·재조회가 확인되기 전에는 변경하지 않습니다.</p><button type="button" id="kids-cloud-choose-local" onclick="kidsCloudResolveConflict(\'local\')">이 기기 기록을 선택</button><button type="button" id="kids-cloud-choose-server" onclick="kidsCloudResolveConflict(\'server\')">서버 기록을 선택</button></div></div><button id="kids-cloud-signout" onclick="kidsCloudLogout()" '+(haveSession?'':'hidden')+'>로그아웃</button><button id="kids-cloud-auto" onclick="kidsAutoToggle()">기기 자동 동기화 '+(typeof kidsAutoDevice==='function'&&kidsAutoDevice()?'중지':'시작')+'</button><p id="kids-cloud-auto-status" role="status">'+(typeof kidsAutoNotice==='string'?kidsAutoNotice:'자동 동기화 꺼짐')+'</p><p id="kids-cloud-status" role="status">'+(connected?'부모 계정 연결됨':paused?'부모 계정이 만료되었습니다. 같은 계정으로 다시 로그인하면 재개됩니다.':'아직 연결하지 않았습니다.')+'</p>'+conflictCopies+'</article>'
 }
 function kidsCloudStatus(msg){
  kidsCloudMessage=msg;const e=$('kids-cloud-status');if(e&&parentMode)e.textContent=msg;
  const active=!!kidsCloudSession&&kidsCloudSession.expires>Date.now();
  if($('kids-cloud-auth'))$('kids-cloud-auth').hidden=active;
  if($('kids-cloud-controls'))$('kids-cloud-controls').hidden=!active;
- for(const id of ['kids-cloud-login','kids-cloud-signup','kids-cloud-sync','kids-cloud-restore','kids-cloud-export','kids-cloud-signout'])if($(id))$(id).disabled=kidsCloudBusy
+ if($('kids-cloud-signout'))$('kids-cloud-signout').hidden=!kidsCloudSession&&!(typeof kidsAutoDevice==='function'&&kidsAutoDevice());
+ for(const id of ['kids-cloud-login','kids-cloud-signup','kids-cloud-sync','kids-cloud-restore','kids-cloud-export','kids-cloud-signout','kids-cloud-choose-local','kids-cloud-choose-server'])if($(id))$(id).disabled=kidsCloudBusy
  cloudParentAccountChanged()
 }
 async function kidsCloudLogin(signup){
@@ -47,14 +50,33 @@ async function kidsCloudLogin(signup){
  const email=e.value.trim(),password=p.value;p.value='';
  if(signup&&!confirm('배움탐험 전용 부모 계정을 만드시겠어요? 인증 이메일을 받을 수 있습니다. 자녀의 이메일은 필요하지 않습니다.'))return;
  kidsCloudBusy=true;kidsCloudStatus('연결 확인 중');
- try{const s=await kidsCloudAuth(email,password,signup);if(!parentMode||$('kids-cloud-email')!==e)return;if(s&&typeof kidsAutoDevice==='function'&&kidsAutoDevice()&&kidsAutoDevice().session.id!==s.id)kidsAutoForget();kidsCloudSession=s;if(s&&typeof kidsAutoDevice==='function'&&kidsAutoDevice()?.session.id===s.id&&s.refresh){kidsAutoStore(s);kidsAutoStatus('자동 동기화 연결 확인 중');kidsAutoSchedule(500)}kidsCloudStatus(s?'부모 계정 로그인 완료. 기록 비교 버튼을 눌러 주세요.':'계정 확인 이메일을 완료한 뒤 로그인해 주세요.')}
+ try{const s=await kidsCloudAuth(email,password,signup);if(!parentMode||$('kids-cloud-email')!==e)return;if(s&&typeof kidsAutoDevice==='function'&&kidsAutoDevice()&&kidsAutoDevice().session.id!==s.id)kidsAutoForget();kidsCloudSession=s;showCloudConflict(false);if(s&&typeof kidsAutoDevice==='function'&&kidsAutoDevice()?.session.id===s.id&&s.refresh){kidsAutoStore(s);kidsAutoStatus('자동 동기화 연결 확인 중');kidsAutoSchedule(500)}kidsCloudStatus(s?'부모 계정 로그인 완료. 기록 비교 버튼을 눌러 주세요.':'계정 확인 이메일을 완료한 뒤 로그인해 주세요.')}
  catch{kidsCloudStatus('로그인 또는 계정 생성 실패. 이메일·비밀번호·인터넷을 확인하세요.')}
  finally{kidsCloudBusy=false;kidsCloudStatus(kidsCloudMessage)}
 }
-function kidsCloudLogout(){if(!parentOnly()||kidsCloudBusy)return;clearCloudParentReport();try{if(typeof kidsAutoForget==='function')kidsAutoForget()}catch{kidsCloudStatus('기기 연결 해제를 확인하지 못했습니다. 다시 시도하세요.');return}kidsCloudSession=null;const e=$('kids-cloud-password');if(e)e.value='';kidsCloudStatus('로그아웃했습니다. 기존 기기 기록은 유지됩니다.')}
+// Local scope only: other family devices retain their own independent sessions.
+// The server cannot invalidate an already issued access JWT before its expiry.
+async function kidsCloudRevokeSession(session,fetcher=fetch){
+ if(!session?.token)return false;
+ try{
+  let live=session;if(live.expires<=Date.now()+15000){if(!live.refresh||typeof kidsAutoRenew!=='function')return false;live=await kidsAutoRenew(live,fetcher)}
+  const r=await fetcher(kidsCloudProject+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:kidsCloudPublicKey,Authorization:'Bearer '+live.token},cache:'no-store',...(typeof AbortSignal!=='undefined'&&typeof AbortSignal.timeout==='function'?{signal:AbortSignal.timeout(10000)}:{})});
+  return r.ok
+ }catch{return false}
+}
+async function kidsCloudLogout(){
+ if(!parentOnly()||kidsCloudBusy||typeof kidsAutoBusy==='boolean'&&kidsAutoBusy)return;
+ const session=kidsCloudSession||(typeof kidsAutoDevice==='function'?kidsAutoDevice()?.session:null);kidsCloudBusy=true;showCloudConflict(false);
+ clearCloudParentReport();try{if(typeof kidsAutoForget==='function')kidsAutoForget()}catch{kidsCloudBusy=false;kidsCloudStatus('기기 연결 해제를 확인하지 못했습니다. 다시 시도하세요.');return}
+ kidsCloudSession=null;const e=$('kids-cloud-password');if(e)e.value='';kidsCloudStatus('이 기기 로그아웃 완료 · 서버 세션 폐기 확인 중');
+ const revoked=await kidsCloudRevokeSession(session);
+ kidsCloudBusy=false;kidsCloudStatus(revoked?'이 기기 로그아웃 및 현재 서버 세션 폐기 요청 확인. 기존 접근 토큰은 만료 시각까지 유효할 수 있습니다.': '이 기기 로그아웃 완료 · 서버 세션 폐기는 미확인입니다. 기존 기기 기록은 유지됩니다.')
+}
+function showCloudConflict(visible){const el=$('kids-cloud-conflict');if(el)el.hidden=!visible}
+
 async function kidsCloudSync(){
  if(!parentOnly()||kidsCloudBusy)return;const session=kidsCloudSession,screen=$('kids-cloud-status');
- kidsCloudBusy=true;kidsCloudStatus('기기 및 서버 기록 비교 중');
+ kidsCloudBusy=true;showCloudConflict(false);kidsCloudStatus('기기 및 서버 기록 비교 중');
  try{
   const t=kidsCloudTransport(session),local=kidsCloudLocal(),fingerprint=kidsCloudFingerprint(local);
   const assert=()=>{if(!parentMode||$('kids-cloud-status')!==screen||kidsCloudSession!==session||kidsCloudFingerprint(kidsCloudLocal())!==fingerprint)throw Error('source changed')};
@@ -62,7 +84,7 @@ async function kidsCloudSync(){
   let choice=cloudReconcile(manifest,remote,baseline);assert();
   if(choice==='identical'){kidsCloudSetBaseline(session.id,remote.revision,manifest);kidsCloudStatus('기기와 서버 기록이 같습니다.');return}
   if(choice==='remote_missing'||choice==='remote_inconsistent'){kidsCloudStatus('서버 기록 연속성을 확인할 수 없어 중단했습니다. 기존 기록은 유지됩니다.');return}
-  if(choice==='conflict'||choice==='initial_conflict'){kidsCloudStatus('기기와 서버 기록이 달라 자동 덮어쓰지 않습니다. 서버 백업을 내려받아 비교하거나, 서버 기록 적용을 명시적으로 선택하세요.');return}
+  if(choice==='conflict'||choice==='initial_conflict'){showCloudConflict(true);kidsCloudStatus('기기와 서버 기록이 달라 자동 덮어쓰지 않습니다. 기기/서버 중 보존할 전체 기록을 명시적으로 선택해 주세요.');return}
   if(choice==='download'){
    const data=await cloudDownload(t);assert();if(!data||data.revision!==remote.revision)throw Error('remote changed');
    if(!confirm('서버 기록으로 두 자녀 기록을 복원할까요? 현재 기록은 복원 직전 복구본에 보존됩니다.\n\n'+familyRestoreSummary(data.data)))return;
@@ -75,6 +97,84 @@ async function kidsCloudSync(){
    kidsCloudStatus('저장·재조회 검증 완료 · 변경 '+r.changed+' / 재사용 '+r.reused+' 구간');return
   }
  }catch(e){kidsCloudStatus(e?.message==='source changed'?'기기 기록 또는 화면이 바뀌어 중단했습니다. 다시 비교해 주세요.':'동기화를 확인하지 못했습니다. 기존 기기 기록은 유지됩니다. 로그인과 인터넷을 확인하세요.')}
+ finally{kidsCloudBusy=false;kidsCloudStatus(kidsCloudMessage)}
+}
+
+// Conflict copies are separate from the authoritative data and regular backup
+// slots. No automatic deletion/replacement: each explicit resolution gets a
+// uniquely named pair; a parent's exported files use normal family restore.
+const cloudConflictPrefix='cloud-conflict-v1:';
+function validCloudConflictKey(key){return typeof key==='string'&&/^cloud-conflict-v1:\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z:[a-f0-9-]{36}$/.test(key)}
+async function cloudConflictRecord(key){
+ if(!validCloudConflictKey(key))throw Error('invalid conflict backup key');
+ const db=await longtermOpen();
+ let record;try{const tx=db.transaction(longtermStore,'readonly'),done=txDone(tx);[record]=await Promise.all([longtermRequest(tx.objectStore(longtermStore).get(key)),done])}finally{db.close()}
+ if(record?.version!==1||record.key!==key||!Number.isFinite(Date.parse(record.createdAt))||!Number.isSafeInteger(record.remoteRevision)||record.remoteRevision<1)throw Error('conflict backup invalid');
+ const out={key,createdAt:record.createdAt,remoteRevision:record.remoteRevision};
+ for(const side of ['local','server']){
+  const copy=record[side];if(!copy||typeof copy.raw!=='string'||typeof copy.sha256!=='string'||await longtermDigest(copy.raw)!==copy.sha256)throw Error('conflict backup integrity');
+  const data=JSON.parse(copy.raw);if(!validFamily(data))throw Error('conflict backup data invalid');out[side]=data;
+ }
+ return out
+}
+async function writeCloudConflictCopies(local,server,remoteRevision){
+ if(!validFamily(local)||!validFamily(server)||!Number.isSafeInteger(remoteRevision)||remoteRevision<1)throw Error('invalid conflict sources');
+ const createdAt=new Date().toISOString(),key=cloudConflictPrefix+createdAt+':'+crypto.randomUUID(),record={version:1,key,createdAt,remoteRevision};
+ for(const [side,data] of [['local',local],['server',server]]){const raw=JSON.stringify(data);record[side]={raw,sha256:await longtermDigest(raw)}}
+ const db=await longtermOpen();
+ try{const tx=db.transaction(longtermStore,'readwrite'),done=txDone(tx),store=tx.objectStore(longtermStore);await Promise.all([longtermRequest(store.add(record,key)),done])}finally{db.close()}
+ const checked=await cloudConflictRecord(key);if(JSON.stringify(checked.local)!==record.local.raw||JSON.stringify(checked.server)!==record.server.raw)throw Error('conflict backup readback mismatch');return checked
+}
+async function refreshCloudConflictCopies(){
+ const el=$('kids-cloud-conflict-copy-status'),select=$('kids-cloud-conflict-copy-list');if(!el||!select)return;
+ const same=()=>parentMode&&$('kids-cloud-conflict-copy-list')===select;
+ try{
+  const db=await longtermOpen();let keys;try{const tx=db.transaction(longtermStore,'readonly'),done=txDone(tx);[keys]=await Promise.all([longtermRequest(tx.objectStore(longtermStore).getAllKeys()),done])}finally{db.close()}
+  if(!same())return;keys=keys.filter(validCloudConflictKey).sort().reverse();select.textContent='';
+  for(const key of keys){const o=document.createElement('option');o.value=key;o.textContent=longtermTime(key.slice(cloudConflictPrefix.length,cloudConflictPrefix.length+24));select.appendChild(o)}
+  el.textContent=keys.length?'보관 복구본 '+keys.length+'쌍 · 내려받을 때 원문을 다시 검증합니다.':'아직 충돌 복구본이 없습니다.';
+  for(const id of ['kids-cloud-conflict-local-export','kids-cloud-conflict-server-export'])if($(id))$(id).disabled=!keys.length
+ }catch{if(same())el.textContent='충돌 복구본 확인 실패. 기존 기록은 변경하지 않았습니다.'}
+}
+async function exportCloudConflictCopy(side){
+ if(!parentOnly()||!['local','server'].includes(side)||kidsCloudBusy)return;const select=$('kids-cloud-conflict-copy-list'),el=$('kids-cloud-conflict-copy-status');if(!select||!el)return;
+ try{const copy=await cloudConflictRecord(select.value);if(!parentMode||$('kids-cloud-conflict-copy-list')!==select)return;exportJson(copy[side],'learning-conflict-'+side+'-'+copy.createdAt.slice(0,10)+'-'+copy.key.slice(-8)+'.json');el.textContent='검증된 '+(side==='local'?'기기':'서버')+' 복구본 내려받기 완료. 전체 자녀 복원에서 사용할 수 있습니다.'}
+ catch{if(parentMode&&$('kids-cloud-conflict-copy-status')===el)el.textContent='충돌 복구본을 검증할 수 없어 내려받지 않았습니다.'}
+}
+function cloudConflictCompareText(local,server,head){
+ const label=p=>{const a=profileBackupSummary(p),dates=[...Object.keys(p.records||{}),...(p.history||[]).map(e=>e.day),...(p.preschoolDays||[]),...(p.allowance?.entries||[]).map(e=>e.day)].filter(d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)).sort();return '계획 '+a.days+'일 / 풀이 '+a.answers+'문항 / 실제 시도 '+(p.history?.length||0)+'회 / 놀이 '+a.play+'일 / 용돈 '+a.allowance+'건 / 마지막 기록 날짜 '+(dates.at(-1)||'없음')};
+ return '서버 저장 시각: '+cloudReportKst(head.updated_at)+' (리비전 '+head.revision+')\n기기 기록은 비교 시점의 저장본이며 최신 여부를 자동 판단하지 않습니다.\n\n'+familyIds.map(id=>(id==='primary'?'첫째':'둘째')+'\n기기: '+label(local.profiles[id])+'\n서버: '+label(server.profiles[id])).join('\n\n')+'\n\n임시 입력·진행 중 연습: 기기 '+local.auxiliary.length+'건 / 서버 '+server.auxiliary.length+'건';
+}
+async function kidsCloudResolveConflict(side){
+ if(!parentOnly()||kidsCloudBusy||!['local','server'].includes(side)||!$('kids-cloud-conflict')||$('kids-cloud-conflict').hidden)return;
+ const session=kidsCloudSession,screen=$('kids-cloud-status');kidsCloudBusy=true;kidsCloudStatus('충돌 기록 및 복구 가능 여부 다시 검증 중');
+ let archive=null;
+ try{
+  const t=kidsCloudTransport(session),local=kidsCloudLocal(),fingerprint=kidsCloudFingerprint(local),baseKey=kidsCloudBaselineKey(session.id),baselineRaw=localStorage.getItem(baseKey),baseline=kidsCloudReadBaseline(session.id);
+  if(baselineRaw!==null&&!baseline)throw Error('invalid baseline');
+  const assert=()=>{if(!parentMode||$('kids-cloud-status')!==screen||kidsCloudSession!==session||localStorage.getItem(baseKey)!==baselineRaw||kidsCloudFingerprint(kidsCloudLocal())!==fingerprint)throw Error('source changed')};
+  const m=cloudManifest((await prepareSegmented(local)).entries),head=await t.head();assert();
+  if(!['conflict','initial_conflict'].includes(cloudReconcile(m,head,baseline))){showCloudConflict(false);kidsCloudStatus('충돌 상태가 바뀌었습니다. 기록 비교·동기화를 먼저 실행해 주세요.');return}
+  const copy=await cloudDownload(t);assert();if(!copy||copy.revision!==head.revision||!cloudSameManifest(copy.manifest,head.manifest))throw Error('remote changed');
+  const exact=async()=>{
+   assert();if(typeof kidsAutoNoOtherTab!=='function'||!(await kidsAutoNoOtherTab()))throw Error('other tabs');const current=await t.head();assert();
+   if(current?.revision!==head.revision||current.updated_at!==head.updated_at||!cloudSameManifest(current.manifest,head.manifest))throw Error('remote changed');
+  };
+  await exact();
+  if(!confirm('선택: '+(side==='local'?'이 기기의 두 자녀 전체 기록을 서버에 적용':'서버의 두 자녀 전체 기록을 이 기기에 적용')+'\n선택하지 않은 쪽의 학습 기록 및 임시 입력·연습 전체가 달라질 수 있습니다. 양쪽 검증 복구본을 먼저 보관한 후에만 변경합니다.\n\n'+cloudConflictCompareText(local,copy.data,head))){kidsCloudStatus('충돌 해결 취소 · 아무 기록도 변경하지 않았습니다.');return}
+  await exact();archive=await writeCloudConflictCopies(local,copy.data,head.revision);await exact();
+  if(side==='local'){
+   const result=await cloudUpload(t,local,head.revision,assert);
+   if(kidsCloudSession!==session)throw Error('source changed');
+   kidsCloudSetBaseline(session.id,result.revision,m);showCloudConflict(false);kidsCloudStatus('기기 기록 선택 · 서버 저장 및 재조회 검증 완료. 이전 서버·기기 기록은 충돌 복구본에 보존했습니다.');await refreshCloudConflictCopies()
+  }else{
+   // Re-read exact server revision after every async preparation phase,
+   // including the small-data path, before any local transaction.
+   if(typeof replaceFamilyPrepared==='function')await replaceFamilyPrepared(copy.data,exact);else{await exact();replaceFamily(copy.data)}
+   if(!cloudSameManifest(cloudManifest((await prepareSegmented(familyBackupLatest())).entries),copy.manifest))throw Error('restore readback mismatch');
+   kidsCloudSetBaseline(session.id,copy.revision,copy.manifest);if(typeof kidsAutoStatus==='function')kidsAutoStatus('☁️ 서버 기록 적용 및 재조회 검증 완료');location.reload()
+  }
+ }catch(e){kidsCloudStatus(archive?'충돌 적용 결과 미확인 · 양쪽 검증 복구본을 보존했습니다. 기록 비교 후 다시 확인하세요.':e?.message==='other tabs'?'다른 앱 탭을 모두 닫고 다시 비교해 주세요. 기록은 변경하지 않았습니다.':'충돌 해결을 중단했습니다. 원본 또는 복구본 확인이 필요합니다.');if(archive)await refreshCloudConflictCopies()}
  finally{kidsCloudBusy=false;kidsCloudStatus(kidsCloudMessage)}
 }
 async function kidsCloudExport(){
@@ -143,7 +243,7 @@ function cloudParentProfileMarkup(s,id,days,end){
  const hanja=hanja72Summary(s,from,end);
  const notes=(s.history||[]).filter(e=>e.day>=from&&e.day<=end&&e.workNote&&validWorkAttempt(e)).slice(-5).reverse();
  const reflections=Object.entries(s.reflections||{}).filter(([day,r])=>reflectionLast(r)&&reflectionLast(r).submitted>=from&&reflectionLast(r).submitted<=end).sort(([a],[b])=>b.localeCompare(a)).slice(0,5);
- return '<h3>'+name+' · '+(g>6?'초등 과정 종료':g+'학년')+'</h3><p>'+from+' ~ '+end+'</p><div class="metrics"><article>기록상 학습일<strong>'+actualDays.size+'일</strong></article><article>배정 진도<strong>'+r.attempted+'/'+r.planned+'</strong></article><article>완료일<strong>'+r.completed+'일</strong></article><article>최초 정답률<strong>'+percent(r.correct,r.attempted)+'</strong></article></div><h3>과목별 학습</h3>'+Object.entries(r.subjects).map(([k,v])=>'<p><b>'+esc(k)+'</b> '+v.attempted+'/'+v.planned+'문항 · 최초 정답률 '+percent(v.correct,v.attempted)+'</p><progress max="'+Math.max(1,v.planned)+'" value="'+v.attempted+'"></progress>').join('')+'<h3>학습·복습 이력</h3><p>일일 '+h.daily+'회 · 자유학습 '+h.practice+'회 (재도전 '+practiceRetrySummary75(s,from,end).n+'회 포함) · 복습 '+h.review+'회</p><p>한자 어휘 자유학습 '+hanja.n+'문항 · 정답 '+hanja.correct+'문항</p><p>오늘 복습 '+rv.due.length+'문항 · 예정 '+rv.future.length+'문항</p>'+(validDiagnostic(d)?'<h3>기초 진단 ('+esc(d.day)+')</h3>'+subjects.map(k=>'<p>'+esc(k)+' '+d.scores[k].correct+'/'+d.scores[k].total+' · '+studyLevelName(d.scores[k].level)+'</p>').join(''):'<p>저장된 기초 진단은 아직 없어요.</p>')+parentAttemptReport74(s,from,end)+'<h3>수학 풀이 생각</h3>'+(notes.length?notes.map(e=>'<article class="cloud-report-detail"><small>'+esc(e.day)+'</small><p>'+esc(e.workQuestion)+'</p><p>'+esc(e.workNote)+'</p></article>').join(''):'<p>저장된 풀이 글 없음</p>')+'<h3>문해력 생각 쓰기 · 확인 대기 '+reflectionPendingCount(s)+'건</h3>'+(reflections.length?reflections.map(([day,r])=>'<article class="cloud-report-detail"><small>'+esc(day)+' · '+esc(reflectionLabel(r))+'</small><p>'+esc(reflectionLast(r).text)+'</p></article>').join(''):'<p>저장된 생각 글 없음</p>')+'<p class="muted">서버에 저장된 기록을 읽기만 합니다. 이 화면에서 학습 기록이나 부모 피드백을 수정하지 않습니다.</p>'
+ return '<h3>'+name+' · '+(g>6?'초등 과정 종료':g+'학년')+'</h3><p>'+from+' ~ '+end+'</p><div class="metrics"><article>기록상 학습일<strong>'+actualDays.size+'일</strong></article><article>배정 진도<strong>'+r.attempted+'/'+r.planned+'</strong></article><article>완료일<strong>'+r.completed+'일</strong></article><article>최초 정답률<strong>'+percent(r.correct,r.attempted)+'</strong></article></div><h3>과목별 학습</h3>'+Object.entries(r.subjects).map(([k,v])=>'<p><b>'+esc(k)+'</b> '+v.attempted+'/'+v.planned+'문항 · 최초 정답률 '+percent(v.correct,v.attempted)+'</p><progress max="'+Math.max(1,v.planned)+'" value="'+v.attempted+'"></progress>').join('')+'<h3>학습·복습 이력</h3><p>일일 '+h.daily+'회 · 자유학습 '+h.practice+'회 (재도전 '+practiceRetrySummary75(s,from,end).n+'회 포함) · 복습 '+h.review+'회</p><p>한자 어휘 자유학습 '+hanja.n+'문항 · 정답 '+hanja.correct+'문항</p><p>오늘 복습 '+rv.due.length+'문항 · 예정 '+rv.future.length+'문항</p>'+(validDiagnostic(d)?'<h3>기초 진단 ('+esc(d.day)+')</h3>'+subjects.map(k=>'<p>'+esc(k)+' '+d.scores[k].correct+'/'+d.scores[k].total+' · '+studyLevelName(d.scores[k].level)+'</p>').join(''):'<p>저장된 기초 진단은 아직 없어요.</p>')+englishListeningReport78(s,from,end)+parentAttemptReport74(s,from,end)+'<h3>수학 풀이 생각</h3>'+(notes.length?notes.map(e=>'<article class="cloud-report-detail"><small>'+esc(e.day)+'</small><p>'+esc(e.workQuestion)+'</p><p>'+esc(e.workNote)+'</p></article>').join(''):'<p>저장된 풀이 글 없음</p>')+'<h3>문해력 생각 쓰기 · 확인 대기 '+reflectionPendingCount(s)+'건</h3>'+(reflections.length?reflections.map(([day,r])=>'<article class="cloud-report-detail"><small>'+esc(day)+' · '+esc(reflectionLabel(r))+'</small><p>'+esc(reflectionLast(r).text)+'</p></article>').join(''):'<p>저장된 생각 글 없음</p>')+'<p class="muted">서버에 저장된 기록을 읽기만 합니다. 이 화면에서 학습 기록이나 부모 피드백을 수정하지 않습니다.</p>'
 }
 function renderCloudParentReport(){
  if(!cloudParentReportActive()||!cloudParentView.snapshot||cloudParentView.owner!==kidsCloudSession?.id)return;

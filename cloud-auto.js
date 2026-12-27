@@ -51,7 +51,7 @@ async function kidsAutoRenew(session,fetcher=fetch){
 }
 async function kidsAutoToggle(){
  if(!parentOnly()||kidsAutoBusy||kidsCloudBusy)return;
- if(kidsAutoDevice()){try{kidsAutoForget();kidsAutoStatus('자동 동기화 중지 · 서버 복사본 유지')}catch{kidsAutoStatus('자동 동기화 중지를 확인하지 못했습니다. 기기 저장소를 확인하세요.')}return}
+ if(kidsAutoDevice()){try{kidsAutoForget();kidsAutoStatus('자동 동기화 중지 · 현재 로그인과 서버 복사본 유지')}catch{kidsAutoStatus('자동 동기화 중지를 확인하지 못했습니다. 기기 저장소를 확인하세요.')}return}
  if(!kidsCloudSession?.refresh||kidsCloudSession.expires<=Date.now()){kidsAutoStatus('부모 계정으로 다시 로그인해 주세요.');return}
  if(!navigator.locks){kidsAutoStatus('이 브라우저는 자동 동기화 보호 기능을 지원하지 않습니다. 수동 동기화를 이용하세요.');return}
  kidsAutoBusy=true;kidsAutoStatus('기기 연결 확인 중');
@@ -60,7 +60,7 @@ async function kidsAutoToggle(){
   const manifest=cloudManifest((await prepareSegmented(local)).entries),remote=await t.head(),baseline=kidsCloudReadBaseline(session.id);
   if(!parentMode||kidsCloudSession!==session||kidsCloudFingerprint(kidsCloudLocal())!==finger)throw Error('source changed');
   if(!baseline||!remote||baseline.revision!==remote.revision||!cloudSameManifest(manifest,remote.manifest)||!cloudSameManifest(baseline.manifest,manifest)){kidsAutoStatus('먼저 기록 비교·동기화로 두 기록을 일치시켜 주세요.');return}
-  if(!confirm('이 기기에서 부모 계정 연결을 유지하고 학습 기록을 자동으로 전송·가져올까요? 다른 기기와 동시 수정된 기록은 덮어쓰지 않고 중지합니다. 비밀번호는 보관하지 않습니다.')){kidsAutoStatus('자동 동기화 시작 취소');return}
+  if(!confirm('이 기기에서 부모 계정 연결을 유지하고 학습 기록을 자동으로 전송·가져올까요? 다른 기기와 동시 수정된 기록은 덮어쓰지 않고 중지합니다. 비밀번호는 보관하지 않지만 로그인 토큰은 이 브라우저에 평문으로 보관되며 PIN 암호화 대상이 아닙니다. 가족 전용 기기에서만 연결하세요.')){kidsAutoStatus('자동 동기화 시작 취소');return}
   if(!parentMode||kidsCloudSession!==session||kidsCloudFingerprint(kidsCloudLocal())!==finger)throw Error('source changed');
   kidsAutoStore(session);kidsAutoStatus('자동 동기화 켜짐')
  }catch{kidsAutoStatus('자동 연결 확인 실패. 수동 동기화를 먼저 확인해 주세요.')}

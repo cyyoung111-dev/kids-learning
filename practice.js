@@ -7,6 +7,45 @@ function unitQuestions(id,day,g,level,mathVersion=25){const u=units.find(x=>x.id
  else if(u.subject==='영어')q={...generateEnglish20({date:day,subject:u.subject,plan:p},i,id),schema:1,id:day+':practice:'+id+':'+i,grade:g,level,term,verified:false};
  else q=makeQuestion({date:day,subject:u.subject,plan:p},i);
  const key=q.englishId||q.contentId||q.q+JSON.stringify(q.art||{});if(q.unit===id&&!seen.has(key)&&validQuestion(q)){seen.add(key);out.push(q)}}return out}
+function unitQuestionsRotated78(id,day,g,level){
+ const u=units.find(x=>x.id===id);if(!u)return [];
+ const last=rotationSeen78(state,day,g,false,true),candidates=[],term=Number(day.slice(5,7))>=3&&Number(day.slice(5,7))<=8?1:2;
+ if(id==='reading-hanja'){
+  // The five verified entries deliberately alternate root meaning and
+  // its matching vocabulary context. Do not detach that learning pair
+  // merely to move an unseen context before its root; label repeats.
+  return unitQuestions(id,day,g,level).map(q=>rotationMarked78(q,questionRotationKey78(q,u.subject,g),last,day))
+ }else{
+  const p={version:26,grade:g,levels:{[u.subject]:level},englishFocus:english16Focus(state,g,day),englishOrder:english20Schedule(state,g,day).order,mathFocus:math20Focus(state,g,day,true)?.skill||null};
+  if(u.subject==='수학'&&!math21PracticeUnits(g,term,level).includes(id))return [];
+  // Rotate phrase identities before rendering, not finished question objects.
+  // This preserves the learner's listening/reading/expression skill cycle.
+  if(u.subject==='영어'){
+   const pool=english20Pool(g,id),keys=new Map(pool.map(r=>[r.id,rotationEnglishKey78(r.phrase)]));
+   p.englishOrder=rotationOrder78(english20Schedule(state,g,day,id).order,key=>keys.get(key)||key,last);
+   const used=new Set(),out=[];
+   for(let i=0;i<p.englishOrder.length&&out.length<5;i++){
+    const q={...generateEnglish20({date:day,subject:u.subject,plan:p},i,id),schema:1,id:day+':practice:'+id+':'+i,grade:g,level,term,verified:false},key=questionRotationKey78(q,u.subject,g);
+    if(used.has(key)||!validQuestion(q)||q.unit!==id)continue;used.add(key);out.push(rotationMarked78(q,key,last,day))
+   }
+   return out
+  }
+  const cap=u.subject==='영어'?english20Pool(g,id).length:u.subject==='문해력'?readingPool15(g,level).length:48;
+  for(let index=0;index<cap;index++){
+   let q;
+   if(u.subject==='수학'){
+    const generator=typeof generateMath24==='function'?generateMath24:generateMath23;
+    q={...generator({date:day,subject:u.subject,plan:p},index,id),schema:1,id:day+':practice:'+id+':'+index,grade:g,level,term,verified:false}
+   }else if(u.subject==='영어')q={...generateEnglish20({date:day,subject:u.subject,plan:p},index,id),schema:1,id:day+':practice:'+id+':'+index,grade:g,level,term,verified:false};
+   else q=makeQuestion({date:day,subject:u.subject,plan:p},index);
+   if(q.unit===id&&validQuestion(q))candidates.push({index,q})
+  }
+ }
+ // Within a session offer one question per identity. A short pool gets fewer
+ // questions rather than artificially inflating completion/reward counts.
+ const keys=new Set(),unique=candidates.filter(x=>{const key=questionRotationKey78(x.q,u.subject,g);if(keys.has(key))return false;keys.add(key);return true});
+ return rotationPick78(unique,Math.min(5,unique.length),last,day,u.subject,g).map(x=>x.q)
+}
 function practiceStorageKey(profile,id){return 'learning-practice-v1:'+profile+':'+id}
 function newPracticeId(){try{return window.crypto.randomUUID()}catch{return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)}}
 function validPracticeSnapshot(p,id){
@@ -21,23 +60,25 @@ function clearPracticeSnapshot(id){try{writeAuxRaw(practiceStorageKey(activeProf
 // First attempts remain authoritative; retries share the original session and
 // question indices but are never allowed to replace an existing first attempt.
 function practiceAttempts(p,retry=p.phase==='retry'){
- const result=new Map();for(const e of state.history||[])if(e.mode==='practice'&&e.practiceSession===p.sessionId&&e.unit===p.id&&(e.practiceRetry===true)===retry&&Number.isInteger(e.practiceIndex)&&e.practiceIndex>=0&&e.practiceIndex<p.qs.length&&!result.has(e.practiceIndex))result.set(e.practiceIndex,e);return result
+ const result=new Map();for(const e of state.history||[])if(e.mode==='practice'&&e.practiceHintRetry!==true&&e.practiceSession===p.sessionId&&e.unit===p.id&&(e.practiceRetry===true)===retry&&Number.isInteger(e.practiceIndex)&&e.practiceIndex>=0&&e.practiceIndex<p.qs.length&&!result.has(e.practiceIndex))result.set(e.practiceIndex,e);return result
 }
+function practiceHintCompletion(p,i){return (state.history||[]).find(e=>e.mode==='practice'&&e.practiceHintRetry===true&&e.practiceSession===p.sessionId&&e.unit===p.id&&(e.practiceRetry===true)===(p.phase==='retry')&&e.practiceIndex===i)}
+function practiceEntryComplete(p,i,attempts=practiceAttempts(p)){const a=attempts.get(i);return !!a&&(!a.practiceHintPending||!!practiceHintCompletion(p,i))}
 function practiceIndices75(p){return p.phase==='retry'?p.retryIndices:p.qs.map((_,i)=>i)}
 function practiceMisses75(p,attempts=practiceAttempts(p,false)){return p.qs.map((_,i)=>i).filter(i=>attempts.has(i)&&!attempts.get(i).ok)}
 function reconcilePractice(p){
  const first=practiceAttempts(p,false),misses=practiceMisses75(p,first);
- if(p.phase==='result'&&first.size!==p.qs.length)delete p.phase;
+ if(p.phase==='result'&&(first.size!==p.qs.length||p.qs.some((_,i)=>!practiceEntryComplete(p,i,first))))delete p.phase;
  if(p.phase==='retry'&&(first.size!==p.qs.length||JSON.stringify(misses)!==JSON.stringify(p.retryIndices))){delete p.phase;delete p.retryIndices}
- const indices=practiceIndices75(p),attempts=practiceAttempts(p),firstMissing=indices.findIndex(i=>!attempts.has(i)),pos=indices.indexOf(p.i);
+ const indices=practiceIndices75(p),attempts=practiceAttempts(p),firstMissing=indices.findIndex(i=>!practiceEntryComplete(p,i,attempts)),pos=indices.indexOf(p.i);
  if(pos<0||firstMissing>=0&&pos>firstMissing)p.i=indices[Math.max(0,firstMissing)];
- p.correct=indices.filter(i=>attempts.get(i)?.ok).length;p.answered=attempts.has(p.i);p.lastOk=p.answered?attempts.get(p.i).ok:null;
+ p.correct=indices.filter(i=>attempts.get(i)?.ok).length;p.answered=practiceEntryComplete(p,p.i,attempts);p.lastOk=p.answered?(practiceHintCompletion(p,p.i)||attempts.get(p.i)).ok:null;p.hintPending=!!attempts.get(p.i)?.practiceHintPending&&!p.answered;
  return p
 }
 function startUnit(id){
  if(preschoolActive()){preschoolHome();return}if(diagnosticOfferNeeded()){diagnosticOffer();return}if(holdLearning())return;const u=units.find(x=>x.id===id);if(!u)return;
  let p=readPracticeSnapshot(id);
- if(!p){const qs=unitQuestions(id,today(),grade(today()),chooseLevel(u.subject,today()));if(!qs.length){alert('현재 학년과 난이도에 해당하는 문항이 없습니다.');return}p={id,sessionId:newPracticeId(),qs,i:0,correct:0,answered:false,lastOk:null}}
+ if(!p){const qs=unitQuestionsRotated78(id,today(),grade(today()),chooseLevel(u.subject,today()));if(!qs.length){alert('현재 학년과 난이도에 해당하는 문항이 없습니다.');return}p={id,sessionId:newPracticeId(),qs,i:0,correct:0,answered:false,lastOk:null}}
  practiceSession=reconcilePractice(p);
  if(!storePracticeSnapshot(practiceSession)){alert('연습 임시 진행을 저장하지 못했습니다. 저장 공간을 확인해 주세요.');practiceSession=null;return}
  if(practiceSession.phase==='result')renderPracticeResult75(practiceSession);else renderPractice()
@@ -45,29 +86,39 @@ function startUnit(id){
 function practiceHasPending(id){return !!readPracticeSnapshot(id)}
 function renderPractice(){
  stopVoice();
- const p=practiceSession,indices=practiceIndices75(p),pos=indices.indexOf(p.i);current={...p.qs[p.i],attemptSaved:p.answered};$('app').innerHTML=`<section class="study-screen" data-study-kind="practice"><h2>${p.phase==='retry'?'오답 다시 도전':p.id==='reading-hanja'?'한자 어휘 탐험':'자유학습'} ${pos+1}/${indices.length}</h2>${p.phase==='retry'?'<p class="muted">처음 기록은 그대로 두고 다시 생각해요.</p>':''}<div id="question-art"></div><p class="muted">${current.opts?'객관식':'주관식 · 짧게 답하기'}</p><p id="reading-skill" class="muted" hidden></p><div id="q"></div><button onclick="speak(current.q)">문제 듣기</button>${current.audio?'<button id="answer-audio" onclick="readAnswerAudio()" '+(answerAudioReveals(current)&&!p.answered?'disabled':'')+'>영어 듣기</button>':''}${englishTranscriptControls(current)}${englishReplyControls(current)}${mathPrincipleControls(current,units.find(u=>u.id===p.id).subject)}${learningHintControls(current,units.find(u=>u.id===p.id).subject)}<div id="choices" class="answer-choices"></div><input id="answer"><button onclick="listen()">말로 답하기</button>${mathWorkControls(current,units.find(u=>u.id===p.id).subject)}<button data-study-submit onclick="practiceAnswer($('answer').value)">확인</button><p id="feedback" aria-live="polite"></p>${current.englishBank===19?'<p id="english-practice-note" class="muted" hidden>표현을 듣고 소리 내어 따라 말해 보세요. 따라 말하기는 별도 채점하지 않아요.</p>':''}<button id="answer-explanation" ${p.answered?'':'disabled'} onclick="readAnswerExplanation()">해설 듣기</button><p class="muted" id="practice-source"></p><button id="next" ${p.answered?'':'disabled'} onclick="practiceNext()">다음</button><button onclick="navigate(unitOverview)">잠시 쉬기</button></section>`;
+ const p=practiceSession,indices=practiceIndices75(p),pos=indices.indexOf(p.i);current={...p.qs[p.i],attemptSaved:p.answered,hintPending:!!p.hintPending};$('app').innerHTML=`<section class="study-screen" data-study-kind="practice"><h2>${p.phase==='retry'?'오답 다시 도전':p.id==='reading-hanja'?'한자 어휘 탐험':'자유학습'} ${pos+1}/${indices.length}</h2>${p.phase==='retry'?'<p class="muted">처음 기록은 그대로 두고 다시 생각해요.</p>':''}<div id="question-art"></div><p class="muted">${current.opts?'객관식':'주관식 · 짧게 답하기'}</p><p id="reading-skill" class="muted" hidden></p><div id="q"></div><button onclick="speak(current.q)">문제 듣기</button>${current.audio?'<button id="answer-audio" onclick="readAnswerAudio()" '+(answerAudioReveals(current)&&!p.answered?'disabled':'')+'>영어 듣기</button>':''}${englishTranscriptControls(current)}${englishReplyControls(current)}${mathPrincipleControls(current,units.find(u=>u.id===p.id).subject)}${learningHintControls(current,units.find(u=>u.id===p.id).subject)}${typeof reviewBadge78==='function'?reviewBadge78(current):''}<div id="choices" class="answer-choices"></div><input id="answer"><button onclick="listen()">말로 답하기</button>${mathWorkControls(current,units.find(u=>u.id===p.id).subject)}<button data-study-submit onclick="practiceAnswer($('answer').value)">확인</button><button id="hint-skip" type="button" hidden onclick="skipStudyHint()">모르겠어요 · 해설 보기</button><p id="feedback" aria-live="polite"></p>${current.englishBank===19?'<p id="english-practice-note" class="muted" hidden>표현을 듣고 소리 내어 따라 말해 보세요. 따라 말하기는 별도 채점하지 않아요.</p>':''}<button id="answer-explanation" ${p.answered?'':'disabled'} onclick="readAnswerExplanation()">해설 듣기</button><p class="muted" id="practice-source"></p><button id="next" ${p.answered?'':'disabled'} onclick="practiceNext()">다음</button><button onclick="navigate(unitOverview)">잠시 쉬기</button></section>`;
  renderLearningText(current,units.find(u=>u.id===p.id).subject);if($('reading-skill')){$('reading-skill').hidden=!current.readingSkill;$('reading-skill').textContent=(current.readingBank>=12?['기초 지문 · ','기본 지문 · ','도전 지문 · '][current.readingTier]||'':'')+(current.readingSkill||'')}renderQuestionArt(current,units.find(u=>u.id===p.id).subject);$('practice-source').textContent=(current.hanja72||current.hanja73)?'':current.src?(isVerifiedReadingSource(current)?'출처 사실 대조 완료: ':'참고 출처 후보: ')+current.src:'';
- $('choices').innerHTML=(current.opts||[]).map((_,i)=>`<button id="practice-choice-${i}" onclick="practiceAnswer(current.opts[${i}])"></button>`).join('');
+ $('choices').innerHTML=(current.opts||[]).map((_,i)=>`<button id="practice-choice-${i}" onclick="selectStudyChoice(${i})"></button>`).join('');
  (current.opts||[]).forEach((v,i)=>$('practice-choice-'+i).textContent=v);
- draftBind({key:'practice:'+p.id+':'+current.id+':'+hash(current.q)+(p.phase==='retry'?':retry:'+p.sessionId:''),ids:mathWorkEligible(current)?['answer','work-note','math-concept-draft']:['answer']});renderMathConcept(p.answered,p.answered?practiceAttempts(p).get(p.i):null);
- if(p.answered){if(mathWorkEligible(current)&&$('work-note')){const entry=practiceAttempts(p).get(p.i);$('work-note').value=entry?.workNote||'';$('work-note').readOnly=true}$('feedback').textContent=(p.lastOk?'정답! ':'다시 확인해 보세요. ')+learningSolution(current)+' · 저장된 풀이';$('next').disabled=false;answerToolState()}
- renderHanja72Source(p.answered);syncStudyLayout(current,units.find(u=>u.id===p.id).subject)
+ draftBind({key:'practice:'+p.id+':'+current.id+':'+hash(current.q)+(p.phase==='retry'?':retry:'+p.sessionId:''),ids:mathWorkEligible(current)?['answer','listening-mode','work-note','math-concept-draft']:['answer','listening-mode']});if(typeof restoreListeningMode==='function')restoreListeningMode(current);renderMathConcept(p.answered,p.answered?practiceAttempts(p).get(p.i):null);
+ if(p.answered){const submitted=(practiceHintCompletion(p,p.i)||practiceAttempts(p).get(p.i))?.answerDetail?.input;if(typeof submitted==='string'&&$('answer')){$('answer').value=submitted;const dg=draftGroups[0];if(dg){dg.baseline=JSON.stringify(draftValues(dg));dg.cleared=true}}if(mathWorkEligible(current)&&$('work-note')){const entry=practiceAttempts(p).get(p.i);$('work-note').value=entry?.workNote||'';$('work-note').readOnly=true}$('feedback').textContent=(p.lastOk?'정답! ':'다시 확인해 보세요. ')+learningSolution(current)+' · 저장된 풀이';$('next').disabled=false;answerToolState()}
+ renderHanja72Source(p.answered);syncStudyLayout(current,units.find(u=>u.id===p.id).subject);syncStudyChoice();if(p.hintPending)showStudyHint(units.find(u=>u.id===p.id).subject)
 }
-function practiceAnswer(a){
- const p=practiceSession;if(parentMode||!p||p.phase==='result'||p.answered||!current||!a.trim()||holdLearning())return;
+function practiceAnswer(a,skip=false){
+ const p=practiceSession;if(parentMode||!p||p.phase==='result'||p.answered||!current||!a.trim()||holdLearning()||skip&&!p.hintPending)return;
  try{checkAuxRaw(practiceStorageKey(activeProfile,p.id))}catch(e){auxWarning(e);return}
- if(practiceAttempts(p).has(p.i)){reconcilePractice(p);renderPractice();return}
- stopVoice();const rewardBefore=p.phase!=='retry'&&p.i===p.qs.length-1&&p.qs.length===5?explorerRewardSummary(state):null;const ok=matchesQuestion(a,current);p.answered=true;p.correct+=Number(ok);p.lastOk=ok;
- recordAttempt(state,{day:today(),subject:units.find(u=>u.id===p.id).subject,unit:p.id,mode:'practice',ok,practiceSession:p.sessionId,practiceIndex:p.i,...(p.phase==='retry'?{practiceRetry:true}:{}),...submittedAnswer74(current,a),...mathWorkEntry(current),...mathConceptEntry(current)});
- if(!save()){$('feedback').textContent='채점 결과 저장 미확인 · 부모 설정에서 백업하세요.';$('next').disabled=true;return}
- current.attemptSaved=true;answerToolState();renderHanja72Source(true);renderMathConcept(true);if(mathWorkEligible(current)&&$('work-note'))$('work-note').readOnly=true;draftClear();const kept=storePracticeSnapshot(p);
- $('feedback').textContent=(ok?'정답! ':'다시 확인해 보세요. ')+learningSolution(current)+(kept?'':' · 풀이 저장 완료, 임시 진행 저장 실패');if(rewardBefore){const after=explorerRewardSummary(state),dx=after.xp-rewardBefore.xp,dc=after.earned-rewardBefore.earned;if(dx>0||dc>0){$('feedback').textContent+=' · 🏅 +'+dx+' XP'+(dc?' · 🪙 +'+dc+' 코인':'')+' 획득!';showExplorerCelebration('단원 연습 완료!')}}$('next').disabled=false
+ const first=practiceAttempts(p).get(p.i),wasHint=!!p.hintPending;
+ if(first&&(!wasHint||practiceHintCompletion(p,p.i))){reconcilePractice(p);renderPractice();return}
+ const s=units.find(u=>u.id===p.id).subject;stopVoice();
+ const rewardBefore=p.phase!=='retry'&&p.i===p.qs.length-1&&p.qs.length===5?explorerRewardSummary(state):null,ok=!skip&&matchesQuestion(a,current),needHint=!skip&&!ok&&!current.opts&&!wasHint;
+ const old={answered:p.answered,correct:p.correct,lastOk:p.lastOk,hintPending:p.hintPending},historyBefore=state.history,historyLength=historyBefore?.length||0;
+ p.answered=!needHint;p.hintPending=needHint;if(!wasHint)p.correct+=Number(ok);p.lastOk=ok;
+ recordAttempt(state,{day:today(),subject:s,unit:p.id,mode:'practice',ok,practiceSession:p.sessionId,practiceIndex:p.i,...(p.phase==='retry'?{practiceRetry:true}:{}),...(wasHint?{practiceHintRetry:true}:needHint?{practiceHintPending:true}:{}),...(typeof questionRotationKey78==='function'?{rotationKey:questionRotationKey78(current,s,current.grade)}:{}),...(typeof englishListeningAttempt==='function'?englishListeningAttempt(current,s):{}),...submittedAnswer74(current,a),...mathWorkEntry(current),...mathConceptEntry(current)});
+ if(!save(true)){
+  Object.assign(p,old);if(historyBefore){historyBefore.length=historyLength;state.history=historyBefore}else delete state.history;
+  studyFeedback(studySaveRetrySafe()?'저장 실패: 기존 기록을 유지했어요. 같은 화면에서 다시 시도해 주세요.':'저장 상태가 달라졌어요. 기존 기록을 확인하고 새로고침해 주세요.');$('next').disabled=true;return
+ }
+ current.hintPending=needHint;current.attemptSaved=!needHint;
+ if(needHint){clearStudyAnswerForHint();storePracticeSnapshot(p);showStudyHint(s,a);return}
+ if($('hint-skip'))$('hint-skip').hidden=true;
+ answerToolState();renderHanja72Source(true);renderMathConcept(true);if(mathWorkEligible(current)&&$('work-note'))$('work-note').readOnly=true;draftClear();const kept=storePracticeSnapshot(p);
+ studyFeedback((ok?'정답! ':'다시 확인해 보세요. ')+learningSolution(current)+(kept?'':' · 풀이 저장 완료, 임시 진행 저장 실패'));if(rewardBefore){const after=explorerRewardSummary(state),dx=after.xp-rewardBefore.xp,dc=after.earned-rewardBefore.earned;if(dx>0||dc>0){$('feedback').textContent+=' · 🏅 +'+dx+' XP'+(dc?' · 🪙 +'+dc+' 코인':'')+' 획득!';showExplorerCelebration('단원 연습 완료!')}}$('next').disabled=false
 }
 function practiceNext(){
  const p=practiceSession;if(parentMode||!p?.answered||p.phase==='result'||!current?.attemptSaved||holdLearning())return;
  const indices=practiceIndices75(p),pos=indices.indexOf(p.i);
- if(pos+1<indices.length){const next={...p,i:indices[pos+1],answered:false,lastOk:null};if(!storePracticeSnapshot(next)){$('feedback').textContent+=' · 다음 연습 저장 실패';return}practiceSession=next;renderPractice();return}
- const attempts=practiceAttempts(p);if(indices.some(i=>!attempts.has(i))){reconcilePractice(p);renderPractice();return}
+ if(pos+1<indices.length){const next={...p,i:indices[pos+1],answered:false,lastOk:null,hintPending:false};if(!storePracticeSnapshot(next)){$('feedback').textContent+=' · 다음 연습 저장 실패';return}practiceSession=next;renderPractice();return}
+ const attempts=practiceAttempts(p);if(indices.some(i=>!practiceEntryComplete(p,i,attempts))){reconcilePractice(p);renderPractice();return}
  if(p.phase!=='retry'&&practiceMisses75(p,attempts).length){
   const result={...p,phase:'result'};if(!storePracticeSnapshot(result)){$('feedback').textContent+=' · 결과 저장 실패';return}practiceSession=result;renderPracticeResult75(result);return
  }
@@ -81,7 +132,7 @@ function renderPracticeResult75(p){
 function startPracticeRetry75(){
  const p=practiceSession;if(parentMode||p?.phase!=='result'||holdLearning())return;
  const first=practiceAttempts(p,false),wrong=practiceMisses75(p,first);if(first.size!==p.qs.length||!wrong.length)return;
- const retry={...p,phase:'retry',retryIndices:wrong,i:wrong[0],correct:0,answered:false,lastOk:null};if(!storePracticeSnapshot(retry)){alert('다시 도전할 문제를 저장하지 못했어요.');return}practiceSession=reconcilePractice(retry);renderPractice()
+ const retry={...p,phase:'retry',retryIndices:wrong,i:wrong[0],correct:0,answered:false,lastOk:null,hintPending:false};if(!storePracticeSnapshot(retry)){alert('다시 도전할 문제를 저장하지 못했어요.');return}practiceSession=reconcilePractice(retry);renderPractice()
 }
 function finishPracticeResult75(){
  const p=practiceSession;if(parentMode||p?.phase!=='result'||holdLearning()||!clearPracticeSnapshot(p.id))return;practiceSession=null;navigate(unitOverview)
