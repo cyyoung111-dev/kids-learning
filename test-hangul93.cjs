@@ -31,6 +31,12 @@ const result=vm.runInContext(`(()=>{
  // independent correct evidence promote from level 0, then next level, never same day.
  const a=freshProfile(),wrong=bank.find(q=>q.tier===0);a.preschoolVariantExposure89={[wrong.id]:'2026-12-10'};a.preschoolAdaptive86=preEvidence86(a,{day:'2026-12-10',mode:'matched-daily',ids:[wrong.id],first86:{[wrong.id]:false},reviewIds:[]});
  const fresh=hangulPick93(a,0,'2026-12-11','secondary',[]);if(fresh.id===wrong.id||fresh.repeat||!fresh.similar||preschoolLookup89(fresh.id).skill89!=='sound')throw Error('wrong fresh');
+ // A lesson after placement on the same date is valid independent evidence.
+ const assessed=freshProfile();assessed.preschoolPlacement85={version:2,day:date,answers:[...Array(18).fill(true),...Array(3).fill(true),...Array(6).fill(false)]};
+ assessed.preschoolVariantExposure89={[wrong.id]:date};assessed.preschoolAdaptive86=preEvidence86(assessed,{day:date,mode:'matched-daily',ids:[wrong.id],first86:{[wrong.id]:false},reviewIds:[]});
+ if(!hangulPick93(assessed,0,preNextDate86(date),'secondary').similar)throw Error('post-placement same-day evidence');
+ const retake={...assessed,preschoolPlacement85:{...assessed.preschoolPlacement85,answers:[...Array(18).fill(false),...Array(3).fill(true),...Array(6).fill(false)]}};
+ if(hangulPick93(retake,0,preNextDate86(date),'secondary').similar)throw Error('pre-retake same-day evidence');
  const next=freshProfile();for(let tier=0;tier<3;tier++){for(let k=0;k<4;k++){const q=bank.filter(x=>x.tier===tier)[k],day=new Date(Date.UTC(2026,11,tier*4+k+1)).toISOString().slice(0,10);next.preschoolAdaptive86=preEvidence86(next,{day,mode:'matched-daily',ids:[q.id],first86:{[q.id]:true},reviewIds:[]});if(!validPreAdaptive86(next.preschoolAdaptive86)||preLevel86(next,'korean',day)!==tier)throw Error('evidence '+day);if(k===3&&tier<2&&preLevel86(next,'korean',preNextDate86(day))!==tier+1)throw Error('promote')}}
  const skip={version:2,day:date,answers:[...Array(18).fill(true),...Array(9).fill(null)]};if(!validPreschoolPlacement85(skip)||placementScore85(skip).korean.level!==null)throw Error('skip');
  const pending={day:date,mode:'korean',ids:[fresh.id]};const r=hangulRotation93(preschoolRotatedIds78(date,'secondary','korean',a,[pending]),a,date,'secondary','korean',[pending]);if(new Set(r.ids).size!==3||r.ids.includes(fresh.id)||!validPreschoolSession({version:2,day:date,mode:'korean',...r,index:0,answered:false,interacted:false},date,'korean'))throw Error('pending');

@@ -86,7 +86,7 @@ function studyHintText(q,s,input){
 }
 function studyFeedback(text){
  const el=$('feedback');if(!el)return;el.textContent=text;const kind=text.startsWith('정답!')?'success':text.startsWith('다시 생각해 보세요.')||text.startsWith('다시 확인해 보세요.')?(current?.hintPending?'hint':'retry'):'info';el.setAttribute?.('data-feedback-kind',kind);markStudyOutcome87(kind);
- if(typeof el.getBoundingClientRect==='function'&&typeof window!=='undefined'&&typeof el.scrollIntoView==='function'){const r=el.getBoundingClientRect();if(r.bottom>window.innerHeight||r.top<0)el.scrollIntoView({block:'nearest',behavior:'auto'})}
+ if(typeof el.getBoundingClientRect==='function'&&typeof window!=='undefined'&&typeof el.scrollIntoView==='function'){const r=el.getBoundingClientRect(),dock=activeStudyPanel()?.querySelector?.('.study-action-dock93'),edge=dock&&typeof getComputedStyle==='function'&&getComputedStyle(dock).position==='fixed'?dock.getBoundingClientRect().top:window.innerHeight;if(r.bottom>edge||r.top<0)el.scrollIntoView({block:'nearest',behavior:'auto'})}
 }
 function markStudyOutcome87(kind){if(typeof document.querySelectorAll!=='function')return;const panel=activeStudyPanel(),q=current,answer=$('answer')?.value;if(!panel||!['daily','review','practice'].includes(panel.dataset.studyKind)||!q?.opts||!['success','retry'].includes(kind))return;for(const [i,b] of Array.from(panel.querySelectorAll('.answer-choices button')).entries()){const v=q.opts[i],out=v===q.answer?'correct':v===answer&&kind==='retry'?'incorrect':'';if(out)b.setAttribute('data-choice-result',out);else b.removeAttribute('data-choice-result')}}
 function showStudyHint(s,input=''){

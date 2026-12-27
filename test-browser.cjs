@@ -49,7 +49,7 @@ const server=http.createServer((req,res)=>{
    await p.locator('#answer').fill(answer);await p.getByRole('button',{name:'확인',exact:true}).click();
    assert.match(await p.locator('#feedback').innerText(),/정답!/);assert(await p.locator('#answer-explanation').isEnabled());
    const once=await p.evaluate(()=>({a:plan().answers['수학:0'].attempts,h:state.history.length}));
-   await p.getByRole('button',{name:'확인',exact:true}).click();
+   assert(await p.locator('[data-study-submit]').isDisabled());await p.evaluate(()=>submit(current.answer));
    assert.deepEqual(await p.evaluate(()=>({a:plan().answers['수학:0'].attempts,h:state.history.length})),once);
    const before=await p.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')));
    assert(before.history.some(e=>e.subject==='수학'&&e.ok));passed++;
@@ -599,7 +599,7 @@ const server=http.createServer((req,res)=>{
   await rev.locator('#answer').fill('6');await rev.getByRole('button',{name:'← 복습 목록'}).click();await rev.reload();
   await rev.getByRole('button',{name:'오답 복습',exact:true}).click();await rev.getByRole('button',{name:'오늘 복습 시작 (최대 10문항)'}).click();assert.equal(await rev.locator('#answer').inputValue(),'6');
   await rev.locator('#answer').fill('7');await rev.getByRole('button',{name:'확인',exact:true}).click();assert.match(await rev.locator('#feedback').innerText(),/정답!/);assert.equal(await rev.evaluate(()=>state.stars),4);
-  await rev.locator('#answer').fill('999');await rev.getByRole('button',{name:'확인',exact:true}).click();assert.equal(await rev.evaluate(()=>state.history.length),1);
+  assert(await rev.locator('#answer').evaluate(e=>e.readOnly));assert(await rev.locator('[data-study-submit]').isDisabled());await rev.evaluate(()=>submit('999'));assert.equal(await rev.evaluate(()=>state.history.length),1);
   await rev.getByRole('button',{name:'다음 복습'}).click();assert.match(await rev.locator('#app h2').innerText(),/문해력 · 2\/3/);
   await rev.locator('#answer').fill('틀린 답');await rev.getByRole('button',{name:'확인',exact:true}).click();if(await rev.locator('#hint-skip').isVisible())await rev.locator('#hint-skip').click();await rev.getByRole('button',{name:'다음 복습'}).click();assert.match(await rev.locator('#app h2').innerText(),/영어 · 3\/3/);
   await rev.locator('#answer').fill('안녕');await rev.getByRole('button',{name:'확인',exact:true}).click();await rev.getByRole('button',{name:'복습 결과'}).click();assert.match(await rev.locator('#app').innerText(),/3문항을 다시 생각했고 2문항/);
