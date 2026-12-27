@@ -60,7 +60,7 @@ function showRecoveryCode(code,n){
  if(!gateCurrent(n))return;
  parentMode=false;renderRole();gateGrant=n;gateMode='recovery-code';
  $('app').innerHTML='<section><h2>복구 코드를 꼭 보관하세요</h2><p>이 코드는 지금 한 번만 표시됩니다. 다른 사람에게 공유하지 말고 안전한 곳에 적어 두세요. 잊으면 새 PIN으로 복구할 수 없을 수 있습니다.</p><p id="recovery-code" class="recovery-code"></p><button onclick="finishParentUnlock('+n+')">코드를 보관했어요 · 부모 모드 열기</button><p id="pin-status" role="status"></p><button onclick="navigate(home)">아이 화면</button></section>';
- $('recovery-code').textContent=code
+ $('recovery-code').textContent=code;screenStart()
 }
 async function submitParentLogin(){
  if(gateBusy||!gateVisible||parentMode||gateMode!=='login')return;

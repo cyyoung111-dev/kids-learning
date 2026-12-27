@@ -31,7 +31,7 @@ function refreshVoiceOptions(){
  $('voice-info').textContent='이 기기에서 찾은 목소리: 한국어 '+ko+'개 · 영어 '+en+'개. 목록이 비어 있으면 기기 기본 음성으로 읽어요. 기기에서 추가 음성을 설치하면 목록이 갱신될 수 있습니다.';
 }
 function voiceControls(){
- if(!parentOnly())return;stopVoice();current=null;draftReset();
+ if(!parentOnly())return;markMainMenu("parent-voice-nav");stopVoice();current=null;draftReset();
  const p=voicePrefs(),rates=voiceRates.map(v=>'<option value="'+v+'">'+({0.7:'아주 천천히',0.85:'천천히',1:'기본 속도',1.15:'조금 빠르게'}[v])+'</option>').join('');
  $('app').innerHTML='<section><h2>읽어주는 목소리</h2><p class="muted">이 기기가 제공하는 음성을 사용합니다. 기기마다 목록이 다르고 일부 목소리는 인터넷을 사용할 수 있어요. 별도 유료 음성 서비스는 연결하지 않았습니다.</p><p id="voice-info" aria-live="polite"></p><h3>한국어</h3><label>한국어 목소리 <select id="voice-ko"></select></label><label>한국어 속도 <select id="voice-ko-rate">'+rates+'</select></label><button onclick="previewVoice(\'ko-KR\')">한국어 미리 듣기</button><h3>영어</h3><label>영어 목소리 <select id="voice-en"></select></label><label>영어 속도 <select id="voice-en-rate">'+rates+'</select></label><button onclick="previewVoice(\'en-US\')">영어 미리 듣기</button><button onclick="saveVoiceSettings()">음성 설정 저장</button><button onclick="defaultVoiceForm()">기본값으로</button><p id="voice-feedback" aria-live="polite"></p></section>';
  // Draft is separate from actual saved voice config, including unavailable voices.
