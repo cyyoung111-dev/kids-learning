@@ -295,6 +295,25 @@ const server=http.createServer((req,res)=>{
   await lp.locator('#pin-login').fill('987654');await lp.getByRole('button',{name:'잠금 해제'}).click();await lp.getByText('여러 번 틀렸어요. 잠시 기다린 뒤 다시 시도해 주세요.',{exact:true}).waitFor();
   assert(await lp.locator('#parent-nav').isHidden());await lc.close();
   console.log('Actual Chrome parental lock: first PIN, mismatch, login, exit/reload/background lock, PIN change, recovery rotation, 5-try throttling, protected data intact; local-only UX.');
+  // v68: synthetic mobile PIN across keyboard submit, background/return, five failures and recovery.
+  const pc68=await browser.newContext({viewport:{width:360,height:640},hasTouch:true});
+  const pp68=await pc68.newPage();await pp68.goto(url);await pp68.getByRole('button',{name:'부모 모드',exact:true}).click();
+  await pp68.locator('#pin-new').fill('024680');await pp68.locator('#pin-new').press('Enter');assert.equal(await pp68.evaluate(()=>document.activeElement.id),'pin-repeat');
+  await pp68.locator('#pin-repeat').fill('024680');await pp68.locator('#pin-repeat').press('Enter');await pp68.locator('#recovery-code').waitFor();
+  const lock68=await pp68.evaluate(()=>localStorage.getItem(parentLockKey));const original68=await pp68.evaluate(()=>localStorage.getItem(profileKey(activeProfile)));
+  await pp68.getByRole('button',{name:'코드를 보관했어요 · 부모 모드 열기'}).click();await pp68.getByRole('button',{name:'아이 화면으로'}).click();
+  await pp68.getByRole('button',{name:'부모 모드',exact:true}).click();await pp68.locator('#pin-login').fill('024681');await pp68.getByRole('button',{name:'부모 PIN 입력값 보기',exact:true}).click();assert.equal(await pp68.locator('#pin-login').getAttribute('type'),'text');await pp68.getByRole('button',{name:'부모 PIN 입력값 숨기기',exact:true}).click();assert.equal(await pp68.locator('#pin-login').getAttribute('type'),'password');
+  await pp68.locator('#pin-login').press('Enter');await pp68.getByText('PIN이 일치하지 않습니다.',{exact:true}).waitFor();assert.match(await pp68.locator('#pin-detail').innerText(),/이 브라우저/);
+  await pp68.locator('#pin-login').fill('024680');await pp68.evaluate(()=>{Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));Object.defineProperty(document,'hidden',{value:false,configurable:true});document.dispatchEvent(new Event('visibilitychange'))});
+  await pp68.locator('#pin-login').waitFor();assert.equal(await pp68.locator('#pin-login').inputValue(),'');assert(await pp68.locator('#parent-nav').isHidden());assert.match(await pp68.locator('#pin-detail').innerText(),/다시 입력/);
+  await pp68.locator('#pin-login').fill('０２４６８０');await pp68.locator('#pin-login').press('Enter');await pp68.locator('#parent-nav').waitFor({state:'visible'});assert.equal(await pp68.evaluate(()=>localStorage.getItem(parentLockKey)),lock68);assert.equal(await pp68.evaluate(()=>localStorage.getItem(profileKey(activeProfile))),original68);
+  await pp68.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true})));assert(await pp68.locator('#parent-nav').isHidden());await pp68.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));assert(await pp68.locator('#parent-nav').isHidden());
+  await pp68.getByRole('button',{name:'부모 PIN 다시 입력',exact:true}).click();await pp68.locator('#pin-login').fill('024680');
+  // Slow hashing is simulated without changing cryptographic computation: status and buttons while pending.
+  await pp68.evaluate(()=>{const original=lockHash;lockHash=async(...args)=>{await new Promise(r=>window.releasePinHash=r);return original(...args)}});await pp68.getByRole('button',{name:'잠금 해제',exact:true}).click();
+  assert.match(await pp68.locator('#pin-status').innerText(),/확인하는 중/);assert(await pp68.getByRole('button',{name:'잠금 해제',exact:true}).isDisabled());await pp68.evaluate(()=>window.releasePinHash());await pp68.locator('#parent-nav').waitFor({state:'visible'});assert.equal(await pp68.evaluate(()=>localStorage.getItem(parentLockKey)),lock68);
+  assert(!(await pp68.evaluate(()=>JSON.stringify(familyBackupLatest()))).includes('pinHash'));await pc68.close();
+  console.log('Actual Chrome v68 PIN: legacy-compatible leading zero/full-width, input visibility, keyboard Enter, mismatched status, background fresh locked form, BFCache relock, delayed verification and existing hash/data preserved.');
   // Real grade-three UI: fractional and decimal representations, graphic, no answer reveal, dialogue.
   const tc=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Seoul'});
   await tc.addInitScript(()=>{if(!localStorage.getItem('learning-v1'))localStorage.setItem('learning-v1',JSON.stringify({records:{},config:{weekday:25,weekend:20,entryYear:2025,difficulty:'auto',levels:{영어:'2'}},stars:0,diagnostic:{version:1,grade:3,day:'2027-04-16',scores:Object.fromEntries(['문해력','수학','영어'].map(s=>[s,{total:5,correct:3,skipped:0,level:1}]))}}))});

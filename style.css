@@ -386,3 +386,9 @@ main:has(#app>.daily-overview) #home-quick{display:block;margin:6px 0}
 .preschool-intro{background:#f5fcf6;border:1px solid #c6e2cc;margin:5px 0 8px;padding:10px 12px}.preschool-intro h2{margin:0 0 5px;font-size:clamp(20px,4.8vw,26px)}.preschool-intro button{width:100%;margin:4px 0;background:#245d58;color:white;font-weight:800;min-height:48px}.preschool-intro p{margin:6px 0;font-size:15px}
 .pre-choices .choice-number{display:inline-flex;margin-right:6px}.pre-choices button.pre-correct{opacity:1;background:#d6f3dd;border:2px solid #26764a;color:#184d31}.pre-choices button:disabled:not(.pre-correct){opacity:.55}
 #app>section{scroll-margin-top:10px}
+
+/* PIN is a local control: support mobile keyboards and explicit input checking. */
+.pin-field{display:flex;gap:8px;align-items:center;max-width:420px;margin:4px 0 12px}
+.pin-field input{min-width:0;flex:1;font-size:20px;margin:0}
+.pin-field button{min-width:66px;min-height:44px;margin:0;padding:8px 10px;font-size:15px}
+#pin-detail{margin:4px 0 12px;overflow-wrap:anywhere}
