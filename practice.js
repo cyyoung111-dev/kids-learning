@@ -40,11 +40,11 @@ function renderPractice(){
  renderHanja72Source(p.answered);syncStudyLayout(current,units.find(u=>u.id===p.id).subject)
 }
 function practiceAnswer(a){
- const p=practiceSession;if(!p||p.answered||!current||!a.trim()||holdLearning())return;
+ const p=practiceSession;if(parentMode||!p||p.answered||!current||!a.trim()||holdLearning())return;
  try{checkAuxRaw(practiceStorageKey(activeProfile,p.id))}catch(e){auxWarning(e);return}
  if(practiceAttempts(p).has(p.i)){reconcilePractice(p);renderPractice();return}
  stopVoice();const rewardBefore=p.i===p.qs.length-1&&p.qs.length===5?explorerRewardSummary(state):null;const ok=matchesQuestion(a,current);p.answered=true;p.correct+=Number(ok);p.lastOk=ok;
- recordAttempt(state,{day:today(),subject:units.find(u=>u.id===p.id).subject,unit:p.id,mode:'practice',ok,practiceSession:p.sessionId,practiceIndex:p.i,...mathWorkEntry(current),...mathConceptEntry(current)});
+ recordAttempt(state,{day:today(),subject:units.find(u=>u.id===p.id).subject,unit:p.id,mode:'practice',ok,practiceSession:p.sessionId,practiceIndex:p.i,...submittedAnswer74(current,a),...mathWorkEntry(current),...mathConceptEntry(current)});
  if(!save()){$('feedback').textContent='채점 결과 저장 미확인 · 부모 설정에서 백업하세요.';$('next').disabled=true;return}
  current.attemptSaved=true;answerToolState();renderHanja72Source(true);renderMathConcept(true);if(mathWorkEligible(current)&&$('work-note'))$('work-note').readOnly=true;draftClear();const kept=storePracticeSnapshot(p);
  $('feedback').textContent=(ok?'정답! ':'다시 확인해 보세요. ')+learningSolution(current)+(kept?'':' · 풀이 저장 완료, 임시 진행 저장 실패');if(rewardBefore){const after=explorerRewardSummary(state),dx=after.xp-rewardBefore.xp,dc=after.earned-rewardBefore.earned;if(dx>0||dc>0){$('feedback').textContent+=' · 🏅 +'+dx+' XP'+(dc?' · 🪙 +'+dc+' 코인':'')+' 획득!';showExplorerCelebration('단원 연습 완료!')}}$('next').disabled=false
