@@ -567,3 +567,28 @@ const principleAudit=vm.runInContext(`(()=>{
  const zero=mathSolution(q);if(zero.includes('-1')||!zero.includes('9개를 남겨요')||!zero.endsWith('277.'))throw Error(zero);
  return {guides,keys:keys.size,worked,place,details}
 })()`,c17);console.log('v59 conceptual teaching:',JSON.stringify(principleAudit));assert.equal(principleAudit.guides,2160);
+const conceptAudit=vm.runInContext(`(()=>{
+ let count=0,covered=new Set(),templates=new Set(),positions=[0,0];
+ for(let g=1;g<=6;g++)for(const month of ['03','09'])for(let level=0;level<3;level++)for(let i=0;i<60;i++){
+  const q=makeQuestion({date:'2027-'+month+'-16',subject:'수학',plan:{version:21,grade:g,levels:{수학:level}}},i),before=JSON.stringify(q),c=mathConceptCheck(q);
+  if(!c||c.opts.length!==2||c.opts[0]===c.opts[1]||c.opts.some(x=>matchesQuestion(x,q))||JSON.stringify(c)!==JSON.stringify(mathConceptCheck(q)))throw Error('check invalid '+JSON.stringify(q));
+  const [prompt,right,wrong,why]=mathConceptBank[c.key][Number(c.id.split(':').at(-1))];if(c.prompt!==prompt||c.opts[c.correct]!==right||c.opts[1-c.correct]!==wrong||c.why!==why||JSON.stringify(q)!==before)throw Error('check key');
+  const first={id:c.id,picked:c.correct,first:true,solved:true},wrongDraft={id:c.id,picked:1-c.correct,first:false,solved:false},repaired={id:c.id,picked:c.correct,first:false,solved:true};
+  if(!validConceptDraft(first,c)||!validConceptDraft(wrongDraft,c)||!validConceptDraft(repaired,c)||validConceptDraft({...wrongDraft,solved:true},c)||validConceptDraft({...first,id:'old'},c))throw Error('draft validation');
+  const e={day:'2027-03-16',assigned:'2027-03-16',subject:'수학',unit:q.unit,mode:'daily',ok:false,conceptCheck:{id:c.id,first:false,solved:true}};
+  if(!validAttempt(e)||validAttempt({...e,conceptCheck:{...e.conceptCheck,first:true,solved:false}})||validAttempt({...e,subject:'문해력'}))throw Error('history');
+  if(!mathConceptControls(q,'수학').includes('원리 확인 한 문제')||mathConceptControls(q,'문해력'))throw Error('scope');
+  positions[c.correct]++;covered.add(c.key);templates.add(c.id);count++;
+ }
+ const state={history:[{day:'2027-03-16',subject:'수학',mode:'daily',ok:false,conceptCheck:{id:'math-v1:add:0',first:false,solved:true}}]};const report=mathConceptReport(state,'2027-03-01','2027-03-31');if(!report.includes('첫 선택 0회 성공')||!report.includes('뒤까지 1회 성공'))throw Error(report);
+ return {count,keys:covered.size,templates:templates.size,positions};
+})()`,c17);console.log('v60 formative check:',JSON.stringify(conceptAudit));assert.equal(conceptAudit.count,2160);
+for(const expr of [
+ "matchesQuestion('오분의 삼',{unit:'math-fraction',answer:'3/5'})",
+ "matchesQuestion('5분의 3',{unit:'math-fraction',answer:'3/5'})",
+ "!matchesQuestion('3분의 5',{unit:'math-fraction',answer:'3/5'})",
+ "matchesQuestion('삼과 삼분의 일',{unit:'math-fraction',answer:'3와 1/3'})",
+ "matchesQuestion('3와 1/3',{unit:'math-fraction',answer:'3와 1/3'})",
+ "!matchesQuestion('삼과 일분의 삼',{unit:'math-fraction',answer:'3와 1/3'})",
+ "!matchesQuestion('10/3',{unit:'math-fraction',answer:'3와 1/3'})"
+])assert(vm.runInContext(expr,c17),expr);console.log('v60 fraction choice and mixed fraction typed/spoken representations: 7 checks passed, exact form and reverse rejection preserved.');

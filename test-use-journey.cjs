@@ -20,6 +20,24 @@ const server=http.createServer((req,res)=>{try{const f=path.resolve(root,'.'+(ne
   if(w===360||w===390)assert(primary.fullyVisible,'diagnostic CTA must be visible in first mobile viewport '+w);assert.equal((await layout(p)).docWidth,w);
   if(w!==390){await c.close();continue}
   await ask(p).click();await settle(p);assert(await p.locator('#q').isVisible());
+  // The actual mobile screen reported by the owner: reading diagnosis.
+  assert(await p.locator('.study-listen-group').isVisible());
+  assert(await p.locator('.study-choice-group').isVisible());
+  assert(await p.locator('.study-entry-group').isVisible());
+  assert(await p.locator('.study-submit-group').isVisible());
+  assert(await p.locator('.study-nav-group').isVisible());
+  const numbered=await p.locator('.study-choice-group .choice-number').allTextContents();
+  assert.deepEqual(numbered,numbered.map((_,i)=>String(i+1)));assert(numbered.length>=2);
+  assert.equal(await p.locator('#diag-choice-0').getAttribute('aria-label'),await p.evaluate(()=>current.opts[0]));
+  assert.match(await p.locator('#study-context').innerText(),/1\/15/);
+  const listen=p.getByRole('button',{name:'문제 듣기',exact:true}),speak=p.getByRole('button',{name:'말로 답하기',exact:true});
+  assert.equal(await listen.getAttribute('data-action-icon'),'🔊');assert.equal(await speak.getAttribute('data-action-icon'),'🎙️');
+  assert.match(await listen.evaluate(b=>getComputedStyle(b,'::before').content),/🔊/);assert.match(await speak.evaluate(b=>getComputedStyle(b,'::before').content),/🎙/);
+
+  assert.equal(await p.locator('.concept-check').count(),0); // diagnosis measures independently, no hints
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  console.log('v60 diagnostic mobile: numbered circles, five functional groups, progress, accessible labels, no hints or overflow.');
+
   const heading=await pos(p,p.locator('.study-screen h2'));report('diagnostic-1',{heading,question:await pos(p,p.locator('#q')),submit:await pos(p,p.locator('[data-study-submit]'))});
   await p.locator('[data-study-submit]').click();await settle(p);
   const blankDx=await p.locator('#feedback').innerText();report('diagnostic-blank',{feedback:blankDx,progress:await p.locator('.study-screen progress').getAttribute('value')});assert.match(blankDx,/답을 입력하거나/);assert.equal(await p.locator('.study-screen progress').getAttribute('value'),'0');

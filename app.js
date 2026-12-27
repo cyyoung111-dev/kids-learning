@@ -19,7 +19,7 @@ function buildLearningPlan(day){
 function canRebuildUntouched(day,p){
  if(!p||Object.keys(p.answers||{}).length)return false;
  if((state.history||[]).some(x=>x.mode==='daily'&&(x.assigned===day||(!x.assigned&&x.day===day))))return false;
- return !subjects.some((s,i)=>Array.from({length:p.targets[i]||0},(_,j)=>readDraft(activeProfile,'daily:'+day+':'+s+':'+j)).some(d=>(typeof d?.answer==='string'&&d.answer.length>0)||(typeof d?.['work-note']==='string'&&d['work-note'].length>0)))
+ return !subjects.some((s,i)=>Array.from({length:p.targets[i]||0},(_,j)=>readDraft(activeProfile,'daily:'+day+':'+s+':'+j)).some(d=>(typeof d?.answer==='string'&&d.answer.length>0)||(typeof d?.['work-note']==='string'&&d['work-note'].length>0)||(typeof d?.['math-concept-draft']==='string'&&d['math-concept-draft'].length>0)))
 }
 function refreshDiagnosticPlan(day,force=false){
  const p=state.records[day];if(!p||!canRebuildUntouched(day,p))return false;
@@ -32,8 +32,8 @@ function englishTranscript(){if(!current?.audio||current.englishSkill!=='듣기 
 function englishTranscriptControls(q){return q?.englishSkill==='듣기 이해'?'<button type="button" onclick="englishTranscript()">글로 보기 · 듣기 대체</button><p id="english-transcript" lang="en" aria-live="polite" hidden></p>':''}
 function readAnswerAudio(){if(!current?.audio||answerAudioReveals(current)&&!current.attemptSaved)return false;return speak(current.audio,'en-US')}
 function readAnswerExplanation(){if(!current?.attemptSaved)return false;return speak(mathSolution(current))}
-function answerToolState(){const a=$('answer-explanation');if(a)a.disabled=!current?.attemptSaved;const b=$('answer-audio');if(b){b.disabled=!!current&&answerAudioReveals(current)&&!current.attemptSaved;if(current?.englishBank===19)b.textContent=current.attemptSaved?'영어 듣기 · 따라 말하기':'영어 듣기'}const note=$('english-practice-note');if(note)note.hidden=!current?.attemptSaved}
-function show(i){if(activeRecognition){activeRecognition.abort();activeRecognition=null}current={...question(i),i,attemptSaved:false,lastSubmit:null,reviewMode:!!reviewSession};let q=current;$('app').innerHTML=`<section class="study-screen" data-study-kind="${reviewSession?'review':'daily'}"><button onclick="${reviewSession?'review()':'home()'}">${reviewSession?'← 복습 목록':'← 달력'}</button><h2>${reviewSession?'오답 복습 · '+subject+' · '+(reviewSession.index+1)+'/'+reviewSession.items.length:subject+' · '+(i+1)+'/'+plan().targets[subjects.indexOf(subject)]+'번'}</h2><progress aria-label="${reviewSession?'복습 진행':'문제 진행'}" max="${reviewSession?reviewSession.items.length:plan().targets[subjects.indexOf(subject)]}" value="${reviewSession?reviewSession.index+1:i+1}"></progress><div id="question-art"></div><p class="muted">${q.opts?'객관식':'주관식 · 짧게 답하기'}</p><p id="reading-skill" class="muted" hidden></p><div id="q"></div><button onclick="speak(current.q)">문제 듣기</button>${q.audio?'<button id="answer-audio" onclick="readAnswerAudio()" '+(answerAudioReveals(q)?'disabled':'')+'>영어 듣기</button>':''}${englishTranscriptControls(q)}${mathPrincipleControls(q,subject)}${learningHintControls(q,subject)}<div class="answer-choices">${q.opts?q.opts.map((x,j)=>`<button id="choice-${j}" onclick="submit(current.opts[${j}])"></button>`).join(''):''}</div><input id="answer" placeholder="답을 입력하세요"><button onclick="listen()">말로 답하기</button>${mathWorkControls(q,subject)}<button data-study-submit onclick="submit($('answer').value)">확인</button><p id="feedback" aria-live="polite"></p>${current.englishBank===19?'<p id="english-practice-note" class="muted" hidden>표현을 듣고 소리 내어 따라 말해 보세요. 따라 말하기는 별도 채점하지 않아요.</p>':''}<button id="answer-explanation" disabled onclick="readAnswerExplanation()">해설 듣기</button><button id="next" disabled onclick="advance()">${reviewSession?(reviewSession.index===reviewSession.items.length-1?'복습 결과':'다음 복습'):'다음 문제'}</button>${q.src?`<p class="muted" id="question-source"></p>`:''}</section>`;renderLearningText(q,subject);if($('reading-skill')){$('reading-skill').hidden=!q.readingSkill;$('reading-skill').textContent=(q.readingBank>=12?['기초 지문 · ','기본 지문 · ','도전 지문 · '][q.readingTier]||'':'')+(q.readingSkill||'')}renderQuestionArt(q,subject);(q.opts||[]).forEach((x,j)=>$('choice-'+j).textContent=x);if(q.src)$('question-source').textContent=(isVerifiedReadingSource(q)?'출처 사실 대조 완료: ':'참고 출처 후보 (원문 대조 전): ')+q.src;draftBind({key:'daily:'+date+':'+subject+':'+i,ids:mathWorkEligible(q)?['answer','work-note']:['answer']});syncStudyLayout(q,subject)}let activeRecognition=null;function listen(){let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){$('feedback').textContent='이 브라우저는 음성 인식을 지원하지 않습니다. 직접 입력하세요.';return}if(activeRecognition){activeRecognition.abort();activeRecognition=null}let r=new R();activeRecognition=r;r.lang=current?.lang||'ko-KR';let captured=current;r.onresult=e=>{if(activeRecognition!==r||current!==captured||!$('answer')||!$('feedback'))return;$('answer').value=e.results[0][0].transcript;draftSaveId('answer');$('feedback').textContent='인식한 답을 확인하고 확인 버튼을 누르세요.'};r.onend=()=>{if(activeRecognition===r)activeRecognition=null};r.onerror=()=>{if(activeRecognition!==r||current!==captured||!$('feedback'))return;$('feedback').textContent='음성 인식 실패. 다시 시도하거나 직접 입력하세요.'};try{r.start()}catch{$('feedback').textContent='마이크를 사용할 수 없습니다.'}}function submit(a){
+function answerToolState(){const a=$('answer-explanation');if(a)a.disabled=!current?.attemptSaved;const b=$('answer-audio');if(b){b.disabled=!!current&&answerAudioReveals(current)&&!current.attemptSaved;if(current?.englishBank===19)b.textContent=current.attemptSaved?'영어 듣기 · 따라 말하기':'영어 듣기'}const note=$('english-practice-note');if(note)note.hidden=!current?.attemptSaved;decorateStudyAudio(activeStudyPanel())}
+function show(i){if(activeRecognition){activeRecognition.abort();activeRecognition=null}current={...question(i),i,attemptSaved:false,lastSubmit:null,reviewMode:!!reviewSession};let q=current;$('app').innerHTML=`<section class="study-screen" data-study-kind="${reviewSession?'review':'daily'}"><button onclick="${reviewSession?'review()':'home()'}">${reviewSession?'← 복습 목록':'← 달력'}</button><h2>${reviewSession?'오답 복습 · '+subject+' · '+(reviewSession.index+1)+'/'+reviewSession.items.length:subject+' · '+(i+1)+'/'+plan().targets[subjects.indexOf(subject)]+'번'}</h2><progress aria-label="${reviewSession?'복습 진행':'문제 진행'}" max="${reviewSession?reviewSession.items.length:plan().targets[subjects.indexOf(subject)]}" value="${reviewSession?reviewSession.index+1:i+1}"></progress><div id="question-art"></div><p class="muted">${q.opts?'객관식':'주관식 · 짧게 답하기'}</p><p id="reading-skill" class="muted" hidden></p><div id="q"></div><button onclick="speak(current.q)">문제 듣기</button>${q.audio?'<button id="answer-audio" onclick="readAnswerAudio()" '+(answerAudioReveals(q)?'disabled':'')+'>영어 듣기</button>':''}${englishTranscriptControls(q)}${mathPrincipleControls(q,subject)}${learningHintControls(q,subject)}<div class="answer-choices">${q.opts?q.opts.map((x,j)=>`<button id="choice-${j}" onclick="submit(current.opts[${j}])"></button>`).join(''):''}</div><input id="answer" placeholder="답을 입력하세요"><button onclick="listen()">말로 답하기</button>${mathWorkControls(q,subject)}<button data-study-submit onclick="submit($('answer').value)">확인</button><p id="feedback" aria-live="polite"></p>${current.englishBank===19?'<p id="english-practice-note" class="muted" hidden>표현을 듣고 소리 내어 따라 말해 보세요. 따라 말하기는 별도 채점하지 않아요.</p>':''}<button id="answer-explanation" disabled onclick="readAnswerExplanation()">해설 듣기</button><button id="next" disabled onclick="advance()">${reviewSession?(reviewSession.index===reviewSession.items.length-1?'복습 결과':'다음 복습'):'다음 문제'}</button>${q.src?`<p class="muted" id="question-source"></p>`:''}</section>`;renderLearningText(q,subject);if($('reading-skill')){$('reading-skill').hidden=!q.readingSkill;$('reading-skill').textContent=(q.readingBank>=12?['기초 지문 · ','기본 지문 · ','도전 지문 · '][q.readingTier]||'':'')+(q.readingSkill||'')}renderQuestionArt(q,subject);(q.opts||[]).forEach((x,j)=>$('choice-'+j).textContent=x);if(q.src)$('question-source').textContent=(isVerifiedReadingSource(q)?'출처 사실 대조 완료: ':'참고 출처 후보 (원문 대조 전): ')+q.src;draftBind({key:'daily:'+date+':'+subject+':'+i,ids:mathWorkEligible(q)?['answer','work-note','math-concept-draft']:['answer']});renderMathConcept();syncStudyLayout(q,subject)}let activeRecognition=null;function listen(){let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){$('feedback').textContent='이 브라우저는 음성 인식을 지원하지 않습니다. 직접 입력하세요.';return}if(activeRecognition){activeRecognition.abort();activeRecognition=null}let r=new R();activeRecognition=r;r.lang=current?.lang||'ko-KR';let captured=current;r.onresult=e=>{if(activeRecognition!==r||current!==captured||!$('answer')||!$('feedback'))return;$('answer').value=e.results[0][0].transcript;draftSaveId('answer');$('feedback').textContent='인식한 답을 확인하고 확인 버튼을 누르세요.'};r.onend=()=>{if(activeRecognition===r)activeRecognition=null};r.onerror=()=>{if(activeRecognition!==r||current!==captured||!$('feedback'))return;$('feedback').textContent='음성 인식 실패. 다시 시도하거나 직접 입력하세요.'};try{r.start()}catch{$('feedback').textContent='마이크를 사용할 수 없습니다.'}}function submit(a){
  if(!current||parentMode||holdLearning())return;if(!a.trim()){$('feedback').textContent='답을 입력하거나 보기를 선택해 주세요.';return}
  const inReview=!!current.reviewMode;if(inReview&&(!reviewSession||current.attemptSaved))return;
  const k=subject+':'+current.i,p=inReview?state.records[date]:plan(),old=p?.answers[k];
@@ -43,13 +43,13 @@ function show(i){if(activeRecognition){activeRecognition.abort();activeRecogniti
  const oldStars=state.stars,historyBefore=state.history,historyLength=historyBefore?.length||0;
  p.answers[k]={first:old?old.first:ok,last:ok,attempts:(old?.attempts||0)+1,actual:today(),stage,due,reviewed:ok?today():null,needsReview,ever:ever||ok};
  if(ok&&!ever)state.stars++;
- recordAttempt(state,{day:today(),assigned:date,subject,unit:current.unit||questionUnit(subject,current),mode:inReview?'review':'daily',...(inReview?{reviewKey:k}:{}),ok,...mathWorkEntry(current)});
+ recordAttempt(state,{day:today(),assigned:date,subject,unit:current.unit||questionUnit(subject,current),mode:inReview?'review':'daily',...(inReview?{reviewKey:k}:{}),ok,...mathWorkEntry(current),...mathConceptEntry(current)});
  if(!save()){
   if(inReview){p.answers[k]=old;state.stars=oldStars;if(historyBefore){historyBefore.length=historyLength;state.history=historyBefore}else delete state.history;$('feedback').textContent='복습 저장 실패: 기존 기록을 유지했어요.'}
   else $('feedback').textContent='채점 결과는 메모리에만 있습니다. 저장 실패: 부모 설정에서 백업하세요.';
   $('next').disabled=true;return
  }
- current.attemptSaved=true;current.lastSubmit=submitted;answerToolState();if((ok||inReview)&&mathWorkEligible(current)&&$('work-note'))$('work-note').readOnly=true;draftClear();$('feedback').textContent=(ok?'정답! ':'다시 생각해 보세요. ')+mathSolution(current);$('next').disabled=false;
+ current.attemptSaved=true;current.lastSubmit=submitted;answerToolState();renderMathConcept(true);if((ok||inReview)&&mathWorkEligible(current)&&$('work-note'))$('work-note').readOnly=true;draftClear();$('feedback').textContent=(ok?'정답! ':'다시 생각해 보세요. ')+mathSolution(current);$('next').disabled=false;
  if(inReview){reviewSession.done++;reviewSession.correct+=Number(ok)}
 }
 function advance(){if(!current?.attemptSaved||holdLearning())return;if(current.reviewMode){if(!reviewSession)return;reviewSession.index++;showReviewNext();return}let n=plan().targets[subjects.indexOf(subject)];if(current.i+1<n)show(current.i+1);else home()}
@@ -136,10 +136,46 @@ function placeAppForIntro(intro=false){
  if(el&&anchor&&typeof anchor.before==='function'&&el.nextElementSibling!==anchor)anchor.before(el)
 }
 function activeStudyPanel(){return typeof document.querySelector==='function'?document.querySelector('#app>.study-screen'):null}
-function studyContextLabel(panel){return (activeProfile==='primary'?'첫째':'둘째')+' · '+({daily:subject+' 학습',review:'오답 복습',practice:'단원 연습',diagnostic:'기초 진단',reflection:'생각 쓰기',preschool:'그림 놀이'}[panel?.dataset?.studyKind]||'학습 중')}
+function studyContextLabel(panel){const kind=panel?.dataset?.studyKind;let label=({daily:subject+' 학습',review:'오답 복습',practice:'단원 연습',diagnostic:'기초 진단',reflection:'생각 쓰기',preschool:'그림 놀이'}[kind]||'학습 중');if(kind==='diagnostic'&&diagnosticSession)label+=' '+(diagnosticSession.results.length+1)+'/'+diagnosticSession.qs.length;return (activeProfile==='primary'?'첫째':'둘째')+' · '+label}
+// Group controls by their actual function without changing buttons or inputs,
+// event handlers, grading or accessible names.
+function studyChoiceNumbers(root){
+ if(!root)return;for(const [i,b] of Array.from(root.querySelectorAll('button')).entries()){
+  if(b.dataset.choiceNumber)return;
+  const label=b.getAttribute('aria-label')||b.textContent.trim();if(!label)return;b.dataset.choiceNumber=String(i+1);b.setAttribute('aria-label',label);
+  const n=document.createElement('span'),t=document.createElement('span');n.className='choice-number';n.setAttribute('aria-hidden','true');n.textContent=String(i+1);t.className='choice-label';t.textContent=label;b.replaceChildren(n,t)
+ }
+}
+function decorateStudyAudio(panel){
+ if(!panel||typeof panel.querySelectorAll!=='function')return;
+ for(const b of panel.querySelectorAll('button')){
+  const label=b.textContent.trim();let icon='';
+  if(label==='문제 듣기'||label==='보기 듣기'||label==='원리 듣기'||label==='해설 듣기')icon='🔊';
+  else if(label.startsWith('영어 듣기'))icon='🎧';
+  else if(label==='말로 답하기')icon='🎙️';
+  else if(label==='글로 보기 · 듣기 대체')icon='📝';
+  if(!icon)continue;b.dataset.actionIcon=icon;b.setAttribute('aria-label',label)
+ }
+}
+function groupStudyControls(panel,q){
+ if(!panel||panel.dataset.grouped||!['daily','review','practice','diagnostic'].includes(panel.dataset.studyKind))return;
+ panel.dataset.grouped='true';
+ const children=Array.from(panel.children),button=fn=>children.filter(x=>x.tagName==='BUTTON'&&fn(x.getAttribute('onclick')||'',x)),id=x=>children.find(el=>el.id===x);
+ const group=(nodes,label,cls)=>{
+  nodes=nodes.filter(n=>n&&n.parentElement===panel);if(!nodes.length)return;
+  const box=document.createElement('div'),h=document.createElement('div');box.className='study-group '+cls;box.setAttribute('role','group');box.setAttribute('aria-label',label);h.className='study-group-title';h.textContent=label;nodes[0].before(box);box.append(h,...nodes)
+ };
+ const listening=button(v=>v.startsWith('speak(')||v.startsWith('readAnswerAudio(')||v.startsWith('englishTranscript('));group([...listening,id('english-transcript')],'🔊 듣기','study-listen-group');
+ const choices=children.find(n=>n.classList.contains('answer-choices'));if(choices?.querySelector('button')){studyChoiceNumbers(choices);group([choices],'보기에서 답 고르기','study-choice-group')}
+ const entry=id('answer'),voice=button(v=>v==='listen()')[0];group([entry,voice],q?.opts?.length?'✍ 직접 입력 또는 말하기 (선택)':'✍ 답을 직접 입력하거나 말해요','study-entry-group');
+ const note=id('work-note'),noteLabel=children.find(n=>n.classList.contains('work-note-label')),noteHelp=note?.nextElementSibling?.classList.contains('muted')?note.nextElementSibling:null;group([noteLabel,note,noteHelp],'💡 풀이 생각','study-note-group');
+ const submit=children.find(n=>n.hasAttribute('data-study-submit'));group([submit,id('feedback')],'✅ 답 확인','study-submit-group');
+ const nav=children.filter(n=>n.tagName==='BUTTON'&&(n.id==='next'||n.id==='answer-explanation'||['모르겠어요 · 다음','잠시 쉬기','다음 문제','다음 복습','복습 결과'].includes(n.textContent.trim())));group(nav,'학습 진행','study-nav-group');
+ studyChoiceNumbers(panel.querySelector('.concept-options'));
+}
 function syncStudyLayout(q,s){
  const panel=activeStudyPanel(),main=typeof document.querySelector==='function'&&document.querySelector('main');if(!panel||!main||parentMode)return;
- const focus=studyFocusPreference();applyStudyFocusClass(main,panel,focus);
+ groupStudyControls(panel,q);decorateStudyAudio(panel);const focus=studyFocusPreference();applyStudyFocusClass(main,panel,focus);
  applyStudyInputHints(q,s);
  // Scroll only at a new question/render, not while editing a field or opening a hint.
  if(typeof window!=='undefined'&&typeof requestAnimationFrame==='function'&&(focus||window.innerWidth<=1100))requestAnimationFrame(()=>{if(activeStudyPanel()===panel&&$('study-toolbar'))$('study-toolbar').scrollIntoView({block:'start',behavior:'auto'})})

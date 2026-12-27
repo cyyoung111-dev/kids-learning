@@ -35,7 +35,7 @@ function renderPractice(){
  renderLearningText(current,units.find(u=>u.id===p.id).subject);if($('reading-skill')){$('reading-skill').hidden=!current.readingSkill;$('reading-skill').textContent=(current.readingBank>=12?['기초 지문 · ','기본 지문 · ','도전 지문 · '][current.readingTier]||'':'')+(current.readingSkill||'')}renderQuestionArt(current,units.find(u=>u.id===p.id).subject);$('practice-source').textContent=current.src?(isVerifiedReadingSource(current)?'출처 사실 대조 완료: ':'참고 출처 후보: ')+current.src:'';
  $('choices').innerHTML=(current.opts||[]).map((_,i)=>`<button id="practice-choice-${i}" onclick="practiceAnswer(current.opts[${i}])"></button>`).join('');
  (current.opts||[]).forEach((v,i)=>$('practice-choice-'+i).textContent=v);
- draftBind({key:'practice:'+p.id+':'+current.id+':'+hash(current.q),ids:mathWorkEligible(current)?['answer','work-note']:['answer']});
+ draftBind({key:'practice:'+p.id+':'+current.id+':'+hash(current.q),ids:mathWorkEligible(current)?['answer','work-note','math-concept-draft']:['answer']});renderMathConcept(p.answered,p.answered?practiceAttempts(p).get(p.i):null);
  if(p.answered){if(mathWorkEligible(current)&&$('work-note')){const entry=practiceAttempts(p).get(p.i);$('work-note').value=entry?.workNote||'';$('work-note').readOnly=true}$('feedback').textContent=(p.lastOk?'정답! ':'다시 확인해 보세요. ')+mathSolution(current)+' · 저장된 풀이';$('next').disabled=false;answerToolState()}
  syncStudyLayout(current,units.find(u=>u.id===p.id).subject)
 }
@@ -44,9 +44,9 @@ function practiceAnswer(a){
  try{checkAuxRaw(practiceStorageKey(activeProfile,p.id))}catch(e){auxWarning(e);return}
  if(practiceAttempts(p).has(p.i)){reconcilePractice(p);renderPractice();return}
  const ok=matchesQuestion(a,current);p.answered=true;p.correct+=Number(ok);p.lastOk=ok;
- recordAttempt(state,{day:today(),subject:units.find(u=>u.id===p.id).subject,unit:p.id,mode:'practice',ok,practiceSession:p.sessionId,practiceIndex:p.i,...mathWorkEntry(current)});
+ recordAttempt(state,{day:today(),subject:units.find(u=>u.id===p.id).subject,unit:p.id,mode:'practice',ok,practiceSession:p.sessionId,practiceIndex:p.i,...mathWorkEntry(current),...mathConceptEntry(current)});
  if(!save()){$('feedback').textContent='채점 결과 저장 미확인 · 부모 설정에서 백업하세요.';$('next').disabled=true;return}
- current.attemptSaved=true;answerToolState();if(mathWorkEligible(current)&&$('work-note'))$('work-note').readOnly=true;draftClear();const kept=storePracticeSnapshot(p);
+ current.attemptSaved=true;answerToolState();renderMathConcept(true);if(mathWorkEligible(current)&&$('work-note'))$('work-note').readOnly=true;draftClear();const kept=storePracticeSnapshot(p);
  $('feedback').textContent=(ok?'정답! ':'다시 확인해 보세요. ')+mathSolution(current)+(kept?'':' · 풀이 저장 완료, 임시 진행 저장 실패');$('next').disabled=false
 }
 function practiceNext(){

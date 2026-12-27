@@ -21,15 +21,22 @@ function decimalKey15(x){
  if(!/^\d{1,12}(\.\d{1,8})?$/.test(t))return null;
  const [w,f='']=t.split('.'),frac=f.replace(/0+$/,'');return String(Number(w))+(frac?'.'+frac:'')
 }
+function fractionKey60(input){
+ const t=input.replace(/\s/g,'');const spoken=t.split('분의'),parts=spoken.length===2?[spoken[1],spoken[0]]:t.split('/');
+ if(parts.length!==2)return null;const n=wholeKey15(parts[0]),d=wholeKey15(parts[1]);return n!==null&&d!==null&&d!=='0'?n+'/'+d:null
+}
 function matchesQuestion(a,q){
  if(!q||typeof a!=='string')return false;
  if(q.mathStyle==='estimate')a=a.trim().replace(/^약\s*/,'');
  if(q.responseType==='decimal-value'){const x=decimalKey15(mathInput(a,q)),y=decimalKey15(q.answer);return x!==null&&x===y}
- if(q.responseType==='fraction'){
-  const t=mathInput(a,q).replace(/\s/g,'');
-  const m=t.split('분의');if(m.length===2){const d=wholeKey15(m[0]),n=wholeKey15(m[1]);return n!==null&&d!==null&&d!=='0'&&n+'/'+d===q.answer}
-  const parts=t.split('/');if(parts.length!==2)return false;const n=wholeKey15(parts[0]),d=wholeKey15(parts[1]);
-  return n!==null&&d!==null&&d!=='0'&&n+'/'+d===q.answer
+ // Explicit fractional response and older grade3 comparison snapshots with
+ // fractional choice answers both accept the same typed/spoken representation.
+ if(q.responseType==='fraction'||q.unit==='math-fraction'&&q.responseType==null&&/^\d+\/\d+$/.test(q.answer)){
+  return fractionKey60(mathInput(a,q))===q.answer
+ }
+ if(q.unit==='math-fraction'&&q.responseType==null&&/^\d+와 \d+\/\d+$/.test(q.answer)){
+  const input=mathInput(a,q).replace(/\s/g,'').split(/[와과]/);if(input.length!==2)return false;
+  const whole=wholeKey15(input[0]),frac=fractionKey60(input[1]);return whole!==null&&frac!==null&&whole+'와 '+frac===q.answer
  }
  if(q.responseType==='decimal'){
   const t=a.trim().replace(/\s/g,'').replace(/(입니다|이에요|예요|이요|요)$/,'');

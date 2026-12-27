@@ -300,3 +300,26 @@ main.study-focus-on:has(#app>.study-screen) .study-screen{margin-top:8px}
 .principle-example p{margin:0 0 12px;line-height:1.6;color:#305f55;font-size:17px}
 .principle-prompt{margin:10px 0 0;font-size:16px;line-height:1.5}
 .math-principle .principle-read{min-height:44px;margin:9px 0 0;padding:7px 14px;font-size:15px;background:#e0eee7;color:#264f43;border:1px solid #9bbfad}
+.concept-check{border:1px solid #a9cfc0;background:#fff;border-radius:12px;margin-top:12px;padding:0 10px 8px}.concept-check summary{font-size:16px;min-height:44px;cursor:pointer;padding:12px 0;font-weight:700}.concept-check .concept-prompt{font-size:16px;line-height:1.5;margin:6px 0}.concept-options{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}.concept-options button{white-space:normal;text-align:left;min-height:48px;font-size:15px;background:#f5faf7;color:#244d42;border:1px solid #b3ccbe;line-height:1.45}.concept-options button[aria-pressed="true"]{border:2px solid #477f6c;background:#d9eee3}.concept-options button:disabled{opacity:.8}.concept-check #concept-feedback{font-size:15px;line-height:1.5;margin:8px 0 0;overflow-wrap:anywhere}.concept-report{background:#eef8f3;border:1px solid #bdd7c9;border-radius:12px;padding:10px;margin:12px 0}
+
+/* Functional visual zones for diagnostic, daily, review and practice. */
+.study-group{border:1px solid #d2dfe6;border-radius:14px;padding:10px 12px;margin:10px 0;background:#f8fbfc;min-width:0}
+.study-group-title{font-size:15px;font-weight:800;color:#345568;letter-spacing:.015em;line-height:1.4;margin:0 0 7px}
+.study-listen-group{background:#f0f6fd;border-color:#b9d0e8}.study-listen-group button{min-height:44px;margin:4px 6px 0 0;padding:7px 14px;font-size:15px}
+.study-choice-group{background:#f6fbff;border-color:#bfd8eb}.study-choice-group .answer-choices{margin:0;gap:8px}
+.study-choice-group .answer-choices button,.concept-options button{display:flex;align-items:center;gap:11px;text-align:left;min-width:0;padding:11px 12px}
+.choice-number{display:inline-grid;place-items:center;flex:0 0 30px;height:30px;border-radius:50%;background:#315f9e;color:#fff;font-size:16px;font-weight:800;line-height:1;border:1px solid #254f85}
+.choice-label{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.4}
+.concept-options .choice-number{background:#397663;border-color:#2a624f}
+.study-entry-group{background:#fffaf0;border-color:#e6d7b0}.study-entry-group .study-group-title{color:#705527}
+.study-entry-group #answer{margin:0 0 7px;max-width:100%;box-sizing:border-box}.study-entry-group button{min-height:44px;margin:0;font-size:15px}
+.study-note-group{background:#f1faf4;border-color:#c5e0cc}.study-note-group .work-note-label{display:block;margin:4px 0}.study-note-group p{margin-bottom:0}
+.study-submit-group{background:#edf8ef;border-color:#bed8c5}.study-submit-group [data-study-submit]{background:#276647;color:#fff;border-color:#205739;font-weight:800;width:100%;min-height:48px;margin:0}.study-submit-group [data-study-submit]:disabled{background:#dfe6e0;color:#59675e;border-color:#c8d0c8}.study-submit-group #feedback{margin:8px 0 0;overflow-wrap:anywhere}.study-submit-group #feedback:empty{display:none}
+.study-nav-group{background:#f2f5f7;border-color:#cbd6dc;display:flex;flex-wrap:wrap;gap:7px}.study-nav-group .study-group-title{flex-basis:100%;margin-bottom:0}.study-nav-group button{margin:0;min-height:44px;background:#fff;color:#31556a;border-color:#b6c7d2;font-size:15px}.study-nav-group #next:not(:disabled){background:#276647;color:#fff;border-color:#205739;font-weight:800}.study-nav-group button:disabled{background:#edf0f2;color:#8a939c}
+@media(max-width:480px){.study-group{padding:9px 10px;margin:8px 0}.study-group-title{font-size:14px}.study-choice-group .answer-choices button{font-size:18px;padding:10px 11px;min-height:54px}.choice-number{flex-basis:29px;height:29px;font-size:15px}}
+
+/* Icons add visual identity without changing the button's spoken name. */
+.study-screen button[data-action-icon]::before{content:attr(data-action-icon);display:inline-block;margin-right:.4em;font-size:1.08em;vertical-align:baseline;line-height:1}
+.study-listen-group .study-group-title,.study-submit-group .study-group-title{display:none}
+.study-listen-group{padding:6px 10px}.study-listen-group button{margin:0 6px 0 0}
+.study-submit-group{padding:7px 9px}

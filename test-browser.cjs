@@ -150,8 +150,8 @@ const server=http.createServer((req,res)=>{
   assert.equal(rebuilt.version,21);assert.deepEqual(rebuilt.levels,{'문해력':0,'수학':0,'영어':0});assert.equal(Object.keys(rebuilt.answers).length,0);assert.notEqual(rebuilt.questions['문해력:0'].q,'이전 미풀이 문항');
   await uc.close();
   // 2021-born pre-school path: no school diagnostic or daily 25-question plan, only play participation.
-  const pc=await browser.newContext();await pc.addInitScript(()=>{localStorage.setItem('learning-active-profile','secondary')});
-  const pp=await pc.newPage();pp.on('dialog',d=>d.accept());await pp.goto(url);await pp.getByRole('heading',{name:'입학 전 놀이 학습 🌱'}).waitFor();
+  const pc=await browser.newContext({timezoneId:'Asia/Seoul'});await pc.addInitScript(()=>{localStorage.setItem('learning-active-profile','secondary')});
+  const pp=await pc.newPage();await pp.clock.setFixedTime(new Date('2026-12-27T12:00:00+09:00'));pp.on('dialog',d=>d.accept());await pp.goto(url);await pp.getByRole('heading',{name:'입학 전 놀이 학습 🌱'}).waitFor();
   assert.equal(await pp.getByRole('button',{name:'기초 진단 시작'}).count(),0);
   await pp.getByRole('button',{name:'그림 놀이 시작'}).click();const firstPre=await pp.evaluate(()=>preschoolSession.ids.slice());
   await pp.getByRole('button',{name:await pp.evaluate(()=>preschoolCurrent().opts[preschoolCurrent().answer]),exact:true}).click();await pp.getByRole('button',{name:'다음 놀이'}).click();
@@ -296,16 +296,16 @@ const server=http.createServer((req,res)=>{
   assert(await lp.locator('#parent-nav').isHidden());await lc.close();
   console.log('Actual Chrome parental lock: first PIN, mismatch, login, exit/reload/background lock, PIN change, recovery rotation, 5-try throttling, protected data intact; local-only UX.');
   // Real grade-three UI: fractional and decimal representations, graphic, no answer reveal, dialogue.
-  const tc=await browser.newContext({viewport:{width:390,height:844}});
-  await tc.addInitScript(()=>{const d=new Date(),year=d.getFullYear()-(d.getMonth()<2?1:0)-2,day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(!localStorage.getItem('learning-v1'))localStorage.setItem('learning-v1',JSON.stringify({records:{},config:{weekday:25,weekend:20,entryYear:year,difficulty:'auto',levels:{영어:'2'}},stars:0,diagnostic:{version:1,grade:3,day,scores:Object.fromEntries(['문해력','수학','영어'].map(s=>[s,{total:5,correct:3,skipped:0,level:1}]))}}))});
-  const tp=await tc.newPage();await tp.goto(url);
+  const tc=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Seoul'});
+  await tc.addInitScript(()=>{if(!localStorage.getItem('learning-v1'))localStorage.setItem('learning-v1',JSON.stringify({records:{},config:{weekday:25,weekend:20,entryYear:2025,difficulty:'auto',levels:{영어:'2'}},stars:0,diagnostic:{version:1,grade:3,day:'2027-04-16',scores:Object.fromEntries(['문해력','수학','영어'].map(s=>[s,{total:5,correct:3,skipped:0,level:1}]))}}))});
+  const tp=await tc.newPage();await tp.clock.setFixedTime(new Date('2027-04-16T12:00:00+09:00'));await tp.goto(url);
   await tp.getByRole('button',{name:'단원별 연습'}).click();
   await tp.getByRole('button',{name:'분수 자유학습',exact:true}).click();
   assert(await tp.locator('#question-art svg').isVisible());
   const f=await tp.evaluate(()=>current.answer),[num,den]=f.split('/');
   await tp.locator('#answer').fill(den+'/'+num);await tp.getByRole('button',{name:'확인',exact:true}).click();assert.match(await tp.locator('#feedback').innerText(),/다시 확인/);
   await tp.getByRole('button',{name:'다음',exact:true}).click();
-  const f2=await tp.evaluate(()=>current.answer);await tp.locator('#answer').fill(f2.split('/').reverse().join('분의 '));await tp.getByRole('button',{name:'확인',exact:true}).click();assert.match(await tp.locator('#feedback').innerText(),/정답!/);
+  const f2=await tp.evaluate(()=>current.answer);assert.match(f2,/^\d+\/\d+$/);await tp.locator('#answer').fill(f2.split('/').reverse().join('분의 '));await tp.getByRole('button',{name:'확인',exact:true}).click();assert.match(await tp.locator('#feedback').innerText(),/정답!/);
   await tp.getByRole('button',{name:'단원별 연습'}).click();await tp.getByRole('button',{name:'소수 자유학습',exact:true}).click();
   const dec=await tp.evaluate(()=>current.answer);await tp.locator('#answer').fill(dec.replace('.',''));await tp.getByRole('button',{name:'확인',exact:true}).click();assert.match(await tp.locator('#feedback').innerText(),/다시 확인/);
   await tp.getByRole('button',{name:'다음',exact:true}).click();await tp.locator('#answer').fill(await tp.evaluate(()=>current.answer));await tp.getByRole('button',{name:'확인',exact:true}).click();assert.match(await tp.locator('#feedback').innerText(),/정답!/);
@@ -697,14 +697,26 @@ const server=http.createServer((req,res)=>{
    const guide=gp.locator('.math-principle');await guide.waitFor();assert.match(await guide.innerText(),/내 말로 설명하기/);
    assert.equal(await gp.locator('#answer-explanation').isDisabled(),true);
    const note=term===1?'점과 방향을 비교하고 설명해요.':'그림 하나가 몇 권인지 확인해요.';
+   const ccheck=await gp.evaluate(()=>mathConceptCheck(current)),unchangedConcept=await gp.evaluate(()=>JSON.stringify(state));
+   if(!await gp.locator('.concept-check').evaluate(x=>x.open))await gp.locator('.concept-check summary').click();
+   assert.equal(await gp.locator('#concept-choice-0 .choice-number').textContent(),'1');
+   await gp.locator('#concept-choice-'+(1-ccheck.correct)).click();
+   assert.match(await gp.locator('#concept-feedback').innerText(),/다시 생각/);
+   assert.equal(await gp.evaluate(()=>JSON.stringify(state)),unchangedConcept);
+
    await gp.locator('#work-note').fill(note);await gp.getByRole('button',{name:'잠시 쉬기',exact:true}).click();await gp.getByRole('button',{name:label+' 이어 하기',exact:true}).click();
    assert.equal(await gp.locator('#work-note').inputValue(),note);
+   assert.equal(await gp.evaluate(()=>mathConceptDraft(current).first),false);assert.equal(await gp.evaluate(()=>mathConceptDraft(current).solved),false);
+   await gp.locator('#concept-choice-'+ccheck.correct).click();assert.match(await gp.locator('#concept-feedback').innerText(),/원리를 확인/);
+   assert.equal(await gp.evaluate(()=>JSON.stringify(state)),unchangedConcept);
+   assert.equal(await gp.locator('#concept-choice-0').isDisabled(),true);assert.equal(await gp.locator('#concept-choice-1').isDisabled(),true);
+
    const voice=await gp.evaluate(()=>{let spoken='';const old=speak;try{speak=x=>{spoken=x;return true};readMathPrinciple();return spoken}finally{speak=old}});assert.match(voice,/생각|그림|끝점|각/);
 
    if(before.opts)await gp.locator('#choices button').filter({hasText:before.answer}).first().click();
    else{await gp.locator('#answer').fill(before.answer);await gp.getByRole('button',{name:'확인',exact:true}).click()}
    assert.equal(await gp.evaluate(()=>practiceSession.correct),1);
-   assert.equal(await gp.evaluate(()=>state.history.at(-1).ok),true);assert.equal(await gp.evaluate(()=>state.history.at(-1).workNote),note);
+   assert.equal(await gp.evaluate(()=>state.history.at(-1).ok),true);assert.equal(await gp.evaluate(()=>state.history.at(-1).workNote),note);assert.deepEqual(await gp.evaluate(()=>state.history.at(-1).conceptCheck),{id:ccheck.id,first:false,solved:true});assert.equal(await gp.evaluate(()=>state.stars),0);
    await gp.locator('#next').click();await gp.getByRole('button',{name:'잠시 쉬기',exact:true}).click();await gp.getByRole('button',{name:label+' 이어 하기',exact:true}).click();
    assert.equal(await gp.evaluate(()=>practiceSession.i),1);
    assert.equal(await gp.evaluate(()=>Object.values(state.records).flatMap(p=>Object.keys(p.answers)).length),0);
@@ -717,9 +729,10 @@ const server=http.createServer((req,res)=>{
     assert.match(await gp.locator('#feedback').innerText(),/백의 자리/);assert.match(await gp.locator('#feedback').innerText(),/십의 자리/);assert.equal(await gp.evaluate(()=>state.history.at(-1).workNote),'같은 자리끼리 묶어서 더해요.');
     assert(await gp.locator('#work-note').evaluate(e=>e.readOnly));
    }
+   if(term===2){await openParent(gp);assert.match(await gp.locator('.concept-report').innerText(),/첫 선택 0회 성공/);assert.match(await gp.locator('.concept-report').innerText(),/뒤까지 1회 성공/)}
    await gc.close();
   }
-  console.log('Actual Chrome v58: grade3 term1 geometry and term2 picture graph, grade-level basic coverage, answer, history, resume and 390/800px layout verified; v59 visible principle, voice text and independent work note preserved.');
+  console.log('Actual Chrome v58: grade3 term1 geometry and term2 picture graph, grade-level basic coverage, answer, history, resume and 390/800px layout verified; v59 visible principle, voice text and independent work note preserved. v60 wrong→retry correct, concept draft resume, separate history/parent report, answer score unchanged.');
   // Browser-reported manifest and installability, plus isolated install UI events.
   const nativeDir=fs.mkdtempSync(path.join(os.tmpdir(),'kids-install-'));
   const native=await chromium.launchPersistentContext(nativeDir,{headless:true,viewport:{width:800,height:900},...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});
