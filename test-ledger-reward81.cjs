@@ -1,0 +1,18 @@
+const vm=require('vm'),fs=require('fs'),assert=require('node:assert/strict'),disk=new Map(),nodes={},ctx=vm.createContext({document:{getElementById:k=>nodes[k]??={}},localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,String(v)),removeItem:k=>disk.delete(k)},location:{protocol:'file:'},navigator:{},console,alert:()=>{},confirm:()=>true});
+vm.runInContext(['question-art.js','drafts.js','content.js','engine.js','history.js','allowance.js','parent-lock.js','voice.js','preschool.js','diagnostic.js','storage.js','longterm.js','questions.js','games.js','parent.js','practice.js','reflection.js','app.js'].map(f=>fs.readFileSync(__dirname+'/'+f,'utf8')).join('\n'),ctx);
+const result=vm.runInContext(`(()=>{
+ const real=localStorage.setItem,del=localStorage.removeItem,fail=()=>{localStorage.setItem=(k,v)=>{if(k===profileKey(activeProfile))return;real(k,v)}},restore=()=>{localStorage.setItem=real};
+ save();allowanceScreen();$('allowance-type').value='income';$('allowance-amount').value='1000';$('allowance-note').value='테스트';draftSaveId('allowance-amount');const before=JSON.stringify(state);
+ fail();saveAllowance();if(JSON.stringify(state)!==before||saveFailed||!$('allowance-feedback').textContent.includes('다시 시도'))throw Error('ledger rollback');restore();
+ localStorage.removeItem=k=>{if(!k.includes('allowance-entry'))del(k)};saveAllowance();const entry=state.allowance.entries[0];if(!validAllowanceEntryId81(entry.entryId)||state.allowance.entries.length!==1||!allowanceConsumed81())throw Error('durable entry');
+ saveAllowance();if(state.allowance.entries.length!==1||!allowanceConsumed81())throw Error('duplicate after cleanup failed');localStorage.removeItem=del;retryAllowanceDraft81();if(allowanceConsumed81()||state.allowance.entries.length!==1)throw Error('cleanup retry');
+ // A legitimate second identical entry has a different draft ID.
+ $('allowance-type').value='income';$('allowance-amount').value='1000';$('allowance-note').value='테스트';draftSaveId('allowance-amount');saveAllowance();
+ if(state.allowance.entries.length!==2||state.allowance.entries[1].entryId===entry.entryId||allowanceTotals(state.allowance).cash!==2000)throw Error('legitimate repeat');
+ if(validAllowance({...state.allowance,entries:[entry,entry]}))throw Error('duplicate IDs valid');
+ const priorBook=JSON.stringify(state.allowance);$('allowance-goal').value='5000';fail();saveAllowanceGoal();if(JSON.stringify(state.allowance)!==priorBook||saveFailed)throw Error('goal rollback');restore();saveAllowanceGoal();if(state.allowance.goal!==5000)throw Error('goal retry');
+ fail();undoAllowance();if(state.allowance.entries.length!==2||saveFailed)throw Error('undo rollback');restore();undoAllowance();if(state.allowance.entries.length!==1)throw Error('undo retry');
+ draftReset();shop();$('apple').value='1';$('milk').value='1';$('change').value='2000';const stars=state.stars;fail();shopCheck();if(state.stars!==stars||saveFailed||gameProgress(state,'market').includes('change'))throw Error('market ghost');restore();shopCheck();shopCheck();if(state.stars!==stars+1)throw Error('market duplicate');
+ englishGame();$('answer').value='Ice cream, please.';const n=state.stars;fail();checkEnglish();if(state.stars!==n||state.visited?.includes(0)||saveFailed)throw Error('travel ghost');restore();checkEnglish();checkEnglish();if(state.stars!==n+1||state.visited.filter(v=>v===0).length!==1)throw Error('travel duplicate');
+ return {ledgerRetry:true,cleanupIdempotent:true,identicalNewEntry:true,goalUndoRetry:true,marketRewardOnce:true,travelRewardOnce:true}
+})()`,ctx);console.log('v81 ledger/reward model:',JSON.stringify(result));assert(Object.values(result).every(Boolean))
