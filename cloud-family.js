@@ -236,7 +236,7 @@ function cloudReportGrade(s,id,day){
 function cloudParentProfileMarkup(s,id,days,end){
  const esc=learningEscape,g=cloudReportGrade(s,id,end),from=periodStart(end,days),name=id==='primary'?'첫째':'둘째';
  if(g<1){const p=preschoolParticipationSummary(s,from,end);
-  return '<h3>'+name+' · 입학 전 놀이 참여</h3><p>'+from+' ~ '+end+'</p><div class="metrics"><article>일일 놀이<strong>'+p.daily+'일</strong></article><article>자유 놀이<strong>'+p.free+'일</strong></article></div><h3>놀이한 영역</h3><div class="pre-report">'+p.areas.map(a=>'<article><strong>'+esc(preschoolCategories[a.category][0]+' '+preschoolCategories[a.category][1])+'</strong><p>일일 '+a.daily+'일 · 자유 '+a.free+'일</p></article>').join('')+'</div>'+preschoolPlacementSummary85(s)+'<p class="muted">일상 놀이 점수나 정답률을 평가하지 않습니다.</p>'
+  return '<h3>'+name+' · 입학 전 놀이 참여</h3><p>'+from+' ~ '+end+'</p><div class="metrics"><article>일일 놀이<strong>'+p.daily+'일</strong></article><article>자유 놀이<strong>'+p.free+'일</strong></article></div><h3>놀이한 영역</h3><div class="pre-report">'+p.areas.map(a=>'<article><strong>'+esc(preschoolCategories[a.category][0]+' '+preschoolCategories[a.category][1])+'</strong><p>일일 '+a.daily+'일 · 자유 '+a.free+'일</p></article>').join('')+'</div>'+preschoolPlacementSummary85(s)+preAdaptiveSummary86(s,end)+familyTalk86(g,end)+'<p class="muted">일상 놀이 점수나 정답률을 평가하지 않습니다.</p>'
  }
  const r=learningSummary(s.records,from,end),h=historySummary(s,from,end),rv=reviewRows(s,end),d=s.diagnostic;
  const actualDays=new Set((s.history||[]).filter(e=>e.day>=from&&e.day<=end).map(e=>e.day));for(const [day,p] of Object.entries(s.records))for(const a of Object.values(p.answers||{})){const actual=a.actual||day;if(actual>=from&&actual<=end)actualDays.add(actual)}

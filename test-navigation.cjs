@@ -29,7 +29,7 @@ const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://l
     await p.locator(button).click();await settle(p);const h=p.locator('#app>section').first().locator('h2');const position=await rect(h);console.log('NAV_'+(before?'BEFORE':'AFTER')+' menu '+button+' '+JSON.stringify({heading:await h.innerText(),position}));
     if(!before){assert(position.visible);assert.equal(await p.locator(button).getAttribute('aria-current'),'page');assert(await p.locator('#home-quick').isHidden())}
    }
-   await p.getByRole('button',{name:'내 캐릭터 꾸미기',exact:true}).click();await settle(p);if(!before){assert.equal(await p.locator('#child-nav [aria-current=page]').count(),0);assert((await rect(p.locator('#app>section h2'))).visible)}
+   await p.getByRole('button',{name:'내 캐릭터 꾸미기',exact:true}).click();await settle(p);if(!before){assert.equal(await p.locator('#child-nav [aria-current=page]').count(),0);assert((await rect(p.locator('#app>section>h2'))).visible)}
    const primaryState=await p.evaluate(()=>JSON.stringify(state));await p.locator('.profile-card[data-profile="secondary"]').click();await p.waitForFunction(()=>document.querySelector('#grade').textContent.includes('둘째'));await settle(p);
    const play=p.getByRole('button',{name:'그림 놀이 시작',exact:true}),playPos=await rect(play);console.log('NAV_'+(before?'BEFORE':'AFTER')+' preschool '+JSON.stringify(playPos));if(!before)assert(playPos.visible);
    await play.click();await settle(p);if(!before){assert(await p.locator('.study-listen-group').isVisible());assert.equal(await p.locator('.pre-choices .choice-number').count(),await p.locator('.pre-choices button').count());assert(await p.locator('#home-quick').isHidden())}
@@ -38,11 +38,11 @@ const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://l
    await p.getByRole('button',{name:'다음 놀이',exact:true}).click();await p.getByRole('button',{name:'쉬기',exact:true}).click();
    assert.equal(await p.evaluate(()=>Object.keys(state.records).length),0);assert(!await p.evaluate(()=>state.allowance));
    await p.locator('.profile-card[data-profile="primary"]').click();await p.waitForFunction(()=>document.querySelector('#grade').textContent.includes('첫째'));assert.equal(await p.evaluate(()=>JSON.stringify(state)),primaryState);
-   await p.locator('#open-parent').click();await settle(p);if(!before)assert((await rect(p.locator('#app>section h2'))).visible);
+   await p.locator('#open-parent').click();await settle(p);if(!before)assert((await rect(p.locator('#app>section>h2'))).visible);
    await p.locator('#pin-new').fill('482619');await p.locator('#pin-repeat').fill('482619');await p.getByRole('button',{name:'PIN 설정',exact:true}).click();await p.getByRole('button',{name:'코드를 보관했어요 · 부모 모드 열기'}).click();await settle(p);
-   if(!before){assert(await p.locator('#home-quick').isHidden());assert.equal(await p.locator('#parent-report-nav').getAttribute('aria-current'),'page');assert((await rect(p.locator('#app>section h2'))).visible)}
+   if(!before){assert(await p.locator('#home-quick').isHidden());assert.equal(await p.locator('#parent-report-nav').getAttribute('aria-current'),'page');assert((await rect(p.locator('#app>section>h2'))).visible)}
    await p.getByRole('button',{name:'부모 설정',exact:true}).click();await settle(p);if(!before){assert.equal(await p.locator('#parent-settings-nav').getAttribute('aria-current'),'page');assert((await rect(p.locator('#parent-settings-top h2'))).visible)}
-   await p.getByRole('button',{name:'음성 설정',exact:true}).click();await settle(p);if(!before){assert.equal(await p.locator('#parent-voice-nav').getAttribute('aria-current'),'page');assert((await rect(p.locator('#app>section h2'))).visible)}
+   await p.getByRole('button',{name:'음성 설정',exact:true}).click();await settle(p);if(!before){assert.equal(await p.locator('#parent-voice-nav').getAttribute('aria-current'),'page');assert((await rect(p.locator('#app>section>h2'))).visible)}
    await p.locator('#exit-parent').click();await settle(p);if(!before)assert.equal(await p.locator('#child-home').getAttribute('aria-current'),'page');
    assert.deepEqual(errors,[]);await c.close();
   }
