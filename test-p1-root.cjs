@@ -1,0 +1,17 @@
+const vm=require('vm'),fs=require('fs'),assert=require('assert/strict');
+const disk=new Map(),nodes={},ctx={document:{getElementById:id=>nodes[id]??={}},localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,String(v)),removeItem:k=>disk.delete(k)},location:{protocol:'file:'},navigator:{},console,alert:()=>{}};
+vm.createContext(ctx);vm.runInContext(['question-art.js','drafts.js','content.js','engine.js','history.js','allowance.js','parent-lock.js','voice.js','preschool.js','diagnostic.js','storage.js','longterm.js','questions.js','games.js','parent.js','practice.js','reflection.js','app.js'].map(f=>fs.readFileSync(__dirname+'/'+f,'utf8')).join('\n'),ctx);
+const r=vm.runInContext(`(()=>{
+ const d='2027-01-01',todayBefore='2026-12-31',first=reviewSchedule78(null,true,false,d),wrong=reviewSchedule78(null,false,false,d),initial={first:true,last:true,actual:d,...first},bad={first:false,last:false,actual:d,...wrong};
+ if(first.due!=='2027-01-15'||first.stage!==4||!first.retention||reviewEligibility(initial,d,'2027-01-14').due||!reviewEligibility(initial,d,'2027-01-15').due)throw Error('retention');
+ const cleared=reviewSchedule78(initial,true,true,'2027-01-15');if(cleared.stage!==5||cleared.due!==null||reviewEligibility({...initial,...cleared},d,'2027-01-16').due)throw Error('retention completion');
+ if(wrong.due!=='2027-01-02'||reviewEligibility(bad,d,d).due||!reviewEligibility(bad,d,'2027-01-02').due)throw Error('wrong interval');
+ const retry=reviewSchedule78(bad,true,false,d);if(retry.due!=='2027-01-02'||retry.retention)throw Error('same session retry');
+ if(!reviewEligibility({...bad,hintPending:'review'},d,d).due)throw Error('interrupted review');
+ const legacy={first:true,last:true,stage:1,due:'2027-01-02',needsReview:false,actual:d};if(reviewEligibility(legacy,d,'2027-01-02').future!=='2027-01-15')throw Error('legacy retention');
+ const saved=JSON.stringify(state),day=today(),past=shiftReviewDay78(day,-2);date=past;delete state.records[past];const before=JSON.stringify(state),p=plan();if(!p.unassigned||p.targets.some(Boolean)||JSON.stringify(state)!==before)throw Error('past plan');start('수학');if(JSON.stringify(state)!==before)throw Error('past start');date=day;state=JSON.parse(saved);
+ current={englishSkill:'듣기 이해',audio:'Hello',answer:'안녕',q:'듣기',unit:'english-words'};const initialMode=englishListeningAttempt(current,'영어');englishTranscript();const substitute=englishListeningAttempt(current,'영어');if(initialMode.englishMode!=='listening'||substitute.englishMode!=='text')throw Error('mode');current.listeningMode=undefined;$('listening-mode').value='text';restoreListeningMode(current);if(englishListeningAttempt(current,'영어').englishMode!=='text')throw Error('restored mode');
+ const s=freshProfile(),e={day:d,assigned:d,subject:'영어',unit:'english-words',mode:'daily',ok:true,...substitute};recordAttempt(s,e);recordAttempt(s,{...e,...initialMode,ok:false});recordAttempt(s,{day:d,assigned:d,subject:'영어',unit:'english-words',mode:'daily',ok:true});if(!validProfile(s,'primary')||validAttempt({...e,englishSkill:'읽기 이해',englishMode:'listening'}))throw Error('validate mode');
+ const html=englishListeningReport78(s,d,d);if(!html.includes('듣기 문항 (글 대체 미사용) · 0/1')||!html.includes('글로 보기 대체 · 1/1')||!html.includes('이전 기록 · 방식 미확인 · 1/1'))throw Error('report split');
+ return {pastNoWrite:true,firstCorrectDue:first.due,wrongDue:wrong.due,legacyRetention:true,modeSplit:true}
+})()`,ctx);console.log('P1-7/8/10 focused model:',JSON.stringify(r));assert(r.pastNoWrite&&r.modeSplit);

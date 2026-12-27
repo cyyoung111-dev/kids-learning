@@ -7,6 +7,7 @@ if(s.explorerStyle!=null&&!validExplorerStyle(s.explorerStyle))return false;
 if(s.profileCharacter!=null&&(!Number.isInteger(s.profileCharacter)||s.profileCharacter<0||s.profileCharacter>5))return false;
 if(s.profileAccessory!=null&&(!Number.isInteger(s.profileAccessory)||s.profileAccessory<0||s.profileAccessory>3))return false;
 if(s.preschoolDays!=null&&(!Array.isArray(s.preschoolDays)||new Set(s.preschoolDays).size!==s.preschoolDays.length||!s.preschoolDays.every(d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d))))return false;
+if(s.preschoolExposure78!==undefined&&!validPreschoolExposure78(s.preschoolExposure78))return false;
 if(s.preschoolParticipation!=null&&!validPreschoolParticipation(s.preschoolParticipation))return false;
 if(s.diagnostic!=null&&!validDiagnostic(s.diagnostic))return false;
 if(s.allowance!=null&&!validAllowance(s.allowance))return false;
@@ -19,7 +20,15 @@ if(s.visited!=null&&(!Array.isArray(s.visited)||!s.visited.every(n=>Number.isInt
 if(s.games!=null&&!objectRecord(s.games))return false;
 if(s.miniGameSessions!=null&&!validMiniSessions(s.miniGameSessions))return false;
 return Object.entries(s.records).every(([d,r])=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&objectRecord(r)&&Array.isArray(r.targets)&&r.targets.length===3&&r.targets.every(n=>Number.isInteger(n)&&n>=0&&n<=60)&&objectRecord(r.answers)&&Object.entries(r.answers).every(([k,a])=>{let m=/^(문해력|수학|영어):(\d+)$/.exec(k);return m&&Number(m[2])<r.targets[['문해력','수학','영어'].indexOf(m[1])]&&objectRecord(a)&&typeof a.first==='boolean'&&typeof a.last==='boolean'})&&(r.questions==null||(objectRecord(r.questions)&&Object.values(r.questions).every(validQuestion))));}
-let storageBlocked=false;
+// storageBlocked describes the active child's view; quarantine is profile-specific.
+let storageBlocked=false,storageJournalBlocked=false;
+const quarantinedProfiles=new Set();
+function profileIsActive(id){try{return typeof activeProfile==='undefined'||activeProfile===id}catch{return true}}
+function setProfileQuarantine(id,blocked){
+ if(blocked)quarantinedProfiles.add(id);else quarantinedProfiles.delete(id);
+ if(profileIsActive(id))storageBlocked=storageJournalBlocked||blocked
+}
+function profileQuarantined(id){return quarantinedProfiles.has(id)}
 const loadedRaw=new Map();
 function checkSnapshot(id){if(loadedRaw.has(id)&&localStorage.getItem(profileKey(id))!==loadedRaw.get(id))throw Error("record changed in another tab")}
 function rememberSnapshot(id){loadedRaw.set(id,localStorage.getItem(profileKey(id)))}
@@ -71,13 +80,22 @@ function applyFamilyTransaction(target,preparedPrevious=null){
  if(localStorage.getItem(familyRecoveryKey)!==recoveryRaw)throw Error('recovery readback mismatch');
  localStorage.setItem(pendingFamilyKey,pointer);
  if(localStorage.getItem(pendingFamilyKey)!==pointer)throw Error('pending pointer readback mismatch');
- try{applyJournal(target);localStorage.removeItem(pendingFamilyKey);for(const id of familyIds)rememberSnapshot(id);auxObserved.clear();storageBlocked=false}
+ try{applyJournal(target);localStorage.removeItem(pendingFamilyKey);for(const id of familyIds)rememberSnapshot(id);auxObserved.clear();quarantinedProfiles.clear();storageJournalBlocked=false;storageBlocked=false}
  catch(e){recoverPendingFamily();for(const id of familyIds)rememberSnapshot(id);auxObserved.clear();throw e}
 }
 function profileFromRaw(id,raw){return typeof archiveDecode==="function"?archiveDecode(id,raw):raw===null?freshProfile():JSON.parse(raw)}
-function loadProfile(id){try{recoverPendingFamily();let raw=localStorage.getItem(profileKey(id));loadedRaw.set(id,raw);if(raw===null)return freshProfile();let s=profileFromRaw(id,raw);if(validProfile(s,id))return s;throw Error('invalid profile')}catch{storageBlocked=true;return freshProfile()}}
-function persistProfile(id,s){if(storageBlocked)throw Error('storage blocked');if(!validProfile(s,id))throw Error('invalid profile');checkSnapshot(id);const key=profileKey(id),raw=localStorage.getItem(key),encoded=typeof archiveEncode==="function"?archiveEncode(id,JSON.parse(JSON.stringify(s)),raw):JSON.stringify(s);localStorage.setItem(key,encoded);if(typeof archiveEnvelopeValue==="function"&&archiveEnvelopeValue(encoded)&&localStorage.getItem(key)!==encoded)throw Error("archive delta readback");rememberSnapshot(id);if(typeof archiveSchedule==="function")archiveSchedule(id);if(typeof scheduleSegmentedMirror==="function")scheduleSegmentedMirror();if(raw!==encoded&&typeof kidsAutoDataChanged==="function")kidsAutoDataChanged()}
-function replaceProfile(id,s){if(!validProfile(s,id))throw Error('invalid backup');let key=profileKey(id),raw=localStorage.getItem(key);if(raw!==null)localStorage.setItem(key+'-before-restore',raw);localStorage.setItem(key,JSON.stringify(s));rememberSnapshot(id);storageBlocked=false;return s}
+function loadProfile(id){
+ try{recoverPendingFamily();storageJournalBlocked=false}catch{storageJournalBlocked=true;storageBlocked=true;return freshProfile()}
+ try{const raw=localStorage.getItem(profileKey(id));loadedRaw.set(id,raw);const s=profileFromRaw(id,raw);if(!validProfile(s,id))throw Error('invalid profile');setProfileQuarantine(id,false);return s}
+ catch{setProfileQuarantine(id,true);return freshProfile()}
+}
+function persistProfile(id,s){if(storageJournalBlocked||profileQuarantined(id)||(profileIsActive(id)&&storageBlocked))throw Error('storage blocked');if(!validProfile(s,id))throw Error('invalid profile');checkSnapshot(id);const key=profileKey(id),raw=localStorage.getItem(key);if(!loadedRaw.has(id)&&raw!==null){try{if(!validProfile(profileFromRaw(id,raw),id))throw Error('invalid saved profile')}catch(e){setProfileQuarantine(id,true);throw e}}const encoded=typeof archiveEncode==="function"?archiveEncode(id,JSON.parse(JSON.stringify(s)),raw):JSON.stringify(s);localStorage.setItem(key,encoded);if(typeof archiveEnvelopeValue==="function"&&archiveEnvelopeValue(encoded)&&localStorage.getItem(key)!==encoded)throw Error("archive delta readback");rememberSnapshot(id);if(typeof archiveSchedule==="function")archiveSchedule(id);if(typeof scheduleSegmentedMirror==="function")scheduleSegmentedMirror();if(raw!==encoded&&typeof kidsAutoDataChanged==="function")kidsAutoDataChanged()}
+function replaceProfile(id,s){if(!validProfile(s,id)||localStorage.getItem(pendingFamilyKey)!==null)throw Error('invalid backup or unresolved family journal');const key=profileKey(id),raw=localStorage.getItem(key),encoded=JSON.stringify(s);
+ if(raw!==null){localStorage.setItem(key+'-before-restore',raw);if(localStorage.getItem(key+'-before-restore')!==raw)throw Error('recovery readback')}
+ try{localStorage.setItem(key,encoded);if(localStorage.getItem(key)!==encoded)throw Error('profile replace readback')}
+ catch(e){if(localStorage.getItem(key)!==raw){try{if(raw===null)localStorage.removeItem(key);else localStorage.setItem(key,raw);if(localStorage.getItem(key)!==raw)throw Error('rollback readback')}catch{setProfileQuarantine(id,true)}}throw e}
+ rememberSnapshot(id);setProfileQuarantine(id,false);return s
+}
 
 function validEntryYear(y){return Number.isInteger(y)&&y>=2000&&y<=2100}
 
@@ -125,8 +143,9 @@ function storageFootprint(){
 function storageHealthCard(){
  try{const r=storageFootprint(),fmt=n=>n<1024? n+' B':n<1024*1024?(n/1024).toFixed(1)+' KiB':(n/(1024*1024)).toFixed(2)+' MiB';
  const projected=r.primary+r.secondary+r.aux+r.restoreCopy;
+ const damaged=familyIds.filter(id=>{try{committedProfile(id);return false}catch{return true}}).map(id=>id==='primary'?'첫째':'둘째');const quarantine=damaged.length?'<p role="alert"><strong>'+damaged.join('·')+' 기록 확인 필요.</strong> 손상 원본은 그대로 유지합니다. 다른 정상 자녀의 학습은 가능하며 가족 동기화는 복원 전까지 중단합니다.</p>':'';
  const warning=r.total>=4*1024*1024||projected>=4*1024*1024?'저장·복원 여유가 줄고 있습니다. 지금 전체 백업을 내려받아 보관하세요.':r.total>=2*1024*1024?'학습 기록이 쌓이고 있어요. 전체 백업을 주기적으로 보관해 주세요.':'기기 내 기록을 주기적으로 백업해 주세요.';
- return '<article class="storage-health" id="storage-health-card"><h3>학습 기록 보관 상태</h3><button type="button" onclick="parentSettingsJump(\'parent-settings-top\')">설정 바로가기로</button><p>첫째 '+fmt(r.primary)+' · 둘째 '+fmt(r.secondary)+'</p><p>임시 입력·연습 '+fmt(r.aux)+' · 복구본 '+fmt(r.recovery)+'</p><p><strong>전체 기록 추정 크기 '+fmt(r.total)+'</strong></p><p>가족 복원 전 원본 복구본에 추가로 필요한 추정 크기 '+fmt(r.restoreCopy)+'</p><p>'+warning+'</p><p class="muted">기존 저장소와 장기 저장 델타의 문자열 크기 기준 추정입니다. IndexedDB 보관 구간 및 실제 브라우저 사용 가능 공간은 별도입니다. 자동 삭제하거나 서버로 전송하지 않습니다.</p><button onclick="downloadEmergency()">원본 긴급 백업</button><p class="muted">정상 백업이 실패하거나 저장 오류가 난 경우에만 사용하세요. 복구용 원본과 저장 실패 시 메모리 기록을 별도 파일로 보존합니다. PIN은 포함하지 않습니다.</p></article>'
+ return '<article class="storage-health" id="storage-health-card"><h3>학습 기록 보관 상태</h3><button type="button" onclick="parentSettingsJump(\'parent-settings-top\')">설정 바로가기로</button><p>첫째 '+fmt(r.primary)+' · 둘째 '+fmt(r.secondary)+'</p>'+quarantine+'<p>임시 입력·연습 '+fmt(r.aux)+' · 복구본 '+fmt(r.recovery)+'</p><p><strong>전체 기록 추정 크기 '+fmt(r.total)+'</strong></p><p>가족 복원 전 원본 복구본에 추가로 필요한 추정 크기 '+fmt(r.restoreCopy)+'</p><p>'+warning+'</p><p class="muted">기존 저장소와 장기 저장 델타의 문자열 크기 기준 추정입니다. IndexedDB 보관 구간 및 실제 브라우저 사용 가능 공간은 별도입니다. 자동 삭제하거나 서버로 전송하지 않습니다.</p><button onclick="downloadEmergency()">원본 긴급 백업</button><p class="muted">정상 백업이 실패하거나 저장 오류가 난 경우에만 사용하세요. 복구용 원본과 저장 실패 시 메모리 기록을 별도 파일로 보존합니다. PIN은 포함하지 않습니다.</p></article>'
  }catch{return '<article class="storage-health" id="storage-health-card"><h3>학습 기록 보관 상태</h3><button type="button" onclick="parentSettingsJump(\'parent-settings-top\')">설정 바로가기로</button><p>기기 저장 공간을 읽을 수 없습니다.</p><button onclick="downloadEmergency()">원본 긴급 백업</button></article>'}
 }
 function committedProfile(id){
@@ -134,6 +153,7 @@ function committedProfile(id){
  if(!validProfile(p,id))throw Error('invalid saved profile');return p
 }
 function familyBackupLatest(){
+ if(storageJournalBlocked||localStorage.getItem(pendingFamilyKey)!==null)throw Error('family recovery pending');
  const p=committedProfile('primary'),x=familyBackup('primary',p);
  // Both profiles now come from committed data, not a stale open tab.
  return {...x,createdAt:new Date().toISOString()}

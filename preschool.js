@@ -103,15 +103,55 @@ function preschoolIds(day,profile,mode='daily'){
  const used=new Map();
  return cats.map(cat=>{const pool=preschoolBank2.filter(x=>x.category===cat),n=used.get(cat)||0;used.set(cat,n+1);let sequence=epoch+n;if(mode==='daily'&&extras.includes(cat)){const included=k=>extras[k]===cat||extras[(k+1)%3]===cat;sequence=Math.floor(epoch/3)*2+Array.from({length:rot},(_,k)=>k).filter(included).length}return pool[((sequence)%pool.length+pool.length)%pool.length].id})
 }
+// Keep only one last exposure date per bank ID (72 entries maximum). The
+// original v2 day/mode generator remains frozen for already saved sessions.
+function validPreschoolExposure78(x){
+ return x===undefined||!!x&&x.version===1&&typeof x.start==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.start)&&
+  !!x.last&&typeof x.last==='object'&&!Array.isArray(x.last)&&Object.keys(x.last).length<=preschoolBank2.length&&
+  Object.entries(x.last).every(([id,day])=>preschoolBank2.some(q=>q.id===id)&&typeof day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(day))
+}
+function preschoolExposureMap78(profile,profileId,day){
+ const saved=validPreschoolExposure78(profile.preschoolExposure78)&&profile.preschoolExposure78;
+ const last={...(saved?.last||{})},put=(ids,d)=>{if(d<=day)for(const id of ids)if((last[id]||'')<d)last[id]=d};
+ // The old generator was deterministic. Completed dates from before the
+ // first upgraded session can be recovered conservatively without changing
+ // the original participation or reward record.
+ for(const d of profile.preschoolDays||[])if(rotationRecent78(d,day)&&(!saved||d<saved.start))put(preschoolIds(d,profileId,'daily'),d);
+ for(const [d,row] of Object.entries(profile.preschoolParticipation||{}))if(rotationRecent78(d,day)&&(!saved||d<saved.start))
+  for(const mode of row.free||[])put(preschoolIds(d,profileId,mode),d);
+ return {version:1,start:saved?.start||day,last}
+}
+function preschoolRotatedIds78(day,profileId,mode,profile,pending=[]){
+ const last={...preschoolExposureMap78(profile,profileId,day).last};
+ for(const session of pending)if(session?.day===day)for(const id of session.ids||[])last[id]=day;
+ const base=preschoolIds(day,profileId,mode),ids=[],reviewIds=[];
+ for(const baseId of base){
+  const q=preschoolBank2.find(x=>x.id===baseId),pool=preschoolBank2.filter(x=>x.category===q.category).map(x=>x.id),offset=pool.indexOf(baseId);
+  const order=pool.slice(offset).concat(pool.slice(0,offset)).filter(id=>!ids.includes(id));
+  // A recent item is eligible only when the remaining age-appropriate pool
+  // is exhausted. Oldest exposure wins, with the original date pattern tie.
+  order.sort((a,b)=>(rotationRecent78(last[a],day)?last[a]:'').localeCompare(rotationRecent78(last[b],day)?last[b]:''));
+  const id=order[0];ids.push(id);if(rotationRecent78(last[id],day))reviewIds.push(id)
+ }
+ return {ids,reviewIds}
+}
+function preschoolPending78(day,except){
+ const rows=[];
+ for(const mode of preschoolModes)if(mode!==except)try{
+  const raw=localStorage.getItem(draftStorageKey(activeProfile,preschoolProgressKey(day,mode))),p=JSON.parse(JSON.parse(raw||'null')?.progress||'null');
+  if(validPreschoolSession(p,day,mode))rows.push(p)
+ }catch{}
+ return rows
+}
 function preschoolProgressKey(day,mode){return 'preschool-play-v2:'+day+':'+mode}
-function validPreschoolSession(x,day,mode){return !!x&&x.version===2&&x.day===day&&x.mode===mode&&preschoolModes.includes(mode)&&Array.isArray(x.ids)&&x.ids.length===(mode==='daily'?5:3)&&new Set(x.ids).size===x.ids.length&&x.ids.every(id=>preschoolBank2.some(q=>q.id===id))&&Number.isInteger(x.index)&&x.index>=0&&x.index<x.ids.length&&typeof x.answered==='boolean'&&typeof x.interacted==='boolean'&&(x.tried===undefined||(Array.isArray(x.tried)&&new Set(x.tried).size===x.tried.length&&x.tried.every(id=>x.ids.slice(0,x.index+1).includes(id))))}
+function validPreschoolSession(x,day,mode){return !!x&&x.version===2&&x.day===day&&x.mode===mode&&preschoolModes.includes(mode)&&Array.isArray(x.ids)&&x.ids.length===(mode==='daily'?5:3)&&new Set(x.ids).size===x.ids.length&&x.ids.every(id=>preschoolBank2.some(q=>q.id===id))&&Number.isInteger(x.index)&&x.index>=0&&x.index<x.ids.length&&typeof x.answered==='boolean'&&typeof x.interacted==='boolean'&&(x.reviewIds===undefined||Array.isArray(x.reviewIds)&&new Set(x.reviewIds).size===x.reviewIds.length&&x.reviewIds.every(id=>x.ids.includes(id)))&&(x.tried===undefined||(Array.isArray(x.tried)&&new Set(x.tried).size===x.tried.length&&x.tried.every(id=>x.ids.slice(0,x.index+1).includes(id))))}
 function readPreschoolSession(day,mode){try{const x=JSON.parse(readDraft(activeProfile,preschoolProgressKey(day,mode))?.progress||'null');return validPreschoolSession(x,day,mode)?x:null}catch{return null}}
 function savePreschoolSession(x){return validPreschoolSession(x,x.day,x.mode)&&writeDraft(activeProfile,preschoolProgressKey(x.day,x.mode),{progress:JSON.stringify(x)})}
 function preschoolHome(){markMainMenu('child-home');placeAppForIntro(true);stopVoice();draftReset();current=null;preschoolSession=null;$('app').innerHTML='<span id="kids-cloud-idle-home" hidden></span><p id="kids-cloud-child-status" role="status" hidden></p><section class="preschool-intro"><h2>입학 전 놀이 학습 🌱</h2>'+((state.preschoolDays||[]).includes(today())?'<p>오늘 놀이를 끝냈어요. 더 놀아도 좋아요!</p>':'')+'<button onclick="preschoolStart(\'daily\')">'+(readPreschoolSession(today(),'daily')?'그림 놀이 이어하기':'그림 놀이 시작')+'</button><p>숫자·글자·그림·영어 놀이 5개. 시험 점수는 매기지 않아요.</p></section>'+explorerRewardPanel(state,true);if(typeof kidsAutoIdleEntered==='function')kidsAutoIdleEntered()}
 function preschoolGameHub(){if(!preschoolActive()||parentMode)return;markMainMenu('child-game');placeAppForIntro(false);stopVoice();draftReset();current=null;preschoolSession=null;const games=Object.entries(preschoolCategories).map(([id,[icon,title]])=>[id,icon,title]);$('app').innerHTML='<section><h2>그림 놀이터 🎮</h2><p>원하는 놀이를 고르고 짧게 3개씩 즐겨요. 점수 없이 자유롭게 놀아요.</p>'+games.map(([id,icon,title])=>'<article class="game-card"><div class="item-art">'+icon+'</div><h3>'+title+'</h3><button onclick="preschoolStart(\''+id+'\')">'+title+(readPreschoolSession(today(),id)?' 이어하기':' 시작')+'</button></article>').join('')+'</section>'}
 function preschoolStart(mode='daily'){
  if(!preschoolActive()||parentMode||holdLearning()||!preschoolModes.includes(mode))return;const day=today();
- const x=readPreschoolSession(day,mode)||{version:2,day,mode,ids:preschoolIds(day,activeProfile,mode),index:0,answered:false,interacted:false,tried:[]};
+ let x=readPreschoolSession(day,mode);if(!x){const rotation=preschoolRotatedIds78(day,activeProfile,mode,state,preschoolPending78(day,mode));x={version:2,day,mode,...rotation,index:0,answered:false,interacted:false,tried:[]}}
  if(!savePreschoolSession(x)){alert('놀이 임시 저장을 확인해 주세요.');return}
  preschoolSession=x;placeAppForIntro(false);preschoolShow()
 }
@@ -122,7 +162,7 @@ function preschoolCurrent(){
 function preschoolShow(){
  if(!preschoolActive()||parentMode||!preschoolSession)return;stopVoice();const s=preschoolSession,q=preschoolCurrent();preschoolIndex=s.index;preschoolAnswered=s.answered;current=null;
  const title=s.mode==='daily'?'그림 놀이터':'자유 그림 놀이';
- $('app').innerHTML='<section class="study-screen" data-study-kind="preschool"><h2>'+title+' '+(s.index+1)+' / '+s.ids.length+'</h2><p id="pre-q"></p><div class="preschool-picture" id="pre-picture" role="img"></div><button onclick="speak(preschoolCurrent().q)">문제 듣기</button>'+(q.audio?'<button onclick="speak(preschoolCurrent().audio,\'en-US\')">영어 듣기</button><button onclick="preschoolTextCue()">소리가 안 들려요</button><p id="pre-cue" hidden></p>':'')+'<button onclick="preschoolReadChoices()">보기 듣기</button>'+'<div class="pre-choices">'+q.opts.map((_,i)=>'<button id="pre-choice-'+i+'" onclick="preschoolAnswer('+i+')"></button>').join('')+'</div><p id="pre-feedback" aria-live="polite"></p><button id="pre-next" onclick="preschoolNext()" '+(s.answered?'':'disabled')+'>다음 놀이</button><button onclick="preschoolNext(true)">건너뛰기</button><button onclick="preschoolPause()">쉬기</button></section>';
+ $('app').innerHTML='<section class="study-screen" data-study-kind="preschool"><h2>'+title+' '+(s.index+1)+' / '+s.ids.length+'</h2>'+(s.reviewIds?.includes(q.id)?'<p class="muted rotation-review-label">🌱 다시 만나요 · 복습 놀이</p>':'')+'<p id="pre-q"></p><div class="preschool-picture" id="pre-picture" role="img"></div><button onclick="speak(preschoolCurrent().q)">문제 듣기</button>'+(q.audio?'<button onclick="speak(preschoolCurrent().audio,\'en-US\')">영어 듣기</button><button onclick="preschoolTextCue()">소리가 안 들려요</button><p id="pre-cue" hidden></p>':'')+'<button onclick="preschoolReadChoices()">보기 듣기</button>'+'<div class="pre-choices">'+q.opts.map((_,i)=>'<button id="pre-choice-'+i+'" onclick="preschoolAnswer('+i+')"></button>').join('')+'</div><p id="pre-feedback" aria-live="polite"></p><button id="pre-next" onclick="preschoolNext()" '+(s.answered?'':'disabled')+'>다음 놀이</button><button onclick="preschoolNext(true)">건너뛰기</button><button onclick="preschoolPause()">쉬기</button></section>';
  $('pre-q').textContent=q.q;$('pre-picture').textContent=q.picture;$('pre-picture').setAttribute?.('aria-label',q.picture);q.opts.forEach((v,i)=>$('pre-choice-'+i).textContent=v);if(s.answered){$('pre-feedback').textContent='잘했어요! '+q.opts[q.answer]+' · 다음 놀이로 가도 좋아요.';preschoolMarkCorrect(q)}syncStudyLayout(null,'')
 }
 function preschoolReadChoices(){const q=preschoolCurrent();if(q)speak(q.opts.map((v,i)=>(i+1)+'번, '+v).join('. '))}
@@ -138,14 +178,20 @@ function preschoolNext(skip=false){
  if(!preschoolActive()||parentMode||!preschoolSession||(!skip&&!preschoolAnswered)||holdLearning())return;const s=preschoolSession;
  if(s.index+1<s.ids.length){const next={...s,index:s.index+1,answered:false};if(!savePreschoolSession(next)){$('pre-feedback').textContent='진행 저장 확인 필요';return}preschoolSession=next;preschoolShow();return}
  try{checkAuxRaw(draftStorageKey(activeProfile,preschoolProgressKey(s.day,s.mode)))}catch(e){auxWarning(e);return}
+ // Session exposure records include skipped prompts, but never award scores
+ // or participation for skipped-only play. Roll all profile fields back on
+ // a failed persist; original pending session remains available.
+ const oldDays=state.preschoolDays,oldAreas=state.preschoolParticipation,oldExposure=state.preschoolExposure78;
+ const exposure=preschoolExposureMap78(state,activeProfile,s.day);
+ for(const id of s.ids)if((exposure.last[id]||'')<=s.day)exposure.last[id]=s.day;
+ state.preschoolExposure78=exposure;
  let rewardPlay=false;if(s.interacted){
-  const oldDays=state.preschoolDays,oldAreas=state.preschoolParticipation;
   if(s.mode==='daily')rewardPlay=!(oldDays||[]).includes(s.day);
   if(s.mode==='daily')state.preschoolDays=[...new Set([...(oldDays||[]),s.day])];
   const categories=[...new Set((s.tried||[]).map(id=>preschoolBank2.find(q=>q.id===id)?.category).filter(Boolean))];
   if(categories.length){const type=s.mode==='daily'?'daily':'free',row=oldAreas?.[s.day]||{};state.preschoolParticipation={...oldAreas,[s.day]:{...row,[type]:[...new Set([...(row[type]||[]),...categories])]}}}
-  if((s.mode==='daily'||categories.length)&&!save()){if(oldDays===undefined)delete state.preschoolDays;else state.preschoolDays=oldDays;if(oldAreas===undefined)delete state.preschoolParticipation;else state.preschoolParticipation=oldAreas;return}
  }
+ if(!save()){if(oldDays===undefined)delete state.preschoolDays;else state.preschoolDays=oldDays;if(oldAreas===undefined)delete state.preschoolParticipation;else state.preschoolParticipation=oldAreas;if(oldExposure===undefined)delete state.preschoolExposure78;else state.preschoolExposure78=oldExposure;return}
  if(!removeDraft(activeProfile,preschoolProgressKey(s.day,s.mode)))return;preschoolSession=null;preschoolAnswered=false;stopVoice();
  $('app').innerHTML='<section><h2>오늘의 놀이 끝! 🌟</h2><p>즐겁게 함께해서 기뻐요. 오늘은 여기까지만 해도 좋아요.</p>'+(rewardPlay?'<p>🏅 +15 XP · 🪙 +3 코인 획득!</p>'+explorerCelebrationMarkup('오늘의 놀이 완료!'):'')+'<button onclick="'+(s.mode==='daily'?'navigate(preschoolHome)':'navigate(preschoolGameHub)')+'">놀이 홈</button></section>';screenStart()
 }

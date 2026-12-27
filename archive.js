@@ -248,7 +248,7 @@ async function replaceProfilePrepared(id,p,guard=()=>{}){
  await guard(true);if(!(await kidsAutoNoOtherTab())||localStorage.getItem(pendingFamilyKey)!==null||localStorage.getItem(key)!==raw)throw Error('source changed');
  if(prior!==null){localStorage.setItem(key+'-before-restore',prior);if(localStorage.getItem(key+'-before-restore')!==prior)throw Error('recovery readback')}
  localStorage.setItem(key,target.encoded);if(localStorage.getItem(key)!==target.encoded||!archiveEqual(committedProfile(id),p))throw Error('archive replace readback');
- rememberSnapshot(id);storageBlocked=false;return p
+ rememberSnapshot(id);setProfileQuarantine(id,false);return p
  }finally{archiveRestoreBusy=false}
 }
 function archiveEmergencyBases(){

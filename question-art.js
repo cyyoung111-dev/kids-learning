@@ -139,17 +139,40 @@ function questionArt(q,s){
    return '<figure class="question-art"><table class="learning-table"><caption>간식 투표</caption><thead><tr><th scope="col">간식</th><th scope="col">사람 수</th></tr></thead><tbody>'+['사과','바나나','당근'].map((name,i)=>'<tr><th scope="row">'+name+'</th><td>'+x.values[i]+'명</td></tr>').join('')+'</tbody></table></figure>';
   }
  }
- // Numeric labels are taken from the question stem only, never the solution.
- const ns=(q.q.replace(/(\d),(?=\d{3}\b)/g,'$1').match(/\d+/g)||[]).slice(0,2).map(Number).filter(n=>Number.isFinite(n)&&n>=0&&n<=100000000);
+ // P1-4: a context illustration is decorative when the question has no
+ // validated quantitative model. Never pull arbitrary first two numbers
+ // from a sentence: e.g. hours/minutes aren't interchangeable quantities.
  let left,right,caption,labels=[];
  if(s==='수학'){
-  if(q.unit==='math-money'){left='👛';right='🧾';caption='돈 계산';labels=ns}
-  else if(q.unit==='math-mul'){left='📦';right='📦';caption='묶음으로 생각하기';labels=ns}
-  else {left=q.q.includes('사과')?'🍎':q.q.includes('책')?'📚':'🟢';right=q.q.includes('배')?'🍐':q.q.includes('책')?'📚':left;caption='수량을 비교해요';labels=ns}
+  const k=mathPrincipleKey(q),meta=mathFallbackArt77[k]||mathFallbackArt77.other;
+  [left,right,caption]=meta;labels=knownMathQuantities77(q,k);
  }else if(s==='문해력'){[left,right,caption]=(Object.hasOwn(artThemes,q.contentId)?artThemes[q.contentId]:null)||['📚','🔎','문해력 탐험']}
  else{[left,right,caption]=[19,20].includes(q.englishBank)&&Object.hasOwn(english19Art,q.englishTheme)?english19Art[q.englishTheme]:['🎧','💬','영어 탐험']}
- return '<svg class="question-art" viewBox="0 0 320 112" role="img" aria-label="'+caption+'"><rect x="0" y="0" width="320" height="112" rx="16" fill="#e8f5ee"/><path d="M0 85 Q60 62 125 86 T320 82 V112 H0Z" fill="#b8dfcb"/><rect x="35" y="13" width="110" height="80" rx="15" fill="#fff" stroke="#a2cdb9"/><rect x="175" y="13" width="110" height="80" rx="15" fill="#fff" stroke="#a2cdb9"/><text x="90" y="54" text-anchor="middle" font-size="33">'+left+'</text><text x="230" y="54" text-anchor="middle" font-size="33">'+right+'</text>'+labels.map((n,i)=>'<text x="'+(i?230:90)+'" y="78" fill="#245d58" text-anchor="middle" font-size="17" font-weight="bold">'+n.toLocaleString('ko-KR')+'</text>').join('')+'<text x="160" y="107" fill="#245d58" text-anchor="middle" font-size="13">'+caption+'</text></svg>';
+ return '<svg class="question-art" viewBox="0 0 320 112" role="img" aria-label="'+caption+'"><rect x="0" y="0" width="320" height="112" rx="16" fill="#e8f5ee"/><path d="M0 85 Q60 62 125 86 T320 82 V112 H0Z" fill="#b8dfcb"/><rect x="35" y="13" width="110" height="80" rx="15" fill="#fff" stroke="#a2cdb9"/><rect x="175" y="13" width="110" height="80" rx="15" fill="#fff" stroke="#a2cdb9"/><text x="90" y="54" text-anchor="middle" font-size="33">'+left+'</text><text x="230" y="54" text-anchor="middle" font-size="33">'+right+'</text>'+labels.map((n,i)=>'<text x="'+(i?230:90)+'" y="78" fill="#245d58" text-anchor="middle" font-size="17" font-weight="bold">'+learningEscape(typeof n==='number'?n.toLocaleString('ko-KR'):n)+'</text>').join('')+'<text x="160" y="107" fill="#245d58" text-anchor="middle" font-size="13">'+caption+'</text></svg>';
 }
+function knownMathQuantities77(q,key){
+ const allowed={add:['+'],sub:['-','−'],multi:['×'],div:['÷'],money:['+','-','−','×','÷'],lengthSame:['+','-','−']};
+ if(!Object.hasOwn(allowed,key)||typeof q?.ex!=='string'||!/^\d+$/.test(String(q.answer||'')))return [];
+ const m=q.ex.match(/^([0-9]+)\s*([+−×÷-])\s*([0-9]+)\s*=\s*([0-9]+)/);if(!m||!allowed[key].includes(m[2]))return [];
+ const a=Number(m[1]),b=Number(m[3]),answer=Number(q.answer),computed=m[2]==='+'?a+b:m[2]==='×'?a*b:m[2]==='÷'?a/b:a-b;
+ if(!Number.isSafeInteger(a)||!Number.isSafeInteger(b)||computed!==answer||Number(m[4])!==answer)return [];
+ // Only quantities explicitly present in the prompt; never a computed or
+ // guessed operand. Numeric token boundaries prevent 12 matching 123.
+ const stem=String(q.q||'').replace(/(\d),(?=\d{3}\b)/g,'$1'),ns=(stem.match(/\d+/g)||[]).map(Number);
+ if(!ns.includes(a)||!ns.includes(b))return [];
+ const unit=key==='lengthSame'&&typeof inferredQuantityUnit77==='function'?inferredQuantityUnit77(q):null;
+ return [a,b].map(n=>n.toLocaleString('ko-KR')+(unit||''))
+}
+const mathFallbackArt77={
+ add:['📦','📦','수량을 모아 봐요'],sub:['📦','🧩','남은 양과 차이를 생각해요'],multi:['📦','📦','같은 양의 묶음'],div:['📦','🧩','똑같이 나누기'],money:['👛','🧾','돈 계산'],
+ clock:['⏳','🗓️','시각 알아보기'],clockElapsed:['⏳','🗓️','시간의 흐름'],time:['⏳','🔢','시간과 단위'],
+ length:['📏','📐','길이 단위'],lengthKm:['🚶','🗺️','거리와 단위'],lengthSame:['📏','📐','같은 단위의 길이'],lengthUnit:['📏','🗺️','알맞은 길이 단위'],measure:['🥤','⚖️','들이와 무게'],measureChoice:['🥤','⚖️','알맞은 들이·무게 단위'],
+ frac:['🍰','🧩','전체와 부분'],fracCompare:['🍰','🧩','분수의 크기'],unitFracCompare:['🍰','🧩','한 조각의 크기'],mixedCompare:['🍰','🧩','대분수의 크기'],fracOf:['🍰','🧩','전체의 일부분'],fracType:['🍰','🧩','분수와 전체'],fracAdd:['🍰','🧩','분수 계산'],fracMul:['🍰','🧩','분수 계산'],fracDiv:['🍰','🧩','분수 계산'],equivalent:['🍰','🧩','같은 크기의 분수'],
+ decimal:['🔢','🧩','소수와 자릿값'],decimalCompare:['🔢','🧩','소수의 크기'],decimalAdd:['🔢','🧩','소수 계산'],decimalMul:['🔢','🧩','소수 계산'],decimalDiv:['🔢','🧩','소수 계산'],big:['🔢','🧩','큰 수와 자릿값'],estimate:['🔢','💭','어림하기'],
+ table:['📋','🔎','자료표 읽기'],graph:['📊','🔎','그림그래프 읽기'],graphBuild:['📋','📊','표와 그림그래프'],chart:['📊','🔎','그래프 읽기'],average:['📊','🔎','평균 알아보기'],
+ shape:['📐','🧩','도형의 성질'],angle:['📐','🧩','각 알아보기'],angleSum:['📐','🧩','각의 크기'],line:['📐','🧩','선과 끝점'],circle:['⭕','📐','원의 성질'],circleUpper:['⭕','📐','원의 둘레와 넓이'],transform:['📐','🧩','도형의 이동'],polygon:['📐','🧩','다각형'],area:['📐','🧩','둘레와 넓이'],solid:['📦','🧩','입체도형'],volume:['📦','📐','부피와 겉넓이'],
+ pattern:['🔢','🧩','규칙 찾기'],mixed:['🔢','🧩','계산 순서'],factors:['🔢','🧩','약수와 배수'],probability:['🎲','💭','가능성'],ratio:['🔢','🧩','비와 비율'],proportion:['🔢','🧩','비례 배분'],other:['📒','✏️','수학 생각하기']
+};
 function renderQuestionArt(q,s){const el=document.getElementById('question-art');if(el)el.innerHTML=questionArt(q,s)}
 
 // v0.39 reading layout and quantitative models. Only the known quantities are
@@ -271,7 +294,7 @@ const mathPrinciples={
  chart:['그래프의 축과 값 읽기','제목, 축, 범례, 단위를 먼저 봐요. 막대는 길이, 꺾은선은 값과 변화, 원그래프는 전체에서 차지하는 부분을 나타내요.','필요한 항목의 값을 같은 단위로 비교해요.',null,null,'범례나 축의 눈금을 먼저 확인하는 이유는?'],
  other:['원리를 찾아보기','문제가 묻는 양과 주어진 조건을 구별해요. 그림을 그리거나 작은 수로 먼저 시험해 봐요.','계산한 뒤 처음 조건에 맞는지 다시 확인해요.',null,null,'어떤 방법을 선택했는지와 그 이유를 설명해 보세요.']
 };
-function mathPrincipleKey(q){
+function legacyMathPrincipleKey77(q){
  const skill=q?.grade3?.skill;
  const grade3={add:'add',sub:'sub','estimate-add':'estimate','estimate-sub':'estimate',mul:'multi',quotient:'div',remainder:'div','circle-ratio':'circle',radius:'circle',diameter:'circle',line:'line',right:'angle',length:'length',seconds:'time','seconds-add':'time','seconds-sub':'time','fraction-of':'fracOf','fraction-type':'fracType','mixed-fraction':'fracType','fraction-picture':'frac','fraction-compare':'fracCompare',tenths:'decimal','decimal-compare':'decimalCompare',measure:'measure','measure-add':'measure','measure-sub':'measure','picture-difference':'graph','picture-total':'graph','part-missing':'sub','start-missing':'add','partial-product':'multi','division-inverse':'div','division-check':'div','quadrilateral':'shape','compass-radius':'circle','length-unit':'length','time-regroup':'time','unit-fraction-compare':'unitFracCompare','fraction-kind-balanced':'fracType','improper-from-mixed':'fracType','mixed-compare':'mixedCompare','fraction-wholes':'fracType','decimal-diagram':'decimal','measure-unit':'measure','picture-row':'graph','graph-build':'graphBuild','graph-scale':'graphBuild'};
  if(Object.hasOwn(grade3,skill))return grade3[skill];
@@ -283,6 +306,34 @@ function mathPrincipleKey(q){
  const unit={'math-add':'add','math-sub':'sub','math-mul':'multi','math-div':'div','math-length':'length','math-time':'time','math-fraction':'frac','math-decimal':'decimal','math-money':'money','math-mass':'measure','math-data':'chart','math-angle':'angle','math-circle':'circleUpper','math-rounding':'estimate','math-shape':'shape','math-big-number':'big','math-pattern':'pattern','math-transform':'transform','math-polygon':'polygon','math-mixed':'mixed','math-factors':'factors','math-equivalent':'equivalent','math-area':'area','math-solid':'solid','math-average':'average','math-probability':'probability','math-ratio':'ratio','math-volume':'volume','math-proportion':'proportion'};
  return Object.hasOwn(unit,q?.unit)?unit[q.unit]:'other'
 }
+function mathPrincipleKey(q){
+ const art=q?.art?.kind,unit=q?.unit,stem=String(q?.q||''),skill=q?.grade3?.skill;
+ if(art==='clock')return 'clock';
+ if(art==='data')return 'table';
+ if(art==='supplementary'||q?.upperStyle==='supplementary')return 'angleSum';
+ if(unit==='math-time'&&skill!=='seconds'&&!['seconds-add','seconds-sub','time-regroup'].includes(skill)&&q?.answerUnit!=='초'&&!/몇\s*초/.test(stem))return 'clockElapsed';
+ if(unit==='math-length'){
+  if(skill==='length-unit'||/가장 알맞은 단위|알맞은 길이 단위/.test(stem))return 'lengthUnit';
+  const units=[...new Set((stem.match(/(?:\d)\s*(km|cm|mm|m)\b/gi)||[]).map(x=>x.match(/(km|cm|mm|m)$/i)[1].toLowerCase()))];
+  if(validStory17(q?.story17)&&q.story17.type==='ribbons'||units.length===1&&(!q.answerUnit||units.includes(q.answerUnit))&&!(/몇\s*(km|cm|mm|m)\b/i.test(stem)&&!units.includes(stem.match(/몇\s*(km|cm|mm|m)\b/i)[1].toLowerCase())))return 'lengthSame';
+  if(units.includes('km')||/km.*몇\s*m\b/.test(stem))return 'lengthKm';
+  if(units.length===0&&!/단위/.test(stem))return 'lengthSame'
+ }
+ if(unit==='math-mass'&&skill==='measure-unit')return 'measureChoice';
+ if(unit==='math-fraction'&&art==='fraction-compare')return 'fracCompare';
+ if(unit==='math-decimal'&&art==='fraction-compare')return 'decimalCompare';
+ return legacyMathPrincipleKey77(q)
+}
+Object.assign(mathPrinciples,{
+ clock:['시계의 바늘로 시각 읽기','짧은바늘은 시, 긴바늘은 분을 나타내요. 긴바늘이 한 바퀴 돌면 한 시간이 지나가요.','긴바늘과 짧은바늘을 구별해 지금 시각을 읽어 봐요.',null,null,'두 시계바늘이 각각 무엇을 나타내나요?'],
+ clockElapsed:['시각과 지나는 시간','시각은 어느 순간이고 시간은 얼마나 지났는지 나타내요. 60분은 1시간이에요.','처음 시각에서 지난 분만큼 나아가 보세요. 60분이 되면 시간을 바꿔요.',null,null,'시각과 지나간 시간은 어떻게 다른가요?'],
+ lengthSame:['같은 단위의 길이 더하기와 빼기','두 길이가 같은 단위이면 그 단위의 개수를 모으거나 차이를 구할 수 있어요.','이어 붙인 길이인지 두 길이의 차이인지 먼저 생각해 보세요.',null,null,'길이 단위를 바꾸지 않고 계산할 수 있는 때는 언제인가요?'],
+ lengthUnit:['물건의 크기에 알맞은 길이 단위 고르기','아주 작은 길이는 mm, 연필처럼 작은 물건은 cm, 방이나 교실의 길이는 m, 도시 사이처럼 먼 거리는 km로 나타내기 편해요.','어떤 물건이나 거리의 크기인지 떠올려 보세요.',null,null,'작은 물건과 먼 거리에 서로 다른 단위를 쓰는 이유는?'],
+ lengthKm:['킬로미터와 미터','큰 단위와 작은 단위의 관계를 확인해요. 1km는 1000m이고 길이는 바뀌지 않아요.','킬로미터 부분을 미터로 바꾼 뒤 주어진 나머지 길이를 계산해요.',null,null,'단위를 바꿔도 실제 거리는 왜 같나요?'],
+ measureChoice:['들이와 무게에 맞는 단위 고르기','들이는 그릇 안에 들어가는 양이고 무게는 물건이 얼마나 무거운지 나타내요. 작은 들이는 mL, 큰 들이는 L, 가벼운 물건은 g, 무거운 물건은 kg이 편리해요.','먼저 무엇을 재는지, 양이 어느 정도인지 생각해 보세요.',null,null,'같은 숫자라도 들이와 무게는 왜 다른 단위를 쓸까요?'],
+ table:['자료표에서 필요한 값 찾기','표의 제목과 단위를 확인하고 가로·세로 제목이 만나는 칸에서 값을 찾아요.','묻는 항목의 값을 찾은 뒤 더하거나 차이를 비교해요.',null,null,'표에서 찾은 값이 어떤 항목의 값인지 어떻게 알 수 있나요?'],
+ angleSum:['일직선의 두 각의 합','한 점에서 일직선을 양쪽으로 나눈 각의 합은 180도예요.','전체 각에서 이미 아는 쪽의 각을 빼요.',null,null,'일직선 위 두 각의 크기를 함께 더하면 얼마인가요?']
+});
 function mathWorkEligible(q){return !!q&&typeof q.q==='string'&&(validStory17(q.story17)||validPlace20(q.place20)||typeof q.unit==='string'&&q.unit.startsWith('math-'))}
 function validGrade3Place(q){
  const m=q?.grade3;return !!m&&['add','sub'].includes(m.skill)&&Number.isInteger(m.a)&&Number.isInteger(m.b)&&m.a>=100&&m.a<=999&&m.b>=100&&m.b<=999&&(m.skill==='add'?m.a+m.b:m.a-m.b)===Number(q.answer)&&Number(q.answer)>=0
@@ -473,9 +524,19 @@ const mathConceptBank={
  circleUpper:[['원 안쪽 넓이와 원둘레의 차이는?','안쪽을 채우는 양과 가장자리 길이','모두 같은 길이','넓이와 둘레는 서로 다른 양이에요.']],
  chart:[['막대나 꺾은선 그래프를 읽기 전에 무엇을 확인할까요?','제목, 단위와 눈금','그림의 색깔만','눈금과 단위를 알아야 정확한 값과 변화를 읽을 수 있어요.']]
 };
-function mathConceptCheck(q){
+Object.assign(mathConceptBank,{
+ clock:[['시계의 시와 분을 읽을 때 무엇을 보나요?','짧은바늘과 긴바늘의 위치','시계의 색깔','짧은바늘과 긴바늘은 시와 분을 나타내요.']],
+ clockElapsed:[['시간이 60분 지나면 시각은 어떻게 변하나요?','한 시간 뒤의 시각','한 분 뒤의 시각','60분은 한 시간이에요.']],
+ lengthSame:[['두 리본의 길이가 모두 cm예요. 길이를 이어 붙일 때 단위는?','cm로 그대로 계산할 수 있어요.','반드시 km로 바꿔야 해요.','같은 단위끼리 계산할 수 있어요.']],
+ lengthUnit:[['어떤 길이 단위를 고를 때 먼저 생각할 것은?','재려는 물건이나 거리의 크기','숫자의 글자 수','단위는 실제 크기에 알맞게 고르면 편해요.']],
+ lengthKm:[['거리의 단위를 km에서 m로 바꿀 때 실제 거리는?','그대로예요.','더 길어져요.','표시하는 단위만 달라져요.']],
+ measureChoice:[['들이와 무게는 무엇을 구분하나요?','그릇에 들어가는 양과 무거운 정도','물건의 색깔과 모양','들이와 무게는 서로 다른 양이에요.']],
+ table:[['표에서 어느 항목의 값을 찾았는지 확인하려면?','가로와 세로 제목을 함께 봐요.','숫자의 색만 봐요.','표의 제목과 항목을 확인해야 정확한 값을 찾아요.']],
+ angleSum:[['일직선 위 두 각 중 하나가 더 커지면 다른 각은?','더 작아져요.','항상 같이 커져요.','일직선 위 두 각의 합은 일정해요.']]
+});
+function mathConceptCheck(q,override=null){
  if(!mathWorkEligible(q))return null;
- const key=mathPrincipleKey(q),bank=mathConceptBank[key];if(!bank)return null;
+ const key=override||mathPrincipleKey(q),bank=mathConceptBank[key];if(!bank)return null;
  const seed=hash(String(q.id||'')+':'+q.q+':concept-v1'),start=seed%bank.length;
  for(let i=0;i<bank.length;i++){
   const idx=(start+i)%bank.length,[prompt,right,wrong,why]=bank[idx];
@@ -495,20 +556,27 @@ function validConceptDraft(d,c){
 function mathConceptDraft(q){
  const c=mathConceptCheck(q);try{const d=JSON.parse(document.getElementById('math-concept-draft')?.value||'null');return validConceptDraft(d,c)?d:null}catch{return null}
 }
+// If an old pending concept used a now-corrected teaching key, keep its
+// stored answer/ID, do not silently reinterpret it as a new quiz.
+function legacyConceptDraft77(q){
+ const key=legacyMathPrincipleKey77(q);if(key===mathPrincipleKey(q))return null;
+ const c=mathConceptCheck(q,key);try{const d=JSON.parse(document.getElementById('math-concept-draft')?.value||'null');return validConceptDraft(d,c)?d:null}catch{return null}
+}
 function mathConceptEntry(q){
- if(current?.attemptSaved)return {};const d=mathConceptDraft(q);return d?{conceptCheck:{id:d.id,first:d.first,solved:d.solved}}:{}
+ if(current?.attemptSaved)return {};const d=mathConceptDraft(q)||legacyConceptDraft77(q);return d?{conceptCheck:{id:d.id,first:d.first,solved:d.solved}}:{}
 }
 function renderMathConcept(frozen=false,entry=null){
  const c=mathConceptCheck(current),panel=document.getElementById('concept-feedback'),input=document.getElementById('math-concept-draft');if(!c||!panel||!input)return;
- const d=mathConceptDraft(current),saved=entry?.conceptCheck,locked=frozen||current.attemptSaved||!!d?.solved;
+ const d=mathConceptDraft(current),legacy=legacyConceptDraft77(current),saved=entry?.conceptCheck,locked=frozen||current.attemptSaved||!!d?.solved||!!legacy;
  for(let i=0;i<2;i++){const b=document.getElementById('concept-choice-'+i);if(b){b.disabled=locked;b.setAttribute?.('aria-pressed',String(d?.picked===i))}}
- if(d){panel.textContent=d.solved?'원리를 확인했어요! '+c.why:frozen?'저장한 원리 확인: 다시 생각해 볼 부분이에요.':'다시 생각해 보세요. 위의 원리 그림과 설명을 살펴보세요.';if(panel.closest?.('details'))panel.closest('details').open=true}
+ if(legacy){const details=panel.closest?.('details');if(details){details.open=true;for(const selector of ['.concept-prompt','.concept-options']){const el=details.querySelector?.(selector);if(el)el.hidden=true}}panel.textContent='이전에 입력한 원리 확인 기록을 그대로 보존했어요. 새 원리 확인은 다음 문제에서 시작해요.'}
+ else if(d){panel.textContent=d.solved?'원리를 확인했어요! '+c.why:frozen?'저장한 원리 확인: 다시 생각해 볼 부분이에요.':'다시 생각해 보세요. 위의 원리 그림과 설명을 살펴보세요.';if(panel.closest?.('details'))panel.closest('details').open=true}
  else if(saved?.id===c.id){panel.textContent=saved.solved?'저장한 원리 확인: '+c.why:'저장한 원리 확인: 다시 생각해 볼 부분이에요.';if(panel.closest?.('details'))panel.closest('details').open=true}
  else panel.textContent=frozen?'본 문제 풀이를 저장했어요. 다음 문제에서 원리를 확인할 수 있어요.':'';
 }
 function chooseMathConcept(i){
  const c=mathConceptCheck(current),input=document.getElementById('math-concept-draft');if(!c||!input||current.attemptSaved||parentMode||![0,1].includes(i)||holdLearning())return false;
- const old=mathConceptDraft(current);if(old?.solved)return false;
+ const old=mathConceptDraft(current);if(old?.solved||legacyConceptDraft77(current))return false;
  const ok=i===c.correct,d={id:c.id,picked:i,first:old?old.first:ok,solved:ok},previous=input.value;
  input.value=JSON.stringify(d);if(draftSaveId('math-concept-draft')!==true){input.value=previous;return false}renderMathConcept();return true
 }

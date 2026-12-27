@@ -433,3 +433,6 @@ button[data-tts-active="true"]::after{content:" · 멈추기";font-size:.86em;fo
 .practice-result75 .practice-result-score{font-size:clamp(1.6rem,5vw,2.3rem);font-weight:750;color:#315f9e}.practice-recap details{margin:8px 0;padding:10px;border:1px solid #d3e1ef;border-radius:12px;background:#f5f9fd}.practice-recap summary{font-weight:650;cursor:pointer}.practice-recap-text{white-space:pre-wrap;overflow-wrap:anywhere}.practice-retry-start{background:#d9f2df;border:2px solid #91ca9b;color:#255b37;font-weight:750}
 
 .cloud-child-status,#kids-cloud-child-status{font-size:.85rem;margin:6px 0 8px;color:#4b6276;overflow-wrap:anywhere}
+
+/* P1 explicit choice selection and adjacent answer feedback. */
+.answer-choices button[aria-pressed="true"]{outline:3px solid #245f58;outline-offset:-3px;background:#d9f4e9;color:#173e36}.study-choice-group #feedback{margin:8px 0 0;padding:8px;border-radius:9px;background:#fff;color:#173e36;font-weight:650;overflow-wrap:anywhere}.study-choice-group #feedback:empty{display:none}#hint-skip[hidden]{display:none!important}
