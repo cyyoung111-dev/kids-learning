@@ -330,3 +330,29 @@ main.study-focus-on:has(#app>.study-screen) .study-screen{margin-top:8px}
 .explorer-shop .shop-jump{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}.shop-jump button{min-height:44px;margin:0;font-size:14px;padding:7px 4px}
 .explorer-shop h3[id^=shop-]{scroll-margin-top:16px;padding:9px 10px;border-radius:10px;background:#edf5f0}.explorer-shop .character-grid,.explorer-shop .accessory-grid{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:9px}.explorer-shop [data-shop-item]{border-radius:15px;min-height:132px;min-width:0;padding:8px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;overflow-wrap:anywhere;font-size:16px;background:#f5fbf7;color:#254c42}.explorer-shop [data-shop-item] .explorer-portrait{width:min(100%,100px);height:auto}.explorer-shop [data-shop-item] strong{font-size:16px;line-height:1.3}.shop-status{font-size:12px;line-height:1.35;font-weight:700;color:#416658}.explorer-shop [data-shop-item]:disabled{opacity:1;background:#eef1f2;border:1px solid #cad3d7;color:#5d6b73}.explorer-shop [data-shop-item]:disabled .explorer-portrait{filter:saturate(.68)}.explorer-shop [aria-pressed=true]{outline:3px solid #408b65;outline-offset:-3px;background:#dff5e8}.reward-rules{padding:11px;border:1px solid #d6e2d9;background:#f8fbf8;border-radius:12px;margin:14px 0}.reward-rules summary{font-weight:700;cursor:pointer}.reward-rules p{font-size:15px;line-height:1.55}
 @media(max-width:480px){.explorer-shop .character-grid,.explorer-shop .accessory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.explorer-wallet{gap:7px;padding:9px}.wallet-level small,.wallet-coins small{font-size:11px}.explorer-shop [data-shop-item]{min-height:125px}.explorer-shop .shop-jump button{font-size:13px}}
+
+/* v0.62: short, local SVG motion. Backgrounds never move, no endless loops,
+   timers only for tap feedback, and active studying remains still. */
+.explorer-actor,.explorer-eyes{transform-box:fill-box;transform-origin:center}
+.explorer-actor{transform-origin:center 92%}
+@keyframes explorer-idle{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-1.5px) scale(1.012,1.01)}}
+@keyframes explorer-blink{0%,36%,40%,100%{transform:scaleY(1)}38%{transform:scaleY(.12)}}
+@keyframes explorer-wave{0%,100%{transform:translateY(0) rotate(0) scale(1)}24%{transform:translateY(var(--explorer-jump,-8px)) rotate(var(--explorer-tilt,-5deg)) scale(1.015)}53%{transform:translateY(-2px) rotate(3deg) scale(1.005)}75%{transform:translateY(-4px) rotate(-2deg) scale(1.005)}}
+@keyframes explorer-cheer{0%,100%{transform:translateY(0) scale(1)}24%{transform:translateY(var(--explorer-jump,-8px)) scale(1.02,1.01)}48%{transform:translateY(0) scale(1.03,.96)}68%{transform:translateY(-4px) scale(1.015,1.005) rotate(2deg)}}
+.explorer-portrait[data-explorer="1"],.explorer-portrait[data-explorer="0"]{--explorer-jump:-3px;--explorer-tilt:-2deg}
+.explorer-live .explorer-actor{animation:explorer-idle 2s ease-in-out 2}
+.explorer-live .explorer-eyes{animation:explorer-blink 4s ease-in-out 1}
+.explorer-greeting .explorer-actor{animation:explorer-wave .8s ease-out 1}
+.explorer-greeting .explorer-eyes{animation:explorer-blink .8s ease-in-out 1}
+.explorer-cheering .explorer-actor{animation:explorer-cheer .92s ease-out 1}
+.explorer-cheering .explorer-eyes{animation:explorer-blink .92s ease-out 1}
+/* No motion in the persistent header during a question. Only the saved
+   learning-stage completion acknowledgement can animate once. */
+main:has(#app>.study-screen) #profile-picker .explorer-actor,main:has(#app>.study-screen) #profile-picker .explorer-eyes{animation:none!important}
+.explorer-greet{background:#fff6;margin:0;padding:0;border:2px solid #a9cfbc;border-radius:20px;display:flex;justify-content:center;align-items:center;min-width:0;width:100%;min-height:64px;cursor:pointer}
+.explorer-greet .explorer-portrait{width:100%;height:auto;max-width:150px}
+.explorer-greet:focus-visible{outline:3px solid #327ad1;outline-offset:2px}
+.explorer-greeting-message{font-size:13px;color:#395d53;line-height:1.45;min-height:2em;margin:5px 0 0}
+.explorer-celebration{display:flex;align-items:center;gap:8px;background:#e6f7eb;border:1px solid #b6dcc3;border-radius:12px;padding:7px 10px;margin:8px 0 2px;color:#285f43;font-weight:800;font-size:15px}
+.explorer-celebration .explorer-portrait{width:53px;height:53px;max-width:53px;flex:none}
+@media(prefers-reduced-motion:reduce){.explorer-live .explorer-actor,.explorer-live .explorer-eyes,.explorer-greeting .explorer-actor,.explorer-greeting .explorer-eyes,.explorer-cheering .explorer-actor,.explorer-cheering .explorer-eyes{animation:none!important;transform:none!important}}

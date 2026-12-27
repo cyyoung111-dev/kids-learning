@@ -503,11 +503,27 @@ const server=http.createServer((req,res)=>{
   await ec.addInitScript(()=>{if(localStorage.getItem('learning-v1'))return;const d='2026-12-27',p='2026-12-26',subjects=['문해력','수학','영어'],levels=Object.fromEntries(subjects.map(s=>[s,1])),diagnostic={version:1,grade:2,day:d,scores:Object.fromEntries(subjects.map(s=>[s,{total:5,correct:3,skipped:0,level:1}]))};const answers=Object.fromEntries(subjects.flatMap(s=>[0,1].map(i=>[s+':'+i,{first:true,last:true}])));const record={version:21,grade:2,levels,targets:[1,1,1],answers:{},questions:{}};localStorage.setItem('learning-v1',JSON.stringify({records:{[p]:{version:21,grade:2,levels,targets:[2,2,2],answers},[d]:record},config:{weekday:25,weekend:20,entryYear:2025,difficulty:'auto'},diagnostic,stars:0}));localStorage.setItem('learning-v1-secondary',JSON.stringify({records:{},config:{weekday:25,weekend:20,entryYear:2025,difficulty:'auto'},diagnostic,stars:0}))});
   const ep=await ec.newPage();await ep.clock.setFixedTime(new Date('2026-12-27T12:00:00+09:00'));await ep.goto(url);
   const firstReward=await ep.evaluate(()=>explorerRewardSummary(state));assert.equal(firstReward.xp,46);assert.equal(firstReward.coins,10);
-  for(let i=0;i<3;i++){await ep.getByRole('button',{name:'학습 시작 / 이어 풀기',exact:true}).first().click();await ep.locator('#answer').fill(await ep.evaluate(()=>current.answer));await ep.getByRole('button',{name:'확인',exact:true}).click();assert.match(await ep.locator('#feedback').innerText(),/XP/);await ep.locator('#next').click()}
+  for(let i=0;i<3;i++){
+   await ep.getByRole('button',{name:'학습 시작 / 이어 풀기',exact:true}).first().click();
+   assert.equal(await ep.locator('.explorer-celebration').count(),0);
+   assert.equal(await ep.locator('.profile-card[aria-pressed="true"] .explorer-actor').evaluate(n=>getComputedStyle(n).animationName),'none');
+   await ep.locator('#answer').fill(await ep.evaluate(()=>current.answer));await ep.getByRole('button',{name:'확인',exact:true}).click();assert.match(await ep.locator('#feedback').innerText(),/XP/);
+   await ep.locator('.explorer-celebration').waitFor();assert.equal(await ep.locator('.explorer-celebration .explorer-actor').evaluate(n=>getComputedStyle(n).animationName),'explorer-cheer');
+   assert.match(await ep.locator('.explorer-celebration').innerText(),i===2?/하루 학습 완료/:/과목 학습 완료/);
+   await ep.locator('#next').click()
+  }
   const reward=await ep.evaluate(()=>explorerRewardSummary(state));assert.equal(reward.xp,86);assert.equal(reward.level,2);assert.equal(reward.coins,19);assert.equal(await ep.evaluate(()=>state.stars),3);
   const academic61=await ep.evaluate(()=>JSON.stringify({records:state.records,stars:state.stars,history:state.history,diagnostic:state.diagnostic}));
   await ep.getByRole('button',{name:'내 캐릭터 꾸미기',exact:true}).click();
   await ep.getByRole('button',{name:'숲 탐험가',exact:true}).click();assert.equal(await ep.locator('.character-preview svg').getAttribute('data-explorer'),'6');
+  const savedMotion=await ep.evaluate(()=>JSON.stringify(state));
+  const actor=ep.locator('.character-preview .explorer-actor'),eye=ep.locator('.character-preview .explorer-eyes');
+  assert.equal(await actor.evaluate(n=>getComputedStyle(n).animationName),'explorer-idle');assert.equal(await eye.evaluate(n=>getComputedStyle(n).animationName),'explorer-blink');
+  assert.equal(await ep.locator('.character-grid:not(.background-grid) button .explorer-actor').first().evaluate(n=>getComputedStyle(n).animationName),'none');
+  const greet=ep.getByRole('button',{name:'캐릭터 인사하기',exact:true});await greet.click();assert.equal(await actor.evaluate(n=>getComputedStyle(n).animationName),'explorer-wave');assert.match(await ep.locator('#explorer-greeting-message').innerText(),/안녕/);
+  await ep.waitForFunction(()=>!document.querySelector('.character-preview svg').classList.contains('explorer-greeting'));
+  await ep.emulateMedia({reducedMotion:'reduce'});assert.equal(await actor.evaluate(n=>getComputedStyle(n).animationName),'none');await greet.click();assert.equal(await actor.evaluate(n=>getComputedStyle(n).animationName),'none');assert.equal(await ep.evaluate(()=>JSON.stringify(state)),savedMotion);await ep.emulateMedia({reducedMotion:'no-preference'});
+
   await ep.locator('[data-shop-item="character:10"]').click();assert.equal(await ep.evaluate(()=>explorerRewardSummary(state).coins),13);assert.equal(await ep.locator('.character-preview svg').getAttribute('data-explorer'),'10');
   await ep.locator('[data-shop-item="accessory:4"]').click();assert.equal(await ep.evaluate(()=>explorerRewardSummary(state).coins),9);
   await ep.locator('[data-shop-item="background:2"]').click();assert.equal(await ep.evaluate(()=>explorerRewardSummary(state).coins),4);assert.equal(await ep.locator('.character-preview svg').getAttribute('data-background'),'2');assert.equal(await ep.locator('.profile-card[data-profile="primary"] svg').getAttribute('data-background'),'2');
@@ -522,7 +538,7 @@ const server=http.createServer((req,res)=>{
   // Restore the exact synthetic family after selecting a different free character.
   await ep.getByRole('button',{name:'내 캐릭터 꾸미기',exact:true}).click();await ep.getByRole('button',{name:'별빛 탐험가',exact:true}).click();assert.equal(await ep.locator('.character-preview svg').getAttribute('data-explorer'),'7');
   await ep.evaluate(f=>replaceFamily(f),family61);await ep.reload();await ep.getByRole('button',{name:'내 캐릭터 꾸미기',exact:true}).click();assert.equal(await ep.locator('.character-preview svg').getAttribute('data-explorer'),'10');assert.equal(await ep.evaluate(()=>explorerRewardSummary(state).coins),4);await ec.close();
-  console.log('Actual Chrome v61: earned XP/coin from actual daily submissions, 14 characters/10 accessories/8 backgrounds, level/coin locks, free people, unique purchases, reload, sibling and backup isolation, 320/390/800/1280 layout, academic and stars unchanged by cosmetics.');
+  console.log('Actual Chrome v61: earned XP/coin from actual daily submissions, 14 characters/10 accessories/8 backgrounds, level/coin locks, free people, unique purchases, reload, sibling and backup isolation, 320/390/800/1280 layout, academic and stars unchanged by cosmetics. v62 visible animated actor/eyes, tap greeting, reduced motion, saved-stage celebration and study header stillness verified.');
   // v39 actual lower-grade learning: diagram, optional hints, note-only draft and parent review.
   const nc=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
   await nc.addInitScript(()=>{const d=new Date(),year=d.getFullYear()-(d.getMonth()<2?1:0)-1,day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(!localStorage.getItem('learning-v1'))localStorage.setItem('learning-v1',JSON.stringify({records:{},config:{weekday:25,weekend:20,entryYear:year,difficulty:'auto'},stars:0,diagnostic:{version:1,grade:2,day,scores:Object.fromEntries(['문해력','수학','영어'].map(s=>[s,{total:5,correct:3,skipped:0,level:1}]))}}))});

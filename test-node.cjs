@@ -610,3 +610,11 @@ const explorerAudit=vm.runInContext(`(()=>{
  for(const bad of [{...s.explorerStyle,owned:['character:10','character:10']},{...s.explorerStyle,character:12},{...s.explorerStyle,owned:['bad']},{...s.explorerStyle,accessory:12}])if(validExplorerStyle(bad))throw Error('invalid style accepted');
  return {characters:explorerNames.length,accessories:explorerAccessories.length,backgrounds:explorerBackgrounds.length,combos,initial:r,extra,paid};
 })()`,c17);console.log('v61 explorer reward and art audit:',JSON.stringify(explorerAudit));assert.equal(explorerAudit.combos,1120);
+const motionAudit=vm.runInContext(`(()=>{
+ let n=0;for(let i=0;i<explorerNames.length;i++)for(let a=0;a<explorerAccessories.length;a++)for(let b=0;b<explorerBackgrounds.length;b++){
+  const stat=explorerPortrait(i,a,true,b),live=explorerPortrait(i,a,true,b,'idle'),cheer=explorerPortrait(i,a,true,b,'celebrate');
+  if(!stat.includes('class="explorer-actor"')||!stat.includes('class="explorer-eyes"')||stat.includes('explorer-live')||!live.includes('explorer-live')||!cheer.includes('explorer-cheering')||live.replace(' explorer-live','')!==stat||cheer.replace(' explorer-cheering','')!==stat)throw Error('motion art '+i+':'+a+':'+b);
+  n++;
+ }
+ return {combinations:n,variants:n*3}
+})()`,c17);console.log('v62 motion SVG audit:',JSON.stringify(motionAudit));assert.equal(motionAudit.variants,3360);
