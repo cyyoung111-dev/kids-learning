@@ -55,7 +55,14 @@ function validDiagnostic(d){
  const sub=d.listeningSubstitute,listening=d.englishSkills['듣기 이해'];if(sub!==undefined&&(!sub||!['total','correct','skipped'].every(k=>Number.isInteger(sub[k])&&sub[k]>=0)||sub.total>listening.total||sub.correct>listening.correct||sub.skipped>listening.skipped||sub.correct+sub.skipped>sub.total||sub.total-sub.correct-sub.skipped>listening.total-listening.correct-listening.skipped))return false;
  return correct===d.scores.영어.correct&&skipped===d.scores.영어.skipped
 }
-function diagnosticRecommendation(subject,g){const d=state.diagnostic;return validDiagnostic(d)&&d.grade===diagnosticGrade(g)?d.scores[subject]?.level??1:1}
+function diagnosticLevel82(d,subject){
+ const score=d?.scores?.[subject],sub=subject==='영어'?d?.listeningSubstitute:null;if(!score)return 1;if(!sub?.total)return score.level;
+ const n=score.total-sub.total,correct=score.correct-sub.correct;
+ // Text-accessibility substitutes are not independent listening evidence.
+ // Do not promote to the highest general level from incomplete diagnosis.
+ return n>=3&&correct/n<.6?0:1
+}
+function diagnosticRecommendation(subject,g){const d=state.diagnostic;return validDiagnostic(d)&&d.grade===diagnosticGrade(g)?diagnosticLevel82(d,subject):1}
 function diagnosticOfferNeeded(){if(preschoolActive())return false;return !validDiagnostic(state.diagnostic)||state.diagnostic.grade!==diagnosticGrade(grade(today()))}
 function diagnosticHasPending(){const g=diagnosticGrade(grade(today()));return !!(readDraft(activeProfile,'diagnostic-progress')||readDraft(activeProfile,'diagnostic-answer:'+g+':0')||readDraft(activeProfile,'diagnostic-answer:v2:'+g+':0')||readDraft(activeProfile,'diagnostic-answer:v3:'+g+':0'))}
 function diagnosticOffer(){
@@ -97,5 +104,5 @@ function finishDiagnostic(){
 }
 function diagnosticReport(){
  if(preschoolActive())return '<h3>입학 전 놀이 참여</h3><p>놀이한 날짜 '+(state.preschoolDays||[]).length+'일 · 정답률이나 등급은 매기지 않습니다.</p>';const d=state.diagnostic;if(!validDiagnostic(d))return '<h3>기초 진단</h3><p>아직 진단 결과가 없어요. 아이 화면에서 시작할 수 있습니다.</p>';
- const levels=['기초','기본','응용'];return '<h3>기초 진단 ('+d.day+' · 추천 시작 수준)</h3>'+diagnosticSubjects.map(s=>{const r=d.scores[s];return '<p>'+s+' '+r.correct+'/'+r.total+' · 건너뜀 '+r.skipped+' · '+levels[r.level]+' 추천</p>'}).join('')+(d.version>=2?'<h4>문해력 영역별 시작 점검</h4>'+['글 속 단서 찾기','핵심 내용 짧게 답하기','이유·관계 생각하기'].map(k=>'<p>'+k+' · '+d.readingSkills[k].correct+'/'+d.readingSkills[k].total+'</p>').join(''):'')+(d.version===3?'<h4>영어 영역별 시작 점검</h4>'+english16Skills.map(k=>{const r=d.englishSkills[k],sub=k==='듣기 이해'?d.listeningSubstitute:null;return '<p>'+k+(k==='듣기 이해'&&!sub?' (이전 대체 여부 미기록)':'')+' · '+(r.correct-(sub?.correct||0))+'/'+(r.total-(sub?.total||0))+'</p>'+(sub?.total?'<p>글로 보기 대체 · '+sub.correct+'/'+sub.total+'</p>':'')}).join('')+'<p class="muted">듣기 대신 문장 보기도 가능하며, 발음 능력을 평가하는 시험은 아닙니다.</p>':'')+'<p class="muted">5문항씩 보는 짧은 기초 점검이며 능력 판정이나 학교 성적이 아닙니다.'+(d.version>=2?' 문해력은 단계별 글과 사실·핵심·추론을 살핍니다.':'')+' 기존 수동 난이도 설정을 우선하고 이후 학습 이력으로 조절합니다.</p>';
+ const levels=['기초','기본','응용'];return '<h3>기초 진단 ('+d.day+' · 추천 시작 수준)</h3>'+diagnosticSubjects.map(s=>{const r=d.scores[s];return '<p>'+s+' '+r.correct+'/'+r.total+' · 건너뜀 '+r.skipped+' · '+levels[diagnosticLevel82(d,s)]+' 추천'+(s==='영어'&&d.listeningSubstitute?.total?' (글 대체 제외·추가 확인)':'')+'</p>'}).join('')+(d.version>=2?'<h4>문해력 영역별 시작 점검</h4>'+['글 속 단서 찾기','핵심 내용 짧게 답하기','이유·관계 생각하기'].map(k=>'<p>'+k+' · '+d.readingSkills[k].correct+'/'+d.readingSkills[k].total+'</p>').join(''):'')+(d.version===3?'<h4>영어 영역별 시작 점검</h4>'+english16Skills.map(k=>{const r=d.englishSkills[k],sub=k==='듣기 이해'?d.listeningSubstitute:null;return '<p>'+k+(k==='듣기 이해'&&!sub?' (이전 대체 여부 미기록)':'')+' · '+(r.correct-(sub?.correct||0))+'/'+(r.total-(sub?.total||0))+'</p>'+(sub?.total?'<p>글로 보기 대체 · '+sub.correct+'/'+sub.total+'</p>':'')}).join('')+'<p class="muted">듣기 대신 문장 보기도 가능하며, 발음 능력을 평가하는 시험은 아닙니다.</p>':'')+'<p class="muted">5문항씩 보는 짧은 기초 점검이며 능력 판정이나 학교 성적이 아닙니다.'+(d.version>=2?' 문해력은 단계별 글과 사실·핵심·추론을 살핍니다.':'')+' 기존 수동 난이도 설정을 우선하고 이후 학습 이력으로 조절합니다.</p>';
 }

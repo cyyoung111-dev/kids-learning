@@ -943,3 +943,37 @@ function rotationQuestionForSlot78(ctx,slot){
  const q=makeQuestion(ctx,index),review=p.rotation78?.reviews?.[ctx.subject]?.[slot];
  return {...q,id:ctx.date+':'+ctx.subject+':'+slot,...(['오늘 다시 복습','최근 학습 복습'].includes(review)?{rotationReview:review}:{})}
 }
+
+
+// The recommendation uses independent first daily attempts only. Existing
+// daily records and all score/reward reports remain unchanged.
+function adaptiveEligible82(q,a,subject){
+ return typeof a?.first==='boolean'&&!['오늘 다시 복습','최근 학습 복습'].includes(q?.rotationReview)&&!(subject==='영어'&&a.firstEnglishMode==='text')
+}
+function adaptiveProfile82(profile){
+ const records={};for(const [day,p] of Object.entries(profile.records||{})){
+  const rows=Object.entries(p.answers||{}),kept=rows.filter(([k,a])=>adaptiveEligible82(p.questions?.[k],a,k.split(':')[0]));
+  records[day]=kept.length===rows.length?p:{...p,answers:Object.fromEntries(kept)}
+ }
+ return {...profile,records}
+}
+function readingSchedule82(profile,g,level,day){return readingSchedule15(adaptiveProfile82(profile),g,level,day)}
+function englishFocus82(profile,g,day){return english16Focus(adaptiveProfile82(profile),g,day)}
+function mathTerm82(day){const m=Number(day.slice(5,7));return m>=3&&m<=8?1:2}
+function mathUnitLabel82(unit,g,term){
+ if(g===3&&unit==='math-shape')return term===1?'평면도형':'원';
+ if(g===3&&unit==='math-mass')return '들이와 무게';
+ if(g===3&&unit==='math-data')return '그림그래프';
+ return units.find(u=>u.id===unit)?.name||unit
+}
+function mathFocus82(profile,g,day,includeToday=false,level=1){
+ if(!Number.isInteger(g)||g<1||g>6)return null;const term=mathTerm82(day),allowed=new Set(math21PracticeUnits(g,term,level)),filtered=adaptiveProfile82(profile);
+ filtered.records=Object.fromEntries(Object.entries(filtered.records).filter(([d,p])=>(includeToday?d<=day:d<day)&&p.grade===g&&mathTerm82(d)===term));
+ // Preserve the established grade-two place-value recommendation when data
+ // support it, then offer a current-term unit recommendation for any grade.
+ const exact=math20Focus(filtered,g,day,includeToday);if(exact&&allowed.has(exact.unit))return {...exact,kind:'skill',label:math20Names[exact.skill]};
+ const rows=Object.entries(filtered.records).sort(([a],[b])=>a.localeCompare(b)).flatMap(([_,p])=>Object.entries(p.answers||{}).filter(([k,a])=>k.startsWith('수학:')&&typeof a.first==='boolean'&&allowed.has(p.questions?.[k]?.unit)).sort(([a],[b])=>Number(a.split(':')[1])-Number(b.split(':')[1])).map(([k,a])=>({unit:p.questions[k].unit,ok:a.first}))).slice(-30);
+ const counts={};for(const e of rows){const t=counts[e.unit]??={n:0,correct:0};t.n++;t.correct+=Number(e.ok)}
+ const best=Object.entries(counts).filter(([,t])=>t.n>=2&&t.correct/t.n<.75).sort((a,b)=>a[1].correct/a[1].n-b[1].correct/b[1].n||b[1].n-a[1].n||a[0].localeCompare(b[0]))[0];
+ return best?{kind:'unit',unit:best[0],label:mathUnitLabel82(best[0],g,term),...best[1]}:null
+}
