@@ -132,7 +132,7 @@ const server=http.createServer((req,res)=>{
   const placement=await dp.evaluate(()=>({d:state.diagnostic,records:Object.keys(state.records).length,history:state.history?.length||0,stars:state.stars}));
   assert.deepEqual(Object.values(placement.d.scores).map(s=>s.level),[2,0,1]);assert.equal(placement.d.version,3);assert.equal(placement.d.readingSkills['이유·관계 생각하기'].correct,2);assert.equal(placement.records,0);assert.equal(placement.history,0);assert.equal(placement.stars,0);
   await dp.getByRole('button',{name:'학습 시작',exact:true}).click();
-  const firstPlan=await dp.evaluate(()=>plan());assert.equal(firstPlan.version,21);assert.equal(firstPlan.englishFocus,'표현 연습');assert.equal(firstPlan.questions['영어:0'].englishSkill,'표현 연습');assert.deepEqual(firstPlan.levels,{'문해력':2,'수학':0,'영어':1});
+  const firstPlan=await dp.evaluate(()=>plan());assert.equal(firstPlan.version,22);assert.equal(firstPlan.englishFocus,'표현 연습');assert.equal(firstPlan.questions['영어:0'].englishSkill,'표현 연습');assert.deepEqual(firstPlan.levels,{'문해력':2,'수학':0,'영어':1});
   await openParent(dp);assert.match(await dp.locator('#app').innerText(),/기초 진단.*추천 시작 수준/);
   assert.match(await dp.locator('#app').innerText(),/수학 2\/5/);assert.match(await dp.locator('#app').innerText(),/영어 영역별 시작 점검/);
   await dc.close();
@@ -147,7 +147,7 @@ const server=http.createServer((req,res)=>{
   for(let i=0;i<15;i++)await up.getByRole('button',{name:'모르겠어요 · 다음'}).click();
   assert.match(await up.locator('#app').innerText(),/오늘 아직 풀지 않은 계획/);
   const rebuilt=await up.evaluate(()=>state.records[today()]);
-  assert.equal(rebuilt.version,21);assert.deepEqual(rebuilt.levels,{'문해력':0,'수학':0,'영어':0});assert.equal(Object.keys(rebuilt.answers).length,0);assert.notEqual(rebuilt.questions['문해력:0'].q,'이전 미풀이 문항');
+  assert.equal(rebuilt.version,22);assert.deepEqual(rebuilt.levels,{'문해력':0,'수학':0,'영어':0});assert.equal(Object.keys(rebuilt.answers).length,0);assert.notEqual(rebuilt.questions['문해력:0'].q,'이전 미풀이 문항');
   await uc.close();
   // 2021-born pre-school path: no school diagnostic or daily 25-question plan, only play participation.
   const pc=await browser.newContext({timezoneId:'Asia/Seoul'});await pc.addInitScript(()=>{localStorage.setItem('learning-active-profile','secondary')});
@@ -775,6 +775,24 @@ const server=http.createServer((req,res)=>{
    await gc.close();
   }
   console.log('Actual Chrome v58: grade3 term1 geometry and term2 picture graph, grade-level basic coverage, answer, history, resume and 390/800px layout verified; v59 visible principle, voice text and independent work note preserved. v60 wrong→retry correct, concept draft resume, separate history/parent report, answer score unchanged.');
+  // v63 source-grounded grade3 lesson: new bank, actual KOGL photo, evidence after grading, same-topic reflection.
+  const rc63=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Seoul'});
+  await rc63.addInitScript(()=>{if(!localStorage.getItem('learning-v1'))localStorage.setItem('learning-v1',JSON.stringify({records:{},config:{weekday:25,weekend:20,entryYear:2025,difficulty:'auto'},stars:0,diagnostic:{version:1,grade:3,day:'2027-04-16',scores:Object.fromEntries(['문해력','수학','영어'].map(s=>[s,{total:5,correct:3,skipped:0,level:1}]))}}))});
+  const rp63=await rc63.newPage();await rp63.clock.setFixedTime(new Date('2027-04-16T12:00:00+09:00'));await rp63.goto(url);
+  await rp63.evaluate(()=>{const d=today();state.diagnostic=scoreDiagnostic(3,[true,true,true,false,false,...Array(10).fill(true)],d,3);const p=buildLearningPlan(d);p.targets=[1,0,0];p.readingFocus='이유·관계 생각하기';p.readingOrder=['pensive-bodhisattva',...p.readingOrder.filter(x=>x!=='pensive-bodhisattva')];p.questions={'문해력:0':makeQuestion({date:d,subject:'문해력',plan:p},0)};state.records[d]=p;if(!save())throw Error('synthetic save');todayLearning()});
+  await rp63.getByRole('button',{name:'학습 시작 / 이어 풀기',exact:true}).first().click();
+  assert.equal(await rp63.evaluate(()=>current.readingBank),15);assert.equal(await rp63.evaluate(()=>current.contentId),'pensive-bodhisattva');assert.equal(await rp63.evaluate(()=>current.readingSkill),'이유·관계 생각하기');
+  const pic63=rp63.locator('img[src="assets/pensive-bodhisattva.webp"]');await pic63.waitFor();await rp63.waitForFunction(()=>{const img=document.querySelector('img[src="assets/pensive-bodhisattva.webp"]');return img?.complete&&img.naturalWidth>0});
+  assert.match(await rp63.locator('.photo-art figcaption').innerText(),/공공누리/);assert.match(await rp63.locator('#question-source').innerText(),/출처 사실 대조 완료/);assert.equal(await rp63.locator('#answer-explanation').isDisabled(),true);
+  assert(!((await rp63.locator('#feedback').innerText()).includes('글 속 단서:')));
+  await rp63.locator('#answer').fill(await rp63.evaluate(()=>current.answer));await rp63.getByRole('button',{name:'확인',exact:true}).click();assert.match(await rp63.locator('#feedback').innerText(),/정답!.*글 속 단서:/);
+  assert.equal(await rp63.evaluate(()=>Object.values(plan().answers)[0].first),true);
+  await rp63.locator('#next').click();await rp63.getByRole('button',{name:'생각 쓰기',exact:true}).click();assert.equal(await rp63.evaluate(()=>current.readingBank),15);assert.equal(await rp63.evaluate(()=>current.contentId),'pensive-bodhisattva');await rp63.locator('img[src="assets/pensive-bodhisattva.webp"]').waitFor();
+  await rp63.locator('#answer').fill('삼국 시대 사람들이 금속으로 사람의 표정과 자세를 표현한 모습을 알 수 있어요.');await rp63.getByRole('button',{name:'부모님에게 보여주기'}).click();
+  assert(await rp63.evaluate(()=>validReflections(state.reflections)));assert.equal(await rp63.evaluate(()=>state.reflections[today()].sourceQ.readingBank),15);assert.equal(await rp63.evaluate(()=>state.history.length),1);
+  await openParent(rp63);await rp63.getByRole('button',{name:'생각 쓰기 확인'}).click();assert.match(await rp63.locator('#app').innerText(),/부모 확인 대기/);await rp63.getByRole('button',{name:'2027-04-16 · 부모 확인 대기'}).click();assert.match(await rp63.locator('#parent-reflection-rubric').innerText(),/글 속 단서:/);
+  const bf63=await rp63.evaluate(()=>familyBackupLatest());assert.equal(bf63.profiles.primary.reflections['2027-04-16'].sourceQ.contentId,'pensive-bodhisattva');assert(await rp63.evaluate(()=>validFamily(familyBackupLatest())));await rc63.close();
+  console.log('Actual Chrome v63: bank15 source-grounded new lesson, museum photo credit/load, reason prompt, post-grade exact evidence, same-topic reflection, parent and family backup verified.');
   // Browser-reported manifest and installability, plus isolated install UI events.
   const nativeDir=fs.mkdtempSync(path.join(os.tmpdir(),'kids-install-'));
   const native=await chromium.launchPersistentContext(nativeDir,{headless:true,viewport:{width:800,height:900},...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});

@@ -93,7 +93,7 @@ const checks21=[
 ];for(const e of checks21)assert(vm.runInContext(e,ctx),e);console.log(checks21.length+' v21 assertions passed');
 const checks22=[
  "(()=>{const old=state;try{state=freshProfile();state.records[today()]={version:8,targets:[1,0,0],answers:{},questions:{}};return diagnosticOfferNeeded()}finally{state=old}})()",
- "(()=>{const old=state;try{state=freshProfile();let d=today();state.diagnostic=scoreDiagnostic(grade(d),Array(15).fill(false),d);state.records[d]={version:8,targets:[1,0,0],answers:{},questions:{}};return refreshDiagnosticPlan(d,true)&&state.records[d].version===21&&Object.values(state.records[d].levels).every(x=>x===0)&&Object.keys(state.records[d].answers).length===0}finally{state=old}})()",
+ "(()=>{const old=state;try{state=freshProfile();let d=today();state.diagnostic=scoreDiagnostic(grade(d),Array(15).fill(false),d);state.records[d]={version:8,targets:[1,0,0],answers:{},questions:{}};return refreshDiagnosticPlan(d,true)&&state.records[d].version===22&&Object.values(state.records[d].levels).every(x=>x===0)&&Object.keys(state.records[d].answers).length===0}finally{state=old}})()",
  "(()=>{let p={targets:[1,0,0],answers:{'문해력:0':{first:true}},questions:{}};return !canRebuildUntouched(today(),p)})()",
  "(()=>{const old=state;try{state=freshProfile();state.history=[{mode:'daily',assigned:today()}];return !canRebuildUntouched(today(),{targets:[1,0,0],answers:{}})}finally{state=old}})()",
  "(()=>{const d=today(),p={targets:[1,0,0],answers:{}};writeDraft(activeProfile,'daily:'+d+':문해력:0',{answer:'작성중'});let x=canRebuildUntouched(d,p);removeDraft(activeProfile,'daily:'+d+':문해력:0');return !x})()",
@@ -618,3 +618,34 @@ const motionAudit=vm.runInContext(`(()=>{
  }
  return {combinations:n,variants:n*3}
 })()`,c17);console.log('v62 motion SVG audit:',JSON.stringify(motionAudit));assert.equal(motionAudit.variants,3360);
+const reading63Audit=vm.runInContext(`(()=>{
+ if(new15.length!==8||readingBank15.length!==52||new Set(readingBank15.map(r=>r.id)).size!==52)throw Error('topic inventory');
+ let variants=0,generated=0,old=0,newTopics=new Set,rotation=0;
+ for(const r of new15){
+  if(!r.source.includes('https://')||r.reviewed!=='2026-12-27'||r.passages[0].length>=r.passages[1].length||r.passages[1].length>=r.passages[2].length)throw Error(r.id);
+  for(let tier=0;tier<3;tier++)for(let j=0;j<3;j++){
+   if(tier===0&&j!==0)continue;
+   const v=r.variants[j],q={readingBank:15,readingTier:tier,contentId:r.id,q:r.passages[tier]+'\\n'+v.prompt,answer:v.answer,ex:v.ex,src:r.source,topic:r.topic,sourceVerified:true,sourceReviewed:r.reviewed,readingSkill:v.skill,...(v.opts?{opts:v.opts.slice().reverse()}:{responseType:'short',aliases:v.aliases})};
+   if(!validQuestion(q)||!isVerifiedReadingSource(q)||!matchesQuestion(q.answer,q)||isVerifiedReadingSource({...q,sourceReviewed:'2026-12-26'})||isVerifiedReadingSource({...q,answer:'tampered'})||isVerifiedReadingSource({...q,src:'tampered'})||isVerifiedReadingSource({...q,ex:'tampered'}))throw Error('integrity '+r.id);
+   if(v.opts&&(new Set(v.opts).size!==3||v.opts.filter(x=>matchesQuestion(x,q)).length!==1))throw Error('options '+r.id);
+   if(!v.opts&&!v.aliases.every(x=>matchesQuestion(x,q)))throw Error('aliases '+r.id);
+   const art=questionArt(q,'문해력');if(r.id==='pensive-bodhisattva'?!art.includes('assets/pensive-bodhisattva.webp')||!art.includes('공공누리'):!art.includes('reading15-scene'))throw Error('art '+r.id);
+   variants++;
+  }
+ }
+ for(let g=1;g<=6;g++)for(let level=0;level<=2;level++){
+  const date='2027-03-02',profile=freshProfile(),s=readingSchedule15(profile,g,level,date),p={version:22,grade:g,levels:{문해력:level},readingOrder:s.order,readingFocus:s.focus},seen=new Set();
+  for(let i=0;i<s.order.length;i++){const q=makeQuestion({date,subject:'문해력',plan:p},i);if(q.readingBank!==15||q.contentId!==s.order[i]||seen.has(q.contentId)||!isVerifiedReadingSource(q)||!matchesQuestion(q.answer,q)||level===0&&q.readingSkill!=='글 속 단서 찾기')throw Error('generation');seen.add(q.contentId);if(new15.some(r=>r.id===q.contentId))newTopics.add(q.contentId);generated++}
+  const legacy=readingSchedule14(profile,g,level,date),p21={version:21,grade:g,levels:{문해력:level},readingOrder:legacy.order,readingFocus:legacy.focus};
+  for(let i=0;i<legacy.order.length;i++){const q=makeQuestion({date,subject:'문해력',plan:p21},i);if(q.readingBank!==14||q.contentId!==legacy.order[i]||!isVerifiedReadingSource(q))throw Error('old snapshot');old++}
+  if(g===3&&level===0&&s.order.length!==readingPool15(g,1).length)throw Error('grade3 basic gap');
+ }
+ // Rotate new grade-three reading assignments across 8 days, never repeat
+ // until the full eligible pool has been scheduled.
+ for(let level=0;level<3;level++){
+  const s=freshProfile(),seen=new Set(),pool=readingPool15(3,level).length;
+  for(let d=1;d<=8;d++){const day='2027-04-'+String(d).padStart(2,'0'),rec=readingSchedule15(s,3,level,day),p={version:22,grade:3,levels:{문해력:level},readingOrder:rec.order,readingFocus:rec.focus,questions:{},answers:{}};for(let i=0;i<7;i++){const q=makeQuestion({date:day,subject:'문해력',plan:p},i);if(seen.size===pool)seen.clear();if(seen.has(q.contentId))throw Error('rotation '+q.contentId);seen.add(q.contentId);p.questions['문해력:'+i]=q;rotation++}s.records[day]=p}
+ }
+ return {newTopics:newTopics.size,totalTopics:readingBank15.length,grade2:readingPool15(2,1).length,grade3:readingPool15(3,1).length,grade3Basic:readingPool15(3,0).length,variants,generated,old,rotation}
+})()`,c17);console.log('v63 reading source bank audit:',JSON.stringify(reading63Audit));assert.equal(reading63Audit.variants,56);assert.equal(reading63Audit.newTopics,8);
+assert(vm.runInContext(`(()=>{let n=0;for(const r of new15)for(let t=0;t<3;t++)for(let i=0;i<3;i++){if(t===0&&i!==0)continue;const v=r.variants[i],q={readingBank:15,readingTier:t,contentId:r.id,q:r.passages[t]+'\\n'+v.prompt,answer:v.answer,ex:v.ex,src:r.source,topic:r.topic,sourceVerified:true,sourceReviewed:r.reviewed,readingSkill:v.skill,...(v.opts?{opts:v.opts}:{responseType:'short',aliases:v.aliases})};const e=readingEvidenceFor(q);if(!e||!e.split(/(?<=[.!?])\\s+/).every(x=>r.passages[t].includes(x))||readingEvidenceFor({...q,answer:'fake'})||!learningSolution(q).includes('글 속 단서: '+e))return false;n++}return n===56})()`,c17));console.log('v63 exact source-passage evidence pointers: 56/56 and tamper rejection verified.');
