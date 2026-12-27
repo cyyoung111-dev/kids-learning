@@ -747,3 +747,155 @@ main:has(#child-home[aria-current="page"]) #child-nav .menu-icon{width:62px;heig
 .explorer-shop #explorer-preview-detail98{font-size:13px;line-height:1.45;margin:5px 0}
 .explorer-shop [hidden]{display:none!important}
 @media(max-width:480px){.explorer-shop .shop-preview-actions98 button{flex:1 1 100%;text-align:center;min-height:44px}.explorer-shop .shop-jump98{padding:5px 0}}
+
+/* v0.99 — an illustrated family field journal, not a repeated dashboard.
+   Main page only. Keep every control, state, and accessible name. */
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)){
+ --journal-ink:#173c37;--journal-paper:#fcfaf3;--journal-forest:#244f46;
+ --journal-gold:#d5a45e;--journal-rule:#e2dfd1;
+}
+body:has(#child-home[aria-current="page"]):not(:has(.study-screen)){background:#f5f3e9;color:#263b37}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen))>header{
+ min-height:178px;padding:20px 24px;border:0;border-radius:7px;box-shadow:none;
+ background:#244f46 url("assets/art97/hero.webp") right 61%/cover no-repeat;
+ color:#fffdf1;position:relative;
+}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen))>header::before{
+ background:linear-gradient(90deg,#1c4941 0%,#1c4941 34%,#1c4941f5 43%,#1c494167 56%,transparent 74%);
+ border:0;
+}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen))>header .home-edition97{
+ color:#f1cf8d;font-size:12px;font-weight:650;letter-spacing:.01em;margin:0 0 7px
+}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen))>header h1{
+ color:#fffdf2;font-family:"Noto Sans KR",system-ui,sans-serif;font-weight:820;
+ font-size:clamp(29px,4.5vw,46px);line-height:1.08;letter-spacing:-.065em;margin:0 0 9px
+}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen))>header #grade{color:#f2e5bd;font-size:13px;font-weight:550}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen))>header button{
+ color:#fffbed;background:#28564c;border:1px solid #b9c5a5;border-radius:5px;box-shadow:none;min-height:44px;
+ padding:8px 13px;font-size:13px;font-weight:650
+}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen))>header #update-notice,
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen))>header #install-status{color:#fffbed;text-shadow:0 1px 2px #133a34}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen))>.role-bar{
+ border:0;padding:5px 0;margin:5px 0 0;background:none;box-shadow:none
+}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen))>.role-bar #role-label{
+ font-size:12px;color:#516b58;font-weight:700;letter-spacing:.02em
+}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen))>.role-bar button{
+ background:transparent;color:#365349;border:0;box-shadow:none;font-weight:700;text-decoration:underline;text-underline-offset:4px
+}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) #profile-picker:not([hidden]){
+ grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:6px;margin:0 0 13px;align-items:center;
+ background:#fcfaf3;padding:8px;border-bottom:1px solid #d9dfd0;border-radius:4px
+}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) #profile-picker .profile-card{
+ background:transparent;border:0;outline:none;box-shadow:none;border-radius:5px;min-height:62px;padding:5px 9px;
+ grid-template-columns:52px 1fr;position:relative
+}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) #profile-picker .profile-card[aria-pressed=true]{
+ background:#e6eee0;border:0;box-shadow:inset 3px 0 #487761
+}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) #profile-picker .profile-card:focus-visible{outline:3px solid #b27b37;outline-offset:2px}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) #profile-picker .profile-card .explorer-portrait{width:48px;height:48px;border-radius:50%}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) #profile-picker .profile-card strong{font-size:17px;color:#24483e}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) #profile-picker .profile-card small{color:#607368}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) #profile-picker>.character-customize{
+ grid-column:auto;color:#244d40;background:none;border:0;box-shadow:none;min-height:44px;font-size:14px;font-weight:700;text-decoration:none;padding:3px 9px
+}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) #home-quick .adventure97{
+ background:#244f46;border:0;box-shadow:none;border-radius:7px;padding:17px 20px;gap:12px;color:#f8f5e8
+}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) .adventure-kicker97{
+ font-size:12px;color:#ead49e;font-weight:750;letter-spacing:.015em;display:flex;align-items:center;gap:7px
+}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) .adventure-kicker97 span{
+ font-family:Georgia,serif;font-size:17px;line-height:1;border-right:1px solid #abc3ac;padding-right:7px;color:#f9db9a
+}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) #home-quick .adventure97 strong{
+ color:#fffdf2;font-size:22px;letter-spacing:-.05em
+}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) #home-quick .adventure97 small{color:#e5eddf;font-size:13px}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) #home-quick .adventure-progress97{
+ appearance:none;max-width:360px;height:6px;background:#496e60;border:0;border-radius:3px;
+}
+.adventure-progress97::-webkit-progress-bar{background:#496e60;border-radius:3px}.adventure-progress97::-webkit-progress-value{background:#e8ba70;border-radius:3px}.adventure-progress97::-moz-progress-bar{background:#e8ba70;border-radius:3px}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) #home-quick .adventure97>button{
+ color:#173c37;background:#f3ce83;border:0;border-radius:5px;box-shadow:none;min-height:48px;font-weight:850;font-size:16px;padding:10px 18px
+}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) #child-nav{
+ background:#fcfaf3;border:0;border-radius:4px;padding:8px 5px;margin:14px 0;gap:0;box-shadow:none
+}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) #child-nav button{
+ background:transparent!important;border:0!important;border-right:1px solid #e2e0d3!important;box-shadow:none!important;border-radius:0;min-height:72px;
+ display:flex;flex-direction:row;gap:7px;padding:5px 7px;justify-content:center;align-items:center
+}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) #child-nav button[aria-current="page"]{
+ background:#e6eee0!important;box-shadow:inset 0 -3px #527d65!important
+}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) #child-nav #child-allowance{border-right:0!important}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) #child-nav .menu-icon{width:43px;height:43px;flex:none;margin:0;border-radius:7px}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) #child-nav .menu-label{font-size:14px;color:#2a433b;font-weight:750;word-break:keep-all;text-align:left}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) #app>section:not(.preschool-intro):not(.pre-placement-card){
+ box-shadow:none;border:0;border-top:1px solid #e3e0d4;border-radius:3px;background:#fcfaf3
+}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) #app>section h2{letter-spacing:-.045em;color:#24483e}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) .preschool-intro,
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) .pre-placement-card{box-shadow:none;border:0;border-radius:5px;background:#fcfaf3;border-left:4px solid #527d65}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) .preschool-intro button[onclick*="preschoolStart"]{background:#244f46;color:#fffbed}
+@media(max-width:600px){
+ main:has(#child-home[aria-current="page"]):not(:has(.study-screen))>header{min-height:150px;padding:12px 13px;background-position:70% 62%}
+ main:has(#child-home[aria-current="page"]):not(:has(.study-screen))>header::before{background:linear-gradient(90deg,#1c4941 0%,#1c4941fa 33%,#1c4941df 45%,#1c49414a 65%,transparent 88%)}
+ main:has(#child-home[aria-current="page"]):not(:has(.study-screen))>header h1{font-size:29px;max-width:60%}
+ main:has(#child-home[aria-current="page"]):not(:has(.study-screen))>header h1 span{display:block}
+ main:has(#child-home[aria-current="page"]):not(:has(.study-screen))>header .home-edition97{font-size:10px;margin-bottom:5px}
+ main:has(#child-home[aria-current="page"]):not(:has(.study-screen))>header #grade{font-size:12px}
+ main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) #profile-picker:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;padding:4px;margin:0 0 10px}
+ main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) #profile-picker>.character-customize{grid-column:span 2;min-height:44px}
+ main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) #profile-picker .profile-card{min-height:58px;grid-template-columns:46px 1fr;padding:4px 5px}
+ main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) #profile-picker .profile-card .explorer-portrait{width:44px;height:44px}
+ main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) #home-quick .adventure97{padding:12px 13px;gap:6px}
+ main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) #home-quick .adventure97 strong{font-size:20px}
+ main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) #child-nav{grid-template-columns:repeat(6,minmax(0,1fr));margin:10px 0;padding:3px}
+ main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) #child-nav button{grid-column:span 2;min-height:69px;flex-direction:column;gap:4px;padding:5px 2px;border-bottom:1px solid #e2e0d3!important}
+ main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) #child-nav #child-review{border-right:0!important}
+ main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) #child-nav #child-game,
+ main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) #child-nav #child-allowance{grid-column:span 3;flex-direction:row;border-bottom:0!important}
+ main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) #child-nav .menu-label{font-size:13px;text-align:center}
+ main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) #child-nav .menu-icon{width:35px;height:30px}
+ main:has(.preschool-intro) #child-nav #child-home{grid-column:span 3}
+}
+@media(max-width:380px) and (max-height:700px){
+ main:has(#child-home[aria-current="page"]):not(:has(.study-screen))>header{min-height:132px;padding:9px 10px}
+ main:has(#child-home[aria-current="page"]):not(:has(.study-screen))>header h1{font-size:25px;margin-bottom:4px}
+ main:has(#child-home[aria-current="page"]):not(:has(.study-screen))>.role-bar{margin:1px 0;padding:1px 0}
+ main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) #profile-picker:not([hidden]){padding:3px;margin-bottom:4px}
+}
+@media(max-width:600px){
+ main:has(#child-home[aria-current="page"]):not(:has(.study-screen)):has(.preschool-intro) #child-nav #child-home{grid-column:span 3}
+}
+/* Same visual language for the calendar and preschool entry actions. */
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) .calendar-strip88{
+ background:#fcfaf3;border:0;border-top:1px solid #dedfd1;box-shadow:none;border-radius:3px
+}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) .calendar-strip88 .calendar-open88{
+ background:transparent;color:#24483e;border:0;border-radius:0;box-shadow:none;text-align:left;padding:6px 0;font-weight:800
+}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) .calendar-week88 button{
+ background:#f2f0e5;color:#38554b;border:0;border-radius:4px;box-shadow:none
+}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) .calendar-week88 button small{color:#576b5c}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) .calendar-week88 button.today88{
+ background:#dfeadc;color:#24483e;border:1px solid #487761;box-shadow:inset 0 -3px #487761
+}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) .pre-placement-card button[onclick="placementStart85()"]{
+ background:#edead9;color:#24483e;border:1px solid #d4d7c6;border-radius:5px;box-shadow:none
+}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) .preschool-intro .pre-challenge84{
+ background:#f3ce83!important;color:#173c37!important;border:0!important;box-shadow:none;border-radius:5px
+}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) .preschool-intro .pre-play-shortcut93{
+ background:#eceedd!important;color:#24483e!important;border:1px solid #d4d7c6;border-radius:5px;box-shadow:none
+}
