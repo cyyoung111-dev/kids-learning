@@ -30,6 +30,10 @@ const server=http.createServer((req,res)=>{try{const f=path.resolve(root,'.'+(ne
   assert.deepEqual(numbered,numbered.map((_,i)=>String(i+1)));assert(numbered.length>=2);
   assert.equal(await p.locator('#diag-choice-0').getAttribute('aria-label'),await p.evaluate(()=>current.opts[0]));
   assert.match(await p.locator('#study-context').innerText(),/1\/15/);
+  const listen=p.getByRole('button',{name:'문제 듣기',exact:true}),speak=p.getByRole('button',{name:'말로 답하기',exact:true});
+  assert.equal(await listen.getAttribute('data-action-icon'),'🔊');assert.equal(await speak.getAttribute('data-action-icon'),'🎙️');
+  assert.match(await listen.evaluate(b=>getComputedStyle(b,'::before').content),/🔊/);assert.match(await speak.evaluate(b=>getComputedStyle(b,'::before').content),/🎙/);
+
   assert.equal(await p.locator('.concept-check').count(),0); // diagnosis measures independently, no hints
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   console.log('v60 diagnostic mobile: numbered circles, five functional groups, progress, accessible labels, no hints or overflow.');

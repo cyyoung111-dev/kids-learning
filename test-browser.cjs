@@ -297,7 +297,7 @@ const server=http.createServer((req,res)=>{
   console.log('Actual Chrome parental lock: first PIN, mismatch, login, exit/reload/background lock, PIN change, recovery rotation, 5-try throttling, protected data intact; local-only UX.');
   // Real grade-three UI: fractional and decimal representations, graphic, no answer reveal, dialogue.
   const tc=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Seoul'});
-  await tc.addInitScript(()=>{const d=new Date(),year=d.getFullYear()-(d.getMonth()<2?1:0)-2,day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(!localStorage.getItem('learning-v1'))localStorage.setItem('learning-v1',JSON.stringify({records:{},config:{weekday:25,weekend:20,entryYear:year,difficulty:'auto',levels:{영어:'2'}},stars:0,diagnostic:{version:1,grade:3,day,scores:Object.fromEntries(['문해력','수학','영어'].map(s=>[s,{total:5,correct:3,skipped:0,level:1}]))}}))});
+  await tc.addInitScript(()=>{if(!localStorage.getItem('learning-v1'))localStorage.setItem('learning-v1',JSON.stringify({records:{},config:{weekday:25,weekend:20,entryYear:2025,difficulty:'auto',levels:{영어:'2'}},stars:0,diagnostic:{version:1,grade:3,day:'2027-04-16',scores:Object.fromEntries(['문해력','수학','영어'].map(s=>[s,{total:5,correct:3,skipped:0,level:1}]))}}))});
   const tp=await tc.newPage();await tp.clock.setFixedTime(new Date('2027-04-16T12:00:00+09:00'));await tp.goto(url);
   await tp.getByRole('button',{name:'단원별 연습'}).click();
   await tp.getByRole('button',{name:'분수 자유학습',exact:true}).click();
