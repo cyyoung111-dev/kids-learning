@@ -876,3 +876,26 @@ main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) .preschool-i
 @media(max-width:600px){
  main:has(#child-home[aria-current="page"]):not(:has(.study-screen)):has(.preschool-intro) #child-nav #child-home{grid-column:span 3}
 }
+/* Same visual language for the calendar and preschool entry actions. */
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) .calendar-strip88{
+ background:#fcfaf3;border:0;border-top:1px solid #dedfd1;box-shadow:none;border-radius:3px
+}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) .calendar-strip88 .calendar-open88{
+ background:transparent;color:#24483e;border:0;border-radius:0;box-shadow:none;text-align:left;padding:6px 0;font-weight:800
+}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) .calendar-week88 button{
+ background:#f2f0e5;color:#38554b;border:0;border-radius:4px;box-shadow:none
+}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) .calendar-week88 button small{color:#576b5c}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) .calendar-week88 button.today88{
+ background:#dfeadc;color:#24483e;border:1px solid #487761;box-shadow:inset 0 -3px #487761
+}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) .pre-placement-card button[onclick="placementStart85()"]{
+ background:#edead9;color:#24483e;border:1px solid #d4d7c6;border-radius:5px;box-shadow:none
+}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) .preschool-intro .pre-challenge84{
+ background:#f3ce83;color:#173c37;border:0;box-shadow:none;border-radius:5px
+}
+main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) .preschool-intro .pre-play-shortcut93{
+ background:#eceedd;color:#24483e;border:1px solid #d4d7c6;border-radius:5px;box-shadow:none
+}
