@@ -144,3 +144,12 @@ content.js의 factualTopics에 주제별 공식 원문 URL, 자체 작성한 지
 ## v0.69 그림그래프 표현
 - 경기도교육청 [2025학년도 3~4학년 2학기 수업·평가 계획 예시](https://www.goe.go.kr/resource/goe/na/bbs_2675/2025/07/f4c15fac-ae7b-46aa-8e16-b8d86b710d44.pdf#page=49) 49쪽(표시 페이지 L1433–1455): 3학년 2학기 그림그래프를 수집·정리·나타내기와 읽기/해석으로 구분. 4수04-01 중 주어진 표에서 그림그래프 부분 구성, 범례 판단을 자체 제작 문제로 추가. 실제 자료를 직접 수집하는 전체 수행평가까지 대체하는 것은 아님.
 - 과일, 책, 분리배출 수치는 계산 연습을 위한 가상 표이며 실제 조사 결과가 아님. 그래프/표/교육 그림 직접 제작.
+
+## v0.72 한자 어휘 탐험 (2026-12-27 대조)
+국립국어원 한국어기초사전의 한자 표기와 해당 뜻을 대조했다. 사전 문장·삽화 복제 없이 어린이 수준으로 직접 문제 및 해설 작성. 공식 한자 급수·교과 성취기준으로 주장하지 않음.
+- 水: [수도](https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=64647), [수분](https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=65180)
+- 學: [학교](https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=73276), [학생](https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=31670)
+- 書: [독서](https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=48896), [서점](https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=24163)
+- 山: [산림](https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=61759), [등산](https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=40293)
+- 日: [일기](https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=70780), [일출](https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=72622)
+- 月: [월요일](https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=70069), [월말](https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=70003)

@@ -519,3 +519,35 @@ function readingEvidenceFor(q){
  const sentences=passage.split(/(?<=[.!?])\s+/);
  return indices.length&&indices.every(i=>typeof sentences[i]==='string')?indices.map(i=>sentences[i]).join(' '):''
 }
+
+// Optional Hanja vocabulary: roots and senses are checked against the NIKL
+// Korean Basic Dictionary. Example prompts and explanations are original.
+// This bank is independent of the frozen daily plan; no grade-level curriculum claim.
+const hanja72Roots=[
+ ['水','수','물','💧',['수도','水道','집이나 건물에 물을 보내는 시설','화장실에서 손을 씻을 때 물이 나오게 하는 시설은?','64647'],['수분','水分','물체나 몸에 포함된 물','운동 뒤 몸에서 빠져나간 물을 보충할 때 말하는 낱말은?','65180']],
+ ['學','학','배움','🎒',['학교','學校','학생들이 교육받는 곳','선생님과 친구들을 만나 여러 과목을 배우는 곳은?','73276'],['학생','學生','학교에서 배우는 사람','학교에서 수업을 듣고 공부하는 사람은?','31670']],
+ ['書','서','책이나 글','📚',['독서','讀書','책을 읽는 활동','조용히 책 한 권을 읽는 활동은?','48896'],['서점','書店','책을 판매하는 가게','읽고 싶은 책을 돈을 내고 사는 가게는?','24163']],
+ ['山','산','산','⛰️',['산림','山林','산에 자라는 숲','산속에 나무들이 모여 자라는 숲을 가리키는 낱말은?','61759'],['등산','登山','산에 올라가는 활동','운동을 하려고 산을 오르는 활동은?','40293']],
+ ['日','일','날이나 해','☀️',['일기','日記','하루의 경험이나 생각을 적은 글','오늘 겪은 일과 기분을 글로 기록한 것은?','70780'],['일출','日出','해가 떠오르는 현상','아침에 해가 지평선 위로 올라오는 현상은?','72622']],
+ ['月','월','달','🌙',['월요일','月曜日','한 주가 시작되는 요일','일요일 바로 다음 요일은?','70069'],['월말','月末','한 달의 끝 무렵','한 달이 거의 끝날 때를 가리키는 낱말은?','70003']]
+];
+function hanja72Source(r){return '국립국어원 한국어기초사전 · 한자 어원 대조'}
+function hanja72Question(day,g,level,i){
+ const n=Math.floor(Date.parse(day+'T00:00:00Z')/86400000);if(!Number.isFinite(n)||!Number.isInteger(g)||g<1||g>6||![0,1,2].includes(level)||!Number.isInteger(i)||i<0||i>=5)return null;
+ const ri=((n%6+6)%6+Math.floor(i/2))%6,r=hanja72Roots[ri],[glyph,sound,meaning,icon,a,b]=r,word=i%2===0?a:b;
+ const type=i%2===0?'root':'context',answer=type==='root'?meaning:word[0];
+ const distractors=type==='root'?[hanja72Roots[(ri+1)%6][2],hanja72Roots[(ri+3)%6][2]]:[hanja72Roots[(ri+1)%6][5][0],hanja72Roots[(ri+3)%6][5][0]];
+ const opts=type==='root'||level===0||g===1?[answer,...distractors]:null;
+ if(opts){const offset=((n+i)%3+3)%3;opts.push(...opts.splice(0,offset))}
+ const q=type==='root'?'한자 '+glyph+' ('+sound+') · 낱말 '+a[0]+'('+a[1]+'): '+a[2]+'.\n이 한자는 무엇과 관련이 있을까요?':glyph+' ('+sound+')의 뜻을 떠올려 보세요.\n'+b[3];
+ return {schema:1,id:day+':practice:reading-hanja:'+i,unit:'reading-hanja',grade:g,term:Number(day.slice(5,7))>=3&&Number(day.slice(5,7))<=8?1:2,level,verified:false,hanja72:{root:ri,type},q,answer,...(opts?{opts}:{responseType:'short'}),ex:'한자 '+glyph+' ('+sound+')의 뜻: '+meaning+'. '+a[0]+'('+a[1]+'): '+a[2]+'. '+b[0]+'('+b[1]+'): '+b[2]+'.',src:hanja72Source(r),sourceVerified:true,sourceReviewed:'2026-12-27'};
+}
+function verifiedHanja72(q){
+ if(q?.unit!=='reading-hanja'||typeof q.id!=='string')return false;
+ const m=q.id.match(/^(\d{4}-\d{2}-\d{2}):practice:reading-hanja:([0-4])$/);if(!m)return false;
+ const canonical=hanja72Question(m[1],q.grade,q.level,Number(m[2]));
+ return !!canonical&&['q','answer','ex','src','sourceVerified','sourceReviewed','opts','hanja72','responseType'].every(k=>JSON.stringify(q[k])===JSON.stringify(canonical[k]));
+}
+const beforeHanja72Source=isVerifiedReadingSource;
+isVerifiedReadingSource=q=>verifiedHanja72(q)||beforeHanja72Source(q);
+function hanja72Summary(s,from='0000-00-00',to='9999-99-99'){const h=(s.history||[]).filter(e=>e.unit==='reading-hanja'&&e.mode==='practice'&&e.day>=from&&e.day<=to);return {n:h.length,correct:h.filter(e=>e.ok).length}}
