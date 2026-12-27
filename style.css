@@ -356,3 +356,10 @@ main:has(#app>.study-screen) #profile-picker .explorer-actor,main:has(#app>.stud
 .explorer-celebration{display:flex;align-items:center;gap:8px;background:#e6f7eb;border:1px solid #b6dcc3;border-radius:12px;padding:7px 10px;margin:8px 0 2px;color:#285f43;font-weight:800;font-size:15px}
 .explorer-celebration .explorer-portrait{width:53px;height:53px;max-width:53px;flex:none}
 @media(prefers-reduced-motion:reduce){.explorer-live .explorer-actor,.explorer-live .explorer-eyes,.explorer-greeting .explorer-actor,.explorer-greeting .explorer-eyes,.explorer-cheering .explorer-actor,.explorer-cheering .explorer-eyes{animation:none!important;transform:none!important}}
+
+/* Contextual English speaking without revealing the model answer. */
+.dialogue-context{border:1px solid #aacccb;border-radius:16px;padding:12px 14px;background:#f0faf7}
+.dialogue-context small{font-weight:800;color:#245e56}.dialogue-context p{margin:8px 0;white-space:normal}
+.dialogue-flow{display:flex;flex-wrap:wrap;gap:6px;font-size:14px;font-weight:700;color:#245e56}
+.dialogue-flow span{padding:6px 9px;border-radius:10px;background:#dcefe9}
+#english-reply-audio[hidden]{display:none!important}

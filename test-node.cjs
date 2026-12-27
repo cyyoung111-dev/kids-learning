@@ -93,7 +93,7 @@ const checks21=[
 ];for(const e of checks21)assert(vm.runInContext(e,ctx),e);console.log(checks21.length+' v21 assertions passed');
 const checks22=[
  "(()=>{const old=state;try{state=freshProfile();state.records[today()]={version:8,targets:[1,0,0],answers:{},questions:{}};return diagnosticOfferNeeded()}finally{state=old}})()",
- "(()=>{const old=state;try{state=freshProfile();let d=today();state.diagnostic=scoreDiagnostic(grade(d),Array(15).fill(false),d);state.records[d]={version:8,targets:[1,0,0],answers:{},questions:{}};return refreshDiagnosticPlan(d,true)&&state.records[d].version===22&&Object.values(state.records[d].levels).every(x=>x===0)&&Object.keys(state.records[d].answers).length===0}finally{state=old}})()",
+ "(()=>{const old=state;try{state=freshProfile();let d=today();state.diagnostic=scoreDiagnostic(grade(d),Array(15).fill(false),d);state.records[d]={version:8,targets:[1,0,0],answers:{},questions:{}};return refreshDiagnosticPlan(d,true)&&state.records[d].version===23&&Object.values(state.records[d].levels).every(x=>x===0)&&Object.keys(state.records[d].answers).length===0}finally{state=old}})()",
  "(()=>{let p={targets:[1,0,0],answers:{'문해력:0':{first:true}},questions:{}};return !canRebuildUntouched(today(),p)})()",
  "(()=>{const old=state;try{state=freshProfile();state.history=[{mode:'daily',assigned:today()}];return !canRebuildUntouched(today(),{targets:[1,0,0],answers:{}})}finally{state=old}})()",
  "(()=>{const d=today(),p={targets:[1,0,0],answers:{}};writeDraft(activeProfile,'daily:'+d+':문해력:0',{answer:'작성중'});let x=canRebuildUntouched(d,p);removeDraft(activeProfile,'daily:'+d+':문해력:0');return !x})()",
@@ -500,7 +500,7 @@ const english19Audit=vm.runInContext(`(()=>{let total=0,newRows=0,oldRows=0,situ
  }}return {expressions:allIds.size,newRows,oldRows,situations,total}})()`,c17);assert(english19Audit);assert.deepEqual(JSON.parse(JSON.stringify(english19Audit)),{expressions:240,newRows:96,oldRows:144,situations:48,total:2880});console.log('v44 English audit:',JSON.stringify(english19Audit));
 assert(vm.runInContext(`(()=>{for(let g=1;g<=6;g++){const profile=freshProfile(),seen=new Set();const sequence=[7,9,5,8,11];for(let j=0;j<sequence.length;j++){const date='2027-03-0'+(j+1),p={version:19,grade:g,levels:{영어:1},englishOrder:english19Schedule(profile,g,date).order,questions:{}};for(let i=0;i<sequence[j];i++){const q=makeQuestion({date,subject:'영어',plan:p},i);if(seen.has(q.englishId))return false;seen.add(q.englishId);p.questions['영어:'+i]=q}profile.records[date]=p}if(seen.size!==40||english19Schedule(profile,g,'2027-03-06').distinctAssigned!==40)return false}return true})()`,c17));console.log('v44 6 grades, irregular 7/9/5/8/11-plan sizes: all 40 expressions before any repeat.');
 assert(vm.runInContext(`(()=>{const day='2027-03-01',g=2,p={version:18,grade:g,levels:{영어:1}},old=Array.from({length:8},(_,i)=>makeQuestion({date:day,subject:'영어',plan:p},i)),profile={records:{[day]:{questions:Object.fromEntries(old.map((q,i)=>['영어:'+i,q]))}}},order=english19Schedule(profile,g,'2027-03-02').order;return old.every(q=>q.englishBank===16&&order.indexOf(q.englishId)>=32)&&order.length===40&&diagnosticBank(g,3).slice(10).every(q=>q.englishBank===16)})()`,c17));console.log('v44 old English snapshots count toward rotation; old plans and placement remain bank16.');
-assert(vm.runInContext(`(()=>{for(let g=1;g<=6;g++)for(const id of ['english-words','english-dialogue']){const q=unitQuestions(id,'2027-04-02',g,2);if(q.length!==5||new Set(q.map(x=>x.englishId)).size!==5||q.some(x=>x.englishBank!==19||x.unit!==id))return false}return true})()`,c17));console.log('v44 12 unit/grade practice checks passed.');
+assert(vm.runInContext(`(()=>{for(let g=1;g<=6;g++)for(const id of ['english-words','english-dialogue']){const q=unitQuestions(id,'2027-04-02',g,2);if(q.length!==5||new Set(q.map(x=>x.englishId)).size!==5||q.some(x=>![19,20].includes(x.englishBank)||x.unit!==id))return false}return true})()`,c17));console.log('v44 12 unit/grade practice checks passed.');
 // v45 second-grade arithmetic and mixed word-problem route.
 const v45Audit=vm.runInContext(`(()=>{let exact=0,direct=0,total=0;const skills={};for(let g=1;g<=6;g++)for(const month of ['03','09'])for(let level=0;level<3;level++){const date='2027-'+month+'-16',plan={version:20,grade:g,levels:{수학:level}},ctx={date,subject:'수학',plan};for(let i=0;i<60;i++){const a=generateMath20(ctx,i),b=generateMath17(ctx,i);if(!validQuestion(a)||!matchesQuestion(a.answer,a)||a.unit!==b.unit)return false;if(a.place20){const m=a.place20,expected=m.op==='+'?m.a+m.b:m.a-m.b,k=m.op==='+'?(m.a%10+m.b%10>=10?'add-carry':'add-no-carry'):(m.a%10<m.b%10?'sub-borrow':'sub-no-borrow');if(g!==2||a.answer!==String(expected)||place20Skill(m)!==k||!a.q.includes(m.a+' '+m.op+' '+m.b+' = ?')||validQuestion({...a,answer:String(expected+1)})||!questionArt(a,'수학').includes('place-model'))return false;skills[k]=(skills[k]||0)+1;direct++}else{if(JSON.stringify(a)!==JSON.stringify(b))return false;exact++}total++}}
  return {total,direct,exact,skills}})()`,c17);assert(v45Audit&&v45Audit.total===2160&&Object.keys(v45Audit.skills).length===4);console.log('v45 full math regression:',JSON.stringify(v45Audit));
@@ -649,3 +649,25 @@ const reading63Audit=vm.runInContext(`(()=>{
  return {newTopics:newTopics.size,totalTopics:readingBank15.length,grade2:readingPool15(2,1).length,grade3:readingPool15(3,1).length,grade3Basic:readingPool15(3,0).length,variants,generated,old,rotation}
 })()`,c17);console.log('v63 reading source bank audit:',JSON.stringify(reading63Audit));assert.equal(reading63Audit.variants,56);assert.equal(reading63Audit.newTopics,8);
 assert(vm.runInContext(`(()=>{let n=0;for(const r of new15)for(let t=0;t<3;t++)for(let i=0;i<3;i++){if(t===0&&i!==0)continue;const v=r.variants[i],q={readingBank:15,readingTier:t,contentId:r.id,q:r.passages[t]+'\\n'+v.prompt,answer:v.answer,ex:v.ex,src:r.source,topic:r.topic,sourceVerified:true,sourceReviewed:r.reviewed,readingSkill:v.skill,...(v.opts?{opts:v.opts}:{responseType:'short',aliases:v.aliases})};const e=readingEvidenceFor(q);if(!e||!e.split(/(?<=[.!?])\\s+/).every(x=>r.passages[t].includes(x))||readingEvidenceFor({...q,answer:'fake'})||!learningSolution(q).includes('글 속 단서: '+e))return false;n++}return n===56})()`,c17));console.log('v63 exact source-passage evidence pointers: 56/56 and tamper rejection verified.');
+// v64: preserve previous plans; cover all new cues and accepted responses.
+const dialogue64=vm.runInContext(`(()=>{
+ let generated=0,newQuestions=0,legacyExact=0,rotation=0,aliases=0;
+ for(let g=1;g<=6;g++)for(let level=0;level<=2;level++){
+  const day='2027-04-16',pool=english20Pool(g),ids=pool.map(r=>r.id),seen=new Set(),p={version:23,grade:g,levels:{영어:level},englishOrder:ids};
+  for(let i=0;i<ids.length;i++){
+   const q=makeQuestion({date:day,subject:'영어',plan:p},i);generated++;
+   if(!validQuestion(q)||seen.has(q.englishId))throw Error('duplicate/invalid '+q.englishId);seen.add(q.englishId);
+   if(q.englishBank===20){
+    newQuestions++;const r=pool.find(x=>x.id===q.englishId);
+    if(q.audio!==r.cue||q.answer!==r.phrase||q.audio===q.answer||answerAudioReveals(q)||!matchesQuestion(q.answer,q)||matchesQuestion(q.audio,q))throw Error('cue leak '+q.englishId);
+    for(const a of q.aliases){if(!matchesQuestion(a,q))throw Error('alias '+q.englishId);aliases++}
+    if(q.opts&&(new Set(q.opts).size!==3||q.opts.filter(x=>matchesQuestion(x,q)).length!==1))throw Error('choice '+q.englishId);
+    if(!q.ex.includes(q.answer)||!q.ex.includes(r.meaning))throw Error('feedback '+q.englishId);
+   }
+  }
+  const old={...p,version:22,englishOrder:english19Schedule({},g,day).order},previous={...old,version:19};
+  for(let i=0;i<40;i++){if(JSON.stringify(makeQuestion({date:day,subject:'영어',plan:old},i))!==JSON.stringify(makeQuestion({date:day,subject:'영어',plan:previous},i)))throw Error('legacy change');legacyExact++}
+  if(g===2||g===3){const profile={records:{}},all=new Set();for(let d=1;d<=8;d++){const date='2027-05-'+String(d).padStart(2,'0'),p={version:23,grade:g,levels:{영어:level},englishOrder:english20Schedule(profile,g,date).order,questions:{}};for(let i=0;i<7&&all.size<52;i++){const q=makeQuestion({date,subject:'영어',plan:p},i);if(all.has(q.englishId))throw Error('rotation repeated '+q.englishId);all.add(q.englishId);p.questions['영어:'+i]=q;rotation++}profile.records[date]=p}if(all.size!==52)throw Error('incomplete rotation '+all.size)}
+ }
+ return {generated,newQuestions,legacyExact,rotation,aliases}
+})()`,c17);console.log('v64 dialogue audit:',JSON.stringify(dialogue64));assert.equal(dialogue64.newQuestions,72);assert.equal(dialogue64.legacyExact,720);
