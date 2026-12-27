@@ -473,3 +473,5 @@ button[data-tts-active="true"]::after{content:" · 멈추기";font-size:.86em;fo
 .preschool-playgrid83 .playground-station button{font-size:18px;min-height:52px}
 @media(max-width:380px){.playground-feature{grid-template-columns:1fr;padding:10px;gap:7px}.playground-feature .playground-scene{max-height:106px}.playground-station,.playground-mission{padding:10px}.maze-explore83{gap:3px;padding:5px}.mini-stage-track{gap:4px}.mini-stage-track span{font-size:12px;padding:5px 7px}}
 @media(prefers-reduced-motion:reduce){.mini-finish83 span{animation:none}.maze-explore83 .maze-target{transition:none}}
+
+.pre-challenge84{background:#fff4da!important;border:2px solid #ae6e12!important;color:#583600!important;font-weight:750;min-height:46px}
