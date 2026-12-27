@@ -119,7 +119,7 @@ function calculateAllowancePlan(){
 let activeAllowanceLesson=null;
 function openAllowanceLesson(id){
  const l=allowanceLessons.find(x=>x.id===id),el=$('allowance-lesson');if(!l||!el||parentMode||preschoolActive())return;
- activeAllowanceLesson=id;const esc=learningEscape;
+ stopSpeechPlayback();activeAllowanceLesson=id;const esc=learningEscape;
  el.innerHTML='<article class="money-lesson-card"><h3>'+l.icon+' '+esc(l.title)+'</h3><p id="allowance-lesson-question">'+esc(l.q)+'</p><button type="button" onclick="speakAllowanceLesson()">🔊 문제 듣기</button><div class="money-lesson-options">'+l.opts.map((v,i)=>'<button type="button" onclick="checkAllowanceLesson('+i+')"><span aria-hidden="true">'+['①','②','③'][i]+'</span> '+esc(v)+'</button>').join('')+'</div><p id="allowance-lesson-feedback" aria-live="polite"></p><p class="muted">모의 상황 · <a href="'+allowanceEducationSources[l.source]+'" target="_blank" rel="noopener noreferrer">개념 근거</a></p></article>';
  if(typeof el.scrollIntoView==='function')el.scrollIntoView({block:'nearest',behavior:'auto'});
 }

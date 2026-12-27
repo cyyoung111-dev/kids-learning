@@ -30,7 +30,7 @@ function startUnit(id){
 }
 function practiceHasPending(id){return !!readPracticeSnapshot(id)}
 function renderPractice(){
- if(activeRecognition){activeRecognition.abort();activeRecognition=null}
+ stopVoice();
  const p=practiceSession;current={...p.qs[p.i],attemptSaved:p.answered};$('app').innerHTML=`<section class="study-screen" data-study-kind="practice"><h2>자유학습 ${p.i+1}/${p.qs.length}</h2><div id="question-art"></div><p class="muted">${current.opts?'객관식':'주관식 · 짧게 답하기'}</p><p id="reading-skill" class="muted" hidden></p><div id="q"></div><button onclick="speak(current.q)">문제 듣기</button>${current.audio?'<button id="answer-audio" onclick="readAnswerAudio()" '+(answerAudioReveals(current)&&!p.answered?'disabled':'')+'>영어 듣기</button>':''}${englishTranscriptControls(current)}${englishReplyControls(current)}${mathPrincipleControls(current,units.find(u=>u.id===p.id).subject)}${learningHintControls(current,units.find(u=>u.id===p.id).subject)}<div id="choices" class="answer-choices"></div><input id="answer"><button onclick="listen()">말로 답하기</button>${mathWorkControls(current,units.find(u=>u.id===p.id).subject)}<button data-study-submit onclick="practiceAnswer($('answer').value)">확인</button><p id="feedback" aria-live="polite"></p>${current.englishBank===19?'<p id="english-practice-note" class="muted" hidden>표현을 듣고 소리 내어 따라 말해 보세요. 따라 말하기는 별도 채점하지 않아요.</p>':''}<button id="answer-explanation" ${p.answered?'':'disabled'} onclick="readAnswerExplanation()">해설 듣기</button><p class="muted" id="practice-source"></p><button id="next" ${p.answered?'':'disabled'} onclick="practiceNext()">다음</button><button onclick="unitOverview()">잠시 쉬기</button></section>`;
  renderLearningText(current,units.find(u=>u.id===p.id).subject);if($('reading-skill')){$('reading-skill').hidden=!current.readingSkill;$('reading-skill').textContent=(current.readingBank>=12?['기초 지문 · ','기본 지문 · ','도전 지문 · '][current.readingTier]||'':'')+(current.readingSkill||'')}renderQuestionArt(current,units.find(u=>u.id===p.id).subject);$('practice-source').textContent=current.src?(isVerifiedReadingSource(current)?'출처 사실 대조 완료: ':'참고 출처 후보: ')+current.src:'';
  $('choices').innerHTML=(current.opts||[]).map((_,i)=>`<button id="practice-choice-${i}" onclick="practiceAnswer(current.opts[${i}])"></button>`).join('');
@@ -43,7 +43,7 @@ function practiceAnswer(a){
  const p=practiceSession;if(!p||p.answered||!current||!a.trim()||holdLearning())return;
  try{checkAuxRaw(practiceStorageKey(activeProfile,p.id))}catch(e){auxWarning(e);return}
  if(practiceAttempts(p).has(p.i)){reconcilePractice(p);renderPractice();return}
- const rewardBefore=p.i===p.qs.length-1&&p.qs.length===5?explorerRewardSummary(state):null;const ok=matchesQuestion(a,current);p.answered=true;p.correct+=Number(ok);p.lastOk=ok;
+ stopVoice();const rewardBefore=p.i===p.qs.length-1&&p.qs.length===5?explorerRewardSummary(state):null;const ok=matchesQuestion(a,current);p.answered=true;p.correct+=Number(ok);p.lastOk=ok;
  recordAttempt(state,{day:today(),subject:units.find(u=>u.id===p.id).subject,unit:p.id,mode:'practice',ok,practiceSession:p.sessionId,practiceIndex:p.i,...mathWorkEntry(current),...mathConceptEntry(current)});
  if(!save()){$('feedback').textContent='채점 결과 저장 미확인 · 부모 설정에서 백업하세요.';$('next').disabled=true;return}
  current.attemptSaved=true;answerToolState();renderMathConcept(true);if(mathWorkEligible(current)&&$('work-note'))$('work-note').readOnly=true;draftClear();const kept=storePracticeSnapshot(p);
@@ -52,5 +52,5 @@ function practiceAnswer(a){
 function practiceNext(){
  const p=practiceSession;if(!p?.answered||!current?.attemptSaved||holdLearning())return;
  if(p.i+1<p.qs.length){const next={...p,i:p.i+1,answered:false,lastOk:null};if(!storePracticeSnapshot(next)){$('feedback').textContent+=' · 다음 연습 저장 실패';return}practiceSession=next;renderPractice();return}
- if(!clearPracticeSnapshot(p.id))return;practiceSession=null;current=null;draftReset();$('app').innerHTML=`<section><h2>자유학습 완료</h2><p>${p.correct}/${p.qs.length} 정답</p><button onclick="unitOverview()">단원 목록</button></section>`
+ if(!clearPracticeSnapshot(p.id))return;stopVoice();practiceSession=null;current=null;draftReset();$('app').innerHTML=`<section><h2>자유학습 완료</h2><p>${p.correct}/${p.qs.length} 정답</p><button onclick="unitOverview()">단원 목록</button></section>`
 }

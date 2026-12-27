@@ -406,3 +406,9 @@ main:has(#app>.daily-overview) #home-quick{display:block;margin:6px 0}
 #graph23-clear{min-height:44px;margin:0 0 6px;font-size:14px}.graph23-solution{border-radius:9px;background:#e2f6e6;padding:10px;font-weight:700;color:#285c37;margin-top:8px}
 #graph23-solution[hidden]{display:none!important}
 @media(min-width:800px){.graph23-lesson{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px;align-items:start}.graph23-editor,.graph23-solution{grid-column:1/-1}}
+
+/* Reading controls are toggles: the visible name remains recognizable while
+   an active stop indicator is shown; no new audio backend is used. */
+button[data-tts-active="true"]{background:#fce2cf!important;color:#793617!important;border-color:#c87840!important;box-shadow:inset 0 0 0 1px #c87840}
+button[data-tts-active="true"]::before{content:"⏹️ "!important}
+button[data-tts-active="true"]::after{content:" · 멈추기";font-size:.86em;font-weight:800;white-space:normal}
