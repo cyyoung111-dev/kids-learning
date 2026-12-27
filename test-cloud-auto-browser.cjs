@@ -136,7 +136,7 @@ if(live&&![emailA,emailB,pwA,pwB].every(Boolean))throw Error('synthetic-only cre
  await C.evaluate(()=>{const sibling=loadProfile('secondary');sibling.stars=18;persistProfile('secondary',sibling)});
  await C.waitForFunction(rev=>!kidsAutoBusy&&kidsCloudReadBaseline(kidsAutoDevice().session.id).revision>rev,oldRev76,{timeout:30000});
  await D.bringToFront();await D.evaluate(()=>kidsAutoTick());await D.waitForFunction(()=>kidsAutoRemoteWaiting&&!kidsAutoBusy,{},{timeout:30000});assert.equal(await D.evaluate(()=>kidsAutoSafeRoute()),null);assert.equal(await D.evaluate(()=>loadProfile('secondary').stars),17);assert.equal(await D.evaluate(()=>JSON.stringify(readPracticeSnapshot('reading-hanja'))),pending76);
- await D.getByRole('button',{name:'학습 나가기',exact:true}).click();
+ await Promise.all([D.waitForNavigation({waitUntil:'domcontentloaded',timeout:30000}),D.getByRole('button',{name:'학습 나가기',exact:true}).click()]);
  await D.waitForFunction(()=>!kidsAutoBusy&&kidsAutoSafeRoute()==='unit'&&loadProfile('secondary').stars===18,{},{timeout:30000});assert.equal(await D.evaluate(()=>JSON.stringify(readPracticeSnapshot('reading-hanja'))),pending76);assert.match(await D.locator('#app h2').first().innerText(),/단원별 연습/);
  // A programmatic draft write between head request and commit must not be
  // lost while the timer/previous request is busy. No manual second tick.
