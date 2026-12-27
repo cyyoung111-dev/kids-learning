@@ -14,7 +14,7 @@ const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://l
   // Synthetic completed diagnosis, then exercise the actual child menus.
   await p.evaluate(()=>{state.diagnostic=scoreDiagnostic(grade(today()),Array(15).fill(true),today());state.config.days=Array(7).fill(25);if(!save())throw Error('fixture save');home()});
   const daily=await p.evaluate(()=>{const dx=new Set(diagnosticBank(state.diagnostic.grade,state.diagnostic.version).map(q=>questionRotationKey78(q,q.subject,state.diagnostic.grade))),p=plan();return {version:p.version,count:p.targets.reduce((a,b)=>a+b,0),keys:Object.entries(p.questions).map(([k,q])=>({key:questionRotationKey78(q,k.split(':')[0],q.grade),review:q.rotationReview||null})) ,diagnostic:[...dx]}});
-  assert.equal(daily.version,26);assert.equal(daily.count,25);for(const row of daily.keys)if(daily.diagnostic.includes(row.key))assert(row.review,'diagnostic repeat mislabeled');
+  assert.equal(daily.version,27);assert.equal(daily.count,25);for(const row of daily.keys)if(daily.diagnostic.includes(row.key))assert(row.review,'diagnostic repeat mislabeled');
   await p.getByRole('button',{name:'단원별 연습',exact:true}).click();await p.getByRole('button',{name:'생활 영어 회화 자유학습',exact:true}).click();
   const practice=await p.evaluate(()=>practiceSession.qs.map(q=>({key:questionRotationKey78(q,'영어',q.grade),review:q.rotationReview||null})));
   assert(practice.length>0);assert.equal(new Set(practice.map(x=>x.key)).size,practice.length);for(const row of practice)if(daily.keys.some(x=>x.key===row.key)||daily.diagnostic.includes(row.key))assert(row.review,'English daily/practice repeat mislabeled');
