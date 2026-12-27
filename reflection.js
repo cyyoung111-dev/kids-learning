@@ -2,7 +2,7 @@
 function validReflectionDay(d){return typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)}
 function validReflections(rows){
  if(!objectRecord(rows))return false;
- return Object.entries(rows).every(([day,r])=>validReflectionDay(day)&&objectRecord(r)&&r.day===day&&[13,14,15,16].includes(r.sourceQ?.readingBank)&&validQuestion(r.sourceQ)&&isVerifiedReadingSource(r.sourceQ)&&Array.isArray(r.attempts)&&r.attempts.length<=20&&r.attempts.every((a,i)=>objectRecord(a)&&typeof a.text==='string'&&a.text.trim().length>0&&a.text.length<=500&&validReflectionDay(a.submitted)&&
+ return Object.entries(rows).every(([day,r])=>validReflectionDay(day)&&objectRecord(r)&&r.day===day&&[13,14,15,16].includes(r.sourceQ?.readingBank)&&validQuestion(r.sourceQ)&&isVerifiedReadingSource(r.sourceQ)&&(r.prompt91===undefined||r.prompt91===reflectionPrompt91(r.sourceQ))&&Array.isArray(r.attempts)&&r.attempts.length<=20&&r.attempts.every((a,i)=>objectRecord(a)&&typeof a.text==='string'&&a.text.trim().length>0&&a.text.length<=500&&validReflectionDay(a.submitted)&&
  (a.review===null&&i===r.attempts.length-1||objectRecord(a.review)&&['encourage','revise'].includes(a.review.choice)&&typeof a.review.feedback==='string'&&a.review.feedback.length<=300&&(a.review.choice==='encourage'||a.review.feedback.trim().length>0)&&validReflectionDay(a.review.day)&&(i===r.attempts.length-1||a.review.choice==='revise'))))
 }
 function reflectionLast(r){return r?.attempts?.at(-1)||null}
@@ -20,6 +20,7 @@ function reflectionQuestion(day){
  const q={q:r.passages[tier]+'\n'+v.prompt,answer:v.answer,ex:v.ex,opts:v.opts.slice(),src:r.source,sourceVerified:true,sourceReviewed:r.reviewed||'2026-12-26',topic:r.topic,contentId:r.id,unit:r.topic.startsWith('경제')?'reading-economy':'reading-facts',readingBank:bank===16&&!newReading16.some(x=>x.id===r.id)?15:bank,readingTier:tier,readingSkill:v.skill};
  return isVerifiedReadingSource(q)?q:null
 }
+function reflectionPrompt91(q){const n=newReading16.find(x=>x.id===q.contentId);return n?n.think+' 글 속 단서를 한 가지 이용해 내 생각을 설명해요.':'글 속에서 근거가 되는 문장을 찾아 왜 그렇게 생각했는지 설명해요. 비슷한 상황을 한 가지 떠올려도 좋아요.'}
 let reflectionDay=null,parentReflectionDay=null;
 function reflectionScreen(day=today()){
  if(parentMode||preschoolActive())return false;
@@ -27,10 +28,10 @@ function reflectionScreen(day=today()){
  if(!validReflectionDay(day)||day>today()||!flushDrafts79())return false;
  stopVoice();practiceSession=null;draftReset();current=null;
  let r=state.reflections?.[day];
- if(!r){if(day!==today()||holdLearning())return false;const sourceQ=reflectionQuestion(day);if(!sourceQ)return false;const prior=state.reflections;r={day,sourceQ,attempts:[]};state.reflections={...(prior||{}),[day]:r};if(!save(true)){if(prior===undefined)delete state.reflections;else state.reflections=prior;const retry=studySaveRetrySafe();$('app').innerHTML='<section><h2>생각 쓰기 준비 저장 실패</h2><p>기존 기록은 그대로 보존했습니다.</p>'+(retry?'<button onclick="reflectionScreen()">다시 준비하기</button>':'<p>부모 설정에서 원본 백업을 확인해 주세요.</p>')+'<button onclick="navigate(todayLearning)">학습 화면으로</button></section>';return false}}
+ if(!r){if(day!==today()||holdLearning())return false;const sourceQ=reflectionQuestion(day);if(!sourceQ)return false;const prior=state.reflections;r={day,sourceQ,prompt91:reflectionPrompt91(sourceQ),attempts:[]};state.reflections={...(prior||{}),[day]:r};if(!save(true)){if(prior===undefined)delete state.reflections;else state.reflections=prior;const retry=studySaveRetrySafe();$('app').innerHTML='<section><h2>생각 쓰기 준비 저장 실패</h2><p>기존 기록은 그대로 보존했습니다.</p>'+(retry?'<button onclick="reflectionScreen()">다시 준비하기</button>':'<p>부모 설정에서 원본 백업을 확인해 주세요.</p>')+'<button onclick="navigate(todayLearning)">학습 화면으로</button></section>';return false}}
  reflectionDay=day;current=r.sourceQ;
  const last=reflectionLast(r),editable=!last||last.review?.choice==='revise';
- $('app').innerHTML='<section class="study-screen" data-study-kind="reflection"><h2>✏️ 생각 쓰기</h2><p>'+day+' · '+reflectionLabel(r)+'</p><div id="question-art"></div><div id="q"></div><button onclick="speak(current.q)">지문과 질문 듣기</button><p>내 생각을 한두 문장으로 설명해요. 글에서 찾은 단서를 함께 쓰면 좋아요. 이 활동은 자동으로 정답·오답을 매기지 않아요.</p><div id="reflection-history"></div>'+
+ $('app').innerHTML='<section class="study-screen" data-study-kind="reflection"><h2>✏️ 생각 쓰기</h2><p>'+day+' · '+reflectionLabel(r)+'</p><div id="question-art"></div><div id="q"></div><button onclick="speak(current.q)">지문과 질문 듣기</button><p>내 생각을 한두 문장으로 설명해요. 글에서 찾은 단서를 함께 쓰면 좋아요. 이 활동은 자동으로 정답·오답을 매기지 않아요.</p>'+(r.prompt91?'<article class="family-note91"><strong>한 번 더 생각해요</strong><p>'+learningEscape(r.prompt91)+'</p></article>':'')+'<div id="reflection-history"></div>'+
  (editable&&r.attempts.length<20?'<label for="answer">내 생각</label><textarea id="answer" rows="4" maxlength="500" placeholder="내 말로 설명해 보세요"></textarea><button onclick="listen()">말로 쓰기</button><button id="submit-reflection" onclick="submitReflection()">부모님에게 보여주기</button>':'<p>부모님의 확인 결과를 여기서 볼 수 있어요. 다음 학습은 달력에서 이어 하세요.</p>')+
  '<p id="feedback" role="status"></p><p class="muted" id="reflection-source"></p><button onclick="navigate(home)">학습 화면으로</button><h3>이전 생각 쓰기</h3><div id="reflection-days"></div></section>';
  renderLearningText(current,'문해력');renderQuestionArt(current,'문해력');$('reflection-source').textContent='사실 출처: '+current.src;
@@ -60,7 +61,7 @@ function parentReflectionReview(day){
  $('app').innerHTML='<section><h2>생각 쓰기 · 부모 확인</h2><p>'+day+'</p><p id="parent-reflection-prompt"></p><div class="reflection-note"><strong>아이의 설명</strong><p id="parent-reflection-answer"></p></div><div id="parent-reflection-history"></div><div class="reflection-note"><strong>함께 볼 글 속 핵심</strong><p id="parent-reflection-rubric"></p></div><p class="muted">표현이 예시와 달라도 글의 사실과 이유가 맞으면 격려해 주세요. 맞춤법은 필요한 부분만 부드럽게 알려 주세요.</p>'+
  (last.review?'<p id="parent-reflection-reviewed"></p>':'<label for="reflection-feedback">부모님 한마디 (300자)</label><textarea id="reflection-feedback" rows="3" maxlength="300"></textarea><button onclick="saveReflectionReview(\'encourage\')">확인하고 격려하기</button><button onclick="saveReflectionReview(\'revise\')">다시 생각할 질문 보내기</button>')+
  '<p id="feedback" role="status"></p><button onclick="parentReflectionScreen()">생각 쓰기 목록</button></section>';
- $('parent-reflection-prompt').textContent=r.sourceQ.q;$('parent-reflection-answer').textContent=last.text;$('parent-reflection-rubric').textContent=learningSolution(r.sourceQ);for(const [i,a] of r.attempts.slice(0,-1).entries()){const box=document.createElement('article');box.className='reflection-note';box.textContent='이전 설명 '+(i+1)+'\n'+a.text+'\n부모 의견: '+(a.review?.feedback||'');$('parent-reflection-history').append(box)}
+ $('parent-reflection-prompt').textContent=r.sourceQ.q+(r.prompt91?'\n함께 생각할 질문: '+r.prompt91:'');$('parent-reflection-answer').textContent=last.text;$('parent-reflection-rubric').textContent=learningSolution(r.sourceQ);for(const [i,a] of r.attempts.slice(0,-1).entries()){const box=document.createElement('article');box.className='reflection-note';box.textContent='이전 설명 '+(i+1)+'\n'+a.text+'\n부모 의견: '+(a.review?.feedback||'');$('parent-reflection-history').append(box)}
  if(last.review)$('parent-reflection-reviewed').textContent=reflectionLabel(r)+(last.review.feedback?' · '+last.review.feedback:'');
  else draftBind({key:'reflection-review:'+day+':'+r.attempts.length,ids:['reflection-feedback']});return true
 }
