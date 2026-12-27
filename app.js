@@ -267,6 +267,7 @@ function previewExplorer95(kind,k){
  $('explorer-preview-name95').textContent=explorerNames[i];
  $('explorer-preview-style95').textContent=explorerAccessories[a]+' · '+explorerBackgrounds[b];
  $('explorer-preview-note95').textContent=item?'미리보기 · 기록이나 코인은 바뀌지 않아요.':'현재 착용 중';
+ if(item)document.querySelector('.character-preview')?.scrollIntoView?.({block:'start',behavior:'auto'});
  return true
 }
 

@@ -724,3 +724,15 @@ main:has(#child-home[aria-current="page"]) #child-nav .menu-label{font-size:14px
 main:has(#child-home[aria-current="page"])>header button,
 main:has(#child-home[aria-current="page"])>.role-bar button,
 main:has(#child-home[aria-current="page"]) #profile-picker>.character-customize{min-height:44px}
+#home-quick .adventure97>div{flex:1;min-width:0}
+#home-quick .adventure97 .adventure-progress97{width:min(100%,320px)}
+main:has(#child-home[aria-current="page"]) #child-nav .menu-icon{width:62px;height:48px}
+@media(max-width:480px){
+ main:has(#child-home[aria-current="page"]) #child-nav{grid-template-columns:repeat(6,minmax(0,1fr))}
+ main:has(#child-home[aria-current="page"]) #child-nav button{grid-column:span 2}
+ main:has(#child-home[aria-current="page"]) #child-nav #child-game,
+ main:has(#child-home[aria-current="page"]) #child-nav #child-allowance{grid-column:span 3}
+ main:has(.preschool-intro) #child-nav #child-home{grid-column:span 3}
+ main:has(#child-home[aria-current="page"]) #child-nav .menu-icon{width:43px;height:36px}
+ #home-quick .adventure97>div{width:100%}
+}
