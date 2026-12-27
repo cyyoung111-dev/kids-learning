@@ -89,12 +89,12 @@ jobs:
           CHROME_BIN="$(command -v google-chrome || command -v chromium)"
           test -n "$CHROME_BIN"
           status=0
+          if CHROME_BIN="$CHROME_BIN" node test-home99-browser.cjs baseline-v98; then echo "BROWSER_SUITE_PASS test-home99-browser.cjs"; else echo "BROWSER_SUITE_FAIL test-home99-browser.cjs"; exit 1; fi
           for suite in test-navigation.cjs test-use-journey.cjs test-browser.cjs test-cloud-browser.cjs test-cloud-auto-browser.cjs test-segmented.cjs test-archive-browser.cjs test-p1-ux-browser.cjs test-p1-root-browser.cjs test-rotation-p1-browser.cjs test-p1-math-browser.cjs test-continuity79-browser.cjs test-save-recovery80-browser.cjs test-ledger-reward81-browser.cjs test-adaptive82-browser.cjs test-playground83-browser.cjs test-preschool84-browser.cjs test-placement85-browser.cjs test-thinking86-browser.cjs test-english87-browser.cjs test-calendar88-browser.cjs test-variants89-browser.cjs test-language90-browser.cjs test-family91-browser.cjs test-usage92-browser.cjs test-listening93-browser.cjs test-muse93-browser.cjs test-hangul93-browser.cjs test-placement93-browser.cjs test-literacy93-browser.cjs test-evidence94-browser.cjs test-art95-browser.cjs test-piano96-browser.cjs test-story97-browser.cjs; do
             echo "BROWSER_SUITE_START $suite"
             if CHROME_BIN="$CHROME_BIN" node "$suite"; then echo "BROWSER_SUITE_PASS $suite"; else echo "BROWSER_SUITE_FAIL $suite"; status=1; fi
           done
           if CHROME_BIN="$CHROME_BIN" node test-shop98-browser.cjs baseline-v97; then echo "BROWSER_SUITE_PASS test-shop98-browser.cjs"; else echo "BROWSER_SUITE_FAIL test-shop98-browser.cjs"; status=1; fi
-          if CHROME_BIN="$CHROME_BIN" node test-home99-browser.cjs baseline-v98; then echo "BROWSER_SUITE_PASS test-home99-browser.cjs"; else echo "BROWSER_SUITE_FAIL test-home99-browser.cjs"; status=1; fi
           if CHROME_BIN="$CHROME_BIN" node test-upgrade.cjs baseline-v98; then echo "BROWSER_SUITE_PASS test-upgrade.cjs"; else echo "BROWSER_SUITE_FAIL test-upgrade.cjs"; status=1; fi
           exit "$status"
       - uses: actions/upload-artifact@v4

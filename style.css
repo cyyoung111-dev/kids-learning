@@ -894,8 +894,8 @@ main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) .pre-placeme
  background:#edead9;color:#24483e;border:1px solid #d4d7c6;border-radius:5px;box-shadow:none
 }
 main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) .preschool-intro .pre-challenge84{
- background:#f3ce83;color:#173c37;border:0;box-shadow:none;border-radius:5px
+ background:#f3ce83!important;color:#173c37!important;border:0!important;box-shadow:none;border-radius:5px
 }
 main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) .preschool-intro .pre-play-shortcut93{
- background:#eceedd;color:#24483e;border:1px solid #d4d7c6;border-radius:5px;box-shadow:none
+ background:#eceedd!important;color:#24483e!important;border:1px solid #d4d7c6;border-radius:5px;box-shadow:none
 }
