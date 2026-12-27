@@ -592,3 +592,21 @@ for(const expr of [
  "!matchesQuestion('삼과 일분의 삼',{unit:'math-fraction',answer:'3와 1/3'})",
  "!matchesQuestion('10/3',{unit:'math-fraction',answer:'3와 1/3'})"
 ])assert(vm.runInContext(expr,c17),expr);console.log('v60 fraction choice and mixed fraction typed/spoken representations: 7 checks passed, exact form and reverse rejection preserved.');
+const explorerAudit=vm.runInContext(`(()=>{
+ let combos=0;for(let i=0;i<explorerNames.length;i++)for(let a=0;a<explorerAccessories.length;a++)for(let b=0;b<explorerBackgrounds.length;b++){
+  const html=explorerPortrait(i,a,false,b);if(!html.includes('data-explorer="'+i+'"')||!html.includes('data-accessory="'+a+'"')||!html.includes('data-background="'+b+'"')||/undefined|NaN/.test(html))throw Error('art '+i+':'+a+':'+b);combos++;
+ }
+ const s=freshProfile(),day='2027-03-01',p={targets:[2,2,1],answers:{'문해력:0':{first:false,last:true},'문해력:1':{first:true,last:true},'수학:0':{first:false,last:false},'수학:1':{first:true,last:true},'영어:0':{first:true,last:true}}};
+ s.records[day]=p;const before=JSON.stringify(s),r=explorerRewardSummary(s);
+ if(r.xp!==44||r.coins!==10||r.daysDone!==1||r.subjectsDone!==3||JSON.stringify(s)!==before)throw Error(JSON.stringify(r));
+ p.answers['문해력:0'].last=false;p.answers['문해력:0'].attempts=99;s.stars=1000;
+ const repeat=explorerRewardSummary(s);if(repeat.xp!==r.xp||repeat.coins!==r.coins)throw Error('repeat/game farming');
+ for(let i=0;i<3;i++)(s.history??=[]).push({mode:'review',day:'2027-03-02',assigned:day,reviewKey:'문해력:0',subject:'문해력',unit:'reading-facts',ok:true});
+ for(let session of ['session-one','session-two'])for(let i=0;i<5;i++)s.history.push({mode:'practice',day:'2027-03-02',subject:'수학',unit:'math-add',ok:true,practiceSession:session,practiceIndex:i});
+ s.preschoolDays=['2027-03-03'];const extra=explorerRewardSummary(s);if(extra.reviews!==1||extra.practice!==1||extra.preschool!==1||extra.xp!==67||extra.coins!==14)throw Error(JSON.stringify(extra));
+ s.explorerStyle={version:1,owned:['character:10','accessory:4'],character:10,accessory:4,background:1};
+ const paid=explorerRewardSummary(s);if(paid.spent!==10||paid.coins!==4||!validProfile(s,'primary')||!explorerOwned(s,explorerItem('character',10)))throw Error('wallet');
+ const backup={format:'kids-learning-family',version:2,profiles:{primary:{...s,profile:'primary'},secondary:{...freshProfile(),profile:'secondary'}},auxiliary:[]};if(!validFamily(backup))throw Error('backup');
+ for(const bad of [{...s.explorerStyle,owned:['character:10','character:10']},{...s.explorerStyle,character:12},{...s.explorerStyle,owned:['bad']},{...s.explorerStyle,accessory:12}])if(validExplorerStyle(bad))throw Error('invalid style accepted');
+ return {characters:explorerNames.length,accessories:explorerAccessories.length,backgrounds:explorerBackgrounds.length,combos,initial:r,extra,paid};
+})()`,c17);console.log('v61 explorer reward and art audit:',JSON.stringify(explorerAudit));assert.equal(explorerAudit.combos,1120);
