@@ -43,11 +43,11 @@ function practiceAnswer(a){
  const p=practiceSession;if(!p||p.answered||!current||!a.trim()||holdLearning())return;
  try{checkAuxRaw(practiceStorageKey(activeProfile,p.id))}catch(e){auxWarning(e);return}
  if(practiceAttempts(p).has(p.i)){reconcilePractice(p);renderPractice();return}
- const ok=matchesQuestion(a,current);p.answered=true;p.correct+=Number(ok);p.lastOk=ok;
+ const rewardBefore=p.i===p.qs.length-1&&p.qs.length===5?explorerRewardSummary(state):null;const ok=matchesQuestion(a,current);p.answered=true;p.correct+=Number(ok);p.lastOk=ok;
  recordAttempt(state,{day:today(),subject:units.find(u=>u.id===p.id).subject,unit:p.id,mode:'practice',ok,practiceSession:p.sessionId,practiceIndex:p.i,...mathWorkEntry(current),...mathConceptEntry(current)});
  if(!save()){$('feedback').textContent='채점 결과 저장 미확인 · 부모 설정에서 백업하세요.';$('next').disabled=true;return}
  current.attemptSaved=true;answerToolState();renderMathConcept(true);if(mathWorkEligible(current)&&$('work-note'))$('work-note').readOnly=true;draftClear();const kept=storePracticeSnapshot(p);
- $('feedback').textContent=(ok?'정답! ':'다시 확인해 보세요. ')+mathSolution(current)+(kept?'':' · 풀이 저장 완료, 임시 진행 저장 실패');$('next').disabled=false
+ $('feedback').textContent=(ok?'정답! ':'다시 확인해 보세요. ')+mathSolution(current)+(kept?'':' · 풀이 저장 완료, 임시 진행 저장 실패');if(rewardBefore){const after=explorerRewardSummary(state),dx=after.xp-rewardBefore.xp,dc=after.earned-rewardBefore.earned;if(dx>0||dc>0)$('feedback').textContent+=' · 🏅 +'+dx+' XP'+(dc?' · 🪙 +'+dc+' 코인':'')+' 획득!'}$('next').disabled=false
 }
 function practiceNext(){
  const p=practiceSession;if(!p?.answered||!current?.attemptSaved||holdLearning())return;
