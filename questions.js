@@ -284,9 +284,9 @@ function english16Question(row,pool,skill,level,g,seed,placement=false){
 function english16Focus(profile,g,day){
  const d=profile.diagnostic,usable=d?.version>=3&&d.grade===diagnosticGrade(g)&&d.day<=day&&validDiagnostic(d),rates={};
  for(const skill of english16Skills){
-  const rows=Object.entries(profile.records||{}).filter(([date,p])=>date<day&&(!usable||date>d.day)&&diagnosticGrade(p.grade)===diagnosticGrade(g)).sort(([a],[b])=>a.localeCompare(b)).flatMap(([_,p])=>Object.entries(p.answers||{}).filter(([k,v])=>k.startsWith('영어:')&&p.questions?.[k]?.englishSkill===skill&&typeof v.first==='boolean'&&(skill!=='듣기 이해'||v.firstEnglishMode!=='text')).map(([_,v])=>v.first)).slice(-8);
+  const rows=Object.entries(profile.records||{}).filter(([date,p])=>date<day&&(!usable||date>d.day)&&diagnosticGrade(p.grade)===diagnosticGrade(g)).sort(([a],[b])=>a.localeCompare(b)).flatMap(([_,p])=>Object.entries(p.answers||{}).filter(([k,v])=>k.startsWith('영어:')&&p.questions?.[k]?.englishSkill===skill&&typeof v.first==='boolean'&&(skill!=='듣기 이해'||v.firstEnglishMode!=='text'&&v.firstListeningRequested94!==false)).map(([_,v])=>v.first)).slice(-8);
   if(rows.length>=3)rates[skill]=rows.filter(Boolean).length/rows.length;
-  else if(usable){const x=d.englishSkills[skill],sub=skill==='듣기 이해'?d.listeningSubstitute:null;const n=x.total-(sub?.total||0);if(n>0)rates[skill]=(x.correct-(sub?.correct||0))/n}
+  else if(usable){const x=d.englishSkills[skill],sub=skill==='듣기 이해'?diagnosticListeningExcluded94(d):null;const n=x.total-(sub?.total||0);if(n>0)rates[skill]=(x.correct-(sub?.correct||0))/n}
  }
  const weak=english16Skills.filter(k=>rates[k]!=null&&rates[k]<.8).sort((a,b)=>rates[a]-rates[b]);
  return weak[0]||null
@@ -948,7 +948,7 @@ function rotationQuestionForSlot78(ctx,slot){
 // The recommendation uses independent first daily attempts only. Existing
 // daily records and all score/reward reports remain unchanged.
 function adaptiveEligible82(q,a,subject){
- return typeof a?.first==='boolean'&&!['오늘 다시 복습','최근 학습 복습'].includes(q?.rotationReview)&&!(subject==='영어'&&a.firstEnglishMode==='text')
+ return typeof a?.first==='boolean'&&!['오늘 다시 복습','최근 학습 복습'].includes(q?.rotationReview)&&!(subject==='영어'&&(a.firstEnglishMode==='text'||a.firstListeningRequested94===false))
 }
 function adaptiveProfile82(profile){
  const records={};for(const [day,p] of Object.entries(profile.records||{})){
