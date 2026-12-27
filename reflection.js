@@ -12,8 +12,9 @@ function reflectionQuestion(day){
  const p=state.records[day]||null,sample=p?.questions?.['문해력:0'],level=p?.levels?.['문해력']??chooseLevel('문해력',day);
  const tier=[0,1,2].includes(level)?level:1,g=grade(day);
  const bank=sample?.readingBank===16||(!sample&&(!p||p.version>=27))?16:sample?.readingBank===15||(!sample&&(!p||p.version>=22))?15:sample?.readingBank===14||p?.version>=18?14:13;
- const pool=bank===16?readingPool16(g,tier):bank===15?readingPool15(g,tier):(bank===13?readingPool13:readingPool14)(readingGradeForLevel(g,tier));
- const schedule=(bank===16?readingSchedule16:bank===15?readingSchedule15:bank===13?readingSchedule13:readingSchedule14)(state,g,tier,day);
+ const scoped=!p||p.version>=28;
+ const pool=scoped?readingPool93(g,tier):bank===16?readingPool16(g,tier):bank===15?readingPool15(g,tier):(bank===13?readingPool13:readingPool14)(readingGradeForLevel(g,tier));
+ const schedule=(scoped?readingSchedule93:bank===16?readingSchedule16:bank===15?readingSchedule15:bank===13?readingSchedule13:readingSchedule14)(state,g,tier,day);
  const r=pool.find(x=>x.id===sample?.contentId)||pool.find(x=>x.id===schedule.order[0]);
  if(!r)return null;
  const v=r.variants[tier===0?0:2];

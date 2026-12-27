@@ -649,3 +649,108 @@ readingEvidenceFor=function(q){if(q?.readingBank!==16)return oldEvidence90(q);if
  'mars-rotation':[[[0,1],[],[]],[[1],[2],[3]],[[0,1],[2],[3,4]]],
  'silla-crown':[[[0],[],[]],[[0],[1],[3]],[[0],[1],[2,3]]]
  };const idx=table[r.id]?.[q.readingTier]?.[v]||[];return idx.length&&idx.every(i=>sentences[i])?idx.map(i=>sentences[i]).join(' '):r.passages[q.readingTier]};
+// v0.93: new assignments only. Distractors are drawn from related concepts,
+// neighbouring facts or plausible misunderstandings of the passage, not
+// unrelated objects or absurd actions. Keep each prior bank immutable.
+// Each row has [literal, inference] entries: [wrong1, wrong2, optional
+// reworded correct answer, optional reworded prompt]. The source/explanation
+// and learning concept stay the same. Distinct answer placement is inherited.
+const readingDistractors93={
+ water:[['컵 안의 물이 컵 벽을 지나 밖으로 나와서','공기 속 작은 물방울이 수증기로 바뀌어서'],['컵 안의 물이 미세한 틈을 지나 계속 흘러나왔다','공기 속의 물방울이 수증기로 변했다']],
+ hands:[['비누를 손바닥에만 묻혀 문지른다','손가락 사이를 물로 헹구고 비누는 생략한다'],['손바닥만 비누로 한 번 더 문지르자','손등과 손가락 사이는 물로만 헹구자']],
+ hwaseong:[['화성은 조선 영조 때 완성됐다','화성은 1794년에 공사를 끝냈다'],['화성 주변의 현재 관광 지도','화성이 완성된 뒤의 놀이 행사 기록']],
+ kimjang:[['김치를 담그는 방법은 혼자 익히기','각자의 김치를 따로 준비하고 보관하기'],['담그는 도구를 나누어 쓴다는 뜻이 중심이기 때문에','어떤 김치가 더 맛있는지 겨루기 때문에']],
+ reuse:[['버린 가방의 재료로 새 가방을 만든다','새 가방을 사서 쓰던 가방과 바꾼다'],['기존 물통의 재료를 녹여 새 물통으로 만드는 재활용','물을 담는 새 통을 구입하는 것']],
+ eclipse:[['금성','화성'],['일식 시작 시각을 알면 반드시 안전하게 관찰할 수 있다','태양이 보이는 장소만 먼저 확인한다','일식을 관찰하기 전 반드시 안전한 관찰 방법을 확인한다']],
+ artemis:[['달 주변을 돌다가 달 표면에 착륙했다','지구 주변만 비행한 뒤 지구로 돌아왔다'],['달 주변을 비행했다는 말과 달에 착륙했다는 말은 같은 뜻이다','달 표면에 머물다 돌아온 비행이라는 뜻이다']],
+ budget:[['필요한지보다 가격이 가장 낮은지를 먼저 본다','용돈의 남은 액수는 물건을 다 산 뒤 생각한다'],['할인 중인 장난감을 먼저 사 두고 남은 돈으로 공책을 구한다','둘을 같은 값으로 생각하고 먼저 마음에 드는 것을 산다']],
+ stock:[['회사에 돈을 빌려주고 약속된 이자를 받을 권리','회사가 판매하는 물건을 정해진 값으로 살 권리'],['최근 주식 가격이 올랐는지만 살피면 된다','회사가 성장하면 손실 가능성은 고려하지 않아도 된다','주식을 사면 무조건 이익이 난다고 보지 말고 회사의 상태와 손실 위험을 살펴야 한다']],
+ bond:[['회사 주식의 소유 지분을 얻는 것','상품을 먼저 결제하고 나중에 받는 것'],['채권을 발행한 곳의 주식 가격만 높은지','빌려준 돈보다 회사의 규모가 큰지만']],
+ property:[['집 안의 옮길 수 있는 가구','아파트 앞에 세워 둔 자동차'],['값이 비싼 냉장고','운반하기 힘든 냉장고와 작은 토지 모두']],
+ risk:[['예상 수익률만 높으면 좋은 투자라고 판단한다','지난번 가격이 올랐다는 이유로 이번 가격 상승을 예상한다'],['최근 얼마까지 가격이 올랐나요?','기대 수익은 얼마나 높나요?',null,'투자하기 전 글이 강조한 손실 위험을 확인하는 질문은?']],
+ diversify:[['여러 자산의 가격은 같은 방향으로 움직이는 편이다','수익이 높았던 한 자산에 돈을 집중하는 방법이 핵심이다'],['여러 종류에 나누면 손실은 절대 생기지 않는다','이전에 가치가 오른 종류로만 나누면 수익이 확정된다','한 곳에 의존하는 위험은 줄지만 손실이 절대 없다고 단정할 수는 없다']],
+ 'legacy-fact-0':[['달이 스스로 빛을 만들어 내서','지구에서 만든 빛이 달에 닿아서'],['맞다. 달은 태양처럼 빛을 만들어 낸다','달은 밝은 부분에서 직접 빛을 만든다']],
+ 'legacy-fact-1':[['약 6개월','약 2년'],['약 1년','약 4년']],
+ 'legacy-fact-2':[['1443년','1450년'],['한글을 처음 만들기 시작한 시점','한글을 만드는 작업에 걸린 기간']],
+ seasons:[['지구와 태양 사이의 거리가 계절마다 달라짐','지구가 자기 축을 중심으로 도는 속도가 달라짐'],['햇빛을 직접 받아도 기온은 더 낮아짐','받는 햇빛의 양이 전과 같아서 기온도 같음']],
+ bees:[['꽃에서 얻는 꿀','꽃의 씨앗'],['꽃에서 얻은 꿀을 다른 꽃에 뿌려 주기 때문','벌이 꽃가루를 자기 집에만 저장하기 때문']],
+ tides:[['만조','밀물'],['한 해변의 물때를 확인하면 다른 해변도 같은 시각이라고 볼 수 있어서','간조와 만조의 시각은 날짜가 아니라 물의 깊이만으로 정해져서']],
+ cheomseongdae:[['백제','고려'],['논의 넓이를 하늘 관찰만으로 재는 데 도움','밭에 얼마나 비료를 줄지 별의 숫자로 정하는 데 도움']],
+ jeju:[['백두산 천지','울릉도의 성인봉'],['오늘날의 관광객 수를 알아볼 수 있어서','현재 제주도의 날씨만을 조사할 수 있어서']],
+ lava:[['용암','화산재'],['물질이 녹아 있는 시간의 길이','녹은 암석의 겉으로 보이는 색']],
+ 'save-goal':[['소비 예산','현재 저축액',null,'글에서 무엇을 위해 얼마를 모을지 먼저 정하는 것은?'],['모은 돈이 목표보다 3,000원 많다고 생각하기','목표 금액을 지금 가진 5,000원으로 낮추고 달성했다고 보기']],
+ compound:[['처음 맡긴 돈만','바로 이전에 받은 이자만'],['10,000원','11,000원']],
+ rainbow:[['공기 속 작은 얼음 알갱이','바람에 떠다니는 작은 먼지'],['햇빛의 색이 물방울 속에서 새로 만들어지기 때문','햇빛이 물방울을 만나면서 한 가지 색으로 합쳐지기 때문']],
+ coral:[['식물','광물'],['바닷물의 온도를 낮추는 데','물고기에게 다른 장소에서만 먹이를 얻도록 하는 데']],
+ jikji:[['나무 목판','나무 활자'],['현재 남은 모든 종류의 책 중 가장 오래되었다는 기록이 있어서','금속 활자를 처음 만든 해가 1377년임을 밝힌 자료여서']],
+ woodblocks:[['금속 활자','종이 두루마리'],['새로운 목판을 빠르게 제작하는 기술을 보여 주어서','목판의 내용을 한 권의 책으로 옮기는 데 쓰인 건물이어서']],
+ jupiter:[['토성','해왕성'],['목성의 하루가 더 길다','두 행성의 하루 길이는 같다']],
+ 'voyager-2026':[['보이저 1호가 공학 자료 전송까지 완전히 중단함','보이저 1호가 지구 가까이 이동해 새로 관측을 시작함'],['과학 자료보다 공학 자료만 보내기로 했다는 뜻이다','이후의 모든 관측 장치 점검까지 끝났다는 뜻이다']],
+ groundwater:[['지표수','공기 속 수증기'],['빗물이 지표에 고이는 물의 양만 늘어나기 때문에','땅속의 물이 지표에서 사라져 강물만 남기 때문에']],
+ exercise:[['뼈나 근육보다는 걷는 자세만 바르게 만들기','근육은 사용하지만 뼈의 성장과는 관련 없게 하기'],['운동은 경기 규칙을 따르는 움직임만 가리키기 때문','걷기와 놀이에서는 몸을 움직이지 않아도 되기 때문']],
+ 'purchasing-power':[['한 사람이 가지고 있는 돈의 총액','일정한 돈을 모으는 데 걸리는 기간'],['살 수 있는 빵이 한 개에서 두 개로 늘어난다','가격이 두 배가 되어도 살 수 있는 빵은 두 개다','다른 조건이 같다면 살 수 있는 빵은 반드시 두 개에서 한 개로 줄어든다']],
+ 'needs-wants':[['가장 갖고 싶은 물건','가장 싸게 보이는 물건'],['장난감에 필요한 금액을 먼저 쓰고 공책은 남은 돈으로 산다','두 물건의 가격을 더해 보지 않고 용돈을 반씩 나눈다']],
+ magnets:[['막대자석에는 반드시 같은 N극 두 개가 있다','막대자석에는 S극 두 개가 있다','막대자석에는 반드시 N극과 S극이 있다'],['전과 같은 N극끼리 마주 보므로 밀어낸다','두 자석의 극이 바뀌어 힘이 없어질 수 있다']],
+ 'ice-density':[['물속 중간쯤에 머문다','물의 바닥에 가라앉는다'],['같은 부피의 얼음이 물보다 더 무거워서','물에 뜨고 가라앉는 것은 밀도보다 모양으로만 정해져서']],
+ 'cloud-watch':[['공기 속 눈에 보이지 않는 수증기만','공기 속 작은 먼지나 모래 알갱이만'],['구름의 색깔만 알면 비가 오는 시각을 알 수 있어서','구름의 종류가 달라도 비가 오는 조건은 같아서']],
+ hearing:[['귓바퀴','달팽이관'],['귀에 들어온 소리를 뇌에서 더 큰 소리로 만들어 보내기 때문에','고막이 떨리면 뇌에 신호가 가지 않아도 소리를 이해하기 때문에']],
+ braille:[['눈으로 점의 색을 구별해서','소리의 높낮이를 구별해서'],['점자가 인쇄 글자의 뜻을 다른 뜻으로 바꾸어 알려 주므로','점자를 색깔로 구분해 인쇄 글자가 더 크게 보이므로']],
+ celadon:[['흰빛','검푸른 갈색빛'],['다 구운 도자기의 바깥을 다시 깎아 무늬만 남긴다','바탕에 무늬를 새기지 않고 같은 흙으로 덮어 굽는다']],
+ 'unit-price':[['총가격','판매 수량'],['2개에 1,000원인 묶음','두 묶음의 개당 가격이 같다']],
+ 'opportunity-cost':[['모든 선택의 가치가 같은 경우가 많아서','가진 돈이나 시간이 많을수록 선택 대상이 줄어서'],['가장 좋아해서 선택한 책의 가치','세 번째로 좋았던 스티커의 가치']],
+ 'forest-fungi':[['살아 있는 나무의 뿌리','숲에서 먹이를 찾는 새'],['죽은 나무 속 영양분이 오래 나무 안에만 남게 하기 때문에','영양분을 공기 중으로만 보내 흙의 영양분을 줄이기 때문에']],
+ 'emergency-savings':[['정해 둔 물건 구입을 위한 저축','매일 쓰기로 정한 생활비'],['이미 날짜와 금액을 아는 물건을 사려고','현재 판매 중인 물건을 할인받으려고']],
+ 'moon-phases':[['달 표면에서 만들어진 빛','지구가 반사한 빛'],['달의 실제 몸체가 지구를 돌며 커졌다 작아지기 때문이다','지구의 그림자가 달의 일부를 평소에도 가리기 때문이다']],
+ 'seed-travel':[['흐르는 물','씨앗을 먹는 동물'],['같은 나무 근처에 떨어지므로 바람으로만 퍼진다','씨앗의 크기가 다르더라도 이동 방법은 같다']],
+ 'soil-erosion':[['잎','줄기'],['풀이 난 땅에서는 흙이 물을 만나 단단한 돌이 되기 때문이다','풀이 난 경사면에서는 비의 양이 더 적어지기 때문이다']],
+ 'haenyeo-museum':[['제주 바다의 현재 물고기 종류 표','오늘날 제주로 가는 교통 안내'],['도구가 만들어진 재료의 이름만 알면 문화를 이해할 수 있어서','해녀의 이야기는 도구와 따로 떼어 이해해야 하기 때문에']],
+ 'pensive-bodhisattva':[['통일 신라 시대','고려 시대'],['조각에 표현되지 않은 당시 사람들의 옷차림까지 알 수 있다','이 조각을 만든 사람의 일생을 정확히 알 수 있다']],
+ 'barcode-id':[['일반 상품에 지금 정해진 최종 판매 가격','상품이 매장에 들어온 실제 날짜'],['할인 가격이 바뀌면 일반 상품 식별 번호도 함께 바뀌어야 하기 때문이다','바코드에 적힌 가격을 계산대에서는 변경할 수 없기 때문이다']],
+ 'savings-interest':[['돈을 맡길 때 내는 수수료','맡겨 둔 돈의 원금'],['처음 맡기는 금액이 같으면 실제 이자도 무조건 같다','표시된 이자율이 높으면 기간이 달라도 더 많은 이자를 받는다','이자율과 기간, 이용 조건을 반드시 함께 확인해야 한다']],
+ 'map-scale':[['지도에 표시된 방위','지도에서 사용하는 기호의 종류'],['A 지도','두 지도에서 실제로 뜻하는 거리는 같다']],
+ 'ocean-salt':[['바다 밑의 뜨거운 물','공기 중 수증기'],['빗물이 바위에서 성분을 녹였다가 강에서 모두 걸러진다','강과 바다는 물만 주고받으며 녹아 있는 성분은 이동하지 않는다']],
+ 'fossil-traces':[['돌의 갈라진 자국','현재 생물이 남긴 발자국'],['화석은 반드시 단단한 몸의 일부가 남을 때만 생긴다','발자국이 화석이 되려면 원래 생물의 뼈도 같은 곳에 있어야 한다','뼈가 없다는 이유만으로 화석이 절대 아니라고 단정할 수 없다']],
+ 'money-exchange':[['교환할 물건 자체','상품에 붙인 가격표',null,'글에서 물건끼리 직접 바꾸지 않고 사고팔 때 쓰는 것은?'],['빵집에서 사과가 필요할 때까지 기다려야 한다','사과를 팔아도 그 돈은 같은 종류의 사과만 사는 데 쓸 수 있다']],
+ 'solar-electricity':[['태양에서 느껴지는 열만','패널을 지나가는 바람'],['두꺼운 종이로 덮은 패널','빛이 닿는 양과 관계없이 두 패널은 같은 전기를 만든다']],
+ 'mars-rotation':[['구리','알루미늄'],['두 행성의 공전 시간이 같으면 하루 길이도 같다','두 행성의 크기가 같으면 자전 시간도 같다']],
+ 'silla-crown':[['고구려','백제'],['그 금관이 발견된 지역의 신라 사람 수를 정확히 알 수 있다','당시 신라에서 금을 채굴한 양을 금관 하나만으로 알 수 있다']]
+};
+const verifyReadingBefore93=isVerifiedReadingSource,evidenceReadingBefore93=readingEvidenceFor;
+function readingChoiceDefinition93(q){
+ if(!q||![12,13,14,15,16].includes(q.readingBank)||!Array.isArray(q.opts)||![0,1,2].includes(q.readingTier))return null;
+ const r=readingBank16.find(x=>x.id===q.contentId),i=r?.variants.findIndex(v=>v.skill===q.readingSkill&&Array.isArray(v.opts));
+ if(!r||i<0||q.readingTier===0&&i!==0)return null;
+ const v=r.variants[i],row=readingDistractors93[r.id]?.[v.skill==='글 속 단서 찾기'?0:1];
+ return row?{r,v,row}:null
+}
+function reviseReadingChoices93(q){
+ if(q?.readingChoices93===1||!verifyReadingBefore93(q))return q;
+ const d=readingChoiceDefinition93(q);if(!d)return q;
+ const {r,v,row}=d,answer=row[2]||v.answer,wrong=row.slice(0,2),position=q.opts.indexOf(v.answer);
+ if(position<0||new Set([answer,...wrong]).size!==3)return q;
+ wrong.splice(position,0,answer);
+ return {...q,q:r.passages[q.readingTier]+'\n'+(row[3]||v.prompt),answer,opts:wrong,readingChoices93:1}
+}
+function originalReadingChoice93(q){
+ const d=readingChoiceDefinition93(q);if(!d||q.readingChoices93!==1)return null;
+ const {r,v,row}=d,answer=row[2]||v.answer,expected=[answer,...row.slice(0,2)].sort();
+ if(q.answer!==answer||q.q!==r.passages[q.readingTier]+'\n'+(row[3]||v.prompt)||JSON.stringify(q.opts.slice().sort())!==JSON.stringify(expected))return null;
+ const {readingChoices93,...base}=q;
+ const original={...base,q:r.passages[q.readingTier]+'\n'+v.prompt,answer:v.answer,opts:v.opts.slice()};
+ return verifyReadingBefore93(original)?original:null
+}
+isVerifiedReadingSource=function(q){return q?.readingChoices93===1?!!originalReadingChoice93(q):verifyReadingBefore93(q)};
+readingEvidenceFor=function(q){if(q?.readingChoices93!==1)return evidenceReadingBefore93(q);const old=originalReadingChoice93(q);return old?evidenceReadingBefore93(old):''};
+
+// v28 new-assignment scope only. The v15/v16 banks and legacy plan
+// generators remain untouched for history, resumed sessions, and validation.
+const advancedEconomyGrade93={'stock':5,'bond':5,'property':5,'risk':5,'diversify':6,'compound':6,'purchasing-power':5,'unit-price':4,'savings-interest':4};
+function readingPool93(g,level=1){
+ const grade=diagnosticGrade(g),scope=level===0?Math.max(1,grade-(grade>=4?1:0)):grade;
+ return readingBank16.filter(r=>r.min<=scope&&(!advancedEconomyGrade93[r.id]||grade>=advancedEconomyGrade93[r.id]+(level===0?1:0)));
+}
+function readingSchedule93(s,g,level,day){return readingSchedule12(typeof adaptiveProfile82==='function'?adaptiveProfile82(s):s,g,level,day,readingPool93(g,level),6)}
+function makeReading93(g,day,i,level,order,focus){
+ const q=makeReading12(g,day,i,level,order,focus,readingPool93(g,level),16,6),r=newReading16.find(x=>x.id===q.contentId);
+ return reviseReadingChoices93(r?{...q,thinkPrompt90:r.think}:{...q,readingBank:15})
+}

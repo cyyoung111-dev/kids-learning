@@ -49,7 +49,7 @@ const server=http.createServer((req,res)=>{
    await p.locator('#answer').fill(answer);await p.getByRole('button',{name:'확인',exact:true}).click();
    assert.match(await p.locator('#feedback').innerText(),/정답!/);assert(await p.locator('#answer-explanation').isEnabled());
    const once=await p.evaluate(()=>({a:plan().answers['수학:0'].attempts,h:state.history.length}));
-   await p.getByRole('button',{name:'확인',exact:true}).click();
+   assert(await p.locator('[data-study-submit]').isDisabled());await p.evaluate(()=>submit(current.answer));
    assert.deepEqual(await p.evaluate(()=>({a:plan().answers['수학:0'].attempts,h:state.history.length})),once);
    const before=await p.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')));
    assert(before.history.some(e=>e.subject==='수학'&&e.ok));passed++;
@@ -123,18 +123,18 @@ const server=http.createServer((req,res)=>{
   await dp.locator('#answer').fill('진단 임시 답');await dp.getByRole('button',{name:'잠시 쉬기'}).click();
   await dp.reload();await dp.getByRole('button',{name:'기초 진단 이어하기'}).click();
   assert.equal(await dp.locator('#answer').inputValue(),'진단 임시 답');assert.equal(await dp.evaluate(()=>diagnosticSession.results.length),1);
-  for(let i=1;i<15;i++){
-   const doCorrect=i<5||i===5||i===6||i===10||i===11||i===12;
+  for(let i=1;i<22;i++){
+   const doCorrect=i<5||i===5||i===6||i===17||i===18||i===19;
    if(doCorrect){await dp.locator('#answer').fill(await dp.evaluate(()=>current.answer));await dp.getByRole('button',{name:'답 확인하고 다음'}).click()}
    else await dp.getByRole('button',{name:'모르겠어요 · 다음'}).click();
   }
   await dp.getByRole('heading',{name:'기초 진단 완료!'}).waitFor();
   const placement=await dp.evaluate(()=>({d:state.diagnostic,records:Object.keys(state.records).length,history:state.history?.length||0,stars:state.stars}));
-  assert.deepEqual(Object.values(placement.d.scores).map(s=>s.level),[2,0,1]);assert.equal(placement.d.version,3);assert.equal(placement.d.readingSkills['이유·관계 생각하기'].correct,2);assert.equal(placement.records,0);assert.equal(placement.history,0);assert.equal(placement.stars,0);
+  assert.deepEqual(Object.values(placement.d.scores).map(s=>s.level),[2,0,1]);assert.equal(placement.d.version,4);assert.equal(placement.d.readingSkills['이유·관계 생각하기'].correct,2);assert.equal(placement.records,0);assert.equal(placement.history,0);assert.equal(placement.stars,0);
   await dp.getByRole('button',{name:'학습 시작',exact:true}).click();
-  const firstPlan=await dp.evaluate(()=>plan());assert.equal(firstPlan.version,27);assert.equal(firstPlan.englishFocus,'표현 연습');assert.equal(firstPlan.questions['영어:0'].englishSkill,'표현 연습');assert.deepEqual(firstPlan.levels,{'문해력':2,'수학':0,'영어':1});
+  const firstPlan=await dp.evaluate(()=>plan());assert.equal(firstPlan.version,28);assert.equal(firstPlan.englishFocus,'표현 연습');assert.equal(firstPlan.questions['영어:0'].englishSkill,'표현 연습');assert.deepEqual(firstPlan.levels,{'문해력':2,'수학':0,'영어':1});
   await openParent(dp);assert.match(await dp.locator('#app').innerText(),/기초 진단.*추천 시작 수준/);
-  assert.match(await dp.locator('#app').innerText(),/수학 2\/5/);assert.match(await dp.locator('#app').innerText(),/영어 영역별 시작 점검/);
+  assert.match(await dp.locator('#app').innerText(),/수학 2\/12/);assert.match(await dp.locator('#app').innerText(),/영어 영역별 시작 점검/);
   await dc.close();
   // Existing unattempted plan gets new levels only after diagnostic. No old history is overwritten.
   const uc=await browser.newContext();await uc.addInitScript(()=>{
@@ -144,10 +144,10 @@ const server=http.createServer((req,res)=>{
   const up=await uc.newPage();await up.goto(url);await up.getByRole('heading',{name:'학습 시작 전 기초 진단'}).waitFor();
   assert.equal(await up.getByRole('button',{name:'학습 시작 / 이어 풀기'}).count(),0);
   await up.getByRole('button',{name:'기초 진단 시작'}).click();
-  for(let i=0;i<15;i++)await up.getByRole('button',{name:'모르겠어요 · 다음'}).click();
+  for(let i=0;i<22;i++)await up.getByRole('button',{name:'모르겠어요 · 다음'}).click();
   assert.match(await up.locator('#app').innerText(),/오늘 아직 풀지 않은 계획/);
   const rebuilt=await up.evaluate(()=>state.records[today()]);
-  assert.equal(rebuilt.version,27);assert.deepEqual(rebuilt.levels,{'문해력':0,'수학':0,'영어':0});assert.equal(Object.keys(rebuilt.answers).length,0);assert.notEqual(rebuilt.questions['문해력:0'].q,'이전 미풀이 문항');
+  assert.equal(rebuilt.version,28);assert.deepEqual(rebuilt.levels,{'문해력':0,'수학':0,'영어':0});assert.equal(Object.keys(rebuilt.answers).length,0);assert.notEqual(rebuilt.questions['문해력:0'].q,'이전 미풀이 문항');
   await uc.close();
   // 2021-born pre-school path: no school diagnostic or daily 25-question plan, only play participation.
   const pc=await browser.newContext({timezoneId:'Asia/Seoul'});await pc.addInitScript(()=>{localStorage.setItem('learning-active-profile','secondary')});
@@ -599,7 +599,7 @@ const server=http.createServer((req,res)=>{
   await rev.locator('#answer').fill('6');await rev.getByRole('button',{name:'← 복습 목록'}).click();await rev.reload();
   await rev.getByRole('button',{name:'오답 복습',exact:true}).click();await rev.getByRole('button',{name:'오늘 복습 시작 (최대 10문항)'}).click();assert.equal(await rev.locator('#answer').inputValue(),'6');
   await rev.locator('#answer').fill('7');await rev.getByRole('button',{name:'확인',exact:true}).click();assert.match(await rev.locator('#feedback').innerText(),/정답!/);assert.equal(await rev.evaluate(()=>state.stars),4);
-  await rev.locator('#answer').fill('999');await rev.getByRole('button',{name:'확인',exact:true}).click();assert.equal(await rev.evaluate(()=>state.history.length),1);
+  assert(await rev.locator('#answer').evaluate(e=>e.readOnly));assert(await rev.locator('[data-study-submit]').isDisabled());await rev.evaluate(()=>submit('999'));assert.equal(await rev.evaluate(()=>state.history.length),1);
   await rev.getByRole('button',{name:'다음 복습'}).click();assert.match(await rev.locator('#app h2').innerText(),/문해력 · 2\/3/);
   await rev.locator('#answer').fill('틀린 답');await rev.getByRole('button',{name:'확인',exact:true}).click();if(await rev.locator('#hint-skip').isVisible())await rev.locator('#hint-skip').click();await rev.getByRole('button',{name:'다음 복습'}).click();assert.match(await rev.locator('#app h2').innerText(),/영어 · 3\/3/);
   await rev.locator('#answer').fill('안녕');await rev.getByRole('button',{name:'확인',exact:true}).click();await rev.getByRole('button',{name:'복습 결과'}).click();assert.match(await rev.locator('#app').innerText(),/3문항을 다시 생각했고 2문항/);
@@ -639,7 +639,7 @@ const server=http.createServer((req,res)=>{
   await dc42.addInitScript(()=>{const d=new Date(),year=d.getFullYear()-(d.getMonth()<2?1:0)-1;if(!localStorage.getItem('learning-v1'))localStorage.setItem('learning-v1',JSON.stringify({records:{},config:{weekday:25,weekend:20,entryYear:year,difficulty:'auto',days:Array(7).fill(12)},stars:0}))});
   const d42=await dc42.newPage(),errors42=[];d42.on('pageerror',e=>errors42.push(e.message));await d42.goto(url);
   await d42.getByRole('button',{name:'기초 진단 시작',exact:true}).click();
-  for(let i=0;i<15;i++){const answer=(i===3||i===4)?'테스트 오답':await d42.evaluate(()=>current.answer);await d42.locator('#answer').fill(answer);await d42.getByRole('button',{name:'답 확인하고 다음',exact:true}).click()}
+  for(let i=0;i<22;i++){const answer=(i===3||i===4)?'테스트 오답':await d42.evaluate(()=>current.answer);await d42.locator('#answer').fill(answer);await d42.getByRole('button',{name:'답 확인하고 다음',exact:true}).click()}
   await d42.getByRole('button',{name:'학습 시작',exact:true}).click();assert.match(await d42.locator('.daily-overview').innerText(),/남은 학습 12문항/);
   assert.match(await d42.locator('.daily-overview').innerText(),/문해력 연습: 이유·관계 생각하기/);
   assert.equal(await d42.evaluate(()=>plan().readingFocus),'이유·관계 생각하기');assert.equal(await d42.evaluate(()=>plan().questions['문해력:0'].readingSkill),'이유·관계 생각하기');
@@ -652,7 +652,7 @@ const server=http.createServer((req,res)=>{
   assert.equal(await d42.evaluate(()=>JSON.stringify(state.records)),frozen42);
   for(const [width,height] of [[320,640],[390,844],[768,1024],[1024,768]]){await d42.setViewportSize({width,height});const size=await d42.evaluate(()=>({w:document.documentElement.scrollWidth,v:innerWidth}));assert(size.w<=size.v+1,JSON.stringify(size))}
   assert.deepEqual(errors42,[]);await dc42.close();
-  console.log('Actual Chrome v42: 15-question v3 diagnosis, reading weakness feeds first plan, 12-question route and one answered item, frozen plan vs tomorrow recommendation, parent report does not write plans, four mobile/tablet views.');
+  console.log('Actual Chrome v42: 22-question v4 diagnosis, reading weakness feeds first plan, 12-question route and one answered item, frozen plan vs tomorrow recommendation, parent report does not write plans, four mobile/tablet views.');
   // v43: render all ten newly sourced topics and check the bank transition.
   const ct43=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
   await ct43.addInitScript(()=>{const d=new Date(),year=d.getFullYear()-(d.getMonth()<2?1:0)-2,day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(!localStorage.getItem('learning-v1'))localStorage.setItem('learning-v1',JSON.stringify({records:{},config:{weekday:12,weekend:12,entryYear:year,difficulty:'auto'},stars:0,diagnostic:{version:1,grade:3,day,scores:Object.fromEntries(['문해력','수학','영어'].map(s=>[s,{total:5,correct:3,skipped:0,level:1}]))}}))});
@@ -822,8 +822,8 @@ const server=http.createServer((req,res)=>{
   const ep64=await ec64.newPage();await ep64.clock.setFixedTime(new Date('2027-04-16T12:00:00+09:00'));await ep64.goto(url);
   await ep64.evaluate(()=>{const d=today(),p=buildLearningPlan(d);p.targets=[0,0,2];p.levels.영어=1;p.englishFocus='표현 연습';p.englishOrder=['en20-3-p2','en20-3-p4',...p.englishOrder.filter(x=>!['en20-3-p2','en20-3-p4'].includes(x))];p.questions=Object.fromEntries([0,1].map(i=>['영어:'+i,makeQuestion({date:d,subject:'영어',plan:p},i)]));state.records[d]=p;if(!save())throw Error('synthetic save');todayLearning();window.spoken64=[];speak=(t,l)=>{window.spoken64.push([t,l]);return true}});
   await ep64.getByRole('button',{name:'남은 학습 이어가기',exact:true}).click();assert.equal(await ep64.evaluate(()=>current.englishBank),20);assert(await ep64.locator('.dialogue-context').isVisible());assert(await ep64.locator('#english-reply-audio').isHidden());assert(await ep64.locator('#answer-explanation').isDisabled());
-  await ep64.getByRole('button',{name:'상대방 말 듣기',exact:true}).click();assert.deepEqual(await ep64.evaluate(()=>window.spoken64.at(-1)),['What are you doing?','en-US']);
-  await ep64.getByRole('button',{name:'글로 보기 · 듣기 대체',exact:true}).click();assert.equal(await ep64.locator('#english-transcript').innerText(),'What are you doing?');
+  await ep64.locator('#answer-audio').click();assert.deepEqual(await ep64.evaluate(()=>window.spoken64.at(-1)),[await ep64.evaluate(()=>listeningAudio93(current)),'en-US']);
+  await ep64.getByRole('button',{name:'글로 보기 · 듣기 대체',exact:true}).click();assert.equal(await ep64.locator('#english-transcript').innerText(),await ep64.evaluate(()=>listeningAudio93(current)));
   await ep64.getByRole('button',{name:'말로 답하기',exact:true}).click();await ep64.evaluate(()=>window.testRecognizer.onerror({error:'no-speech'}));assert.match(await ep64.locator('#feedback').innerText(),/음성 인식 실패/);assert.equal(await ep64.evaluate(()=>Object.keys(plan().answers).length),0);
   await ep64.getByRole('button',{name:'말로 답하기',exact:true}).click();await ep64.evaluate(()=>{window.testRecognizer.onresult({results:[[{transcript:"I'm drawing a picture."}]]});window.testRecognizer.onend()});assert.equal(await ep64.locator('#answer').inputValue(),"I'm drawing a picture.");assert.equal(await ep64.evaluate(()=>Object.keys(plan().answers).length),0);
   await ep64.getByRole('button',{name:'학습 나가기',exact:true}).click();await ep64.getByRole('button',{name:'남은 학습 이어가기',exact:true}).click();assert.equal(await ep64.locator('#answer').inputValue(),"I'm drawing a picture.");
@@ -925,7 +925,7 @@ const server=http.createServer((req,res)=>{
   await rp75.getByRole('button',{name:'단원 목록',exact:true}).click();await rp75.reload();await rp75.getByRole('button',{name:'단원별 연습',exact:true}).click();await rp75.getByRole('button',{name:'덧셈 이어 하기',exact:true}).click();assert.match(await rp75.locator('#app').innerText(),/3\/5 정답/);
   await rp75.getByRole('button',{name:'오답 2문제 다시 도전',exact:true}).click();assert.match(await rp75.locator('h2').last().innerText(),/오답 다시 도전 1\/2/);assert.equal(await rp75.evaluate(()=>current.id),qs75[1].id);assert.equal(await rp75.evaluate(()=>current.q),qs75[1].q);assert.equal(await rp75.evaluate(()=>JSON.stringify(practiceSession.qs)),snapshot75);assert(await rp75.evaluate(()=>{const f=familyBackup(activeProfile,state);return validFamily(f)&&f.auxiliary.some(([k,v])=>k.endsWith(':math-add')&&JSON.parse(v).phase==='retry')}));assert(await rp75.locator('#answer-explanation').isDisabled());
   await rp75.locator('#answer').fill(qs75[1].answer);await rp75.getByRole('button',{name:'학습 나가기',exact:true}).click();await rp75.reload();await rp75.getByRole('button',{name:'단원별 연습',exact:true}).click();await rp75.getByRole('button',{name:'덧셈 이어 하기',exact:true}).click();assert.equal(await rp75.locator('#answer').inputValue(),qs75[1].answer);
-  await rp75.getByRole('button',{name:'확인',exact:true}).click();assert.match(await rp75.locator('#feedback').innerText(),/정답!/);const retryOnce=await rp75.evaluate(()=>state.history.length);await rp75.getByRole('button',{name:'확인',exact:true}).click();assert.equal(await rp75.evaluate(()=>state.history.length),retryOnce);await rp75.getByRole('button',{name:'다음',exact:true}).click();assert.equal(await rp75.evaluate(()=>current.id),qs75[3].id);await rp75.locator('#answer').fill('다시 틀림');await rp75.getByRole('button',{name:'확인',exact:true}).click();if(await rp75.locator('#hint-skip').isVisible())await rp75.locator('#hint-skip').click();await rp75.getByRole('button',{name:'다음',exact:true}).click();assert.match(await rp75.locator('#app').innerText(),/처음 풀이 3\/5 정답/);assert.match(await rp75.locator('#app').innerText(),/1\/2 정답/);assert.equal(await rp75.locator('.practice-recap details').count(),1);
+  await rp75.getByRole('button',{name:'확인',exact:true}).click();assert.match(await rp75.locator('#feedback').innerText(),/정답!/);const retryOnce=await rp75.evaluate(()=>state.history.length);assert(await rp75.locator('[data-study-submit]').isDisabled());await rp75.evaluate(()=>practiceAnswer(current.answer));assert.equal(await rp75.evaluate(()=>state.history.length),retryOnce);await rp75.getByRole('button',{name:'다음',exact:true}).click();assert.equal(await rp75.evaluate(()=>current.id),qs75[3].id);await rp75.locator('#answer').fill('다시 틀림');await rp75.getByRole('button',{name:'확인',exact:true}).click();if(await rp75.locator('#hint-skip').isVisible())await rp75.locator('#hint-skip').click();await rp75.getByRole('button',{name:'다음',exact:true}).click();assert.match(await rp75.locator('#app').innerText(),/처음 풀이 3\/5 정답/);assert.match(await rp75.locator('#app').innerText(),/1\/2 정답/);assert.equal(await rp75.locator('.practice-recap details').count(),1);
   assert.equal(await rp75.evaluate(n=>JSON.stringify(state.history.slice(0,n)),originalCount75),original75);assert.deepEqual(await rp75.evaluate(()=>explorerRewardSummary(state)),reward75);assert.equal(await rp75.evaluate(()=>JSON.stringify(plan())),frozen75);assert.equal(await rp75.evaluate(()=>readPracticeSnapshot('math-add')),null);assert.deepEqual(await rp75.evaluate(()=>state.history.filter(e=>e.practiceRetry&&!e.practiceHintRetry).map(e=>[e.practiceIndex,e.ok])),[[1,true],[3,false]]);assert(await rp75.evaluate(()=>validFamily(familyBackup(activeProfile,state))));
   await rp75.evaluate(()=>{parentMode=true;parentDashboard()});assert.match(await rp75.locator('.attempt-report').textContent(),/자유학습 재도전/);assert.match(await rp75.locator('#app').innerText(),/재도전 [23]회 포함/);assert.match(await rp75.evaluate(()=>cloudParentProfileMarkup(state,'primary',7,today())),/재도전 [23]회 포함/);assert.deepEqual(err75,[]);await rc75.close();
   console.log('Actual Chrome v75: original 3/5, only two incorrect originals retried, result and retry drafts resume after reload, duplicate blocked, 1/2 retry result, rewards/first attempts/daily plan exact, parent label and backup.');
@@ -941,7 +941,7 @@ const server=http.createServer((req,res)=>{
   const vp70=await vc70.newPage();await vp70.clock.setFixedTime(new Date('2026-12-27T12:00:00+09:00'));await vp70.goto(url);
   await vp70.getByRole('button',{name:'남은 학습 이어가기',exact:true}).click();const btn70=vp70.getByRole('button',{name:'문제 듣기',exact:true});
   const original70=await vp70.evaluate(()=>({q:current.q,state:JSON.stringify(state)}));
-  await btn70.click();assert.equal(await btn70.getAttribute('aria-pressed'),'true');assert.equal(await btn70.getAttribute('data-tts-active'),'true');assert.match(await btn70.evaluate(b=>getComputedStyle(b,'::after').content),/멈추기/);
+  await btn70.click();assert.equal(await btn70.getAttribute('aria-pressed'),'true');assert.equal(await btn70.getAttribute('data-tts-active'),'true');assert.match(await btn70.innerText(),/읽는 중 · 멈추기/);
   assert.equal(await vp70.evaluate(()=>tts70.plays.length),1);assert.equal(await vp70.evaluate(()=>tts70.plays[0].text),original70.q);
   const cancels70=await vp70.evaluate(()=>tts70.cancels);await btn70.click();assert.equal(await btn70.getAttribute('aria-pressed'),'false');assert.equal(await vp70.evaluate(()=>tts70.plays.length),1);assert.equal(await vp70.evaluate(()=>tts70.cancels),cancels70+1);assert.equal(await vp70.evaluate(()=>voicePlaybackActive()),false);
   await btn70.click();assert.equal(await vp70.evaluate(()=>tts70.plays.length),2);assert.equal(await vp70.evaluate(()=>tts70.plays[1].text),original70.q);await vp70.evaluate(()=>tts70.plays[0].onend?.());assert.equal(await btn70.getAttribute('aria-pressed'),'true');

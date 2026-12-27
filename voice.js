@@ -11,9 +11,11 @@ function selectedVoice(voices,uri,lang){return uri?voices.find(v=>voiceLang(v,la
 // not pause. A subsequent click creates a fresh utterance from the original text.
 let activeSpeech=null,voiceClickButton=null,voiceClickEpoch=0;
 function voicePlaybackActive(){return !!activeSpeech}
-function markVoiceButton(button,on,oldTitle=null){
+function markVoiceButton(button,on,oldTitle=null,oldLabel=null){
  if(!button||typeof button.setAttribute!=='function')return;
  button.setAttribute('aria-pressed',String(on));
+ if(on&&button.dataset){button.dataset.ttsLabel=button.textContent;button.dataset.ttsAria=button.getAttribute('aria-label')||button.textContent;button.textContent='읽는 중 · 멈추기';button.setAttribute('aria-label',button.dataset.ttsAria)}
+ else if(button.dataset?.ttsLabel){button.textContent=button.dataset.ttsLabel;button.setAttribute('aria-label',button.dataset.ttsAria);delete button.dataset.ttsLabel;delete button.dataset.ttsAria}
  if(on){button.setAttribute('data-tts-active','true');button.setAttribute('title','읽는 중 · 다시 누르면 멈춰요')}
  else{button.removeAttribute('data-tts-active');if(oldTitle===null)button.removeAttribute('title');else button.setAttribute('title',oldTitle)}
 }
@@ -28,7 +30,7 @@ function stopSpeechPlayback(){
 if(typeof document.addEventListener==='function'){
  document.addEventListener('click',e=>{
   const b=e.target?.closest?.('button'),handler=b?.getAttribute?.('onclick')||'';
-  voiceClickButton=b&&/^(speak\(|speakAllowanceLesson\(|readAnswerAudio\(|readAnswerExplanation\(|readEnglishReply\(|readMathPrinciple\(|preschoolReadChoices\(|previewVoice\()/.test(handler)?b:null;
+  voiceClickButton=b&&/^(speak\(|speakAllowanceLesson\(|readAnswerAudio\(|readAnswerExplanation\(|readEnglishReply\(|readMathPrinciple\(|preschoolReadChoices\(|preschoolListen86\(|placementReadPrompt85\(|placementAudio85\(|previewVoice\()/.test(handler)?b:null;
   const token=++voiceClickEpoch;setTimeout(()=>{if(voiceClickEpoch===token)voiceClickButton=null},0)
  },true);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSpeechPlayback()});

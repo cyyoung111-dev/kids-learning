@@ -148,7 +148,7 @@ function questionArt(q,s){
   const k=mathPrincipleKey(q),meta=mathFallbackArt77[k]||mathFallbackArt77.other;
   [left,right,caption]=meta;labels=knownMathQuantities77(q,k);
  }else if(s==='문해력'){[left,right,caption]=(Object.hasOwn(artThemes,q.contentId)?artThemes[q.contentId]:null)||['📚','🔎','문해력 탐험']}
- else{[left,right,caption]=[19,20].includes(q.englishBank)&&Object.hasOwn(english19Art,q.englishTheme)?english19Art[q.englishTheme]:['🎧','💬','영어 탐험']}
+ else{[left,right,caption]=q.englishSkill!=='듣기 이해'&&[19,20].includes(q.englishBank)&&Object.hasOwn(english19Art,q.englishTheme)?english19Art[q.englishTheme]:['🎧','💬','영어 탐험']}
  return '<svg class="question-art" viewBox="0 0 320 112" role="img" aria-label="'+caption+'"><rect x="0" y="0" width="320" height="112" rx="16" fill="#e8f5ee"/><path d="M0 85 Q60 62 125 86 T320 82 V112 H0Z" fill="#b8dfcb"/><rect x="35" y="13" width="110" height="80" rx="15" fill="#fff" stroke="#a2cdb9"/><rect x="175" y="13" width="110" height="80" rx="15" fill="#fff" stroke="#a2cdb9"/><text x="90" y="54" text-anchor="middle" font-size="33">'+left+'</text><text x="230" y="54" text-anchor="middle" font-size="33">'+right+'</text>'+labels.map((n,i)=>'<text x="'+(i?230:90)+'" y="78" fill="#245d58" text-anchor="middle" font-size="17" font-weight="bold">'+learningEscape(typeof n==='number'?n.toLocaleString('ko-KR'):n)+'</text>').join('')+'<text x="160" y="107" fill="#245d58" text-anchor="middle" font-size="13">'+caption+'</text></svg>';
 }
 function knownMathQuantities77(q,key){
@@ -238,11 +238,11 @@ function learningHintControls(q,s){
  return hint?'<details class="learning-hint"><summary>💡 생각할 힌트</summary><p>'+learningEscape(hint)+'</p></details>':''
 }
 function renderLearningText(q,s){
- const el=document.getElementById('q');if(!el)return;
+ const el=document.getElementById('q');if(!el)return;q={...q,q:listeningPrompt93(q)};
  if(s==='문해력'&&q.q.includes('\n')){
   const at=q.q.lastIndexOf('\n');el.innerHTML='<div class="reading-passage"><small>📖 읽을 글</small><p>'+learningEscape(q.q.slice(0,at))+'</p></div><div class="reading-prompt"><small>🔎 질문</small><p>'+learningEscape(q.q.slice(at+1))+'</p></div>'
  }else if(s==='영어'&&q.englishBank===20&&q.q.includes('\n')){
-  const at=q.q.lastIndexOf('\n');el.innerHTML='<div class="dialogue-context"><small>💬 회화 상황</small><p>'+learningEscape(q.q.slice(0,at).replace(/^상황: /,''))+'</p><div class="dialogue-flow"><span>① 상대방 말 듣기</span><span>② 내 대답 말하기</span></div><p>'+learningEscape(q.q.slice(at+1))+'</p></div>'
+  const at=q.q.lastIndexOf('\n');el.innerHTML='<div class="dialogue-context"><small>💬 회화 상황</small><p>'+learningEscape(q.q.slice(0,at).replace(/^상황: /,''))+'</p><div class="dialogue-flow">'+(dialogueListening93(q)?'<span>① 영어 상황·질문 듣기</span><span>② 알맞은 대답 고르기</span>':'<span>① 상대방 말 듣기</span><span>② 내 대답 말하기</span>')+'</div><p>'+learningEscape(q.q.slice(at+1))+'</p></div>'
  }else el.textContent=q.q
 }
 // A worked-example teaching card is separate from the independently marked question.
@@ -615,7 +615,7 @@ function graph23Count(value,q){
 }
 function graph23Locked(q){
  const kind=activeStudyPanel()?.dataset?.studyKind;
- return !!q?.attemptSaved&&(kind==='review'||kind==='practice')
+ return !!q?.attemptSaved&&['daily','review','practice'].includes(kind)
 }
 function renderGraph23(){
  if(!validGraph23(current)||current.graph23.kind!=='build')return;

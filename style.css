@@ -411,7 +411,7 @@ main:has(#app>.daily-overview) #home-quick{display:block;margin:6px 0}
    an active stop indicator is shown; no new audio backend is used. */
 button[data-tts-active="true"]{background:#fce2cf!important;color:#793617!important;border-color:#c87840!important;box-shadow:inset 0 0 0 1px #c87840}
 button[data-tts-active="true"]::before{content:"⏹️ "!important}
-button[data-tts-active="true"]::after{content:" · 멈추기";font-size:.86em;font-weight:800;white-space:normal}
+button[data-tts-active="true"]::after{content:"";font-size:.86em;font-weight:800;white-space:normal}
 
 .cloud-report-open{min-height:48px;background:#e1f3ff;font-weight:800;border:1px solid #9ac9e6;color:#234e78;width:min(100%,420px);margin:2px 0 10px}
 .cloud-parent-report{min-width:0;overflow-wrap:anywhere}.cloud-report-actions{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.cloud-report-actions button{margin:0;min-height:44px;flex:1 1 120px}
@@ -493,3 +493,46 @@ button[data-tts-active="true"]::after{content:" · 멈추기";font-size:.86em;fo
 .calendar-strip88{padding:12px;background:#f0f8ff;border:1px solid #aecce8}.calendar-open88{font-weight:800;color:#174b80}.calendar-week88,.calendar-grid88{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.calendar-grid88>span{text-align:center;font-weight:750;padding:6px 0}.calendar-week88 button,.calendar-grid88 button{padding:6px 1px!important;min-width:0;margin:0!important;min-height:51px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:clamp(13px,2.5vw,17px);overflow:hidden}.calendar-week88 small,.calendar-grid88 small{font-size:clamp(9px,1.7vw,12px);font-weight:500;white-space:nowrap}.calendar-week88 .today88,.calendar-grid88 button[aria-pressed=true]{background:#d8f4e7;border:2px solid #238161;color:#134a38}.calendar-month88{display:flex;align-items:center;justify-content:space-between}.calendar-view88 #calendar-detail88{margin:14px 0;padding:10px;border:1px solid #cfdee8;border-radius:12px;background:#f8fbfd}.calendar-view88 details{margin:6px 0;padding:8px;border-radius:9px;background:white;border:1px solid #d5e2e9}.calendar-view88 summary{font-weight:700}.calendar-view88 article{border-bottom:1px solid #d5e2e9;padding-bottom:10px}
 
 .family-note91{background:#f8f6ff;border:1px solid #ddd0ef;border-radius:14px;padding:14px;margin:12px 0;overflow-wrap:anywhere}.family-note91 p{white-space:pre-wrap}.family-screen91 textarea{width:100%;box-sizing:border-box;min-height:90px;font-size:16px}.family-screen91 label{display:block;font-weight:700;margin:14px 0 6px}.family-select91{display:flex;flex-wrap:wrap;gap:8px}.family-select91 button[aria-pressed=true]{outline:3px solid #6b5eb5;background:#ebe5ff;color:#30215c}.family-screen91 button{min-height:44px}
+
+/* v0.93 P1: focus actions, compact phone play cards, and report navigation. */
+.study-action-dock93 {display:flex;gap:8px;justify-content:center;position:sticky;bottom:max(0px,env(safe-area-inset-bottom));z-index:19;background:#f6fff9;border:1px solid #a8ceb3;border-radius:14px;padding:8px;margin:12px 0 0;box-shadow:0 -3px 14px #244e3820}
+.study-action-dock93 button{flex:1;min-width:0;min-height:48px;margin:0;font-weight:800;background:#276647;color:white;border-color:#205739}
+.study-action-dock93 button:disabled{background:#e6ece8;color:#63736a;border-color:#cfdad2}
+.study-action-dock93 #next:not(:disabled){background:#315f9e;border-color:#284d80}
+.study-screen [data-choice-result="incorrect"]{border-color:#bb7949}
+@media(max-width:1100px){
+ .study-action-dock93{position:fixed;left:50%;transform:translateX(-50%);width:min(calc(100% - 16px),960px);bottom:max(6px,env(safe-area-inset-bottom));box-sizing:border-box;margin:0}
+ .study-screen:has(.study-action-dock93){padding-bottom:92px!important}
+ .study-screen:has(.study-action-dock93) .study-group,.study-screen:has(.study-action-dock93) #feedback{scroll-margin-bottom:90px}
+ .study-screen #question-art:has(img) img{max-height:190px;object-fit:contain}
+ .study-screen .reading-passage{padding:12px}
+}
+ .study-columns93,.study-problem93,.study-response93 {display:contents}
+@media(min-width:800px) and (orientation:landscape){
+ .study-columns93{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:start}
+ .study-problem93,.study-response93{display:block;min-width:0}
+ .study-response93{align-self:start}
+}
+@media(max-width:480px){
+ .quick-learning button{width:100%;font-size:18px;min-height:54px}
+ .game-hub-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .game-hub-grid .game-card{padding:9px;min-width:0}
+ .game-hub-grid .game-card h3{font-size:16px;line-height:1.25}
+ .game-hub-grid .game-card p{font-size:13px;line-height:1.4}
+ .game-hub-grid .game-card button{font-size:14px;min-height:44px;padding:6px 5px}
+ .game-hub-grid .playground-station .playground-scene{height:auto;max-height:105px}
+ .pre-placement-card button:first-of-type{min-height:54px;width:100%;font-size:18px;font-weight:800}
+}
+.parent-report-jump93{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;position:sticky;top:0;z-index:12;background:#fff;padding:6px 0;border-bottom:1px solid #d2e2d6}
+.parent-report-jump93 button{margin:0;min-height:44px;padding:5px;font-size:14px}
+.parent-report93 [id^="report-"]{scroll-margin-top:76px}
+
+/* Preschool home: one large matched route, supplementary levels visually secondary. */
+.pre-placement-card:has(button[onclick*="matched-daily"]) button:first-of-type{width:100%;min-height:58px;font-weight:800;font-size:19px;background:#285d53;color:white}
+.pre-placement-card:has(button[onclick*="matched-daily"]) button:last-of-type{font-size:14px;background:#fff;color:#475f55}
+.pre-secondary93{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pre-placement-card:has(button[onclick*="matched-daily"])+.preschool-intro .pre-secondary93 button{font-size:14px;background:#fff;color:#285d53;border-color:#b8d7c4}
+.pre-play-shortcut93{background:#e9efff!important;color:#315f9e!important}
+.game-hub-grid>.piano-card85{order:-1}
+.game-hub-grid>.piano-card85 .piano-card-art{min-height:80px}
+@media(max-width:480px){.preschool-playguide83{padding:8px}.preschool-playguide83 p{font-size:14px}.preschool-playgrid83 .playground-station button{font-size:14px;min-height:44px}}
