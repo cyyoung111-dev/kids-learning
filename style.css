@@ -429,3 +429,5 @@ button[data-tts-active="true"]::after{content:" · 멈추기";font-size:.86em;fo
 
 /* Parent-only submitted answer report: compact, clear and safe wrapping. */
 .attempt-report{margin-top:16px}.attempt-detail p{margin:8px 0}.attempt-prompt,.attempt-input{white-space:pre-wrap;overflow-wrap:anywhere}.attempt-prompt{font-weight:500}.attempt-input{color:#1b5069}.attempt-wrong,.attempt-legacy{border:1px solid #cbd5e1;border-radius:12px;padding:10px;margin:10px 0;background:#f8fafc}.attempt-wrong>summary,.attempt-legacy>summary{font-weight:650;cursor:pointer}
+
+.practice-result75 .practice-result-score{font-size:clamp(1.6rem,5vw,2.3rem);font-weight:750;color:#315f9e}.practice-recap details{margin:8px 0;padding:10px;border:1px solid #d3e1ef;border-radius:12px;background:#f5f9fd}.practice-recap summary{font-weight:650;cursor:pointer}.practice-recap-text{white-space:pre-wrap;overflow-wrap:anywhere}.practice-retry-start{background:#d9f2df;border:2px solid #91ca9b;color:#255b37;font-weight:750}
