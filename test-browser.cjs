@@ -809,6 +809,26 @@ const server=http.createServer((req,res)=>{
   for(const [width,height] of [[320,640],[390,844],[800,1024],[1280,800]]){await ep64.setViewportSize({width,height});assert(await ep64.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))}
   await ep64.getByRole('button',{name:'다음 문제',exact:true}).click();assert(await ep64.locator('#english-reply-audio').isHidden());await ep64.locator('#answer').fill('A glass of water, please.');await ep64.getByRole('button',{name:'확인',exact:true}).click();assert.equal(await ep64.evaluate(()=>Object.keys(plan().answers).length),2);assert(await ep64.evaluate(()=>validFamily(familyBackupLatest())));await ec64.close();
   console.log('Actual Chrome v64 contextual reply: cue playback, transcript fallback, recognition failure and transcript confirm simulated, draft preserved, reply after grade only, no echo reward, four sizes and backup valid.');
+  // v65: actual ledger, read-only financial simulation, sibling isolation and draft.
+  const fc65=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Seoul'});
+  await fc65.addInitScript(()=>{if(localStorage.getItem('learning-v1'))return;localStorage.setItem('learning-v1',JSON.stringify({records:{},config:{weekday:25,weekend:20,entryYear:2025,difficulty:'auto'},stars:0,diagnostic:{version:1,grade:3,day:'2027-04-16',scores:Object.fromEntries(['문해력','수학','영어'].map(s=>[s,{total:5,correct:3,skipped:0,level:1}]))}}))});
+  const fp65=await fc65.newPage();await fp65.clock.setFixedTime(new Date('2027-04-16T12:00:00+09:00'));await fp65.goto(url);
+  await fp65.getByRole('button',{name:'용돈기입장',exact:true}).click();await fp65.locator('#allowance-amount').fill('5000');await fp65.getByRole('button',{name:'기록 추가',exact:true}).click();
+  await fp65.locator('#allowance-type').selectOption('save');await fp65.locator('#allowance-amount').fill('2000');await fp65.getByRole('button',{name:'기록 추가',exact:true}).click();
+  await fp65.locator('#allowance-type').selectOption('expense');await fp65.locator('#allowance-amount').fill('1000');await fp65.getByRole('button',{name:'기록 추가',exact:true}).click();
+  await fp65.locator('#allowance-goal').fill('10500');await fp65.getByRole('button',{name:'목표 저장',exact:true}).click();
+  const before65=await fp65.evaluate(()=>JSON.stringify(state));await fp65.getByRole('button',{name:'돈의 원리 탐험',exact:false}).click();
+  assert.match(await fp65.locator('.money-balance').innerText(),/2,000원.*2,000원.*4,000원/s);assert.match(await fp65.locator('.money-equation').first().innerText(),/5,000원 − 1,000원 = \+4,000원/);
+  await fp65.locator('#allowance-weekly-plan').fill('3000');await fp65.getByRole('button',{name:'몇 주 걸릴지 알아보기'}).click();assert.match(await fp65.locator('#allowance-plan-result').innerText(),/2주 × 3,000원.*2,500원.*총 3주/s);
+  await fp65.getByRole('button',{name:'예산 안에서 선택하기',exact:false}).click();await fp65.locator('.money-lesson-options button').nth(1).click();assert.match(await fp65.locator('#allowance-lesson-feedback').innerText(),/다시 생각/);
+  await fp65.locator('.money-lesson-options button').nth(0).click();assert.match(await fp65.locator('#allowance-lesson-feedback').innerText(),/잘 생각/);
+  await fp65.locator('.money-advanced summary').click();await fp65.getByRole('button',{name:'주식은 회사의 일부',exact:false}).click();assert.match(await fp65.locator('#allowance-lesson-question').innerText(),/주식 한 주/);
+  await fp65.getByRole('button',{name:'회사의 일부를 소유한다는 뜻이에요',exact:false}).click();assert.match(await fp65.locator('#allowance-lesson-feedback').innerText(),/손해/);
+  assert.equal(await fp65.evaluate(()=>JSON.stringify(state)),before65);
+  for(const [width,height] of [[320,640],[390,844],[800,1024],[1280,800]]){await fp65.setViewportSize({width,height});assert(await fp65.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))}
+  await fp65.getByRole('button',{name:'← 용돈기입장',exact:true}).click();await fp65.getByRole('button',{name:'돈의 원리 탐험',exact:false}).click();assert.equal(await fp65.locator('#allowance-weekly-plan').inputValue(),'3000');
+  assert.equal(await fp65.evaluate(()=>JSON.stringify(state)),before65);const backup65=await fp65.evaluate(()=>familyBackupLatest());assert.equal(backup65.profiles.primary.allowance.entries.length,3);assert(backup65.auxiliary.some(([k,v])=>k.includes('primary:allowance-plan')&&v.includes('3000')));assert(!backup65.auxiliary.some(([k])=>k.includes('secondary:allowance-plan')));assert(await fp65.evaluate(()=>validFamily(familyBackupLatest())));await fc65.close();
+  console.log('Actual Chrome v65: three ledger entries, recent period and combined cash/savings, final-week calculation, wrong/correct feedback and stock risk, four sizes, no ledger or score changes, draft and sibling backup isolation.');
   // Browser-reported manifest and installability, plus isolated install UI events.
   const nativeDir=fs.mkdtempSync(path.join(os.tmpdir(),'kids-install-'));
   const native=await chromium.launchPersistentContext(nativeDir,{headless:true,viewport:{width:800,height:900},...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});

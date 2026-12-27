@@ -673,3 +673,30 @@ const dialogue64=vm.runInContext(`(()=>{
 })()`,c17);console.log('v64 dialogue audit:',JSON.stringify(dialogue64));assert.equal(dialogue64.newQuestions,72);assert.equal(dialogue64.legacyExact,720);
 
 assert(vm.runInContext(`(()=>{for(const g of [2,3])for(const focus of [null,...english16Skills])for(const level of [0,1,2]){const date='2027-04-16',p={version:23,grade:g,levels:{영어:level},englishFocus:focus,englishOrder:english20Schedule({},g,date).order},cycle=focus?[focus,...english16Skills.filter(x=>x!==focus),focus]:english16Skills;for(let i=0;i<52;i++){const q=makeQuestion({date,subject:'영어',plan:p},i);if(q.englishSkill!==cycle[i%cycle.length])return false;if(q.englishBank===20&&q.englishSkill==='읽기 이해'&&!q.q.includes(q.audio))return false}}return true})()`,c17));console.log('v64 adaptive listening/reading/expression order: 1,248 grade/focus/level checks passed.');
+// v65: period arithmetic, partial weeks, no mutation, all lesson answer keys.
+const money65=vm.runInContext(`(()=>{
+ const book={goal:10000,entries:[
+  {type:'income',amount:5000,day:'2027-01-01',note:''},
+  {type:'save',amount:1000,day:'2027-01-01',note:''},
+  {type:'income',amount:3000,day:'2027-01-02',note:''},
+  {type:'expense',amount:1500,day:'2027-01-03',note:''},
+  {type:'save',amount:2000,day:'2027-01-08',note:''},
+  {type:'withdraw',amount:500,day:'2027-01-08',note:''},
+  {type:'income',amount:100,day:'2027-01-09',note:''}
+ ]},before=JSON.stringify(book);
+ const r=allowancePeriodSummary(book,'2027-01-08');
+ if(r.start!=='2027-01-02'||r.count!==4||r.income!==3000||r.expense!==1500||r.save!==2000||r.withdraw!==500||r.assetChange!==1500||r.netSaved!==1500)throw Error('period');
+ let checks=0;
+ for(const savings of [0,1,999,1000,9999,10000,12000])for(const goal of [0,1,1000,10000,100000000])for(const weekly of [1,500,1000,3333,100000000]){
+  const b={goal,entries:savings?[{type:'income',amount:savings,day:'2027-01-01',note:''},{type:'save',amount:savings,day:'2027-01-01',note:''}]:[]};
+  const p=allowanceSavingPlan(b,weekly),left=Math.max(0,goal-savings);
+  if(!goal&&p.status!=='no-goal'||goal&&!left&&p.status!=='reached')throw Error('edge');
+  if(goal&&left&&(p.status!=='planned'||p.remaining!==left||p.weeks!==Math.ceil(left/weekly)||p.last<1||p.last>weekly||(p.weeks-1)*weekly+p.last!==left))throw Error('arithmetic');
+  checks++
+ }
+ for(const x of [0,-1,NaN,1.5,100000001,Infinity])if(allowanceSavingPlan(book,x)!==null)throw Error('invalid weekly');
+ const keys=[1,0,2,1,1,0,2,1,0,2,0];let options=0;
+ allowanceLessons.forEach((l,i)=>{if(l.answer!==keys[i]||!allowanceEducationSources[l.source]||new Set(l.opts).size!==3)throw Error('lesson');for(let j=0;j<3;j++){const f=allowanceLessonFeedback(l.id,j);if(f?.ok!==(j===keys[i])||!f.ex)throw Error('answer');options++}});
+ if(allowanceLessonFeedback('not-found',0)!==null||allowanceLessonFeedback('transfer',-1)!==null||JSON.stringify(book)!==before)throw Error('mutation');
+ return {checks,options,lessons:allowanceLessons.length,period:r}
+})()`,c17);console.log('v65 allowance learning audit:',JSON.stringify(money65));assert.equal(money65.checks,175);assert.equal(money65.options,33);
