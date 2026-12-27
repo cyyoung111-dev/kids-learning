@@ -671,3 +671,5 @@ const dialogue64=vm.runInContext(`(()=>{
  }
  return {generated,newQuestions,legacyExact,rotation,aliases}
 })()`,c17);console.log('v64 dialogue audit:',JSON.stringify(dialogue64));assert.equal(dialogue64.newQuestions,72);assert.equal(dialogue64.legacyExact,720);
+
+assert(vm.runInContext(`(()=>{for(const g of [2,3])for(const focus of [null,...english16Skills])for(const level of [0,1,2]){const date='2027-04-16',p={version:23,grade:g,levels:{영어:level},englishFocus:focus,englishOrder:english20Schedule({},g,date).order},cycle=focus?[focus,...english16Skills.filter(x=>x!==focus),focus]:english16Skills;for(let i=0;i<52;i++){const q=makeQuestion({date,subject:'영어',plan:p},i);if(q.englishSkill!==cycle[i%cycle.length])return false;if(q.englishBank===20&&q.englishSkill==='읽기 이해'&&!q.q.includes(q.audio))return false}}return true})()`,c17));console.log('v64 adaptive listening/reading/expression order: 1,248 grade/focus/level checks passed.');

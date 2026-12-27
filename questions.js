@@ -626,11 +626,11 @@ function generateEnglish20(context,i,unit){
   if(skill==='표현 연습'&&row.situation)q.q='상황: '+row.situation+'.\n'+q.q;
   return q
  }
- const choices=level===0||g===2&&level===1;
+ const choices=skill!=='표현 연습'||level===0||g===2&&level===1;
  const other=pool.filter(r=>r.cue&&r.id!==row.id&&r.phrase!==row.phrase&&r.meaning!==row.meaning&&!row.aliases.includes(r.phrase)).sort((a,b)=>hash(seed+a.id)-hash(seed+b.id));
  const opts=[row.phrase,...other.slice(0,2).map(r=>r.phrase)].sort((a,b)=>hash(seed+a)-hash(seed+b));
- return {englishBank:20,englishSkill:'표현 연습',englishId:row.id,englishTheme:row.theme,dialogueCue:row.cue,unit:row.unit,
-  q:'상황: '+row.situation+'\n'+(choices?'상대방의 말을 듣고 알맞은 대답을 골라요.':'상대방의 말을 듣고 알맞은 영어 표현으로 답해요.'),
+ return {englishBank:20,englishSkill:skill,englishId:row.id,englishTheme:row.theme,dialogueCue:row.cue,unit:row.unit,
+  q:'상황: '+row.situation+(skill==='읽기 이해'?'\n상대방: '+row.cue:'')+'\n'+(skill==='읽기 이해'?'상대방의 말을 읽고 알맞은 대답을 골라요.':choices?'상대방의 말을 듣고 알맞은 대답을 골라요.':'상대방의 말을 듣고 알맞은 영어 표현으로 답해요.'),
   audio:row.cue,answer:row.phrase,aliases:row.aliases.slice(),lang:'en-US',responseType:'english-phrase',
   ex:'상대방: '+row.cue+' · 내 대답: '+row.phrase+' ('+row.meaning+')',...(choices?{opts}:{})}
 }
