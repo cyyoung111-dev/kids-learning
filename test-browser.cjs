@@ -125,7 +125,7 @@ const server=http.createServer((req,res)=>{
   assert.equal(await dp.locator('#answer').inputValue(),'진단 임시 답');assert.equal(await dp.evaluate(()=>diagnosticSession.results.length),1);
   for(let i=1;i<22;i++){
    const doCorrect=i<5||i===5||i===6||i===17||i===18||i===19;
-   if(doCorrect){await dp.locator('#answer').fill(await dp.evaluate(()=>current.answer));await dp.getByRole('button',{name:'답 확인하고 다음'}).click()}
+   if(doCorrect){if(await dp.evaluate(()=>current.englishSkill==='듣기 이해')){await dp.evaluate(()=>{speak=()=>true});await dp.getByRole('button',{name:'영어 듣기',exact:true}).click()}await dp.locator('#answer').fill(await dp.evaluate(()=>current.answer));await dp.getByRole('button',{name:'답 확인하고 다음'}).click()}
    else await dp.getByRole('button',{name:'모르겠어요 · 다음'}).click();
   }
   await dp.getByRole('heading',{name:'기초 진단 완료!'}).waitFor();

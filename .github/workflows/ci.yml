@@ -38,6 +38,7 @@ jobs:
           node test-literacy93.cjs
           node test-hangul93.cjs
           node test-placement93.cjs
+          node test-evidence94.cjs
           node test-storage-health.cjs
           node test-archive-model.cjs
           node test-segmented-model.cjs
@@ -55,17 +56,18 @@ jobs:
       - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.58.2
       - uses: actions/checkout@v4
         with:
-          ref: 27d29521892c2f5ef0e1c44908b18317252dae1b
-          path: baseline-v92
+          ref: 95a615d5b7f3271003423961d00d0770a7b74019
+          path: baseline-v93
       - name: Real runner Chrome (no browser download)
         run: |
+          node test-evidence94.cjs baseline-v93
           CHROME_BIN="$(command -v google-chrome || command -v chromium)"
           test -n "$CHROME_BIN"
           status=0
-          if CHROME_BIN="$CHROME_BIN" node test-muse93-browser.cjs baseline-v92 --baseline; then echo "BROWSER_SUITE_PASS muse93-baseline"; else echo "BROWSER_SUITE_FAIL muse93-baseline"; status=1; fi
-          for suite in test-navigation.cjs test-use-journey.cjs test-browser.cjs test-cloud-browser.cjs test-cloud-auto-browser.cjs test-segmented.cjs test-archive-browser.cjs test-p1-ux-browser.cjs test-p1-root-browser.cjs test-rotation-p1-browser.cjs test-p1-math-browser.cjs test-continuity79-browser.cjs test-save-recovery80-browser.cjs test-ledger-reward81-browser.cjs test-adaptive82-browser.cjs test-playground83-browser.cjs test-preschool84-browser.cjs test-placement85-browser.cjs test-thinking86-browser.cjs test-english87-browser.cjs test-calendar88-browser.cjs test-variants89-browser.cjs test-language90-browser.cjs test-family91-browser.cjs test-usage92-browser.cjs test-listening93-browser.cjs test-muse93-browser.cjs test-hangul93-browser.cjs test-placement93-browser.cjs test-literacy93-browser.cjs; do
+          if CHROME_BIN="$CHROME_BIN" node test-evidence94-browser.cjs baseline-v93 --baseline; then echo "BROWSER_SUITE_PASS evidence94-baseline"; else echo "BROWSER_SUITE_FAIL evidence94-baseline"; status=1; fi
+          for suite in test-navigation.cjs test-use-journey.cjs test-browser.cjs test-cloud-browser.cjs test-cloud-auto-browser.cjs test-segmented.cjs test-archive-browser.cjs test-p1-ux-browser.cjs test-p1-root-browser.cjs test-rotation-p1-browser.cjs test-p1-math-browser.cjs test-continuity79-browser.cjs test-save-recovery80-browser.cjs test-ledger-reward81-browser.cjs test-adaptive82-browser.cjs test-playground83-browser.cjs test-preschool84-browser.cjs test-placement85-browser.cjs test-thinking86-browser.cjs test-english87-browser.cjs test-calendar88-browser.cjs test-variants89-browser.cjs test-language90-browser.cjs test-family91-browser.cjs test-usage92-browser.cjs test-listening93-browser.cjs test-muse93-browser.cjs test-hangul93-browser.cjs test-placement93-browser.cjs test-literacy93-browser.cjs test-evidence94-browser.cjs; do
             echo "BROWSER_SUITE_START $suite"
             if CHROME_BIN="$CHROME_BIN" node "$suite"; then echo "BROWSER_SUITE_PASS $suite"; else echo "BROWSER_SUITE_FAIL $suite"; status=1; fi
           done
-          if CHROME_BIN="$CHROME_BIN" node test-upgrade.cjs baseline-v92; then echo "BROWSER_SUITE_PASS test-upgrade.cjs"; else echo "BROWSER_SUITE_FAIL test-upgrade.cjs"; status=1; fi
+          if CHROME_BIN="$CHROME_BIN" node test-upgrade.cjs baseline-v93; then echo "BROWSER_SUITE_PASS test-upgrade.cjs"; else echo "BROWSER_SUITE_FAIL test-upgrade.cjs"; status=1; fi
           exit "$status"

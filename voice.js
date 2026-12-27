@@ -49,7 +49,7 @@ function speakWithPreferences(text,lang='ko-KR',prefs=voicePrefs()){
   utterance.lang=v?.lang||lang;utterance.rate=prefs[type+'Rate'];if(v)utterance.voice=v;
   session={utterance,key,button,oldTitle:button?.getAttribute?.('title')??null};activeSpeech=session;markVoiceButton(button,true);
   utterance.onend=()=>clearSpeechSession(session);
-  utterance.onerror=()=>clearSpeechSession(session);
+  utterance.onerror=()=>{if(clearSpeechSession(session))session.onError94?.()};
   window.speechSynthesis.speak(utterance);return true
  }catch{if(session)clearSpeechSession(session);alert('음성 출력을 시작할 수 없습니다. 기기 음성 설정을 확인하세요.');return false}
 }
