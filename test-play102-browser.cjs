@@ -1,0 +1,36 @@
+// Synthetic profiles, actual browser click/keyboard flow, and preceding public release comparison.
+const assert=require('node:assert/strict'),http=require('node:http'),path=require('node:path'),fs=require('node:fs'),{chromium}=require('playwright');
+const baseline=path.resolve(process.argv[2]||'baseline-v101'),fresh=__dirname;let root=baseline;
+const types={'.html':'text/html;charset=utf-8','.js':'application/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'};
+const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://localhost'),f=path.resolve(root,'.'+(u.pathname==='/'?'/index.html':u.pathname));if(!f.startsWith(root+path.sep)||!fs.statSync(f).isFile())throw Error();res.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream','Cache-Control':'no-store'});res.end(fs.readFileSync(f))}catch{res.writeHead(404);res.end()}});
+(async()=>{await new Promise(r=>server.listen(0,r));const url='http://localhost:'+server.address().port+'/',b=await chromium.launch({headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})}),out=path.join(fresh,'play102-shots');fs.mkdirSync(out,{recursive:true});const observations=[],old=new Map();
+try{for(const branch of [baseline,fresh]){root=branch;const candidate=branch===fresh;
+ const c=await b.newContext({viewport:{width:360,height:640},locale:'ko-KR',timezoneId:'Asia/Seoul',reducedMotion:'reduce',serviceWorkers:'block'});
+ await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+ await c.addInitScript(()=>{if(localStorage.getItem('learning-v1'))return;const day='2026-12-27',config={entryYear:2025,weekday:12,weekend:12,difficulty:'auto'},diagnostic={version:1,grade:2,day,scores:Object.fromEntries(['문해력','수학','영어'].map(s=>[s,{total:5,correct:4,skipped:0,level:1}]))};localStorage.setItem('learning-v1',JSON.stringify({records:{},config,stars:0,diagnostic}));localStorage.setItem('learning-v1-secondary',JSON.stringify({records:{},config:{...config,entryYear:2028},stars:0}))});
+ const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.clock.setFixedTime(new Date('2026-12-27T12:00:00+09:00'));await p.goto(url);
+ const learning=()=>p.evaluate(()=>JSON.stringify([state.records,state.history,state.diagnostic,localStorage.getItem('learning-v1-secondary')]));
+ const pre=await learning(),gameData=()=>p.evaluate(()=>JSON.stringify([state.miniGameSessions,state.games,state.stars]));
+ const menu=async(name)=>{await p.locator('#child-game').click();await p.getByRole('button',{name,exact:true}).click();await p.getByRole('button',{name:'미션 시작',exact:true}).first().click()};
+ const status=p.locator('#mini-status');for(const [id,name] of [['maze','길찾기 로봇 시작'],['pairs','영어 카드 짝맞추기 시작'],['detective','지식 단서 탐정 시작']]){
+  await p.setViewportSize({width:360,height:640});await menu(name);
+  const first=id==='maze'?'.maze-grid':id==='pairs'?'.pair-grid':'.clue-grid';
+  const measure=()=>p.evaluate(first=>{const box=s=>{const r=document.querySelector(s).getBoundingClientRect();return {top:r.top+scrollY,bottom:r.bottom+scrollY,width:r.width,height:r.height}};const s=document.querySelector('#mini-status');return {heading:box('#mini-game-board h2').top,header:box('main>header').height,first:box(first).top,status:box('#mini-status').top,statusBottom:box('#mini-status').bottom,pos:getComputedStyle(s).position,overflow:document.documentElement.scrollWidth-innerWidth,touch:Math.min(...[...document.querySelectorAll('#mini-game-board button:not([disabled])')].map(el=>el.getBoundingClientRect().height))}},first);
+  if(candidate){const initial=await p.locator('#mini-status').evaluate(el=>({top:el.getBoundingClientRect().top,bottom:el.getBoundingClientRect().bottom,height:innerHeight}));assert(initial.top>=0&&initial.bottom<=initial.height,JSON.stringify({id,initial}));}
+  for(const [w,h] of [[320,640],[360,640],[390,844],[800,1024],[1280,800]]){await p.setViewportSize({width:w,height:h});await p.evaluate(()=>scrollTo(0,0));const m=await measure();assert(m.overflow<=1,JSON.stringify({id,w,m}));if(candidate){const prior=old.get(id+w);assert(m.heading<=prior.heading-60,JSON.stringify({id,w,m,prior}));assert(m.statusBottom<=m.first+1,JSON.stringify({id,w,m}));assert.equal(m.pos,'sticky');assert(m.touch>=44,JSON.stringify({id,w,m}));}else old.set(id+w,m);observations.push({candidate,id,w,h,...m});
+  if([360,800].includes(w)){await p.locator('#mini-game-board').evaluate(el=>el.scrollIntoView({block:'start'}));await p.screenshot({path:path.join(out,(candidate?'after':'before')+'-'+id+'-'+w+'.png')})}}
+  await p.setViewportSize({width:360,height:640});const initial=await gameData();
+  if(id==='maze'){
+   await p.getByRole('button',{name:'↑ 위',exact:true}).click();assert.match(await status.innerText(),/벽이나 지도 바깥/);assert.equal(await gameData(),initial);if(candidate)assert.equal(await status.getAttribute('data-kind'),'retry');
+   await p.locator('[data-maze-target="1"]').click();assert.match(await status.innerText(),/한 칸 이동/);await p.keyboard.press('ArrowRight');assert.deepEqual(await p.evaluate(()=>state.miniGameSessions.maze['m1-1'].path),[0,1,2]);
+   const saved=await gameData();await p.getByRole('button',{name:'잠시 쉬기',exact:true}).click();await p.getByRole('button',{name:'이어 하기',exact:true}).click();assert.equal(await gameData(),saved);
+   for(const d of ['→ 오른쪽','↓ 아래','↓ 아래','↓ 아래'])await p.getByRole('button',{name:d,exact:true}).click();assert.match(await status.innerText(),/미션 완료.*별 1개/);if(candidate)assert.equal(await status.getAttribute('data-kind'),'success');
+  }else if(id==='pairs'){
+   await p.locator('[data-pair=k1]').click();assert.match(await status.innerText(),/먼저 영어/);assert.equal(await gameData(),initial);await p.locator('[data-pair=e0]').click();const selected=await gameData();await p.locator('[data-pair=k1]').click();assert.match(await status.innerText(),/다른 뜻/);assert.equal(await gameData(),selected);if(candidate)assert.equal(await status.getAttribute('data-kind'),'retry');await p.locator('[data-pair=k0]').click();assert.match(await status.innerText(),/짝을 찾았어요/);if(candidate)assert.equal(await status.getAttribute('data-kind'),'success');assert.equal(await p.locator('[data-pair=e0]').isDisabled(),true);
+  }else{
+   await p.locator('[data-clue="1"]').click();assert.match(await status.innerText(),/다른 문장/);assert.equal(await gameData(),initial);if(candidate)assert.equal(await status.getAttribute('data-kind'),'retry');assert.equal(await p.locator('[data-answer]').count(),0);await p.locator('[data-clue="0"]').click();assert.match(await status.innerText(),/근거를 찾았어요/);assert(await p.locator('[data-answer]').count()>0);if(candidate)assert.equal(await status.getAttribute('data-kind'),'success');
+  }
+  if(candidate&&!await p.locator('.mini-top102 button').first().isVisible())throw Error('top controls hidden');
+ }
+ assert.equal(await learning(),pre);await p.locator('#child-home').click();assert.equal(await p.locator('#mini-game-board').count(),0);assert.equal(errors.length,0,errors.join('\n'));await c.close();
+}console.log('PLAY102 '+JSON.stringify(observations));}finally{await b.close();await new Promise(r=>server.close(r))}})().catch(e=>{console.error(e);server.close();process.exitCode=1});
