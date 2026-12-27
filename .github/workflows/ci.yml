@@ -44,7 +44,7 @@ jobs:
           CHROME_BIN="$(command -v google-chrome || command -v chromium)"
           test -n "$CHROME_BIN"
           status=0
-          for suite in test-navigation.cjs test-use-journey.cjs test-browser.cjs test-cloud-browser.cjs test-cloud-auto-browser.cjs test-segmented.cjs test-archive-browser.cjs test-p1-root-browser.cjs test-rotation-p1-browser.cjs test-p1-math-browser.cjs; do
+          for suite in test-navigation.cjs test-use-journey.cjs test-browser.cjs test-cloud-browser.cjs test-cloud-auto-browser.cjs test-segmented.cjs test-archive-browser.cjs test-p1-ux-browser.cjs test-p1-root-browser.cjs test-rotation-p1-browser.cjs test-p1-math-browser.cjs; do
             echo "BROWSER_SUITE_START $suite"
             if CHROME_BIN="$CHROME_BIN" node "$suite"; then echo "BROWSER_SUITE_PASS $suite"; else echo "BROWSER_SUITE_FAIL $suite"; status=1; fi
           done
