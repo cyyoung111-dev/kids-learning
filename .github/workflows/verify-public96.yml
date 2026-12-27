@@ -1,0 +1,38 @@
+name: Verify v0.96 public bytes
+on:
+  push:
+    branches: [verify-v96-public]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare public assets with release manifest
+        run: |
+          python - <<'PY'
+          import hashlib,json,re,time,urllib.request
+          from pathlib import Path
+          from concurrent.futures import ThreadPoolExecutor
+          base='https://cyyoung111-dev.github.io/kids-learning/'
+          sw=Path('sw.js').read_bytes()
+          assets=json.loads(re.search(rb'^const RELEASE_HASHES=(\{.*\});$',sw,re.M).group(1))
+          assets['./sw.js']=hashlib.sha256(sw).hexdigest()
+          def check(item):
+              name,expected=item
+              try:
+                  rq=urllib.request.Request(base+name[2:]+'?verify_v96='+str(int(time.time())//15),headers={'Cache-Control':'no-cache','User-Agent':'release-integrity-check'})
+                  with urllib.request.urlopen(rq,timeout=15) as response:
+                      data=response.read()
+                  return name,hashlib.sha256(data).hexdigest()==expected
+              except Exception:
+                  return name,False
+          for _ in range(7):
+              if check(('./index.html',assets['./index.html']))[1]:break
+              time.sleep(12)
+          with ThreadPoolExecutor(max_workers=8) as pool:
+              results=list(pool.map(check,assets.items()))
+          failures=[n for n,ok in results if not ok]
+          print('PUBLIC_ASSETS96',json.dumps({'matched':len(results)-len(failures),'total':len(results),'failed':failures}))
+          assert not failures
+          PY
