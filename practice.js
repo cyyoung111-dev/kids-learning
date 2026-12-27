@@ -11,7 +11,10 @@ function unitQuestionsRotated78(id,day,g,level){
  const u=units.find(x=>x.id===id);if(!u)return [];
  const last=rotationSeen78(state,day,g,false,true),candidates=[],term=Number(day.slice(5,7))>=3&&Number(day.slice(5,7))<=8?1:2;
  if(id==='reading-hanja'){
-  for(const [index,q] of unitQuestions(id,day,g,level).entries())candidates.push({index,q});
+  // The five verified entries deliberately alternate root meaning and
+  // its matching vocabulary context. Do not detach that learning pair
+  // merely to move an unseen context before its root; label repeats.
+  return unitQuestions(id,day,g,level).map(q=>rotationMarked78(q,questionRotationKey78(q,u.subject,g),last,day))
  }else{
   const p={version:26,grade:g,levels:{[u.subject]:level},englishFocus:english16Focus(state,g,day),englishOrder:english20Schedule(state,g,day).order,mathFocus:math20Focus(state,g,day,true)?.skill||null};
   if(u.subject==='수학'&&!math21PracticeUnits(g,term,level).includes(id))return [];

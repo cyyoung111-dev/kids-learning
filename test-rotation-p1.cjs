@@ -45,6 +45,7 @@ const results=vm.runInContext(`(()=>{
    for(const id of ['english-dialogue','english-words','english-dialogue','reading-facts','reading-economy','reading-hanja']){
     const u=units.find(v=>v.id===id),last=rotationSeen78(state,dt,g,false,false),qs=unitQuestionsRotated78(id,dt,g,level);
     const keys=new Set();
+    if(id==='reading-hanja'&&qs.some((q,i)=>q.hanja73.type!==(i%2===0?'root':'context')))throw Error('Hanja learning pair drift');
     if(u.subject==='영어'){const focus=english16Focus(state,g,dt),cycle=english16Skills.includes(focus)?[focus,...english16Skills.filter(s=>s!==focus),focus]:english16Skills;if(qs.some((q,i)=>q.englishSkill!==cycle[i%cycle.length]))throw Error('English skill cycle drift')}
     for(const q of qs){
      const key=questionRotationKey78(q,u.subject,g),review=last.get(key);
