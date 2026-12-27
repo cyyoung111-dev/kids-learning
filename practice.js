@@ -109,7 +109,7 @@ function practiceAnswer(a,skip=false){
  if(needHint){clearStudyAnswerForHint();storePracticeSnapshot(p);showStudyHint(s,a);return}
  if($('hint-skip'))$('hint-skip').hidden=true;
  answerToolState();renderHanja72Source(true);renderMathConcept(true);if(mathWorkEligible(current)&&$('work-note'))$('work-note').readOnly=true;draftClear();const kept=storePracticeSnapshot(p);
- studyFeedback((ok?'정답! ':'다시 확인해 보세요. ')+learningSolution(current)+(kept?'':' · 풀이 저장 완료, 임시 진행 저장 실패'));if(rewardBefore){const after=explorerRewardSummary(state),dx=after.xp-rewardBefore.xp,dc=after.earned-rewardBefore.earned;if(dx>0||dc>0){$('feedback').textContent+=' · 🏅 +'+dx+' XP'+(dc?' · 🪙 +'+dc+' 코인':'')+' 획득!'}}$('next').disabled=false
+ studyFeedback((ok?'정답! ':'다시 확인해 보세요. ')+learningSolution(current)+(kept?'':' · 풀이 저장 완료, 임시 진행 저장 실패'));if(rewardBefore){const after=explorerRewardSummary(state),dx=after.xp-rewardBefore.xp,dc=after.earned-rewardBefore.earned;if(dx>0||dc>0){$('feedback').textContent+=' · 🏅 +'+dx+' XP'+(dc?' · 🪙 +'+dc+' 코인':'')+' 획득!';showExplorerCelebration('단원 연습 완료!')}}$('next').disabled=false
 }
 function practiceNext(){
  const p=practiceSession;if(parentMode||!p?.answered||p.phase==='result'||!current?.attemptSaved||holdLearning())return;

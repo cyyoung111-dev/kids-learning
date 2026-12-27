@@ -83,7 +83,7 @@ function submit(a,skip=false){
  if(needHint){clearStudyAnswerForHint();showStudyHint(subject,a);return}
  if($('hint-skip'))$('hint-skip').hidden=true;
  answerToolState();renderMathConcept(true);if((ok||inReview)&&mathWorkEligible(current)&&$('work-note'))$('work-note').readOnly=true;draftClear();studyFeedback((ok?'정답! ':'다시 생각해 보세요. ')+learningSolution(current));
- if(rewardBefore){const after=inReview?explorerRewardSummary(state):explorerDailyReward(p),dx=after.xp-rewardBefore.xp,dc=after.earned-rewardBefore.earned;if(dx>0||dc>0)$('feedback').textContent+=' · 🏅 +'+dx+' XP'+(dc?' · 🪙 +'+dc+' 코인':'')+' 획득!'}
+ if(rewardBefore){const after=inReview?explorerRewardSummary(state):explorerDailyReward(p),dx=after.xp-rewardBefore.xp,dc=after.earned-rewardBefore.earned;if(dx>0||dc>0){$('feedback').textContent+=' · 🏅 +'+dx+' XP'+(dc?' · 🪙 +'+dc+' 코인':'')+' 획득!';if(inReview&&ok)showExplorerCelebration('복습 성공!');else if(!inReview&&after.daysDone>rewardBefore.daysDone)showExplorerCelebration('하루 학습 완료!');else if(!inReview&&after.subjectsDone>rewardBefore.subjectsDone)showExplorerCelebration('과목 학습 완료!')}}
  $('next').disabled=false;if(inReview){reviewSession.done++;reviewSession.correct+=Number(ok)}
 }
 function clearStudyAnswerForHint(){if($('answer'))$('answer').value='';draftSaveId('answer');syncStudyChoice();renderGraph23()}
