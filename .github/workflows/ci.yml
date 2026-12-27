@@ -68,6 +68,13 @@ jobs:
         with:
           ref: 7a30e5ac08831afad7f267f927d39d1d2eeff68b
           path: baseline-v97
+      - uses: actions/checkout@v4
+        with:
+          ref: 55d621e90381208386885a77edf7032a9e0a8d5a
+          path: baseline-v98
+      - name: Previous release public verification
+        if: github.event_name == 'pull_request'
+        run: node test-public-release.cjs baseline-v98
       - name: Korean screenshot font
         continue-on-error: true
         run: |
@@ -87,7 +94,8 @@ jobs:
             if CHROME_BIN="$CHROME_BIN" node "$suite"; then echo "BROWSER_SUITE_PASS $suite"; else echo "BROWSER_SUITE_FAIL $suite"; status=1; fi
           done
           if CHROME_BIN="$CHROME_BIN" node test-shop98-browser.cjs baseline-v97; then echo "BROWSER_SUITE_PASS test-shop98-browser.cjs"; else echo "BROWSER_SUITE_FAIL test-shop98-browser.cjs"; status=1; fi
-          if CHROME_BIN="$CHROME_BIN" node test-upgrade.cjs baseline-v97; then echo "BROWSER_SUITE_PASS test-upgrade.cjs"; else echo "BROWSER_SUITE_FAIL test-upgrade.cjs"; status=1; fi
+          if CHROME_BIN="$CHROME_BIN" node test-home99-browser.cjs baseline-v98; then echo "BROWSER_SUITE_PASS test-home99-browser.cjs"; else echo "BROWSER_SUITE_FAIL test-home99-browser.cjs"; status=1; fi
+          if CHROME_BIN="$CHROME_BIN" node test-upgrade.cjs baseline-v98; then echo "BROWSER_SUITE_PASS test-upgrade.cjs"; else echo "BROWSER_SUITE_FAIL test-upgrade.cjs"; status=1; fi
           exit "$status"
       - uses: actions/upload-artifact@v4
         if: always() && github.event_name == 'pull_request'
@@ -97,5 +105,6 @@ jobs:
             art95-shots/
             piano96-shots/
             story97-shots/
+            home99-shots/
           if-no-files-found: warn
           retention-days: 2
