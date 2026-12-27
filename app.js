@@ -11,7 +11,7 @@ const $=id=>document.getElementById(id), today=()=>{let d=new Date();return `${d
 function chooseLevel(s='수학',before=date){return levelDecision(s,before).level}
 function buildLearningPlan(day){
  let dow=new Date(day+'T12:00:00').getDay(),n=state.config.days?.[dow]??(dow===0?(state.config.sunday??15):dow===5?(state.config.friday??15):dow===6?(state.config.weekend??20):(state.config.weekday??25));
- const g=grade(day),levels=Object.fromEntries(subjects.map(s=>[s,chooseLevel(s,day)])),p={version:23,grade:g,level:levels['수학'],levels,targets:allocate(n,readingPool15(g,levels['문해력']).length,english20Pool(g).length),answers:{},questions:{}};
+ const g=grade(day),levels=Object.fromEntries(subjects.map(s=>[s,chooseLevel(s,day)])),p={version:24,grade:g,level:levels['수학'],levels,targets:allocate(n,readingPool15(g,levels['문해력']).length,english20Pool(g).length),answers:{},questions:{}};
  const reading=readingSchedule15(state,g,levels['문해력'],day);p.readingOrder=reading.order;p.readingFocus=reading.focus;p.englishFocus=english16Focus(state,g,day);p.englishOrder=english20Schedule(state,g,day).order;p.mathFocus=math20Focus(state,g,day)?.skill||null;
  for(let i=0;i<3;i++)for(let j=0;j<p.targets[i];j++)p.questions[subjects[i]+':'+j]=makeQuestion({date:day,subject:subjects[i],plan:p},j);
  return p

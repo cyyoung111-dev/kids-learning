@@ -39,6 +39,17 @@ function questionArt(q,s){
 
  if(s==='수학'&&q.art&&typeof q.art==='object'){
   const x=q.art;
+  if(x.kind==='grade3-rectangle'&&Number.isInteger(x.w)&&x.w>=3&&x.w<=6&&Number.isInteger(x.height)&&x.height>=3&&x.height<=9){
+   const scale=100/Math.max(x.w,x.height),w=x.w*scale,h=x.height*scale,l=160-w/2,t=35+(100-h)/2;
+   return '<svg class="question-art grade3-rectangle" viewBox="0 0 320 166" role="img" aria-label="네 각이 직각인 사각형, 가로 '+x.w+'cm, 세로 '+x.height+'cm"><rect width="320" height="166" rx="14" fill="#edf8f1"/><rect x="'+l+'" y="'+t+'" width="'+w+'" height="'+h+'" fill="#f4d080" stroke="#315f9e" stroke-width="3"/><path d="M'+(l+12)+' '+t+' v12 h-12" stroke="#315f9e" fill="none" stroke-width="2"/><text x="160" y="'+(t-8)+'" text-anchor="middle" font-size="16">'+x.w+' cm</text><text x="'+(l-7)+'" y="'+(t+h/2+5)+'" text-anchor="end" font-size="16">'+x.height+' cm</text></svg>';
+  }
+  if(x.kind==='grade3-unit-fraction'&&[x.d,x.e].every(v=>Number.isInteger(v)&&v>=2&&v<=10)&&x.d!==x.e){
+   const row=(count,y)=>Array.from({length:count},(_,i)=>'<rect x="'+(28+264*i/count)+'" y="'+y+'" width="'+(264/count)+'" height="30" fill="'+(i===0?'#f0a34d':'#fff')+'" stroke="#45675c"/>').join('');
+   return '<svg class="question-art grade3-unit-fraction" viewBox="0 0 320 122" role="img" aria-label="같은 크기 막대 두 개, 첫 막대 '+x.d+'등분 중 한 칸, 둘째 막대 '+x.e+'등분 중 한 칸"><rect width="320" height="122" rx="14" fill="#edf8f1"/>'+row(x.d,15)+row(x.e,72)+'<text x="160" y="62" text-anchor="middle" font-size="13">각 전체의 크기는 같아요</text></svg>';
+  }
+  if(x.kind==='grade3-tenths'&&Number.isInteger(x.a)&&x.a>=1&&x.a<=9){
+   return '<svg class="question-art grade3-tenths" viewBox="0 0 320 105" role="img" aria-label="전체를 10등분한 칸 중 색칠한 '+x.a+'칸"><rect width="320" height="105" rx="14" fill="#edf8f1"/>'+Array.from({length:10},(_,i)=>'<rect x="'+(20+28*i)+'" y="24" width="28" height="56" fill="'+(i<x.a?'#f0a34d':'#fff')+'" stroke="#45675c"/>').join('')+'</svg>';
+  }
   if(x.kind==='grade3-line'&&[0,1,2].includes(x.shape)){
    return '<svg class="question-art" viewBox="0 0 320 110" role="img" aria-label="가로선, '+(x.shape===0?'양끝에 점':x.shape===1?'왼쪽에 점과 오른쪽에 화살표':'양끝에 화살표')+'"><rect width="320" height="110" rx="14" fill="#edf8f1"/><path d="M45 55 H275" stroke="#315f9e" stroke-width="4"/>'+(x.shape<2?'<circle cx="45" cy="55" r="6" fill="#315f9e"/>':'<path d="M58 43 L45 55 L58 67" fill="none" stroke="#315f9e" stroke-width="4"/>')+(x.shape===0?'<circle cx="275" cy="55" r="6" fill="#315f9e"/>':'<path d="M262 43 L275 55 L262 67" fill="none" stroke="#315f9e" stroke-width="4"/>')+'</svg>';
   }
@@ -223,6 +234,8 @@ const mathPrinciples={
  time:['시간을 같은 단위로','시계에서 1분은 60초예요. 필요한 경우 분을 초로 바꾸고, 같은 단위끼리 계산해요.','처음 시간과 더하거나 빼는 시간을 구분해요.','2분 7초 = 120초 + 7초 = 127초','127','왜 시간은 100이 아니라 60을 기준으로 바꾸나요?'],
  frac:['똑같은 크기로 나눈 부분','전체를 똑같은 크기로 나눠야 해요. 분모는 전체를 나눈 개수, 분자는 생각하는 부분의 개수예요.','전체와 선택한 부분을 먼저 찾아요.','같은 크기의 조각 5개 중 2개를 고르면 2/5','2/5','똑같은 크기로 나누어야 하는 이유는 무엇일까요?'],
  fracCompare:['같은 전체에서 분수의 크기','비교할 때 전체의 크기가 같은지 봐요. 조각 크기가 같으면 가져간 조각 수로 비교해요.','두 분수의 조각 크기와 조각 수를 각각 비교해 보세요.','같은 크기의 네 조각 중 1개와 3개: 3/4가 더 커요.','3/4','분모가 같은 두 분수를 어떻게 비교하나요?'],
+ unitFracCompare:['같은 전체에서 한 조각의 크기','크기가 같은 전체를 똑같이 나눌 때, 조각 수가 많아지면 한 조각은 작아져요.','두 전체의 크기가 같은지, 한 조각이 얼마나 큰지 살펴봐요.',null,null,'나누는 조각 수가 많아지면 왜 한 조각은 작아지나요?'],
+ mixedCompare:['대분수의 크기 비교','온전한 전체 묶음 수를 먼저 비교해요. 그것이 같으면 남은 조각의 크기를 비교해요.','자연수 부분이 같은지 보고, 분모가 같은 남은 조각은 분자를 비교해요.',null,null,'대분수에서 먼저 어떤 부분을 비교하는지 설명해 보세요.'],
  fracOf:['전체에서 일부분 찾기','전체를 분모만큼 똑같이 나눈 뒤 분자만큼의 부분을 모아요.','전체, 한 부분의 크기, 가져갈 부분 수 순서로 생각해요.','15개 중 2/3 → 한 부분 5개, 두 부분 10개','10','왜 먼저 똑같이 나누고 그다음 여러 부분을 모으나요?'],
  fracType:['분수와 온전한 묶음','분모만큼 조각을 모으면 온전한 전체 하나가 돼요. 분자만큼 조각을 모아 온전한 묶음과 남은 조각을 구별해요.','분자와 분모의 관계를 말하거나 묶음으로 그려 보세요.',null,null,'온전한 전체와 남은 조각을 어떻게 나눌 수 있나요?'],
  decimal:['십분의 일과 소수','전체 1을 똑같이 10개로 나누면 한 조각은 0.1이에요. 소수점 왼쪽은 일의 자리, 오른쪽 첫 자리는 십분의 일 자리예요.','온전한 전체가 몇 개이고 작은 조각이 몇 개인지 생각해요.','전체 2개와 0.1 조각 3개 = 2.3','2.3','소수점 양쪽 숫자가 나타내는 크기가 어떻게 다른가요?'],
@@ -257,7 +270,7 @@ const mathPrinciples={
 };
 function mathPrincipleKey(q){
  const skill=q?.grade3?.skill;
- const grade3={add:'add',sub:'sub','estimate-add':'estimate','estimate-sub':'estimate',mul:'multi',quotient:'div',remainder:'div','circle-ratio':'circle',radius:'circle',diameter:'circle',line:'line',right:'angle',length:'length',seconds:'time','seconds-add':'time','seconds-sub':'time','fraction-of':'fracOf','fraction-type':'fracType','mixed-fraction':'fracType','fraction-picture':'frac','fraction-compare':'fracCompare',tenths:'decimal','decimal-compare':'decimalCompare',measure:'measure','measure-add':'measure','measure-sub':'measure','picture-difference':'graph','picture-total':'graph'};
+ const grade3={add:'add',sub:'sub','estimate-add':'estimate','estimate-sub':'estimate',mul:'multi',quotient:'div',remainder:'div','circle-ratio':'circle',radius:'circle',diameter:'circle',line:'line',right:'angle',length:'length',seconds:'time','seconds-add':'time','seconds-sub':'time','fraction-of':'fracOf','fraction-type':'fracType','mixed-fraction':'fracType','fraction-picture':'frac','fraction-compare':'fracCompare',tenths:'decimal','decimal-compare':'decimalCompare',measure:'measure','measure-add':'measure','measure-sub':'measure','picture-difference':'graph','picture-total':'graph','part-missing':'sub','start-missing':'add','partial-product':'multi','division-inverse':'div','division-check':'div','quadrilateral':'shape','compass-radius':'circle','length-unit':'length','time-regroup':'time','unit-fraction-compare':'unitFracCompare','fraction-kind-balanced':'fracType','improper-from-mixed':'fracType','mixed-compare':'mixedCompare','fraction-wholes':'fracType','decimal-diagram':'decimal','measure-unit':'measure','picture-row':'graph'};
  if(Object.hasOwn(grade3,skill))return grade3[skill];
  if(validPlace20(q?.place20))return q.place20.op==='+'?'add':'sub';
  if(validStory17(q?.story17)){const t=q.story17.type;if(['join','increase'].includes(t))return 'add';if(['remaining','comparison','missing-start'].includes(t))return 'sub';if(t==='two-step')return 'mixed';if(t==='groups')return 'multi';if(t==='share')return 'div';if(t==='ribbons')return 'length';return 'money'}
@@ -410,6 +423,8 @@ const mathConceptBank={
  fracCompare:[
  ['같은 크기의 두 케이크를 똑같은 조각 크기로 잘랐어요. 더 많은 조각을 가진 쪽은?','더 많은 양을 가진 쪽이에요.','항상 같은 양이에요.','조각 하나의 크기가 같다면 조각 개수가 많을수록 양도 많아요.'],
  ['분수의 크기를 비교하기 전에 무엇을 확인해야 할까요?','같은 크기의 전체를 비교하는지','분수 글자의 길이','전체가 다르면 같은 분수라도 실제 양이 달라요.']],
+ unitFracCompare:[['같은 크기의 종이 두 장을 각각 2등분과 6등분 했어요. 더 잘게 나눈 종이의 한 조각은?','더 작아요.','더 커요.','같은 전체에서 나눈 조각 수가 많으면 한 조각은 작아져요.']],
+ mixedCompare:[['대분수에서 온전한 전체 묶음 수가 같아요. 무엇을 살펴볼까요?','남은 조각의 크기와 개수','분수에 쓰인 글자 수','전체 묶음이 같다면 남은 부분의 크기가 차이를 만들어요.']],
  fracOf:[
  ['전체 구슬을 똑같이 나눠 그중 두 묶음을 가져가려면 먼저?','전체를 같은 크기의 묶음으로 나눠요.','전체에 구슬 두 개를 더해요.','먼저 한 부분의 크기를 찾고 필요한 부분 수를 모아요.'],
  ['전체의 일정한 분수를 찾을 때 한 부분의 크기가 필요한 이유는?','같은 크기의 부분을 모아야 하기 때문이에요.','전체를 바꿔야 하기 때문이에요.','한 부분의 양에 필요한 부분 수를 곱하면 원하는 양이에요.']],
