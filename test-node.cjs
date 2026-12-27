@@ -93,7 +93,7 @@ const checks21=[
 ];for(const e of checks21)assert(vm.runInContext(e,ctx),e);console.log(checks21.length+' v21 assertions passed');
 const checks22=[
  "(()=>{const old=state;try{state=freshProfile();state.records[today()]={version:8,targets:[1,0,0],answers:{},questions:{}};return diagnosticOfferNeeded()}finally{state=old}})()",
- "(()=>{const old=state;try{state=freshProfile();let d=today();state.diagnostic=scoreDiagnostic(grade(d),Array(15).fill(false),d);state.records[d]={version:8,targets:[1,0,0],answers:{},questions:{}};return refreshDiagnosticPlan(d,true)&&state.records[d].version===24&&Object.values(state.records[d].levels).every(x=>x===0)&&Object.keys(state.records[d].answers).length===0}finally{state=old}})()",
+ "(()=>{const old=state;try{state=freshProfile();let d=today();state.diagnostic=scoreDiagnostic(grade(d),Array(15).fill(false),d);state.records[d]={version:8,targets:[1,0,0],answers:{},questions:{}};return refreshDiagnosticPlan(d,true)&&state.records[d].version===25&&Object.values(state.records[d].levels).every(x=>x===0)&&Object.keys(state.records[d].answers).length===0}finally{state=old}})()",
  "(()=>{let p={targets:[1,0,0],answers:{'문해력:0':{first:true}},questions:{}};return !canRebuildUntouched(today(),p)})()",
  "(()=>{const old=state;try{state=freshProfile();state.history=[{mode:'daily',assigned:today()}];return !canRebuildUntouched(today(),{targets:[1,0,0],answers:{}})}finally{state=old}})()",
  "(()=>{const d=today(),p={targets:[1,0,0],answers:{}};writeDraft(activeProfile,'daily:'+d+':문해력:0',{answer:'작성중'});let x=canRebuildUntouched(d,p);removeDraft(activeProfile,'daily:'+d+':문해력:0');return !x})()",
@@ -727,9 +727,30 @@ const math67=vm.runInContext(`(()=>{
  }
  for(const g of [1,2,4,5,6])for(const month of dates)for(let level=0;level<=2;level++)for(let i=0;i<60;i++){const ctx={date:'2027-'+month+'-15',subject:'수학',plan:{version:24,grade:g,levels:{수학:level}}};if(JSON.stringify(makeQuestion(ctx,i))!==JSON.stringify(makeQuestion({...ctx,plan:{...ctx.plan,version:23}},i)))throw Error('other grade');otherExact++}
  for(let term=1;term<=2;term++)for(let level=0;level<=2;level++)for(const unit of math21Units(3,term,level)){
-  const date='2027-'+dates[term-1]+'-16',qs=unitQuestions(unit,date,3,level);if(qs.length!==5)throw Error('practice');qs.forEach(verify);practice+=qs.length;
+  const date='2027-'+dates[term-1]+'-16',qs=unitQuestions(unit,date,3,level,24);if(qs.length!==5)throw Error('practice');qs.forEach(verify);practice+=qs.length;
  }
  return {checked,newCount,otherExact,oldExact,practice,sessions,skills:Object.keys(distribution).length,standards:standards.size,distribution,kinds};
 })()`,c17);console.log('v67 grade3 supplementary audit:',JSON.stringify(math67));assert.equal(math67.checked,4320);assert.equal(math67.otherExact,1800);assert.equal(math67.skills,17);assert.equal(Object.keys(math67.kinds).length,3);
 // v68: numeric input normalization does not remove leading zeros; verify write readback.
 assert(vm.runInContext(`(()=>{const values=['024680','０２４６８０',' 024680 '];if(values.some(v=>normalizePinInput(v)!=='024680')||normalizePinInput('12a4')!=='12a4'||validPin(normalizePinInput('12a4')))return false;const old=localStorage;try{const next={version:1,rounds:lockRounds,pinSalt:'0'.repeat(32),recoverySalt:'1'.repeat(32),pinHash:'2'.repeat(64),recoveryHash:'3'.repeat(64),failures:0,blockedUntil:0};let raw=null;localStorage={getItem:()=>raw,setItem:(k,v)=>raw=v};writeParentLock(null,next);if(readParentLock().status!=='ok'||JSON.stringify(readParentLock().record)!==JSON.stringify(next))return false;let threw=false;localStorage={getItem:()=>raw,setItem:()=>{}};try{writeParentLock(raw,{...next,failures:1})}catch(e){threw=e.message==='Lock readback mismatch'}return threw&&JSON.stringify(readParentLock().record)===JSON.stringify(next)}finally{localStorage=old}})()`,c17));console.log('v68 PIN normalization and persisted-record readback: leading zero, full-width digits, invalid letters, failed write preserved.');
+// v69: grade3 semester-two graph representation, answer contract and historic generators.
+const graph69=vm.runInContext(`(()=>{
+ let generated=0,build=0,scale=0,oldExact=0,otherExact=0,practice=0,sessions=0;const themes=new Set(),rows=new Set(),scales=new Set();
+ const verify=q=>{
+  if(!validQuestion(q)||!matchesQuestion(q.answer,q)||q.opts?.some(x=>x!==q.answer&&matchesQuestion(x,q)))throw Error('question');
+  if(!q.graph23)return;const m=q.graph23,a=questionArt(q,'수학'),t=graph23Themes[m.theme];themes.add(m.theme);rows.add(m.row);scales.add(m.scale);
+  if(!validGraph23(q)||!a.includes('graph23-table')||!a.includes('<svg')||!a.includes(t.title)||!mathPrincipleControls(q,'수학').includes('원리부터')||!mathConceptCheck(q))throw Error('graph art/guide');
+  if(validQuestion({...q,answer:'99'})||validQuestion({...q,art:{...q.art,scale:m.scale===5?2:5}}))throw Error('tamper accepted');
+  if(m.kind==='build'){
+   build++;if(q.answer!==String(m.values[m.row])||!a.includes('id="graph23-preview" transform="translate(0 '+(30+44*m.row)+')"></g>')||!a.includes('id="graph23-solution" class="graph23-solution" hidden></div>')||graph23Count(q.answer,q)!==Number(q.answer)||graph23Count('0개',q)!==0||graph23Count('9',q)!==null||graph23Count('',q)!==null||graph23Count('1.5',q)!==null)throw Error('builder');
+   const count=(a.match(/data-graph-dot="1"/g)||[]).length;if(count!==m.values.reduce((s,n)=>s+n,0)-m.values[m.row])throw Error('pre-grade row leak')
+  }else{scale++;if(q.answer!==String(m.scale)||!a.includes('그림 1개 = ?')||a.includes('id="graph23-preview"')||q.opts.length!==3)throw Error('scale')}
+ };
+ for(let level=0;level<=2;level++)for(let d=1;d<=28;d++){
+  const date='2027-10-'+String(d).padStart(2,'0'),ctx={date,subject:'수학',plan:{version:25,grade:3,levels:{수학:level}}},seen=new Set();
+  for(let i=0;i<60;i++){const q=makeQuestion(ctx,i),old=makeQuestion({...ctx,plan:{...ctx.plan,version:24}},i);if(q.unit!=='math-data'&&JSON.stringify(q)!==JSON.stringify(old))throw Error('other unit changed');if(q.unit!=='math-data')otherExact++;verify(q);generated++;if(i<24){const k=q.q+JSON.stringify(q.art||{});if(seen.has(k))throw Error('duplicate');seen.add(k)}}sessions++;
+  const qs=unitQuestions('math-data',date,3,level);if(qs.length!==5||qs[0].graph23||qs.filter(q=>q.graph23?.kind==='build').length!==2||qs.filter(q=>q.graph23?.kind==='scale').length!==1)throw Error('practice sequence');qs.forEach(verify);practice+=qs.length
+ }
+ for(const g of [1,2,3,4,5,6])for(const month of ['03','10'])for(let level=0;level<3;level++)for(let i=0;i<24;i++){const ctx={date:'2027-'+month+'-16',subject:'수학',plan:{version:25,grade:g,levels:{수학:level}}};if(g===3&&month==='10')continue;if(JSON.stringify(makeQuestion(ctx,i))!==JSON.stringify(makeQuestion({...ctx,plan:{...ctx.plan,version:24}},i)))throw Error('outside scope');oldExact++}
+ return {generated,build,scale,otherExact,oldExact,practice,sessions,themes:themes.size,rows:rows.size,scales:scales.size}
+})()`,c17);console.log('v69 graph construction audit:',JSON.stringify(graph69));assert.equal(graph69.generated,5040);assert.equal(graph69.practice,420);assert.equal(graph69.themes,3);assert.equal(graph69.rows,3);assert.equal(graph69.scales,3);
