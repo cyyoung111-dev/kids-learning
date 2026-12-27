@@ -4,6 +4,7 @@ vm.createContext(ctx);vm.runInContext(['question-art.js','drafts.js','content.js
 const r=vm.runInContext(`(()=>{
  const d='2027-01-01',todayBefore='2026-12-31',first=reviewSchedule78(null,true,false,d),wrong=reviewSchedule78(null,false,false,d),initial={first:true,last:true,actual:d,...first},bad={first:false,last:false,actual:d,...wrong};
  if(first.due!=='2027-01-15'||first.stage!==4||!first.retention||reviewEligibility(initial,d,'2027-01-14').due||!reviewEligibility(initial,d,'2027-01-15').due)throw Error('retention');
+ const incomplete=learningSummary({[d]:{targets:[1,0,0],answers:{'문해력:0':{first:false,last:false,hintPending:'daily'}}}},d,d);if(incomplete.attempted!==1||incomplete.completed!==0)throw Error('hint pending counted as completed');
  const cleared=reviewSchedule78(initial,true,true,'2027-01-15');if(cleared.stage!==5||cleared.due!==null||reviewEligibility({...initial,...cleared},d,'2027-01-16').due)throw Error('retention completion');
  if(wrong.due!=='2027-01-02'||reviewEligibility(bad,d,d).due||!reviewEligibility(bad,d,'2027-01-02').due)throw Error('wrong interval');
  const retry=reviewSchedule78(bad,true,false,d);if(retry.due!=='2027-01-02'||retry.retention)throw Error('same session retry');

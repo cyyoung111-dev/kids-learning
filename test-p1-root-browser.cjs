@@ -14,7 +14,7 @@ const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://l
  });
  const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());await p.clock.setFixedTime(new Date('2026-12-27T12:00:00+09:00'));await p.goto(url);
  const before=await p.evaluate(()=>JSON.stringify({records:state.records,history:state.history,stars:state.stars,reward:explorerRewardSummary(state)}));
- await p.locator("button[onclick=\"choose('2026-12-24')\"]").click();assert.match(await p.locator('#app').innerText(),/배정 기록 없음/);assert.equal(await p.locator('#app button[onclick^="start("]').count(),0);
+ await p.locator("button[onclick=\"choose('2026-12-24')\"]").click();assert.match(await p.locator('#app').innerText(),/배정된 학습 기록이 없어요/);assert.equal(await p.locator('#app button[onclick^="start("]').count(),0);
  await p.locator("button[onclick=\"choose('2026-12-20')\"]").click();assert.match(await p.locator('#app').innerText(),/지난 학습 기록 \(조회 전용\)/);assert.equal(await p.locator('#app button[onclick^="start("]').count(),0);await p.locator('#app details').last().locator('summary').click();assert.match(await p.locator('#app').innerText(),/지난 날짜 기록 문제/);
  assert.equal(await p.evaluate(()=>JSON.stringify({records:state.records,history:state.history,stars:state.stars,reward:explorerRewardSummary(state)})),before);
  await p.getByRole('button',{name:'오늘의 학습',exact:true}).click();
