@@ -1,0 +1,23 @@
+name: Verify v0.99 public release
+on:
+  push:
+    branches: [dot/verify-v99-public]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dc0d390a3e0977d8114c7b5f9d4c49fc54995112
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: |
+          for i in 1 2 3; do
+            if node test-public-release.cjs; then exit 0; fi
+            sleep 20
+          done
+          exit 1
