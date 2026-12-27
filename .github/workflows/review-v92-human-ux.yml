@@ -1,0 +1,25 @@
+name: Isolated human UX review v0.92
+on:
+  push:
+    branches: [review-v92-human-ux]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    env:
+      TZ: Asia/Seoul
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.58.2
+      - run: CHROME_BIN="$(command -v google-chrome || command -v chromium)" node review-ux92.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ux-review-synthetic
+          path: ux-review/
+          retention-days: 1
