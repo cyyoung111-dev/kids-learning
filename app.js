@@ -45,7 +45,7 @@ function show(i){stopVoice();current={...question(i),i,attemptSaved:false,lastSu
  const rewardBefore=!inReview&&!old?explorerDailyReward(p):inReview&&ok?explorerRewardSummary(state):null;const oldStars=state.stars,historyBefore=state.history,historyLength=historyBefore?.length||0;
  p.answers[k]={first:old?old.first:ok,last:ok,attempts:(old?.attempts||0)+1,actual:today(),stage,due,reviewed:ok?today():null,needsReview,ever:ever||ok};
  if(ok&&!ever)state.stars++;
- recordAttempt(state,{day:today(),assigned:date,subject,unit:current.unit||questionUnit(subject,current),mode:inReview?'review':'daily',...(inReview?{reviewKey:k}:{}),ok,...mathWorkEntry(current),...mathConceptEntry(current)});
+ recordAttempt(state,{day:today(),assigned:date,subject,unit:current.unit||questionUnit(subject,current),mode:inReview?'review':'daily',...(inReview?{reviewKey:k}:{}),ok,...submittedAnswer74(current,a,k),...mathWorkEntry(current),...mathConceptEntry(current)});
  if(!save()){
   if(inReview){p.answers[k]=old;state.stars=oldStars;if(historyBefore){historyBefore.length=historyLength;state.history=historyBefore}else delete state.history;$('feedback').textContent='복습 저장 실패: 기존 기록을 유지했어요.'}
   else $('feedback').textContent='채점 결과는 메모리에만 있습니다. 저장 실패: 부모 설정에서 백업하세요.';

@@ -426,3 +426,6 @@ button[data-tts-active="true"]::after{content:" · 멈추기";font-size:.86em;fo
 .hanja-sound{font-weight:600;font-size:1.05rem}
 
 .hanja-stage{display:inline-block;font-weight:700;color:#35675c;background:#e4f4de;padding:4px 8px;border-radius:10px;margin-bottom:4px}
+
+/* Parent-only submitted answer report: compact, clear and safe wrapping. */
+.attempt-report{margin-top:16px}.attempt-detail p{margin:8px 0}.attempt-prompt,.attempt-input{white-space:pre-wrap;overflow-wrap:anywhere}.attempt-prompt{font-weight:500}.attempt-input{color:#1b5069}.attempt-wrong,.attempt-legacy{border:1px solid #cbd5e1;border-radius:12px;padding:10px;margin:10px 0;background:#f8fafc}.attempt-wrong>summary,.attempt-legacy>summary{font-weight:650;cursor:pointer}
