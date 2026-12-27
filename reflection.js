@@ -24,10 +24,10 @@ let reflectionDay=null,parentReflectionDay=null;
 function reflectionScreen(day=today()){
  if(parentMode||preschoolActive())return false;
  if(diagnosticOfferNeeded()){diagnosticOffer();return false}
- if(!validReflectionDay(day)||day>today())return false;
+ if(!validReflectionDay(day)||day>today()||!flushDrafts79())return false;
  stopVoice();practiceSession=null;draftReset();current=null;
  let r=state.reflections?.[day];
- if(!r){if(day!==today()||holdLearning())return false;const sourceQ=reflectionQuestion(day);if(!sourceQ)return false;state.reflections??={};r={day,sourceQ,attempts:[]};state.reflections[day]=r;if(!save())return false}
+ if(!r){if(day!==today()||holdLearning())return false;const sourceQ=reflectionQuestion(day);if(!sourceQ)return false;const prior=state.reflections;r={day,sourceQ,attempts:[]};state.reflections={...(prior||{}),[day]:r};if(!save(true)){if(prior===undefined)delete state.reflections;else state.reflections=prior;const retry=studySaveRetrySafe();$('app').innerHTML='<section><h2>생각 쓰기 준비 저장 실패</h2><p>기존 기록은 그대로 보존했습니다.</p>'+(retry?'<button onclick="reflectionScreen()">다시 준비하기</button>':'<p>부모 설정에서 원본 백업을 확인해 주세요.</p>')+'<button onclick="navigate(todayLearning)">학습 화면으로</button></section>';return false}}
  reflectionDay=day;current=r.sourceQ;
  const last=reflectionLast(r),editable=!last||last.review?.choice==='revise';
  $('app').innerHTML='<section class="study-screen" data-study-kind="reflection"><h2>✏️ 생각 쓰기</h2><p>'+day+' · '+reflectionLabel(r)+'</p><div id="question-art"></div><div id="q"></div><button onclick="speak(current.q)">지문과 질문 듣기</button><p>내 생각을 한두 문장으로 설명해요. 글에서 찾은 단서를 함께 쓰면 좋아요. 이 활동은 자동으로 정답·오답을 매기지 않아요.</p><div id="reflection-history"></div>'+
@@ -45,7 +45,7 @@ function submitReflection(){
  const r=state.reflections?.[reflectionDay],last=reflectionLast(r),text=$('answer')?.value.trim();
  if(!r||current!==r.sourceQ||!text||text.length>500||r.attempts.length>=20||last&&last.review?.choice!=='revise')return false;
  const attempt={text,submitted:today(),review:null};r.attempts.push(attempt);
- if(!save()){$('feedback').textContent='제출 저장을 확인하지 못했어요. 현재 초안을 백업해 주세요.';return false}
+ if(!save(true)){r.attempts.pop();$('feedback').textContent=studySaveRetrySafe()?'제출 저장 실패 · 초안은 그대로예요. 이 화면에서 다시 시도해 주세요.':'저장 상태가 달라졌어요. 현재 초안을 보존하고 부모 설정에서 백업을 확인해 주세요.';return false}
  draftClear();reflectionScreen(reflectionDay);$('feedback').textContent='생각을 잘 보내었어요! 부모님이 읽어 볼 거예요.';return true
 }
 function parentReflectionScreen(){
@@ -56,7 +56,7 @@ function parentReflectionScreen(){
  for(const day of days){const b=document.createElement('button');b.type='button';b.textContent=day+' · '+reflectionLabel(state.reflections[day]);b.onclick=()=>parentReflectionReview(day);el.append(b)}return true
 }
 function parentReflectionReview(day){
- if(!parentOnly()||!validReflectionDay(day))return false;draftReset();const r=state.reflections?.[day],last=reflectionLast(r);if(!last)return false;parentReflectionDay=day;
+ if(!parentOnly()||!validReflectionDay(day)||!flushDrafts79())return false;draftReset();const r=state.reflections?.[day],last=reflectionLast(r);if(!last)return false;parentReflectionDay=day;
  $('app').innerHTML='<section><h2>생각 쓰기 · 부모 확인</h2><p>'+day+'</p><p id="parent-reflection-prompt"></p><div class="reflection-note"><strong>아이의 설명</strong><p id="parent-reflection-answer"></p></div><div id="parent-reflection-history"></div><div class="reflection-note"><strong>함께 볼 글 속 핵심</strong><p id="parent-reflection-rubric"></p></div><p class="muted">표현이 예시와 달라도 글의 사실과 이유가 맞으면 격려해 주세요. 맞춤법은 필요한 부분만 부드럽게 알려 주세요.</p>'+
  (last.review?'<p id="parent-reflection-reviewed"></p>':'<label for="reflection-feedback">부모님 한마디 (300자)</label><textarea id="reflection-feedback" rows="3" maxlength="300"></textarea><button onclick="saveReflectionReview(\'encourage\')">확인하고 격려하기</button><button onclick="saveReflectionReview(\'revise\')">다시 생각할 질문 보내기</button>')+
  '<p id="feedback" role="status"></p><button onclick="parentReflectionScreen()">생각 쓰기 목록</button></section>';
@@ -69,6 +69,6 @@ function saveReflectionReview(choice){
  const r=state.reflections?.[parentReflectionDay],last=reflectionLast(r),feedback=$('reflection-feedback')?.value.trim()||'';
  if(!last||last.review||feedback.length>300)return false;
  if(choice==='revise'&&!feedback){$('feedback').textContent='어떤 부분을 다시 생각하면 좋을지 한마디 적어 주세요.';return false}
- last.review={choice,feedback,day:today()};if(!save()){$('feedback').textContent='확인 저장 실패. 초안을 보존합니다.';return false}
+ const previous=last.review;last.review={choice,feedback,day:today()};if(!save(true)){last.review=previous;$('feedback').textContent=studySaveRetrySafe()?'확인 저장 실패 · 초안을 유지했어요. 다시 시도해 주세요.':'저장 상태가 달라졌어요. 초안을 보존하고 백업을 확인해 주세요.';return false}
  draftClear();parentReflectionReview(parentReflectionDay);$('feedback').textContent='부모님 의견을 저장했어요.';return true
 }
