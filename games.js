@@ -95,7 +95,7 @@ function miniPersist(id,next){
  // Copy both maps so a failed write cannot mutate the old in-memory data.
  state.miniGameSessions={...(prev||{}),[id]:{...(prev?.[id]||{}),[next.mission]:next}};state.games={...(prevGames||{})};
  const earned=miniFinished(id,next)&&awardMission(state,id,next.mission);
- if(!save()){state.stars=prevStars;if(prev===undefined)delete state.miniGameSessions;else state.miniGameSessions=prev;if(prevGames===undefined)delete state.games;else state.games=prevGames;return {ok:false,earned:false}}
+ if(!save(true)){state.stars=prevStars;if(prev===undefined)delete state.miniGameSessions;else state.miniGameSessions=prev;if(prevGames===undefined)delete state.games;else state.games=prevGames;return {ok:false,earned:false,retry:studySaveRetrySafe()}}
  return {ok:true,earned}
 }
 function miniAvailable(id){
@@ -110,14 +110,14 @@ function miniGameMenu(id){
 function openMiniGame(id,mission){
  if(!miniAllowed()||!miniAvailable(id).some(c=>c.id===mission))return;
  const c=miniCase(id,mission),p=state.miniGameSessions?.[id]?.[mission];let next=p?.mission===mission&&!miniFinished(id,p)&&validMiniSession(id,p)?p:miniInitial(id,c);
- if(next!==p&&!miniPersist(id,next).ok)return;miniScreen={id,mission,profile:activeProfile};stopVoice();draftReset();current=null;practiceSession=null;renderMini()
+ if(next!==p){const saved=miniPersist(id,next);if(!saved.ok){alert(rewardRetryMessage81(saved.retry));return}}miniScreen={id,mission,profile:activeProfile};stopVoice();draftReset();current=null;practiceSession=null;renderMini()
 }
 function miniAct(action){
  if(!miniScreen||miniScreen.profile!==activeProfile||!$('mini-game-board')||!miniAllowed())return;
  const id=miniScreen.id,s=state.miniGameSessions?.[id]?.[miniScreen.mission],r=miniTransition(id,s,action);
  if(r.next===s){$('mini-status').textContent=r.message;return}
  const result=miniPersist(id,r.next);
- if(!result.ok){$('mini-status').textContent='저장 실패: 이전 진행을 유지했어요.';return}
+ if(!result.ok){$('mini-status').textContent=rewardRetryMessage81(result.retry);return}
  renderMini(result.earned?'별 1개를 받았어요!':r.message)
 }
 function miniEsc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}

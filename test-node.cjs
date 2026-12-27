@@ -379,7 +379,7 @@ for(const expr of [
 ])assert(vm.runInContext(expr,c17),expr);console.log('6 v37 grade, invalid state, family backup and independent mission checks.');
 const beforeMiniQuota=vm.runInContext(`(()=>{const s=miniInitial('pairs',miniPairCases[5]);s.matched=[0,1,2];s.selected=3;saveFailed=false;storageBlocked=false;loadProfile(activeProfile);state=freshProfile();if(!miniPersist('pairs',s).ok)throw Error('setup');return JSON.stringify(state)})()`,c17);
 quota17=true;
-assert(vm.runInContext("(()=>{const s=state.miniGameSessions.pairs['p2-3'],r=miniPersist('pairs',miniTransition('pairs',s,'k3').next);return !r.ok&&state.stars===0&&state.miniGameSessions.pairs['p2-3'].matched.length===3})()",c17));
+assert(vm.runInContext("(()=>{const s=state.miniGameSessions.pairs['p2-3'],r=miniPersist('pairs',miniTransition('pairs',s,'k3').next);return !r.ok&&r.retry===true&&!saveFailed&&state.stars===0&&state.miniGameSessions.pairs['p2-3'].matched.length===3})()",c17));
 assert.equal(vm.runInContext('JSON.stringify(state)',c17),beforeMiniQuota);quota17=false;
 console.log('v37 storage denial: final mission and earned star rolled back together.');
 
@@ -398,8 +398,8 @@ for(const expr of [
 ])assert(vm.runInContext(expr,c17),expr);console.log('4 v38 saved identity, legacy state, backup and construction budget assertions passed.');
 // Reject write while opening a new building, preserving the in-memory previous ownership.
 const prior38=vm.runInContext(`(()=>{saveFailed=false;storageBlocked=false;parentMode=false;activeProfile='primary';loadProfile(activeProfile);state={...freshProfile(),stars:15,buildings:[0],avatar:1,profileCharacter:2};save();return JSON.stringify(state)})()`,c17);
-quota17=true;assert(vm.runInContext("(()=>{build(1);return saveFailed&&state.buildings.join()==='0'&&state.stars===15})()",c17));assert.equal(vm.runInContext('JSON.stringify(state)',c17),prior38);quota17=false;
-console.log('v38 construction storage denial: ownership and stars remain unchanged.');
+quota17=true;assert(vm.runInContext("(()=>{build(1);return !saveFailed&&state.buildings.join()==='0'&&state.stars===15})()",c17));assert.equal(vm.runInContext('JSON.stringify(state)',c17),prior38);quota17=false;
+assert(vm.runInContext("(()=>{build(1);return state.buildings.join()==='0,1'&&state.stars===15})()",c17));vm.runInContext('state=JSON.parse('+JSON.stringify(prior38)+');save()',c17);console.log('v38 construction storage denial: ownership/stars remain unchanged, retry succeeds once.');
 
 // v39 derive each result from the printed question, verify model inputs and
 // keep the grade/term unit schedule unchanged. No answers appear in model labels.

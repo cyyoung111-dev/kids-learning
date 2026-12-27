@@ -55,8 +55,9 @@ function flushDrafts79(){
  if(changed){const warning=document.getElementById('draft-warning');if(warning){warning.hidden=true;warning.textContent=''}}return true
 }
 function draftClear(key){
- const targets=key?[key]:draftGroups.map(g=>g.key);
- for(const k of targets)if(removeDraft(activeProfile,k)){const g=draftGroups.find(g=>g.key===k);if(g){g.cleared=true;g.baseline=JSON.stringify(draftValues(g))}}
+ const targets=key?[key]:draftGroups.map(g=>g.key);let ok=true;
+ for(const k of targets)if(removeDraft(activeProfile,k)){const g=draftGroups.find(g=>g.key===k);if(g){g.cleared=true;g.baseline=JSON.stringify(draftValues(g))}}else ok=false;
+ return ok
 }
 function draftConflict(){
  try{for(const g of draftGroups){if(g.cleared&&g.baseline===JSON.stringify(draftValues(g)))continue;checkAuxRaw(draftStorageKey(activeProfile,g.key));if(Object.values(draftValues(g)).some(v=>v.length>500))throw Error('draft-length')}return false}catch(e){auxWarning(e);return true}
