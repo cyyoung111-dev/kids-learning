@@ -11,7 +11,7 @@ function checkAuxRaw(key){
 function writeAuxRaw(key,raw){
  checkAuxRaw(key);const prior=localStorage.getItem(key);
  if(raw===null)localStorage.removeItem(key);else localStorage.setItem(key,raw);
- const saved=localStorage.getItem(key);auxObserved.set(key,saved);if(typeof scheduleSegmentedMirror==="function")scheduleSegmentedMirror();if(prior!==saved&&typeof kidsAutoDataChanged==="function")kidsAutoDataChanged()
+ const saved=localStorage.getItem(key);if(saved!==raw)throw Error('aux-readback');auxObserved.set(key,saved);if(typeof scheduleSegmentedMirror==="function")scheduleSegmentedMirror();if(prior!==saved&&typeof kidsAutoDataChanged==="function")kidsAutoDataChanged()
 }
 function readDraft(profile,key){
  try{const raw=readAuxRaw(draftStorageKey(profile,key));return raw?JSON.parse(raw):null}catch{return null}
@@ -43,6 +43,16 @@ function draftSaveId(id){
  if(g.cleared&&g.baseline===serialized)return true;
  const ok=writeDraft(activeProfile,g.key,values);
  if(ok){g.baseline=serialized;g.cleared=false}return ok
+}
+// Retry only changed fields before leaving a screen. A failed write must not
+// be treated as a saved draft, removed, or replaced by another tab.
+function flushDrafts79(){
+ let changed=false;for(const g of draftGroups){
+  const field=g.ids.find(id=>document.getElementById(id));if(!field)continue;
+  if(g.baseline===JSON.stringify(draftValues(g)))continue;
+  if(draftSaveId(field)!==true)return false;changed=true
+ }
+ if(changed){const warning=document.getElementById('draft-warning');if(warning){warning.hidden=true;warning.textContent=''}}return true
 }
 function draftClear(key){
  const targets=key?[key]:draftGroups.map(g=>g.key);
