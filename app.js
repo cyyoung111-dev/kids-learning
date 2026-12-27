@@ -80,9 +80,10 @@ function studyHintText(q,s,input){
  return '다시 생각해 보세요. '+hint+' 한 번 더 답해 보거나 모르겠어요를 선택하세요.'
 }
 function studyFeedback(text){
- const el=$('feedback');if(!el)return;el.textContent=text;
+ const el=$('feedback');if(!el)return;el.textContent=text;const kind=text.startsWith('정답!')?'success':text.startsWith('다시 생각해 보세요.')||text.startsWith('다시 확인해 보세요.')?(current?.hintPending?'hint':'retry'):'info';el.setAttribute?.('data-feedback-kind',kind);markStudyOutcome87(kind);
  if(typeof el.getBoundingClientRect==='function'&&typeof window!=='undefined'&&typeof el.scrollIntoView==='function'){const r=el.getBoundingClientRect();if(r.bottom>window.innerHeight||r.top<0)el.scrollIntoView({block:'nearest',behavior:'auto'})}
 }
+function markStudyOutcome87(kind){if(typeof document.querySelectorAll!=='function')return;const panel=activeStudyPanel(),q=current,answer=$('answer')?.value;if(!panel||!['daily','review','practice'].includes(panel.dataset.studyKind)||!q?.opts||!['success','retry'].includes(kind))return;for(const [i,b] of Array.from(panel.querySelectorAll('.answer-choices button')).entries()){const v=q.opts[i],out=v===q.answer?'correct':v===answer&&kind==='retry'?'incorrect':'';if(out)b.setAttribute('data-choice-result',out);else b.removeAttribute('data-choice-result')}}
 function showStudyHint(s,input=''){
  if($('hint-skip'))$('hint-skip').hidden=false;
  $('next').disabled=true;studyFeedback(studyHintText(current,s,input));answerToolState()
@@ -310,7 +311,7 @@ function syncStudyChoice(){
 }
 function selectStudyChoice(i){
  if(!current?.opts||!Number.isInteger(i)||i<0||i>=current.opts.length||!$('answer')||current.attemptSaved&&(current.reviewMode||practiceSession||current.lastSubmit==='correct'))return;
- $('answer').value=current.opts[i];draftSaveId('answer');syncStudyChoice()
+ $('answer').value=current.opts[i];for(const b of document.querySelectorAll?.('#app .answer-choices button')||[])b.removeAttribute('data-choice-result');draftSaveId('answer');syncStudyChoice()
 }
 if(typeof document.addEventListener==='function')document.addEventListener('input',e=>{if(e.target?.id==='answer')syncStudyChoice()});
 if(typeof document.addEventListener==='function')document.addEventListener('visibilitychange',()=>{

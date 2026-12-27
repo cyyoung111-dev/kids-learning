@@ -91,9 +91,9 @@ function renderDiagnostic(){
 }
 function diagnosticAnswer(a,skip=false){
  const d=diagnosticSession;if(!d||parentMode||!current||d.qs[d.results.length]!==current||holdLearning())return;
- if(!skip&&!a.trim()){$('feedback').textContent='답을 입력하거나 보기를 선택해 주세요. 모르면 모르겠어요를 눌러도 돼요.';return}
+ if(!skip&&!a.trim()){studyFeedback('답을 입력하거나 보기를 선택해 주세요. 모르면 모르겠어요를 눌러도 돼요.');return}
  stopVoice();const results=[...d.results,skip?null:matchesQuestion(a,current)],textModes=[...(d.textModes||[]),...(current.listeningMode==='text'&&current.englishSkill==='듣기 이해'?[d.results.length]:[])];
- if(!writeDraft(activeProfile,'diagnostic-progress',{progress:JSON.stringify({grade:d.grade,bankVersion:d.version,index:results.length,results,textModes})})){$('feedback').textContent='진행 저장을 확인하지 못했어요. 이 화면에서 다시 시도해 주세요.';return}
+ if(!writeDraft(activeProfile,'diagnostic-progress',{progress:JSON.stringify({grade:d.grade,bankVersion:d.version,index:results.length,results,textModes})})){studyFeedback('진행 저장을 확인하지 못했어요. 이 화면에서 다시 시도해 주세요.');return}
  draftClear();d.results=results;d.textModes=textModes;renderDiagnostic()
 }
 function finishDiagnostic(){

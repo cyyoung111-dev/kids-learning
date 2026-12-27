@@ -11,6 +11,7 @@ if(s.preschoolExposure78!==undefined&&!validPreschoolExposure78(s.preschoolExpos
 if(!validPreschoolChallengeExposure84(s.preschoolChallengeExposure84))return false;
 if(!validPreschoolPlacement85(s.preschoolPlacement85))return false;
 if(!validPreAdaptive86(s.preschoolAdaptive86))return false;
+if(!validEnglishExposure87(s.preschoolEnglishExposure87))return false;
 if(s.preschoolParticipation!=null&&!validPreschoolParticipation(s.preschoolParticipation))return false;
 if(s.diagnostic!=null&&!validDiagnostic(s.diagnostic))return false;
 if(s.allowance!=null&&!validAllowance(s.allowance))return false;
