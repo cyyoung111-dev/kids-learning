@@ -583,3 +583,12 @@ const conceptAudit=vm.runInContext(`(()=>{
  const state={history:[{day:'2027-03-16',subject:'수학',mode:'daily',ok:false,conceptCheck:{id:'math-v1:add:0',first:false,solved:true}}]};const report=mathConceptReport(state,'2027-03-01','2027-03-31');if(!report.includes('첫 선택 0회 성공')||!report.includes('뒤까지 1회 성공'))throw Error(report);
  return {count,keys:covered.size,templates:templates.size,positions};
 })()`,c17);console.log('v60 formative check:',JSON.stringify(conceptAudit));assert.equal(conceptAudit.count,2160);
+for(const expr of [
+ "matchesQuestion('오분의 삼',{unit:'math-fraction',answer:'3/5'})",
+ "matchesQuestion('5분의 3',{unit:'math-fraction',answer:'3/5'})",
+ "!matchesQuestion('3분의 5',{unit:'math-fraction',answer:'3/5'})",
+ "matchesQuestion('삼과 삼분의 일',{unit:'math-fraction',answer:'3와 1/3'})",
+ "matchesQuestion('3와 1/3',{unit:'math-fraction',answer:'3와 1/3'})",
+ "!matchesQuestion('삼과 일분의 삼',{unit:'math-fraction',answer:'3와 1/3'})",
+ "!matchesQuestion('10/3',{unit:'math-fraction',answer:'3와 1/3'})"
+])assert(vm.runInContext(expr,c17),expr);console.log('v60 fraction choice and mixed fraction typed/spoken representations: 7 checks passed, exact form and reverse rejection preserved.');
