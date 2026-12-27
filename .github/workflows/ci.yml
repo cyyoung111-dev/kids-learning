@@ -40,6 +40,7 @@ jobs:
           node test-placement93.cjs
           node test-evidence94.cjs
           node test-art95.cjs
+          node test-art97.cjs
           node test-storage-health.cjs
           node test-archive-model.cjs
           node test-segmented-model.cjs
@@ -61,8 +62,8 @@ jobs:
           path: baseline-v94
       - uses: actions/checkout@v4
         with:
-          ref: fee00fdb8c71f181ef427d5ae91a45687c52ca4a
-          path: baseline-v95
+          ref: 416439633f768b70d61ab8a152ac59e4e61d9285
+          path: baseline-v96
       - name: Korean screenshot font
         continue-on-error: true
         run: |
@@ -73,21 +74,23 @@ jobs:
         run: |
           node test-evidence94.cjs baseline-v94
           node test-art95.cjs baseline-v94
+          node test-art97.cjs baseline-v96
           CHROME_BIN="$(command -v google-chrome || command -v chromium)"
           test -n "$CHROME_BIN"
           status=0
-          for suite in test-navigation.cjs test-use-journey.cjs test-browser.cjs test-cloud-browser.cjs test-cloud-auto-browser.cjs test-segmented.cjs test-archive-browser.cjs test-p1-ux-browser.cjs test-p1-root-browser.cjs test-rotation-p1-browser.cjs test-p1-math-browser.cjs test-continuity79-browser.cjs test-save-recovery80-browser.cjs test-ledger-reward81-browser.cjs test-adaptive82-browser.cjs test-playground83-browser.cjs test-preschool84-browser.cjs test-placement85-browser.cjs test-thinking86-browser.cjs test-english87-browser.cjs test-calendar88-browser.cjs test-variants89-browser.cjs test-language90-browser.cjs test-family91-browser.cjs test-usage92-browser.cjs test-listening93-browser.cjs test-muse93-browser.cjs test-hangul93-browser.cjs test-placement93-browser.cjs test-literacy93-browser.cjs test-evidence94-browser.cjs test-art95-browser.cjs test-piano96-browser.cjs; do
+          for suite in test-navigation.cjs test-use-journey.cjs test-browser.cjs test-cloud-browser.cjs test-cloud-auto-browser.cjs test-segmented.cjs test-archive-browser.cjs test-p1-ux-browser.cjs test-p1-root-browser.cjs test-rotation-p1-browser.cjs test-p1-math-browser.cjs test-continuity79-browser.cjs test-save-recovery80-browser.cjs test-ledger-reward81-browser.cjs test-adaptive82-browser.cjs test-playground83-browser.cjs test-preschool84-browser.cjs test-placement85-browser.cjs test-thinking86-browser.cjs test-english87-browser.cjs test-calendar88-browser.cjs test-variants89-browser.cjs test-language90-browser.cjs test-family91-browser.cjs test-usage92-browser.cjs test-listening93-browser.cjs test-muse93-browser.cjs test-hangul93-browser.cjs test-placement93-browser.cjs test-literacy93-browser.cjs test-evidence94-browser.cjs test-art95-browser.cjs test-piano96-browser.cjs test-story97-browser.cjs; do
             echo "BROWSER_SUITE_START $suite"
             if CHROME_BIN="$CHROME_BIN" node "$suite"; then echo "BROWSER_SUITE_PASS $suite"; else echo "BROWSER_SUITE_FAIL $suite"; status=1; fi
           done
-          if CHROME_BIN="$CHROME_BIN" node test-upgrade.cjs baseline-v95; then echo "BROWSER_SUITE_PASS test-upgrade.cjs"; else echo "BROWSER_SUITE_FAIL test-upgrade.cjs"; status=1; fi
+          if CHROME_BIN="$CHROME_BIN" node test-upgrade.cjs baseline-v96; then echo "BROWSER_SUITE_PASS test-upgrade.cjs"; else echo "BROWSER_SUITE_FAIL test-upgrade.cjs"; status=1; fi
           exit "$status"
       - uses: actions/upload-artifact@v4
         if: always() && github.event_name == 'pull_request'
         with:
-          name: art95-and-piano96-actual-browser
+          name: story97-actual-browser
           path: |
             art95-shots/
             piano96-shots/
+            story97-shots/
           if-no-files-found: warn
           retention-days: 2
