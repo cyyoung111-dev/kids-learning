@@ -26,6 +26,7 @@ jobs:
           node test-adaptive82.cjs
           node test-playground83.cjs
           node test-preschool84.cjs
+          node test-placement85.cjs
           node test-storage-health.cjs
           node test-archive-model.cjs
           node test-segmented-model.cjs
@@ -43,16 +44,16 @@ jobs:
       - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.58.2
       - uses: actions/checkout@v4
         with:
-          ref: 6f96b5f77e06eac14933a36e53a65daa5b078b8f
-          path: baseline-v83
+          ref: 0aca34fc3713da7bb01ca734f360c089afde6132
+          path: baseline-v84
       - name: Real runner Chrome (no browser download)
         run: |
           CHROME_BIN="$(command -v google-chrome || command -v chromium)"
           test -n "$CHROME_BIN"
           status=0
-          for suite in test-navigation.cjs test-use-journey.cjs test-browser.cjs test-cloud-browser.cjs test-cloud-auto-browser.cjs test-segmented.cjs test-archive-browser.cjs test-p1-ux-browser.cjs test-p1-root-browser.cjs test-rotation-p1-browser.cjs test-p1-math-browser.cjs test-continuity79-browser.cjs test-save-recovery80-browser.cjs test-ledger-reward81-browser.cjs test-adaptive82-browser.cjs test-playground83-browser.cjs test-preschool84-browser.cjs; do
+          for suite in test-navigation.cjs test-use-journey.cjs test-browser.cjs test-cloud-browser.cjs test-cloud-auto-browser.cjs test-segmented.cjs test-archive-browser.cjs test-p1-ux-browser.cjs test-p1-root-browser.cjs test-rotation-p1-browser.cjs test-p1-math-browser.cjs test-continuity79-browser.cjs test-save-recovery80-browser.cjs test-ledger-reward81-browser.cjs test-adaptive82-browser.cjs test-playground83-browser.cjs test-preschool84-browser.cjs test-placement85-browser.cjs; do
             echo "BROWSER_SUITE_START $suite"
             if CHROME_BIN="$CHROME_BIN" node "$suite"; then echo "BROWSER_SUITE_PASS $suite"; else echo "BROWSER_SUITE_FAIL $suite"; status=1; fi
           done
-          if CHROME_BIN="$CHROME_BIN" node test-upgrade.cjs baseline-v83; then echo "BROWSER_SUITE_PASS test-upgrade.cjs"; else echo "BROWSER_SUITE_FAIL test-upgrade.cjs"; status=1; fi
+          if CHROME_BIN="$CHROME_BIN" node test-upgrade.cjs baseline-v84; then echo "BROWSER_SUITE_PASS test-upgrade.cjs"; else echo "BROWSER_SUITE_FAIL test-upgrade.cjs"; status=1; fi
           exit "$status"
