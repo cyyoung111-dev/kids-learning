@@ -2,7 +2,7 @@
 function validReflectionDay(d){return typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)}
 function validReflections(rows){
  if(!objectRecord(rows))return false;
- return Object.entries(rows).every(([day,r])=>validReflectionDay(day)&&objectRecord(r)&&r.day===day&&[13,14].includes(r.sourceQ?.readingBank)&&validQuestion(r.sourceQ)&&isVerifiedReadingSource(r.sourceQ)&&Array.isArray(r.attempts)&&r.attempts.length<=20&&r.attempts.every((a,i)=>objectRecord(a)&&typeof a.text==='string'&&a.text.trim().length>0&&a.text.length<=500&&validReflectionDay(a.submitted)&&
+ return Object.entries(rows).every(([day,r])=>validReflectionDay(day)&&objectRecord(r)&&r.day===day&&[13,14,15].includes(r.sourceQ?.readingBank)&&validQuestion(r.sourceQ)&&isVerifiedReadingSource(r.sourceQ)&&Array.isArray(r.attempts)&&r.attempts.length<=20&&r.attempts.every((a,i)=>objectRecord(a)&&typeof a.text==='string'&&a.text.trim().length>0&&a.text.length<=500&&validReflectionDay(a.submitted)&&
  (a.review===null&&i===r.attempts.length-1||objectRecord(a.review)&&['encourage','revise'].includes(a.review.choice)&&typeof a.review.feedback==='string'&&a.review.feedback.length<=300&&(a.review.choice==='encourage'||a.review.feedback.trim().length>0)&&validReflectionDay(a.review.day)&&(i===r.attempts.length-1||a.review.choice==='revise'))))
 }
 function reflectionLast(r){return r?.attempts?.at(-1)||null}
@@ -11,12 +11,13 @@ function reflectionPendingCount(s){return Object.values(s.reflections||{}).filte
 function reflectionQuestion(day){
  const p=state.records[day]||null,sample=p?.questions?.['문해력:0'],level=p?.levels?.['문해력']??chooseLevel('문해력',day);
  const tier=[0,1,2].includes(level)?level:1,g=grade(day);
- const useOld=!!p&&p.version<18&&sample?.readingBank!==14,bank=useOld?13:14;
- const pool=(useOld?readingPool13:readingPool14)(readingGradeForLevel(g,tier)),schedule=(useOld?readingSchedule13:readingSchedule14)(state,g,tier,day);
+ const bank=sample?.readingBank===15||(!sample&&(!p||p.version>=22))?15:sample?.readingBank===14||p?.version>=18?14:13;
+ const pool=bank===15?readingPool15(g,tier):(bank===13?readingPool13:readingPool14)(readingGradeForLevel(g,tier));
+ const schedule=(bank===15?readingSchedule15:bank===13?readingSchedule13:readingSchedule14)(state,g,tier,day);
  const r=pool.find(x=>x.id===sample?.contentId)||pool.find(x=>x.id===schedule.order[0]);
  if(!r)return null;
  const v=r.variants[tier===0?0:2];
- const q={q:r.passages[tier]+'\n'+v.prompt,answer:v.answer,ex:v.ex,opts:v.opts.slice(),src:r.source,sourceVerified:true,sourceReviewed:'2026-12-26',topic:r.topic,contentId:r.id,unit:r.topic.startsWith('경제')?'reading-economy':'reading-facts',readingBank:bank,readingTier:tier,readingSkill:v.skill};
+ const q={q:r.passages[tier]+'\n'+v.prompt,answer:v.answer,ex:v.ex,opts:v.opts.slice(),src:r.source,sourceVerified:true,sourceReviewed:r.reviewed||'2026-12-26',topic:r.topic,contentId:r.id,unit:r.topic.startsWith('경제')?'reading-economy':'reading-facts',readingBank:bank,readingTier:tier,readingSkill:v.skill};
  return isVerifiedReadingSource(q)?q:null
 }
 let reflectionDay=null,parentReflectionDay=null;
@@ -59,7 +60,7 @@ function parentReflectionReview(day){
  $('app').innerHTML='<section><h2>생각 쓰기 · 부모 확인</h2><p>'+day+'</p><p id="parent-reflection-prompt"></p><div class="reflection-note"><strong>아이의 설명</strong><p id="parent-reflection-answer"></p></div><div id="parent-reflection-history"></div><div class="reflection-note"><strong>함께 볼 글 속 핵심</strong><p id="parent-reflection-rubric"></p></div><p class="muted">표현이 예시와 달라도 글의 사실과 이유가 맞으면 격려해 주세요. 맞춤법은 필요한 부분만 부드럽게 알려 주세요.</p>'+
  (last.review?'<p id="parent-reflection-reviewed"></p>':'<label for="reflection-feedback">부모님 한마디 (300자)</label><textarea id="reflection-feedback" rows="3" maxlength="300"></textarea><button onclick="saveReflectionReview(\'encourage\')">확인하고 격려하기</button><button onclick="saveReflectionReview(\'revise\')">다시 생각할 질문 보내기</button>')+
  '<p id="feedback" role="status"></p><button onclick="parentReflectionScreen()">생각 쓰기 목록</button></section>';
- $('parent-reflection-prompt').textContent=r.sourceQ.q;$('parent-reflection-answer').textContent=last.text;$('parent-reflection-rubric').textContent=r.sourceQ.ex;for(const [i,a] of r.attempts.slice(0,-1).entries()){const box=document.createElement('article');box.className='reflection-note';box.textContent='이전 설명 '+(i+1)+'\n'+a.text+'\n부모 의견: '+(a.review?.feedback||'');$('parent-reflection-history').append(box)}
+ $('parent-reflection-prompt').textContent=r.sourceQ.q;$('parent-reflection-answer').textContent=last.text;$('parent-reflection-rubric').textContent=learningSolution(r.sourceQ);for(const [i,a] of r.attempts.slice(0,-1).entries()){const box=document.createElement('article');box.className='reflection-note';box.textContent='이전 설명 '+(i+1)+'\n'+a.text+'\n부모 의견: '+(a.review?.feedback||'');$('parent-reflection-history').append(box)}
  if(last.review)$('parent-reflection-reviewed').textContent=reflectionLabel(r)+(last.review.feedback?' · '+last.review.feedback:'');
  else draftBind({key:'reflection-review:'+day+':'+r.attempts.length,ids:['reflection-feedback']});return true
 }

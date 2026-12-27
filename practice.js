@@ -1,7 +1,7 @@
 // Independent practice: never changes daily assignment, first accuracy or stars.
 // Pending session snapshots are keyed per child and unit, not counted as attempts.
 let practiceSession=null;
-function unitQuestions(id,day,g,level){const u=units.find(x=>x.id===id);if(!u)return [];const p={version:21,grade:g,levels:{[u.subject]:level},englishFocus:english16Focus(state,g,day),englishOrder:english19Schedule(state,g,day).order,mathFocus:math20Focus(state,g,day,true)?.skill||null};const seen=new Set(),out=[],term=Number(day.slice(5,7))>=3&&Number(day.slice(5,7))<=8?1:2;if(u.subject==='수학'&&!math21PracticeUnits(g,term,level).includes(id))return [];
+function unitQuestions(id,day,g,level){const u=units.find(x=>x.id===id);if(!u)return [];const p={version:22,grade:g,levels:{[u.subject]:level},englishFocus:english16Focus(state,g,day),englishOrder:english19Schedule(state,g,day).order,mathFocus:math20Focus(state,g,day,true)?.skill||null};const seen=new Set(),out=[],term=Number(day.slice(5,7))>=3&&Number(day.slice(5,7))<=8?1:2;if(u.subject==='수학'&&!math21PracticeUnits(g,term,level).includes(id))return [];
  for(let i=0;i<120&&out.length<5;i++){let q;
  if(u.subject==='수학')q={...generateMath21({date:day,subject:u.subject,plan:p},i,id),schema:1,id:day+':practice:'+id+':'+i,grade:g,level,term,verified:false};
  else if(u.subject==='영어')q={...generateEnglish19({date:day,subject:u.subject,plan:p},i,id),schema:1,id:day+':practice:'+id+':'+i,grade:g,level,term,verified:false};
@@ -36,7 +36,7 @@ function renderPractice(){
  $('choices').innerHTML=(current.opts||[]).map((_,i)=>`<button id="practice-choice-${i}" onclick="practiceAnswer(current.opts[${i}])"></button>`).join('');
  (current.opts||[]).forEach((v,i)=>$('practice-choice-'+i).textContent=v);
  draftBind({key:'practice:'+p.id+':'+current.id+':'+hash(current.q),ids:mathWorkEligible(current)?['answer','work-note','math-concept-draft']:['answer']});renderMathConcept(p.answered,p.answered?practiceAttempts(p).get(p.i):null);
- if(p.answered){if(mathWorkEligible(current)&&$('work-note')){const entry=practiceAttempts(p).get(p.i);$('work-note').value=entry?.workNote||'';$('work-note').readOnly=true}$('feedback').textContent=(p.lastOk?'정답! ':'다시 확인해 보세요. ')+mathSolution(current)+' · 저장된 풀이';$('next').disabled=false;answerToolState()}
+ if(p.answered){if(mathWorkEligible(current)&&$('work-note')){const entry=practiceAttempts(p).get(p.i);$('work-note').value=entry?.workNote||'';$('work-note').readOnly=true}$('feedback').textContent=(p.lastOk?'정답! ':'다시 확인해 보세요. ')+learningSolution(current)+' · 저장된 풀이';$('next').disabled=false;answerToolState()}
  syncStudyLayout(current,units.find(u=>u.id===p.id).subject)
 }
 function practiceAnswer(a){
@@ -47,7 +47,7 @@ function practiceAnswer(a){
  recordAttempt(state,{day:today(),subject:units.find(u=>u.id===p.id).subject,unit:p.id,mode:'practice',ok,practiceSession:p.sessionId,practiceIndex:p.i,...mathWorkEntry(current),...mathConceptEntry(current)});
  if(!save()){$('feedback').textContent='채점 결과 저장 미확인 · 부모 설정에서 백업하세요.';$('next').disabled=true;return}
  current.attemptSaved=true;answerToolState();renderMathConcept(true);if(mathWorkEligible(current)&&$('work-note'))$('work-note').readOnly=true;draftClear();const kept=storePracticeSnapshot(p);
- $('feedback').textContent=(ok?'정답! ':'다시 확인해 보세요. ')+mathSolution(current)+(kept?'':' · 풀이 저장 완료, 임시 진행 저장 실패');if(rewardBefore){const after=explorerRewardSummary(state),dx=after.xp-rewardBefore.xp,dc=after.earned-rewardBefore.earned;if(dx>0||dc>0){$('feedback').textContent+=' · 🏅 +'+dx+' XP'+(dc?' · 🪙 +'+dc+' 코인':'')+' 획득!';showExplorerCelebration('단원 연습 완료!')}}$('next').disabled=false
+ $('feedback').textContent=(ok?'정답! ':'다시 확인해 보세요. ')+learningSolution(current)+(kept?'':' · 풀이 저장 완료, 임시 진행 저장 실패');if(rewardBefore){const after=explorerRewardSummary(state),dx=after.xp-rewardBefore.xp,dc=after.earned-rewardBefore.earned;if(dx>0||dc>0){$('feedback').textContent+=' · 🏅 +'+dx+' XP'+(dc?' · 🪙 +'+dc+' 코인':'')+' 획득!';showExplorerCelebration('단원 연습 완료!')}}$('next').disabled=false
 }
 function practiceNext(){
  const p=practiceSession;if(!p?.answered||!current?.attemptSaved||holdLearning())return;

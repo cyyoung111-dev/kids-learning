@@ -195,8 +195,8 @@ const readingBank12=readingBank11.map(r=>{
 function readingPool12(g){return readingBank12.filter(r=>r.min<=Math.max(1,g))}
 // One child's history only. Unassigned topics first, then longest since
 // last assigned/attempted, with deterministic date-based tie-breaking.
-function readingSchedule12(s,g,level,day,bank=readingBank12){
- const pool=bank.filter(r=>r.min<=Math.max(1,readingGradeForLevel(g,level))),last=new Map(),tallies=new Map(),rows=[];
+function readingSchedule12(s,g,level,day,bank=readingBank12,eligibleGrade=Math.max(1,readingGradeForLevel(g,level))){
+ const pool=bank.filter(r=>r.min<=eligibleGrade),last=new Map(),tallies=new Map(),rows=[];
  const dx=s.diagnostic,usable=validDiagnostic(dx)&&dx.grade===diagnosticGrade(g)&&dx.day<=day;
  for(const [d,r] of Object.entries(s.records||{}).filter(([d])=>d<day).sort(([a],[b])=>a.localeCompare(b))){
   for(const [k,q] of Object.entries(r.questions||{})){if(!k.startsWith('문해력:')||!q?.contentId)continue;last.set(q.contentId,d);
@@ -211,14 +211,14 @@ function readingSchedule12(s,g,level,day,bank=readingBank12){
  const order=pool.slice().sort((a,b)=>(last.get(a.id)||'').localeCompare(last.get(b.id)||'')||hash(day+a.id)-hash(day+b.id)).map(r=>r.id);
  return {order,focus,distinctSeen:pool.filter(r=>last.has(r.id)).length,tallies:Object.fromEntries(tallies)}
 }
-function makeReading12(g,day,i,level,order,focus,bank=readingBank12,bankVersion=12){
- const pool=bank.filter(r=>r.min<=Math.max(1,readingGradeForLevel(g,level))),ids=new Set(pool.map(r=>r.id));const ordered=Array.isArray(order)&&order.length===pool.length&&new Set(order).size===pool.length&&order.every(x=>ids.has(x))?order:pool.slice().sort((a,b)=>hash(day+a.id)-hash(day+b.id)).map(x=>x.id);
+function makeReading12(g,day,i,level,order,focus,bank=readingBank12,bankVersion=12,eligibleGrade=Math.max(1,readingGradeForLevel(g,level))){
+ const pool=bank.filter(r=>r.min<=eligibleGrade),ids=new Set(pool.map(r=>r.id));const ordered=Array.isArray(order)&&order.length===pool.length&&new Set(order).size===pool.length&&order.every(x=>ids.has(x))?order:pool.slice().sort((a,b)=>hash(day+a.id)-hash(day+b.id)).map(x=>x.id);
  const r=pool.find(x=>x.id===ordered[i%ordered.length]),tier=level,pattern=level===0?[0]:level===1?[0,1,2]:[2,1,2,1,0];let n=pattern[i%pattern.length];
  // For weak skills, favor them twice per three tasks after enough evidence;
  // a basic-level learner still receives guided literal items.
  const preferred=r.variants.findIndex(v=>v.skill===focus);
  if(level>0&&preferred>=0&&i%3!==1)n=preferred;
- const v=r.variants[n],base={q:r.passages[tier]+'\n'+v.prompt,answer:v.answer,ex:v.ex,src:r.source,sourceVerified:true,sourceReviewed:'2026-12-26',readingBank:bankVersion,readingSkill:v.skill,readingTier:tier,contentId:r.id,topic:r.topic,unit:r.topic.startsWith('경제')?'reading-economy':'reading-facts'};
+ const v=r.variants[n],base={q:r.passages[tier]+'\n'+v.prompt,answer:v.answer,ex:v.ex,src:r.source,sourceVerified:true,sourceReviewed:r.reviewed||'2026-12-26',readingBank:bankVersion,readingSkill:v.skill,readingTier:tier,contentId:r.id,topic:r.topic,unit:r.topic.startsWith('경제')?'reading-economy':'reading-facts'};
  if(v.opts){const k=hash(day+r.id+v.prompt)%v.opts.length;return {...base,opts:v.opts.slice(k).concat(v.opts.slice(0,k))}}
  return {...base,responseType:'short',aliases:v.aliases.slice()}
 }
@@ -417,4 +417,105 @@ isVerifiedReadingSource=function(q){
  v.opts?Array.isArray(q.opts)&&JSON.stringify(q.opts.slice().sort())===JSON.stringify(v.opts.slice().sort())&&q.responseType==null:
  q.responseType==='short'&&!q.opts&&JSON.stringify(q.aliases)===JSON.stringify(v.aliases)
  ))
+}
+
+// v15: eight new factual topics. All passages and question text are original
+// paraphrases of the linked institutional sources; legacy banks stay immutable.
+const readingExtra15=[
+ ['moon-phases',2,'과학·우주','NASA — Moon Phases','https://science.nasa.gov/moon/moon-phases/',[
+  '달은 태양빛을 받아서 우리 눈에 보여요. 달이 지구 둘레를 돌면서 우리가 보는 밝은 부분의 모양이 바뀌어요.',
+  '달 표면은 스스로 빛나는 것이 아니라 태양에서 온 빛을 반사합니다. 달이 지구 둘레를 움직이는 동안 우리가 볼 수 있는 밝은 부분의 크기는 달라집니다. 달이 실제로 작아졌다가 커지는 것은 아닙니다. 이러한 모습을 달의 위상이라고 합니다.',
+  '태양빛을 직접 받는 달의 절반은 밝고 나머지는 어둡습니다. 달이 지구 주위를 도는 동안 지구에서 보이는 밝은 부분의 비율이 달라져 초승달이나 보름달처럼 여러 모습으로 보입니다. 이를 달의 위상이라고 합니다. 평소 달의 위상 변화는 지구의 그림자가 달을 매일 가리는 현상과 다릅니다. 달의 실제 크기도 그대로입니다.'],
+  ['달을 밝게 보이게 하는 빛은 어디에서 오나요?',['태양','달 자체','지구의 가로등'],0,'달빛은 태양빛이 달 표면에서 반사되어 보이는 것입니다.'],
+  ['달의 모양이 초승달에서 보름달로 달라져 보이는 이유는?',['달이 움직이면서 우리가 보는 밝은 부분의 크기가 달라지기 때문이다','달의 실제 몸체가 계속 커지기 때문이다','달이 밤마다 지구의 그림자를 통과하기 때문이다'],0,'달의 위치가 달라지면 우리가 볼 수 있는 햇빛을 받은 부분의 크기도 달라지지만 달 자체의 크기는 바뀌지 않습니다.'],
+  ['달의 밝은 부분이 여러 모양으로 보이는 현상을 무엇이라고 하나요?','달의 위상',['위상','달 위상'],'지구에서 보이는 달의 밝은 부분 모양이 달라지는 현상을 달의 위상이라 합니다.']],
+ ['seed-travel',2,'과학·생태','USDA Forest Service — Woody Plant Seed Manual','https://www.fs.usda.gov/nsl/Wpsm/Chapter1.pdf#page=18',[
+  '나무의 씨앗 중에는 작은 날개나 털이 있는 것도 있어요. 이런 씨앗은 바람에 실려 떨어진 곳으로 옮겨질 수 있어요.',
+  '나무의 씨앗은 바람이나 물, 동물에 의해 다른 곳으로 옮겨질 수 있습니다. 바람에 퍼지는 씨앗 중에는 작은 날개나 털이 있는 것도 있습니다. 이러한 모양은 공중에 더 오래 머무는 데 도움이 됩니다. 물에 뜨는 씨앗도 있고 동물이 옮기는 씨앗도 있습니다.',
+  '나무 가까이에 떨어지는 씨앗도 있지만 바람, 물, 동물을 통해 멀리 퍼지는 씨앗도 있습니다. 바람으로 이동하는 씨앗은 작은 경우가 많고 종에 따라 털이나 날개 같은 구조가 있어 공중에 머무는 데 도움이 됩니다. 일부 씨앗은 물에 떠서 이동할 수 있습니다. 씨앗이 퍼지는 방법은 식물의 종류와 씨앗의 특징에 따라 다르므로 모든 씨앗이 한 가지 방법으로만 이동한다고 보기는 어렵습니다.'],
+  ['작은 날개나 털이 있는 씨앗이 옮겨질 때 글에서 소개한 자연의 힘은?',['바람','햇빛의 색','달빛'],0,'일부 씨앗의 털과 날개는 바람에 실리는 데 도움이 됩니다.'],
+  ['같은 장소에 자라는 여러 나무의 씨앗이 모두 같은 방법으로 멀리 갈까요?',['아니다. 씨앗의 생김새에 따라 바람이나 물, 동물로 퍼질 수 있다','그렇다. 모든 씨앗이 반드시 물에 떠서만 이동한다','그렇다. 씨앗의 모양과 이동은 전혀 관계가 없다'],0,'씨앗의 구조와 종류에 따라 퍼지는 방식이 달라집니다.'],
+  ['바람에 이동하는 씨앗에 있을 수 있는 모양을 한 가지 쓰세요.','털',['날개','털과 날개','날개와 털','작은 날개'],'털이나 작은 날개는 일부 씨앗의 바람 이동을 돕습니다.']],
+ ['soil-erosion',2,'과학·환경','USDA NRCS — Farmers and You: Conserving Our Natural Resources','https://www.nrcs.usda.gov/sites/default/files/2022-12/Montana-Farmers-and-You.pdf#page=3',[
+  '비나 바람이 흙을 깎아 옮길 때가 있어요. 풀이 난 땅은 뿌리가 흙을 잡아 주어 흙이 덜 떠내려갈 수 있어요.',
+  '비가 경사진 땅에 내리면 물이 흐르며 흙을 다른 곳으로 옮길 수 있습니다. 바람도 흙을 옮길 수 있습니다. 이 현상을 토양 침식이라고 합니다. 풀과 같은 식물의 뿌리는 흙을 붙잡고 잎과 줄기는 흙을 덮어 침식을 줄이는 데 도움이 됩니다.',
+  '토양 침식은 바람이나 흐르는 물 때문에 땅 표면의 흙이 깎여 다른 곳으로 이동하는 현상입니다. 같은 경사와 비의 양이라도 식물이 자라는 땅에서는 뿌리가 흙을 붙잡고 식물은 표면을 덮기 때문에 흙이 덜 씻겨 갈 수 있습니다. 따라서 비가 많이 오는 때에는 흙을 덮어 보호하는 일도 중요합니다. 땅에 식물이 있다고 침식이 완전히 사라지는 것은 아닙니다.'],
+  ['풀이 있는 땅에서 흙을 잡아 주는 식물의 부분은?',['뿌리','꽃잎의 색','씨앗의 냄새'],0,'식물의 뿌리는 흙을 붙잡는 데 도움이 됩니다.'],
+  ['같은 비를 맞은 두 경사면에서 풀이 난 땅의 흙이 덜 떠내려갈 수 있는 이유는?',['뿌리가 흙을 붙잡고 식물이 지표를 덮기 때문이다','풀이 비가 내리는 양을 완전히 없애기 때문이다','풀 주변의 흙은 모두 돌로 바뀌기 때문이다'],0,'뿌리와 식물 덮개는 물과 바람에 흙이 이동하는 것을 줄일 수 있습니다.'],
+  ['바람이나 물에 땅 표면의 흙이 깎여 이동하는 현상을 무엇이라고 하나요?','토양 침식',['침식','흙의 침식'],'흙이 물이나 바람에 의해 옮겨지는 토양 침식입니다.']],
+ ['haenyeo-museum',2,'사회·문화','제주특별자치도 — 도정백서 2013~2014 해녀박물관','https://agri.jeju.go.kr/files/board/%EB%8F%84%EC%A0%95%EB%B0%B1%EC%84%9C%202013-2014.pdf#page=103',[
+  '제주 해녀는 바다에서 해산물을 채취하는 일을 해 왔어요. 해녀박물관에는 해녀들이 사용한 도구와 생활 기록을 볼 수 있어요.',
+  '제주에는 바다에서 해산물을 얻는 해녀들의 생활 문화가 남아 있습니다. 제주의 해녀박물관은 해녀들의 생활 모습, 바다에서 일할 때 쓰던 도구, 공동체의 역사 등을 소개합니다. 해녀가 살아온 이야기를 기록하고 전하는 것도 박물관의 중요한 역할입니다.',
+  '제주 해녀의 문화는 바다에서 해산물을 얻는 일만을 뜻하지 않습니다. 함께 일하는 사람들 사이의 공동체 문화와 생활 방식, 세대를 거쳐 쌓인 경험도 포함됩니다. 제주 해녀박물관은 옛 생활 용품, 물질에 쓰인 도구, 사진과 영상, 해녀들의 살아온 이야기를 기록하고 전시해 왔습니다. 물건의 생김새뿐 아니라 그 물건을 사용하며 살아온 사람들의 이야기까지 알아야 문화를 더 깊이 이해할 수 있습니다.'],
+  ['해녀박물관에서 해녀들의 생활과 일을 이해하는 데 도움이 되는 것은?',['해녀가 쓰던 도구와 생활 기록','새로 만든 로봇의 조립 설명서','다른 나라의 우주선 설계도'],0,'해녀들의 생활과 바다 일터를 기록한 자료가 박물관에 보존되어 있습니다.'],
+  ['박물관에서 해녀의 도구뿐 아니라 살아온 이야기까지 기록하는 이유는?',['물건을 사용한 사람들의 생활과 공동체 문화를 함께 이해할 수 있어서','도구의 모양만 알면 사람들의 모든 생활을 이미 알 수 있어서','기록은 도구와 전혀 관계가 없어서'],0,'도구와 생활 이야기를 함께 살피면 그 문화가 어떻게 이어졌는지 더 깊이 이해할 수 있습니다.'],
+  ['제주 해녀들의 도구와 생활 이야기를 보존·전시하는 곳은 어디인가요?','해녀박물관',['제주 해녀박물관','제주해녀박물관'],'제주특별자치도 해녀박물관은 해녀문화를 전하고 보존하는 기관입니다.']],
+ ['pensive-bodhisattva',2,'역사·예술','국립중앙박물관 — 금동 반가사유상(덕수3312)','https://www.museum.go.kr/MUSEUM/contents/M0502000000.do?relicId=1256&schM=view',[
+  '국립중앙박물관의 금동 반가사유상은 삼국 시대에 만들어진 작품이에요. 한쪽 다리를 다른 다리 위에 올리고 손을 뺨에 댄 채 생각하는 듯한 모습이에요.',
+  '금동 반가사유상은 삼국 시대의 국보로, 금속을 이용해 만든 조각 작품입니다. 한 다리를 반대쪽 무릎에 걸치고 한 손을 얼굴에 대어 깊이 생각하는 듯한 자세를 표현했습니다. 국립중앙박물관 사유의 방에서 볼 수 있는 작품입니다.',
+  '국립중앙박물관에 있는 금동 반가사유상(덕수3312)은 삼국 시대의 금동 조각이며 국보로 지정된 문화유산입니다. 앉은 자세와 손의 위치뿐 아니라 표정, 옷에 생긴 주름도 섬세하게 표현되어 있습니다. 사유의 방에서 이 조각을 관찰하면 당시 사람들이 금속으로 사람의 모습과 생각을 어떻게 표현했는지 공부할 수 있습니다. 작품 하나만으로 삼국 시대 사람들의 모든 생활을 알 수 있는 것은 아닙니다.'],
+  ['금동 반가사유상은 어느 시대의 작품인가요?',['삼국 시대','고려 시대','조선 시대'],0,'국립중앙박물관 소장품 정보는 이 작품을 삼국 시대의 금동 조각으로 분류합니다.'],
+  ['이 조각을 관찰하면서 알 수 있는 내용으로 알맞은 것은?',['당시 금속 조각 기술과 표정·자세를 표현한 모습을 살필 수 있다','삼국 시대 사람들의 모든 옷차림을 정확히 알 수 있다','조각가의 이름과 모든 생애가 반드시 기록되어 있다'],0,'작품은 재료와 표현 기술을 보여 주지만 당시 생활이나 제작자에 대한 모든 사실을 알려 주지는 않습니다.'],
+  ['반가사유상을 볼 수 있는 국립중앙박물관 전시실 이름은?','사유의 방',['사유의방'],'국립중앙박물관의 소장품 정보에 전시 위치가 사유의 방으로 표시됩니다.']],
+ ['barcode-id',2,'경제·생활 기술','GS1 — Get barcodes, FAQ product price and identifier','https://asset.gs1.org/standards/get-barcodes',[
+  '마트 물건에 있는 검은 선과 빈칸으로 된 무늬를 바코드라고 해요. 기계가 읽으면 물건을 구별하는 번호를 찾을 수 있어요.',
+  '마트 계산대에서 바코드를 읽는 기계는 포장에 인쇄된 선과 빈칸을 번호로 해석합니다. 일반적인 상품 바코드는 상품을 구별하는 번호를 나타냅니다. 계산대의 컴퓨터는 그 번호를 이용해 저장해 둔 상품 이름이나 가격 정보를 찾아 표시할 수 있습니다.',
+  '마트에서 물건을 계산할 때 바코드를 읽으면 일반적인 상품의 식별 번호를 알아낼 수 있습니다. 번호와 연결된 상품의 이름과 가격은 컴퓨터 자료에 저장될 수 있습니다. 따라서 일반 상품의 할인 행사처럼 가격이 달라질 때에는 가격 자료를 갱신해 계산할 수 있습니다. 일부 특별한 바코드는 가격 등을 담기도 하지만 모든 바코드의 선 안에 상품 가격이 직접 들어 있다고 생각하면 안 됩니다.'],
+  ['일반적인 상품 바코드를 기계가 읽어 찾는 것은?',['상품을 구별하는 번호','종이 포장지의 무게','상품을 산 사람의 주소'],0,'일반적인 상품 바코드는 물건을 구별하는 식별 번호를 읽을 수 있게 합니다.'],
+  ['같은 일반 상품의 할인 가격이 바뀌어도 기존 바코드를 사용할 수 있는 이유는?',['컴퓨터에서 같은 식별 번호의 가격 자료를 바꿀 수 있기 때문이다','모든 바코드가 상품의 가격 자체를 직접 적어서 가격은 변할 수 없기 때문이다','할인할 때마다 상품의 종류도 무조건 달라지기 때문이다'],0,'일반적인 상품 식별번호와 컴퓨터에 기록된 가격 정보는 구분되므로 가격 자료를 갱신할 수 있습니다.'],
+  ['기계가 읽을 수 있도록 물건 포장에 인쇄한 선과 빈칸의 무늬는?','바코드',['바 코드'],'상품 식별 번호 등의 정보를 읽을 수 있는 무늬를 바코드라고 합니다.']],
+ ['savings-interest',3,'경제·저축','FDIC — Money Smart: Toolkit for Helping Youth Select Bank Accounts, Savings Accounts','https://www.fdic.gov/resources/consumers/youth-employment-resource-center/documents/money-smart-supplement-for-instructions.pdf#page=12',[
+  '은행의 저축 계좌에 돈을 맡기면 조건에 따라 이자를 받을 수 있어요. 이자는 맡긴 돈에 더해 받는 돈을 뜻해요.',
+  '저축 계좌는 쓰지 않을 돈을 은행에 맡겨 두는 방법입니다. 상품에 정해진 조건을 충족하면 이자를 받을 수 있습니다. 은행에서 정한 이자율이나 이용 조건은 계좌마다 다를 수 있으므로 돈을 모을 때에는 어떤 조건인지 확인하는 것이 중요합니다.',
+  '저축 계좌를 이용하면 계획에 맞춰 쓰지 않을 돈을 맡겨 둘 수 있고, 정해진 조건에 따라 이자를 받을 수 있습니다. 돈을 맡겨 둔 기간과 이자율, 이자를 계산하는 방식은 상품에 따라 다를 수 있습니다. 계좌의 이용 조건과 수수료도 살펴볼 점입니다. 이자율이 표시되어 있다고 해서 실제로 받을 금액이나 이용 조건이 모든 은행에서 같다고 생각해서는 안 됩니다. 이 글은 저축 계좌의 일반 원리를 설명합니다.'],
+  ['은행 저축 계좌에 돈을 맡겼을 때 조건에 따라 받는 추가 돈은?',['이자','상품 가격','교통비'],0,'돈을 맡긴 데 대해 조건에 따라 받을 수 있는 추가 금액을 이자라고 합니다.'],
+  ['같은 금액을 맡길 수 있는 저축 계좌 두 개를 비교할 때 알맞은 생각은?',['이자율과 기간, 이용 조건을 함께 확인해야 한다','맡긴 금액이 같으면 조건과 이자도 무조건 같다','이자율이 적혀 있으면 다른 이용 조건은 확인할 필요가 없다'],0,'은행 상품에 따라 이자율과 계산 방식, 이용 조건이 다를 수 있으므로 함께 비교합니다.'],
+  ['돈을 맡겨 모아 두는 은행 계좌의 한 종류를 무엇이라고 하나요?','저축 계좌',['저축계좌','예금 계좌','저축용 계좌'],'저축 계좌는 돈을 모아 두는 은행 계좌의 한 종류입니다.']],
+ ['map-scale',3,'사회·지리','USGS — Map Scales','https://pubs.usgs.gov/fs/0038-00/report.pdf#page=1',[
+  '지도는 실제 넓은 곳을 작은 종이에 나타내요. 지도에 그린 거리와 실제 거리의 관계를 축척이라고 해요.',
+  '지도는 실제 땅을 줄여 나타낸 그림입니다. 예를 들어 A 지도에서 1cm가 실제 100m, B 지도에서 1cm가 실제 200m를 나타낸다고 해 봅시다. 같은 1cm라도 두 지도가 뜻하는 실제 거리는 다릅니다. 이런 관계를 축척이라고 합니다.',
+  '지도에서 잰 거리가 실제 거리와 같지는 않습니다. 지도 거리와 실제 거리 사이의 관계를 축척이라고 합니다. 예를 들어 A 지도의 1cm가 실제 100m를, B 지도의 1cm가 실제 200m를 뜻한다고 해 봅시다. 두 지도에서 같은 길이를 재어도 실제 거리는 다를 수 있습니다. 지도에서 실제 거리를 알아보려면 어떤 축척을 사용했는지 확인해야 하며, 세밀한 길을 찾을지 넓은 지역을 파악할지에 따라서도 알맞은 지도가 달라질 수 있습니다.'],
+  ['지도 거리와 실제 거리의 관계를 뜻하는 말은?',['축척','방위 표시','지도 제목'],0,'축척은 지도에서 잰 길이와 실제 길이의 관계를 보여 줍니다.'],
+  ['A 지도와 B 지도에서 똑같이 1cm를 재면 실제 더 긴 거리를 나타내는 지도는?',['B 지도','A 지도','두 지도가 뜻하는 거리가 똑같다'],0,'글의 예에서 A 지도 1cm는 100m, B 지도 1cm는 200m를 나타내므로 B 지도가 더 긴 실제 거리입니다.'],
+  ['지도에서 1cm가 실제 몇 m인지 알려 주는 관계를 무엇이라고 하나요?','축척',['지도 축척'],'지도 거리와 실제 거리의 관계가 축척입니다.']]
+];
+const new15=readingExtra15.map(r=>({id:r[0],min:r[1],topic:r[2],source:r[3]+': '+r[4],reviewed:'2026-12-27',passages:r[5],variants:[
+ {skill:'글 속 단서 찾기',prompt:r[6][0],opts:r[6][1],answer:r[6][1][r[6][2]],ex:r[6][3]},
+ {skill:'핵심 내용 짧게 답하기',prompt:r[8][0],answer:r[8][1],aliases:r[8][2],ex:r[8][3]},
+ {skill:'이유·관계 생각하기',prompt:r[7][0],opts:r[7][1],answer:r[7][1][r[7][2]],ex:r[7][3]}
+]}));
+const readingBank15=readingBank14.concat(new15);
+function readingEligible15(g,level){return g===3?3:Math.max(1,readingGradeForLevel(g,level))}
+function readingPool15(g,level=1){return readingBank15.filter(r=>r.min<=readingEligible15(g,level))}
+function readingSchedule15(s,g,level,day){return readingSchedule12(s,g,level,day,readingBank15,readingEligible15(g,level))}
+function makeReading15(g,day,i,level,order,focus){return makeReading12(g,day,i,level,order,focus,readingBank15,15,readingEligible15(g,level))}
+const verifiedBefore15=isVerifiedReadingSource;
+isVerifiedReadingSource=function(q){
+ if(q?.readingBank!==15)return verifiedBefore15(q);
+ const r=readingBank15.find(x=>x.id===q.contentId);
+ if(!r||![0,1,2].includes(q.readingTier)||q.sourceVerified!==true||q.sourceReviewed!==(r.reviewed||'2026-12-26')||q.src!==r.source||q.topic!==r.topic)return false;
+ return r.variants.some((v,i)=>(q.readingTier!==0||i===0)&&q.q===r.passages[q.readingTier]+'\n'+v.prompt&&q.answer===v.answer&&q.ex===v.ex&&q.readingSkill===v.skill&&(
+ v.opts?Array.isArray(q.opts)&&JSON.stringify(q.opts.slice().sort())===JSON.stringify(v.opts.slice().sort())&&q.responseType==null:
+ q.responseType==='short'&&!q.opts&&JSON.stringify(q.aliases)===JSON.stringify(v.aliases)
+ ))
+}
+// Evidence pointers are authored against the original Korean passages, not
+// guessed after a child answers. Only render them after the answer is saved.
+const readingEvidence15={
+ 'moon-phases':[[[0],[],[]],[[0],[3],[1,2]],[[0,1],[2],[1,4]]],
+ 'seed-travel':[[[1],[],[]],[[1,2],[1],[0,3]],[[1],[1],[0,3]]],
+ 'soil-erosion':[[[1],[],[]],[[3],[2],[3]],[[1],[0],[1]]],
+ 'haenyeo-museum':[[[1],[],[]],[[1],[1],[1,2]],[[2],[2],[2,3]]],
+ 'pensive-bodhisattva':[[[0],[],[]],[[0],[2],[0,1]],[[0],[2],[1,2]]],
+ 'barcode-id':[[[1],[],[]],[[1],[0],[1,2]],[[0],[0],[1,2]]],
+ 'savings-interest':[[[1],[],[]],[[1],[0],[2]],[[0],[0],[1,2]]],
+ 'map-scale':[[[1],[],[]],[[3],[3],[1,2]],[[1],[1],[2,3]]]
+};
+function readingEvidenceFor(q){
+ if(q?.readingBank!==15||!Object.hasOwn(readingEvidence15,q.contentId)||!isVerifiedReadingSource(q))return '';
+ const r=readingBank15.find(x=>x.id===q.contentId),v=r.variants.findIndex(x=>x.skill===q.readingSkill&&q.q.endsWith('\n'+x.prompt)),passage=r.passages[q.readingTier],indices=readingEvidence15[q.contentId][q.readingTier][v]||[];
+ // Split only on a sentence boundary followed by whitespace; quoted abbreviations
+ // or numbers inside a sentence stay intact.
+ const sentences=passage.split(/(?<=[.!?])\s+/);
+ return indices.length&&indices.every(i=>typeof sentences[i]==='string')?indices.map(i=>sentences[i]).join(' '):''
 }

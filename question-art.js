@@ -30,6 +30,8 @@ function questionArt(q,s){
  if(s==='수학'&&validStory17(q.story17))return story17Art(q.story17);
  if(s==='수학'&&validGrade3Place(q))return grade3PlaceArt(q);
 
+ if(s==='문해력'&&q.contentId==='pensive-bodhisattva')return '<figure class="photo-art question-art"><img src="assets/pensive-bodhisattva.webp" alt="국립중앙박물관 소장 금동 반가사유상 덕수3312"><figcaption>국립중앙박물관 소장 사진 · <a href="https://www.museum.go.kr/MUSEUM/contents/M0502000000.do?relicId=1256&amp;schM=view" target="_blank" rel="noopener noreferrer">국립중앙박물관 · 공공누리 제1유형(출처 표시)</a></figcaption></figure>';
+ if(s==='문해력'&&Object.hasOwn(reading15Art,q.contentId))return reading15Scene(q.contentId);
  if(s==='문해력'&&Object.hasOwn(photoArt,q.contentId)){const [file,title,credit,url]=photoArt[q.contentId];return '<figure class="photo-art question-art"><img src="assets/'+file+'.webp" alt="'+title+'"><figcaption>'+title+' · <a href="https://commons.wikimedia.org/wiki/File:'+url+'" target="_blank" rel="noopener noreferrer">'+credit+'</a></figcaption></figure>'}
 
  if(s==='문해력'&&Object.hasOwn(reading14Art,q.contentId))return reading14Scene(q.contentId);
@@ -293,6 +295,7 @@ function mathSolution(q){
  }
  return original
 }
+function learningSolution(q){const evidence=readingEvidenceFor(q);return evidence?q.ex+' 글 속 단서: '+evidence:mathSolution(q)}
 function readMathPrinciple(){
  if(!mathWorkEligible(current))return false;const [title,understand,apply]=mathPrinciples[mathPrincipleKey(current)];
  // Read the displayed teaching instructions, not the problem solution.
@@ -488,3 +491,16 @@ function chooseMathConcept(i){
  const ok=i===c.correct,d={id:c.id,picked:i,first:old?old.first:ok,solved:ok},previous=input.value;
  input.value=JSON.stringify(d);if(draftSaveId('math-concept-draft')!==true){input.value=previous;return false}renderMathConcept();return true
 }
+
+
+// v15: original explanatory context drawings, no labels revealing the answer.
+const reading15Art={
+ 'moon-phases':['하늘 관찰','#e9eefc','<path d="M22 99 Q88 79 144 101 Q218 76 298 97 V117 H22Z" fill="#849bbf"/><g fill="#f7d879"><circle cx="70" cy="42" r="18"/><circle cx="160" cy="36" r="23"/><circle cx="252" cy="44" r="19"/></g><circle cx="80" cy="37" r="18" fill="#e9eefc"/><path d="M160 13 A23 23 0 0 0 160 59Z" fill="#bdc8e3"/><circle cx="252" cy="44" r="19" fill="#f7d879"/><g fill="#9aaacf"><circle cx="112" cy="18" r="3"/><circle cx="204" cy="64" r="3"/><circle cx="27" cy="31" r="3"/></g>'],
+ 'seed-travel':['식물 관찰','#eff8e8','<path d="M21 105 Q71 88 112 104 T211 104 T299 105 V117 H21Z" fill="#9bc495"/><path d="M63 102 Q57 64 74 31 M67 69 Q38 47 32 69 Q51 88 67 69 M70 56 Q95 26 115 49 Q88 70 70 56" fill="#78ad74" stroke="#4d875a" stroke-width="3"/><g fill="#cf9b65" stroke="#946846" stroke-width="2"><ellipse cx="145" cy="62" rx="8" ry="12"/><ellipse cx="203" cy="42" rx="8" ry="12"/><ellipse cx="258" cy="67" rx="8" ry="12"/></g><path d="M144 51 Q127 30 139 18 Q158 31 149 52 M201 31 Q185 15 197 9 Q216 19 205 32 M257 55 Q240 38 249 28 Q268 38 261 55" fill="#e7dcc1" stroke="#b9aa8f" stroke-width="2"/>'],
+ 'soil-erosion':['자연 환경 탐험','#eef4e7','<path d="M27 49 L143 86 L143 105 H27Z" fill="#c49a6a"/><path d="M175 49 L295 86 L295 105 H175Z" fill="#c49a6a"/><path d="M175 49 L295 86" stroke="#83b66d" stroke-width="9"/><path d="M194 58 l-6 13 9-5 4 10 M221 66 l-7 16 12-6 M257 77 l-6 15 12-8" fill="none" stroke="#7c573b" stroke-width="2"/><path d="M44 20 v21 M65 24 v21 M84 18 v25 M194 20 v21 M215 24 v21 M234 18 v25" stroke="#77a9d4" stroke-width="4" stroke-linecap="round"/><path d="M91 75 q23 12 45 16 M252 86 l36 10" fill="none" stroke="#6f9dc0" stroke-width="4" stroke-linecap="round"/>'],
+ 'haenyeo-museum':['제주 문화 탐험','#e9f6f9','<path d="M20 78 Q80 68 145 79 T300 78 V114 H20Z" fill="#8cc7d6"/><path d="M20 95 Q80 82 124 101 T300 99 V116 H20Z" fill="#66afc7"/><path d="M114 76 V39 L161 15 L208 39 V76Z" fill="#f4e0bc" stroke="#967b5e" stroke-width="3"/><rect x="151" y="49" width="22" height="27" fill="#c89463"/><path d="M45 79 Q43 113 77 114 Q109 112 107 79" fill="none" stroke="#9a7952" stroke-width="4"/><g stroke="#9a7952" stroke-width="2"><path d="M48 84 L99 108 M103 84 L54 108 M58 82 L105 99 M96 83 L49 99"/></g><ellipse cx="77" cy="77" rx="31" ry="9" fill="#f4c969" stroke="#b38c4a" stroke-width="3"/>'],
+ 'barcode-id':['생활 속 기호 탐험','#fff2df','<rect x="37" y="28" width="103" height="69" rx="10" fill="#f7d58d" stroke="#cb9f60" stroke-width="3"/><rect x="62" y="41" width="52" height="42" rx="3" fill="#fff"/><g stroke="#50616a"><path d="M68 47v22 M74 47v22 M81 47v22 M87 47v22 M95 47v22 M104 47v22" stroke-width="3"/><path d="M71 47v22 M91 47v22 M109 47v22" stroke-width="1.5"/></g><rect x="189" y="27" width="82" height="49" rx="8" fill="#7d9fbe" stroke="#526b85" stroke-width="3"/><rect x="200" y="36" width="60" height="28" rx="4" fill="#e3f5f0"/><path d="M230 76v18 M202 94h55" stroke="#526b85" stroke-width="5" stroke-linecap="round"/><path d="M172 53 h-20" stroke="#d58f70" stroke-width="4" stroke-linecap="round"/>'],
+ 'savings-interest':['돈 관리 탐험','#eef6e8','<rect x="43" y="51" width="116" height="46" rx="16" fill="#e5afba" stroke="#b8828d" stroke-width="3"/><rect x="63" y="94" width="16" height="9" rx="3" fill="#b8828d"/><rect x="131" y="94" width="16" height="9" rx="3" fill="#b8828d"/><path d="M82 51h36" stroke="#986e75" stroke-width="5" stroke-linecap="round"/><circle cx="100" cy="31" r="17" fill="#f5d175" stroke="#c99e4a" stroke-width="3"/><rect x="200" y="23" width="71" height="77" rx="9" fill="#8bb9bc" stroke="#608d92" stroke-width="3"/><path d="M212 43h46 M212 53h46 M212 63h36" stroke="#ecf7ef" stroke-width="4" stroke-linecap="round"/>'],
+ 'map-scale':['지도 여행','#ecf7e9','<rect x="24" y="21" width="130" height="82" rx="8" fill="#fffdf2" stroke="#9cb799" stroke-width="3"/><rect x="166" y="16" width="130" height="88" rx="8" fill="#fffdf2" stroke="#9cb799" stroke-width="3"/><path d="M29 86 Q72 36 150 57 M170 35 Q220 95 292 51" fill="none" stroke="#7db9cf" stroke-width="12"/><g fill="#b5d695" stroke="#7bab79" stroke-width="2"><rect x="42" y="32" width="26" height="23" rx="3"/><rect x="115" y="72" width="22" height="21" rx="3"/><rect x="183" y="64" width="24" height="32" rx="3"/><rect x="251" y="28" width="27" height="22" rx="3"/></g><path d="M34 95h24 M173 95h49" stroke="#d18f5e" stroke-width="4" stroke-linecap="round"/>']
+};
+function reading15Scene(id){const r=reading15Art[id];return '<svg class="question-art reading15-scene" viewBox="0 0 320 122" role="img" aria-label="'+r[0]+'"><rect width="320" height="122" rx="16" fill="'+r[1]+'"/>'+r[2]+'<rect x="90" y="105" width="140" height="15" rx="7" fill="#fff" opacity=".9"/><text x="160" y="116" text-anchor="middle" font-size="12" fill="#385d59">'+r[0]+'</text></svg>'}
