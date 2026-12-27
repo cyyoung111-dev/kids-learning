@@ -606,3 +606,16 @@ main>section,#app>section{background:var(--card95);border:1px solid #e4dcc9;box-
 
 .art95-portrait .explorer-actor{transform-box:view-box;transform-origin:80px 145px}
 @media(max-width:480px){main:not(:has(#app>.study-screen)) #profile-picker .profile-card .explorer-portrait{width:57px;height:57px}}
+
+/* Korean-font first-viewport fit and matching hand-painted gallery crops. */
+.game-hub-grid .playground-station .art95-cover{height:auto;aspect-ratio:160/130;max-height:none}
+.game-hub-grid .piano-card85 .piano-card-art svg{height:auto;aspect-ratio:160/130;max-height:none}
+@media(max-width:380px) and (max-height:700px){
+ main:not(:has(#app>.study-screen)) #profile-picker .profile-card .explorer-portrait{width:45px;height:45px}
+ main:has(.preschool-intro) #profile-picker .profile-card{min-height:64px;padding:5px}
+ main:has(.preschool-intro) .pre-placement-card{padding:6px 10px;margin:5px 0}
+ main:has(.preschool-intro) .pre-placement-card button{margin:0;min-height:48px;font-size:14px}
+ main:has(.preschool-intro) .preschool-intro{margin:5px 0;padding:8px 10px}
+ main:has(.preschool-intro) .preschool-intro h2{font-size:18px;margin:0 0 4px}
+ main:has(.preschool-intro) .pre-secondary93 button{font-size:14px;padding:6px 4px;min-height:48px;line-height:1.3;word-break:keep-all}
+}
