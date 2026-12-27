@@ -146,79 +146,49 @@ function miniGameSummary(s){return miniGameDefinitions.map(g=>({id:g.id,name:g.n
 const explorerNames=['새싹','토끼','여우','부엉이','고양이','곰','숲 탐험가','별빛 탐험가','과학 탐험가','책별 탐험가','판다','펭귄','사자','강아지'];
 const explorerAccessories=['기본','탐험 모자','별 배지','목도리','동그란 안경','꽃 머리띠','음악 헤드폰','우주 헬멧','탐험 가방','무지개 리본'];
 const explorerBackgrounds=['기본 배경','푸른 숲','별빛 밤','바닷가','벚꽃 정원','도서관','우주 여행','눈꽃 마을'];
-const explorerColors=[
- ['#d6f2cf','#68ad64','#eaf7d7','#287b59'],
- ['#fbe3eb','#fff6ec','#f7c9d9','#627ed4'],
- ['#ffe6bf','#e88b49','#fff3d3','#297d9b'],
- ['#e8dff6','#a98bca','#fff1d6','#4669a2'],
- ['#fdeacb','#f3c16c','#fff2d2','#9b69c4'],
- ['#e9dfd3','#ac805f','#f5dec4','#4a9a85'],
- ['#e0f2dc','#f1c5a1','#fff2db','#6eae72'],
- ['#f5e0f0','#9b684f','#e4b695','#987de0'],
- ['#d9edfc','#dca37c','#fbe2c2','#4a9db8'],
- ['#fff0cb','#e6b282','#ffdfbd','#dd8a7c'],
- ['#d9eee0','#f9f7f1','#f7d6cb','#55ab8f'],
- ['#d7ebfb','#344e66','#ffffff','#6385cd'],
- ['#ffebc6','#eab054','#fff0d7','#d88454'],
- ['#e4ebff','#c08c65','#f8dfb8','#6b98c8']
-];
-function explorerPortrait(index,accessory=0,decorative=true,background=0,motion='static'){
- const i=Number.isInteger(index)&&index>=0&&index<explorerNames.length?index:0,a=Number.isInteger(accessory)&&accessory>=0&&accessory<explorerAccessories.length?accessory:0,b=Number.isInteger(background)&&background>=0&&background<explorerBackgrounds.length?background:0, [bg,fur,light,coat]=explorerColors[i],ink='#374b58';
- const path=(d,fill,extra='')=>'<path d="'+d+'" fill="'+fill+'" stroke="'+ink+'" stroke-width="2.5" stroke-linejoin="round" '+extra+'/>';
- let ears='',head='',face='',tail='';
- if(i===0){
-  ears=path('M80 55 Q51 52 43 13 Q68 12 80 42 Q88 13 120 12 Q119 42 88 56Z','#69b86f')+'<path d="M80 52 Q79 28 61 23 M83 49 Q98 26 108 23" fill="none" stroke="#378960" stroke-width="3" stroke-linecap="round"/>';
-  head='<ellipse cx="80" cy="77" rx="42" ry="38" fill="#bce399" stroke="'+ink+'" stroke-width="2.5"/>';
- }else if(i===1){
-  ears=path('M48 65 Q32 22 49 7 Q68 9 72 53Z',fur)+path('M90 55 Q94 9 111 7 Q129 19 113 66Z',fur)+'<path d="M53 48 Q44 21 51 17 Q61 26 63 53 M99 51 Q103 21 111 18 Q118 26 109 53" fill="#efb2c4"/>';
-  head='<ellipse cx="80" cy="78" rx="43" ry="36" fill="'+fur+'" stroke="'+ink+'" stroke-width="2.5"/>';
- }else if(i===2){
-  ears=path('M41 68 L31 25 Q34 16 44 24 L70 49 M93 49 L118 22 Q126 19 128 27 L119 67',fur)+path('M40 29 L55 51 L45 54','#f8cfc1')+path('M120 29 L105 51 L116 54','#f8cfc1');
-  tail=path('M112 130 Q146 124 140 96 Q151 108 152 126 Q150 143 121 145Z',fur)+'<path d="M140 96 Q151 108 152 126 L139 123 Q143 109 140 96" fill="'+light+'"/>';
-  head=path('M39 70 Q39 43 80 43 Q121 43 121 70 L125 86 Q104 112 80 112 Q56 112 35 86Z',fur)+path('M38 84 Q58 69 80 88 Q102 69 122 84 Q106 110 80 112 Q54 110 38 84Z',light);
- }else if(i===3){
-  ears=path('M43 62 L41 35 L64 48 M96 48 L119 35 L117 62',fur);
-  head=path('M36 78 Q36 43 80 43 Q124 43 124 78 Q124 112 80 112 Q36 112 36 78Z',fur)+'<ellipse cx="60" cy="73" rx="22" ry="23" fill="'+light+'"/><ellipse cx="100" cy="73" rx="22" ry="23" fill="'+light+'"/>';
-  face='<path d="M74 84 L86 84 L80 95Z" fill="#e8a846" stroke="'+ink+'" stroke-width="2"/>';
- }else if(i===4){
-  ears=path('M41 65 L33 29 Q34 22 41 25 L65 48 M95 48 L119 24 Q127 22 127 30 L120 65',fur)+path('M42 33 L55 50 L44 55','#f2b5ad')+path('M118 33 L105 50 L116 55','#f2b5ad');
-  tail='<path d="M118 139 Q149 138 143 109" fill="none" stroke="'+fur+'" stroke-width="15" stroke-linecap="round"/><path d="M118 139 Q149 138 143 109" fill="none" stroke="'+ink+'" stroke-width="2" stroke-linecap="round"/>';
-  head='<ellipse cx="80" cy="78" rx="44" ry="37" fill="'+fur+'" stroke="'+ink+'" stroke-width="2.5"/><path d="M64 47 L69 57 M80 45 L80 56 M96 47 L91 57" stroke="#be8b40" stroke-width="4" stroke-linecap="round"/>';
-  face='<path d="M40 83 L27 80 M40 90 L27 93 M120 83 L133 80 M120 90 L133 93" stroke="'+ink+'" stroke-width="2" stroke-linecap="round"/>';
- }else if(i===5){
-  ears='<circle cx="43" cy="46" r="19" fill="'+fur+'" stroke="'+ink+'" stroke-width="2.5"/><circle cx="117" cy="46" r="19" fill="'+fur+'" stroke="'+ink+'" stroke-width="2.5"/><circle cx="43" cy="46" r="10" fill="'+light+'"/><circle cx="117" cy="46" r="10" fill="'+light+'"/>';
-  head='<ellipse cx="80" cy="78" rx="44" ry="38" fill="'+fur+'" stroke="'+ink+'" stroke-width="2.5"/><ellipse cx="80" cy="90" rx="20" ry="15" fill="'+light+'"/>';
- }else if(i>=6&&i<=9){
-  const hair=['#4a3932','#34272d','#55413c','#8b5438'][i-6];
-  ears='<circle cx="39" cy="78" r="10" fill="'+fur+'" stroke="'+ink+'" stroke-width="2.5"/><circle cx="121" cy="78" r="10" fill="'+fur+'" stroke="'+ink+'" stroke-width="2.5"/>';
-  head='<ellipse cx="80" cy="75" rx="41" ry="39" fill="'+fur+'" stroke="'+ink+'" stroke-width="2.5"/>';
-  const styles=['M40 66 Q32 24 80 25 Q128 26 120 66 Q109 58 105 46 Q85 64 62 48 Q56 59 40 66Z','M37 82 Q22 22 80 24 Q138 21 123 82 L115 107 L109 58 Q92 64 68 44 Q62 63 47 65 L43 104Z','M40 65 Q33 23 74 25 L85 16 L94 26 Q132 28 120 65 Q108 59 99 43 Q82 55 65 40 Q55 59 40 65Z','M40 66 Q34 29 65 25 Q93 7 115 32 Q135 49 120 75 L113 60 Q91 64 80 41 Q64 63 40 66Z'];
-  head+=path(styles[i-6],hair);
-  face='<path d="M71 89 Q80 99 89 89" fill="none" stroke="'+ink+'" stroke-width="2.8" stroke-linecap="round"/>';
- }else if(i===10){
-  ears='<circle cx="44" cy="43" r="18" fill="#334a56"/><circle cx="116" cy="43" r="18" fill="#334a56"/>';
-  head='<ellipse cx="80" cy="78" rx="44" ry="38" fill="#fffdf5" stroke="'+ink+'" stroke-width="2.5"/><ellipse cx="61" cy="73" rx="13" ry="17" fill="#334a56"/><ellipse cx="99" cy="73" rx="13" ry="17" fill="#334a56"/>';
- }else if(i===11){
-  head='<ellipse cx="80" cy="79" rx="43" ry="40" fill="'+fur+'" stroke="'+ink+'" stroke-width="2.5"/><path d="M42 86 Q42 49 80 61 Q118 49 118 86 Q110 111 80 114 Q49 111 42 86Z" fill="#fffdf8"/>';
-  face='<path d="M72 87 L88 87 L80 98Z" fill="#f4b143" stroke="'+ink+'" stroke-width="2"/>';
- }else if(i===12){
-  ears=path('M80 24 Q114 20 133 48 Q149 78 130 108 Q113 133 80 127 Q46 133 29 108 Q11 77 27 48 Q46 20 80 24Z','#c77c39')+'<circle cx="47" cy="47" r="13" fill="'+fur+'"/><circle cx="113" cy="47" r="13" fill="'+fur+'"/>';
-  head='<ellipse cx="80" cy="78" rx="43" ry="37" fill="'+fur+'" stroke="'+ink+'" stroke-width="2.5"/><ellipse cx="80" cy="91" rx="21" ry="13" fill="'+light+'"/>';
- }else{
-  ears=path('M48 43 Q17 43 25 94 Q34 109 49 86Z','#95613f')+path('M112 43 Q143 43 135 94 Q126 109 111 86Z','#95613f');
-  head='<ellipse cx="80" cy="77" rx="43" ry="38" fill="'+light+'" stroke="'+ink+'" stroke-width="2.5"/><path d="M39 60 Q51 37 72 43 L67 64Z" fill="'+fur+'"/>';
-  face='<path d="M72 88 Q80 100 88 88" stroke="'+ink+'" stroke-width="2.5" fill="none"/>';
+// v0.95: original painted atlas art. All catalog indices are unchanged.
+// SVG viewports crop the atlases without duplicating raster payloads; each
+// equipped item's placement is relative to the measured character face.
+const explorerArt95={"characters":{"size":[1254,1254],"cells":[[73,26,172,281],[391,6,158,303],[652,16,227,292],[989,54,213,254],[46,321,213,299],[363,324,209,296],[676,319,198,301],[957,320,269,300],[54,630,201,305],[345,638,238,297],[670,644,220,290],[982,657,224,276],[38,946,229,300],[341,956,256,286]]},"accessories":{"size":[1293,1216],"cells":[[40,30,386,327],[476,24,344,327],[856,31,413,339],[26,484,408,177],[443,402,404,283],[867,381,399,351],[11,754,428,414],[451,763,384,410],[853,796,422,358]]},"backgrounds":{"size":[1774,887],"cells":[[0,0,444,444],[444,0,443,444],[887,0,443,444],[1330,0,444,444],[0,444,444,443],[444,444,443,443],[887,444,443,443],[1330,444,444,443]]},"menus":{"size":[1448,1086],"cells":[[0,0,362,362],[362,0,362,362],[724,0,362,362],[1086,0,362,362],[0,362,362,362],[362,362,362,362],[724,362,362,362],[1086,362,362,362],[0,724,362,362],[362,724,362,362],[724,724,362,362],[1086,724,362,362]]},"actors":[[40.2,24.0,77.12,126.0,89.94,33.18,114.68,"#e9d59a"],[46.52,24.0,65.7,126.0,79.91,25.55,103.9,"#f6e9ca"],[22.61,24.0,97.95,126.0,73.91,29.76,98.26,"#e6a461"],[25.06,24.0,105.66,126.0,62.53,32.97,93.01,"#f1e5cf"],[30.69,24.0,89.76,126.0,71.57,31.71,94.82,"#eabd85"],[35.95,24.0,88.97,126.0,59.57,33.63,85.72,"#be8c57"],[37.52,24.0,82.88,126.0,65.27,28.35,85.74,"#f2c59a"],[20.04,24.0,112.98,126.0,62.88,29.49,91.32,"#c18a56"],[34.96,24.0,83.04,126.0,49.7,27.97,74.57,"#e8b885"],[26.86,24.0,100.97,126.0,60.83,25.54,86.9,"#f1c29e"],[33.3,24.0,95.59,126.0,62.93,32.69,86.35,"#554a41"],[27.39,24.0,102.26,126.0,58.97,30.91,84.73,"#f1e7ce"],[28.54,24.0,96.18,126.0,60.14,29.49,82.26,"#e9b86b"],[23.61,24.0,112.78,126.0,48.66,29.28,79.6,"#e9d0a0"]]};
+function explorerSprite95(sheet,index,x,y,w,h,cls=''){
+ const spec=explorerArt95[sheet],c=spec?.cells[index];if(!c)return '';
+ const n=v=>Math.round(v*10000)/10000,[aw,ah]=spec.size,sx=w/c[2],sy=h/c[3],left=c[0]/aw*100,top=c[1]/ah*100,right=(1-(c[0]+c[2])/aw)*100,bottom=(1-(c[1]+c[3])/ah)*100;
+ // A fill-box clip is local to the scaled atlas image, avoiding duplicate
+ // clip identifiers or nested SVG elements in every costume preview.
+ return '<image class="art95-sprite '+cls+'" data-art-sheet="'+sheet+'" data-art-index="'+index+'" x="'+n(x-c[0]*sx)+'" y="'+n(y-c[1]*sy)+'" width="'+n(aw*sx)+'" height="'+n(ah*sy)+'" href="assets/art95/'+sheet+'.webp" preserveAspectRatio="none" style="clip-path:inset('+[top,right,bottom,left].map(v=>n(v)+'%').join(' ')+') fill-box" aria-hidden="true"/>'
+}
+function explorerItemArt95(kind,index){
+ if(kind==='accessory'&&index===0)return '<svg class="explorer-portrait art95-item" viewBox="0 0 160 160" aria-hidden="true"><rect x="4" y="4" width="152" height="152" rx="28" fill="#efe8d6"/><path d="M56 83l17 18 32-37" fill="none" stroke="#58775d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ const sheet=kind==='background'?'backgrounds':'accessories',i=kind==='background'?index:index-1,c=explorerArt95[sheet].cells[i],w=kind==='background'?152:116,h=kind==='background'?152:w*c[3]/c[2],fit=Math.min(1,120/h);
+ return '<svg class="explorer-portrait art95-item" viewBox="0 0 160 160" aria-hidden="true"><rect x="4" y="4" width="152" height="152" rx="28" fill="#efe8d6"/>'+explorerSprite95(sheet,i,kind==='background'?4:(160-w*fit)/2,kind==='background'?4:(160-h*fit)/2,kind==='background'?152:w*fit,kind==='background'?152:h*fit)+'</svg>'
+}
+function explorerAccessoryArt95(i,a){
+ if(!a)return {back:'',front:''};
+ const [x,y,w,h,eye,sep,neck]=explorerArt95.actors[i],c=explorerArt95.accessories.cells[a-1],ratio=c[3]/c[2],min=(n,l,u)=>Math.max(l,Math.min(u,n));
+ let ww,hh,xx,yy,back=false;
+ switch(a){
+  case 1:ww=Math.min(sep*2.55,(eye-13)/ratio);hh=ww*ratio*([0,1].includes(i)?.65:[2,4].includes(i)?.80:1);xx=80-ww/2;yy=eye-hh-7;break;
+  case 2:ww=18;hh=ww*ratio;xx=93;yy=Math.min(neck+14,122);break;
+  case 3:ww=sep*1.77;hh=ww*ratio;xx=80-ww/2+5;yy=neck-10;break;
+  case 4:ww=sep/0.49;hh=ww*ratio;xx=80-ww/2;yy=eye-hh/2;break;
+  case 5:ww=sep*2.65;hh=ww*ratio;xx=80-ww/2;yy=eye-hh*.83;break;
+  case 6:ww=Math.min(130,sep*3.85);hh=Math.min(ww*ratio,eye*1.25);xx=80-ww/2;yy=eye-hh*.70;break;
+  case 7:ww=Math.max(78,sep*3.05);hh=ww*ratio;xx=80-ww/2;yy=eye-hh*.51;break;
+  case 8:ww=49;hh=ww*ratio;xx=88;yy=neck+3;back=true;break;
+  case 9:ww=38;hh=ww*ratio;xx=78+sep*.40;yy=eye-hh+2;break;
+  default:return {back:'',front:''};
  }
- const eyes=i>=6&&i<=9?'<circle cx="64" cy="76" r="4.5" fill="'+ink+'"/><circle cx="96" cy="76" r="4.5" fill="'+ink+'"/><ellipse cx="53" cy="87" rx="7" ry="4" fill="#eaa39c" opacity=".6"/><ellipse cx="107" cy="87" rx="7" ry="4" fill="#eaa39c" opacity=".6"/><path d="M78 80 L75 85 L81 85" fill="none" stroke="'+ink+'" stroke-width="1.5" stroke-linecap="round"/>':i===10?'<circle cx="61" cy="73" r="5" fill="#fff"/><circle cx="99" cy="73" r="5" fill="#fff"/><circle cx="61" cy="73" r="3" fill="'+ink+'"/><circle cx="99" cy="73" r="3" fill="'+ink+'"/><path d="M75 87 Q80 92 85 87 M80 91 Q75 97 70 92 M80 91 Q85 97 90 92" fill="none" stroke="'+ink+'" stroke-width="2.5"/>':i===11?'<circle cx="63" cy="74" r="4.5" fill="'+ink+'"/><circle cx="97" cy="74" r="4.5" fill="'+ink+'"/>':i===3?'<circle cx="60" cy="73" r="8" fill="'+ink+'"/><circle cx="100" cy="73" r="8" fill="'+ink+'"/><circle cx="57" cy="70" r="2.5" fill="#fff"/><circle cx="97" cy="70" r="2.5" fill="#fff"/>':'<circle cx="63" cy="74" r="4.8" fill="'+ink+'"/><circle cx="97" cy="74" r="4.8" fill="'+ink+'"/><circle cx="62" cy="72.5" r="1.5" fill="#fff"/><circle cx="96" cy="72.5" r="1.5" fill="#fff"/><ellipse cx="51" cy="86" rx="7" ry="3.5" fill="#e7a49c" opacity=".65"/><ellipse cx="109" cy="86" rx="7" ry="3.5" fill="#e7a49c" opacity=".65"/><path d="M75 84 Q80 87 85 84 M80 87 V91 Q74 96 70 91 M80 91 Q86 96 90 91" fill="none" stroke="'+ink+'" stroke-width="2.4" stroke-linecap="round"/>';
- const body=path('M46 147 Q39 118 62 108 L98 108 Q121 118 114 147Z',coat)+'<path d="M80 113 V145" stroke="#fff" stroke-width="3" opacity=".8"/><path d="M57 123 Q50 134 45 136 M103 123 Q110 134 115 136" fill="none" stroke="'+ink+'" stroke-width="2.5" stroke-linecap="round"/>';
- const accessoryArt=a===1?path('M40 56 Q42 35 80 33 Q118 35 120 56 L124 61 Q80 73 36 61Z','#f2cc67')+'<path d="M55 54 H105" stroke="#c38a3b" stroke-width="6" stroke-linecap="round"/>':a===2?'<path d="M111 116 L114 123 L122 124 L116 130 L117 138 L110 134 L103 138 L104 130 L98 124 L106 123Z" fill="#ffe082" stroke="#9a741c" stroke-width="2"/>':a===3?path('M57 106 Q80 116 103 106 L106 117 Q82 126 55 117Z','#e56e7e')+path('M100 116 L116 131 L106 138 L91 119Z','#e56e7e'):a===4?'<g fill="#eafaff" fill-opacity=".25" stroke="#355c74" stroke-width="3"><circle cx="63" cy="74" r="14"/><circle cx="97" cy="74" r="14"/><path d="M77 74 Q80 71 83 74 M49 72 L40 69 M111 72 L120 69" fill="none"/></g>':a===5?'<path d="M39 55 Q80 30 121 55" fill="none" stroke="#e88caa" stroke-width="6" stroke-linecap="round"/>'+Array.from({length:5},(_,n)=>'<circle cx="'+(55+13*n)+'" cy="'+(46-Math.abs(2-n)*-2)+'" r="6" fill="'+['#f4cb66','#efa4bd','#a9d6a9','#efa4bd','#f4cb66'][n]+'"/>').join(''):a===6?'<path d="M37 75 Q36 31 80 31 Q124 31 123 75" stroke="#6d82c6" stroke-width="7" fill="none"/><rect x="29" y="66" width="15" height="28" rx="6" fill="#6d82c6" stroke="#374b58" stroke-width="2"/><rect x="116" y="66" width="15" height="28" rx="6" fill="#6d82c6" stroke="#374b58" stroke-width="2"/>':a===7?'<circle cx="80" cy="77" r="52" fill="#a8e1f4" fill-opacity=".14" stroke="#6389ac" stroke-width="6"/><path d="M45 48 Q64 33 82 37" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="45" y="113" width="70" height="9" rx="4" fill="#a8c5dc" stroke="#374b58" stroke-width="2"/>':a===8?'<path d="M52 113 L58 143 M108 113 L102 143" stroke="#dba65b" stroke-width="8" stroke-linecap="round"/><rect x="95" y="120" width="24" height="25" rx="6" fill="#e2aa62" stroke="#374b58" stroke-width="2"/>':a===9?path('M79 48 Q48 30 43 50 Q45 68 79 54 Q112 68 117 50 Q111 30 79 48Z','#f3a5bb')+'<circle cx="80" cy="51" r="7" fill="#f8d96c" stroke="#374b58" stroke-width="2"/>':'';
- // The actor (including equipped accessories) moves together. Eye shapes
- // share an independently animated group, while background and shadow stay still.
- const eyeCount=(i>=6&&i<=9||i===11)?2:4,eyeTags=[...eyes.matchAll(/<circle\b[^>]*\/>/g)],eyeEnd=eyeTags[Math.min(eyeCount,eyeTags.length)-1];
- const eyeCut=eyeEnd?eyeEnd.index+eyeEnd[0].length:0;
- const animatedEyes=eyeCut?'<g class="explorer-eyes">'+eyes.slice(0,eyeCut)+'</g>'+eyes.slice(eyeCut):eyes;
- const moving=motion==='idle'?' explorer-live':motion==='celebrate'?' explorer-cheering':'';
- return '<svg class="explorer-portrait'+moving+'" data-explorer="'+i+'" data-accessory="'+a+'" data-background="'+b+'" viewBox="0 0 160 160" '+(decorative?'aria-hidden="true"':'role="img" aria-label="'+explorerNames[i]+' · '+explorerAccessories[a]+' · '+explorerBackgrounds[b]+'"')+'><rect x="4" y="4" width="152" height="152" rx="35" fill="'+(b?explorerBackgroundPalette[b]:bg)+'"/>'+explorerBackgroundArt(b)+'<circle cx="27" cy="29" r="9" fill="#fff" opacity=".63"/><path d="M125 20 l4 11 11 4 -11 4 -4 11 -4 -11 -11 -4 11 -4Z" fill="#fff" opacity=".76"/><ellipse cx="80" cy="145" rx="55" ry="7" fill="#4d655a" opacity=".15"/>'+ '<g class="explorer-actor">'+tail+body+ears+head+animatedEyes+face+accessoryArt+'</g></svg>'
+ xx=min(xx,5,155-ww);yy=min(yy,5,153-hh);
+ const art=explorerSprite95('accessories',a-1,xx,yy,ww,hh,'art95-wear');
+ return back?{back:art,front:'<path d="M'+(80+sep*.45)+' '+(neck+6)+' q4 12 7 23" stroke="#805e31" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".82"/>'}:{back:'',front:art}
+}
+function explorerPortrait(index,accessory=0,decorative=true,background=0,motion='static'){
+ const i=Number.isInteger(index)&&index>=0&&index<explorerNames.length?index:0,a=Number.isInteger(accessory)&&accessory>=0&&accessory<explorerAccessories.length?accessory:0,b=Number.isInteger(background)&&background>=0&&background<explorerBackgrounds.length?background:0;
+ const [x,y,w,h,eye,sep,neck,color]=explorerArt95.actors[i],wear=explorerAccessoryArt95(i,a),moving=motion==='idle'?' explorer-live':motion==='celebrate'?' explorer-cheering':'';
+ // The blink is a brief painted-face lid overlay, separated from the
+ // character and equipment. Reduced-motion preference still disables it.
+ const lids=[80-sep/2,80+sep/2].map(cx=>'<ellipse cx="'+cx+'" cy="'+eye+'" rx="'+(sep*.205)+'" ry="'+(sep*.237)+'" fill="'+color+'"/><path d="M'+(cx-sep*.17)+' '+(eye+1)+' q'+(sep*.17)+' '+(sep*.17)+' '+(sep*.34)+' 0" fill="none" stroke="#5a4438" stroke-width="1.8" stroke-linecap="round"/>').join('');
+ return '<svg class="explorer-portrait art95-portrait'+moving+'" data-explorer="'+i+'" data-accessory="'+a+'" data-background="'+b+'" viewBox="0 0 160 160" '+(decorative?'aria-hidden="true"':'role="img" aria-label="'+explorerNames[i]+' · '+explorerAccessories[a]+' · '+explorerBackgrounds[b]+'"')+'>'+explorerSprite95('backgrounds',b,0,0,160,160,'art95-scene')+'<ellipse cx="80" cy="148" rx="42" ry="4" fill="#342f25" opacity=".23"/><g class="explorer-actor">'+wear.back+explorerSprite95('characters',i,x,y,w,h,'art95-character')+'<g class="explorer-eyes">'+lids+'</g>'+wear.front+'</g></svg>'
 }
 function villageBuildingShape(i){
  const outline='#435768',wall=['#ffe8b4','#ffe3cc','#dfebff','#efe0f5'][i],roof=['#d37a66','#ed9654','#5a9abe','#9f79bb'][i];
@@ -274,19 +244,29 @@ const explorerLevels={
  accessory:[1,1,1,1,1,1,2,4,2,2],
  background:[1,1,1,1,2,2,4,3]
 };
+const explorerLevelGate95={'character:3':2,'character:5':2,'character:6':2,'character:7':3,'accessory:1':2,'accessory:2':2,'accessory:3':3,'background:1':2};
 function explorerItem(kind,i){
  const names={character:explorerNames,accessory:explorerAccessories,background:explorerBackgrounds};
  if(!Object.hasOwn(names,kind)||!Number.isInteger(i)||i<0||i>=names[kind].length)return null;
- return {id:kind+':'+i,kind,index:i,name:names[kind][i],price:explorerPrices[kind][i],level:explorerLevels[kind][i]}
+ return {id:kind+':'+i,kind,index:i,name:names[kind][i],price:explorerPrices[kind][i],level:explorerLevelGate95[kind+':'+i]||explorerLevels[kind][i]}
 }
 function explorerItemById(id){
  if(typeof id!=='string'||!/^(character|accessory|background):(?:0|[1-9][0-9]*)$/.test(id))return null;
  const [kind,n]=id.split(':');return explorerItem(kind,Number(n))
 }
 function explorerOwned(s,item){return !!item&&(item.price===0||Array.isArray(s?.explorerStyle?.owned)&&s.explorerStyle.owned.includes(item.id))}
+function legacyEquipped95(s,item){
+ if(!s||!item)return false;return s.explorerStyle?.[item.kind]===item.index||(item.kind==='character'&&s.profileCharacter===item.index)||(item.kind==='accessory'&&s.profileAccessory===item.index)
+}
+function explorerUnlocked95(s,item,level=null){
+ if(!item)return false;
+ if(item.price>0)return explorerOwned(s,item);
+ if(!explorerLevelGate95[item.id]||legacyEquipped95(s,item)||s.explorerStyle?.freeEarned95?.includes(item.id))return true;
+ return (level??explorerRewardSummary(s).level)>=explorerLevelGate95[item.id]
+}
 function validExplorerStyle(s){
  if(s===undefined||s===null)return true;
- if(!s||s.version!==1||!Array.isArray(s.owned)||s.owned.length>32||new Set(s.owned).size!==s.owned.length||s.owned.some(id=>!explorerItemById(id)||explorerItemById(id).price===0))return false;
+ if(!s||s.version!==1||s.freeEarned95!==undefined&&(!Array.isArray(s.freeEarned95)||new Set(s.freeEarned95).size!==s.freeEarned95.length||s.freeEarned95.some(id=>!Object.hasOwn(explorerLevelGate95,id)))||!Array.isArray(s.owned)||s.owned.length>32||new Set(s.owned).size!==s.owned.length||s.owned.some(id=>!explorerItemById(id)||explorerItemById(id).price===0))return false;
  for(const kind of ['character','accessory','background'])if(s[kind]!=null){
   const item=explorerItem(kind,s[kind]);if(!item||!explorerOwned({explorerStyle:s},item))return false;
   if(kind==='character'&&s[kind]<6||kind==='accessory'&&s[kind]<4)return false;
@@ -325,22 +305,13 @@ function explorerRewardSummary(s){
 
 // v0.83: original decorative vector scenes; no external images, new game
 // records, reward types, or network calls. Each station is a distinct place.
+const playgroundArtIds95=['market','travel','maze','pairs','detective','number','shape','korean','english','pattern','life','piano'];
 function playgroundScene83(id){
- const palettes={market:['#fff1d5','#ffd29a','#b45330'],travel:['#dceeff','#bcdafa','#28518b'],maze:['#e2f5dc','#b8dfb4','#397048'],pairs:['#f0e7ff','#d4bff3','#6b4b9c'],detective:['#fff2df','#eed2ac','#8d5a30'],number:['#ffe8c9','#ffd0a0','#b15e31'],shape:['#e5e9ff','#cbcafa','#5a529d'],korean:['#ffebf0','#f5c7dc','#a84d72'],english:['#d9f1ff','#b4deee','#287095'],pattern:['#e7f5dc','#c3e4bb','#3e7855'],life:['#e1f3de','#b6dfb2','#38784b']};
- const p=palettes[id]||palettes.life;
- let art='';
- if(id==='market')art='<rect x="90" y="47" width="182" height="82" rx="10" fill="#fff8e9" stroke="#a66032" stroke-width="3"/><path d="M80 50l26-30h153l25 30z" fill="#e18b42" stroke="#a66032" stroke-width="3"/><path d="M82 50h200v17H82z" fill="#f9bb68"/><path d="M100 50h23v17h-23zm46 0h23v17h-23zm46 0h23v17h-23zm46 0h23v17h-23z" fill="#fff4da"/><rect x="111" y="79" width="50" height="35" rx="4" fill="#a6dce2"/><rect x="190" y="78" width="42" height="51" rx="4" fill="#d48a55"/><circle cx="226" cy="106" r="3" fill="#fff4ad"/><path d="M42 99h42l-8 27H49z" fill="#b9763d"/><circle cx="53" cy="98" r="11" fill="#ed765c"/><circle cx="70" cy="96" r="12" fill="#8fca6f"/><path d="M296 103h35l-6 22h-22z" fill="#b9763d"/><circle cx="309" cy="99" r="10" fill="#efb952"/><circle cx="323" cy="99" r="10" fill="#ed765c"/>';
- else if(id==='travel')art='<circle cx="285" cy="27" r="15" fill="#fff2a3"/><path d="M25 111l71-31 67 22 52-34 98 43z" fill="#94c7ac"/><path d="M0 125h360v20H0z" fill="#709bac"/><path d="M46 126h260l-24-55H72z" fill="#fff" stroke="#477aa7" stroke-width="3"/><path d="M44 126h263l-16-19H55z" fill="#f0ad58"/><rect x="85" y="80" width="42" height="25" rx="6" fill="#7fc5e6"/><rect x="144" y="80" width="42" height="25" rx="6" fill="#7fc5e6"/><rect x="203" y="80" width="42" height="25" rx="6" fill="#7fc5e6"/><circle cx="92" cy="132" r="8" fill="#385c73"/><circle cx="259" cy="132" r="8" fill="#385c73"/><path d="M134 12h81l-36 20 12 12-18 4-11-12-28 13-8-7 24-20z" fill="#fdfcff" stroke="#6993b9" stroke-width="2"/>';
- else if(id==='maze')art='<path d="M48 115h75V43h82v53h90" fill="none" stroke="#faf2d5" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 115h75V43h82v53h90" fill="none" stroke="#a9d6e4" stroke-width="7" stroke-linecap="round" stroke-dasharray="12 9"/><g fill="#478956" stroke="#2e7140" stroke-width="2"><path d="M45 34l-20 36h40zM85 15L65 52h40zM258 20l-19 36h38zM310 28l-18 34h36zM160 90l-20 37h40z"/></g><rect x="34" y="98" width="28" height="28" rx="7" fill="#ffe99a" stroke="#537897" stroke-width="3"/><circle cx="42" cy="108" r="2.5" fill="#39576b"/><circle cx="54" cy="108" r="2.5" fill="#39576b"/><path d="M44 118h10" stroke="#39576b" stroke-width="2" stroke-linecap="round"/><path d="M48 98v-8" stroke="#537897" stroke-width="2"/><circle cx="48" cy="88" r="4" fill="#ee8c66"/><rect x="279" y="84" width="34" height="25" rx="5" fill="#e6a63e" stroke="#986139" stroke-width="3"/><path d="M279 94h34m-17-10v25" stroke="#fff0ad" stroke-width="4"/>';
- else if(id==='pairs')art='<g transform="rotate(-12 119 74)"><rect x="76" y="25" width="86" height="102" rx="13" fill="#fff" stroke="#8461b7" stroke-width="3"/><circle cx="119" cy="61" r="19" fill="#f7b87b"/><path d="M105 100h28" stroke="#8461b7" stroke-width="6" stroke-linecap="round"/></g><g transform="rotate(12 236 74)"><rect x="193" y="25" width="86" height="102" rx="13" fill="#fff" stroke="#8461b7" stroke-width="3"/><circle cx="236" cy="61" r="19" fill="#f7b87b"/><path d="M222 100h28" stroke="#8461b7" stroke-width="6" stroke-linecap="round"/></g><path d="M168 73l8 8 15-20" fill="none" stroke="#3c965a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 43l4 9 10 1-8 6 3 10-9-6-8 6 2-10-8-6 10-1zM316 92l4 9 10 1-8 6 3 10-9-6-8 6 2-10-8-6 10-1z" fill="#f5c95f"/>';
- else if(id==='detective')art='<path d="M74 33q51-11 105 5 54-16 105-5v94q-51-10-105 5-54-15-105-5z" fill="#fffdf0" stroke="#996942" stroke-width="3"/><path d="M179 38v94M94 57h63M94 72h63M94 87h44M199 57h63M199 72h48" stroke="#b29a76" stroke-width="4" stroke-linecap="round"/><path d="M91 90h66" stroke="#f8d477" stroke-width="8" stroke-linecap="round"/><circle cx="246" cy="87" r="34" fill="#d8edf2" fill-opacity=".7" stroke="#486f87" stroke-width="8"/><path d="M269 112l27 26" stroke="#486f87" stroke-width="13" stroke-linecap="round"/><circle cx="235" cy="77" r="8" fill="#fff" fill-opacity=".7"/>';
- else if(id==='number')art='<g stroke="#ac733a" stroke-width="2"><rect x="65" y="34" width="70" height="78" rx="12" fill="#ffe88d"/><rect x="144" y="27" width="70" height="85" rx="12" fill="#ffc58d"/><rect x="223" y="34" width="70" height="78" rx="12" fill="#f9a98e"/></g><g fill="#a25e34"><circle cx="100" cy="72" r="12"/><circle cx="167" cy="70" r="11"/><circle cx="191" cy="70" r="11"/><circle cx="258" cy="56" r="10"/><circle cx="243" cy="85" r="10"/><circle cx="273" cy="85" r="10"/></g>';
- else if(id==='shape')art='<rect x="47" y="36" width="76" height="76" rx="12" fill="#ffbd83" stroke="#bd734e" stroke-width="3"/><circle cx="182" cy="74" r="43" fill="#91d3c0" stroke="#4e9f91" stroke-width="3"/><path d="M277 24l48 90h-96z" fill="#bba7e9" stroke="#8067bc" stroke-width="3"/>';
- else if(id==='korean'||id==='english')art='<rect x="60" y="30" width="99" height="91" rx="13" fill="#fffaf5" stroke="'+p[2]+'" stroke-width="3"/><rect x="192" y="30" width="99" height="91" rx="13" fill="#fffaf5" stroke="'+p[2]+'" stroke-width="3"/><path d="M88 96V56h40m-40 27h40M222 57h40v39h-40z" stroke="'+p[2]+'" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M168 63q16-16 16-1m-16 14q24-24 24-2" fill="none" stroke="#eca44f" stroke-width="4" stroke-linecap="round"/>';
- else if(id==='pattern')art='<g stroke="#6d9267" stroke-width="3"><circle cx="73" cy="74" r="27" fill="#f5c66c"/><rect x="111" y="46" width="56" height="56" rx="11" fill="#a3c9ef"/><circle cx="208" cy="74" r="27" fill="#f5c66c"/><rect x="246" y="46" width="56" height="56" rx="11" fill="#a3c9ef"/></g>';
- else art='<path d="M65 121h230" stroke="#78a676" stroke-width="7" stroke-linecap="round"/><rect x="80" y="63" width="77" height="59" rx="9" fill="#fff1bf" stroke="#a98b4b" stroke-width="3"/><path d="M74 64l44-37 46 37z" fill="#f1a66e" stroke="#a56c3e" stroke-width="3"/><rect x="105" y="86" width="25" height="36" rx="4" fill="#9cba87"/><path d="M226 111V54" stroke="#88623b" stroke-width="8" stroke-linecap="round"/><circle cx="226" cy="44" r="34" fill="#82c57b"/><circle cx="212" cy="44" r="6" fill="#f4ba6e"/><circle cx="241" cy="34" r="6" fill="#ed8d77"/><path d="M262 115q17-28 37-13-8 18-37 13z" fill="#71b96b"/>';
- return '<svg class="playground-scene" viewBox="0 0 360 145" aria-hidden="true" focusable="false"><rect width="360" height="145" rx="17" fill="'+p[0]+'"/><circle cx="30" cy="22" r="18" fill="#fff" fill-opacity=".6"/><circle cx="335" cy="30" r="21" fill="#fff" fill-opacity=".5"/><path d="M0 119q78-18 142 3t218-5v28H0z" fill="'+p[1]+'"/>'+art+'</svg>'
+ const i=playgroundArtIds95.indexOf(id),c=explorerArt95.menus.cells[i<0?10:i];
+ // Keep whole human-readable scene instead of stretching it into a banner.
+ return '<svg class="playground-scene art95-cover" viewBox="0 0 160 130" aria-hidden="true" focusable="false">'+explorerSprite95('menus',i<0?10:i,0,-15,160,160)+'</svg>'
 }
+
 function playgroundStation83(x,s,g){
  const fresh=miniGameDefinitions.some(m=>m.id===x.id),available=fresh?miniCasesForGrade(x.id,g):x.missions.map(id=>({id})),progress=gameProgress(s,x.id);
  // Prior-grade unfinished missions remain resumable, but do not inflate
@@ -390,7 +361,7 @@ function pianoTone85(i,when=0,pointerId=null){if(!Number.isInteger(i)||!pianoKey
 function pianoPointerDown86(e,i){if(e.pointerType==='mouse'&&e.button!==0)return;try{e.currentTarget.setPointerCapture(e.pointerId)}catch{}pianoPress85(i,e.pointerId)}
 function pianoPointerUp86(e){pianoRelease86(e.pointerId)}
 function pianoKeyMarkup86(){const white=[0,2,4,5,7,9,11,12],black=[1,3,6,8,10],button=(i,pos)=>{const [label,note]=pianoKeys85[i];return '<button class="piano-key85 '+(note.includes('♯')?'piano-black85':'piano-white85')+'" style="--piano-pos:'+pos+'" data-piano-key="'+i+'" onpointerdown="pianoPointerDown86(event,'+i+')" onpointerup="pianoPointerUp86(event)" onpointercancel="pianoPointerUp86(event)" onlostpointercapture="pianoPointerUp86(event)" onclick="if(event.detail===0)pianoPress85('+i+')" aria-label="'+label+' '+note+'"><span>'+label+'</span></button>'};return white.map((i,j)=>button(i,j+1)).join('')+black.map((i,j)=>button(i,[12.5,25,50,62.5,75][j]+'%')).join('')}
-function pianoCard85(){return '<article class="game-card piano-card85"><div class="piano-card-art" aria-hidden="true">🎹 ♪ ♫</div><h3>🎹 피아노 놀이터</h3><p>건반을 누르고 높은 소리와 낮은 소리를 비교해요.</p><button onclick="pianoScreen85()">피아노 치기</button></article>'}
+function pianoCard85(){return '<article class="game-card piano-card85"><div class="piano-card-art" aria-hidden="true"><svg class="art95-cover" viewBox="0 0 160 130">'+explorerSprite95('menus',11,0,-15,160,160)+'</svg></div><h3>🎹 피아노 놀이터</h3><p>건반을 누르고 높은 소리와 낮은 소리를 비교해요.</p><button onclick="pianoScreen85()">피아노 치기</button></article>'}
 function pianoScreen85(){if(parentMode||holdLearning())return;stopVoice();draftReset();current=null;preschoolSession=null;miniScreen=null;markMainMenu('child-game');placeAppForIntro(false);pianoExercise85=-1;pianoStep85=0;$('app').innerHTML='<section class="piano-screen85"><h2>🎹 피아노 놀이터</h2><p>도·레·미를 마음껏 누르거나 짧은 음 순서를 따라 해요.</p><div class="piano-keyboard85">'+pianoKeyMarkup86()+'</div><p id="piano-feedback85" role="status">건반을 눌러 보세요.</p><div><button onclick="pianoExerciseStart85()">소리 순서 따라하기</button><button onclick="pianoDemo85()">다시 듣기</button><button onclick="pianoFree85()">자유 연주</button><button onclick="navigate(gameHub)">놀이터로</button></div><p class="muted">점수와 보상 없이 즐기는 음악 놀이입니다. 기기 소리 크기를 확인하세요.</p></section>';screenStart()}
 function pianoFree85(){pianoStop85();pianoExercise85=-1;pianoStep85=0;if($('piano-feedback85'))$('piano-feedback85').textContent='자유 연주 · 원하는 건반을 눌러요.'}
 function pianoPress85(i,pointerId=null){if(parentMode||!$('piano-feedback85')||!pianoKeys85[i])return;stopSpeechPlayback();const ok=pianoTone85(i,0,pointerId),el=document.querySelector('[data-piano-key="'+i+'"]');if(el){el.classList.add('piano-pressed85');if(pointerId===null||!ok||!pianoHeld86.has(pointerId))setTimeout(()=>el.classList.remove('piano-pressed85'),180)}if(!ok){$('piano-feedback85').textContent='소리를 낼 수 없어요. 기기 소리 설정을 확인해 주세요.';return}if(pianoExercise85<0){$('piano-feedback85').textContent=pianoKeys85[i][0]+' ♪';return}const row=pianoExercises85[pianoExercise85];if(row[pianoStep85]!==i){$('piano-feedback85').textContent='괜찮아요! '+pianoKeys85[row[pianoStep85]][0]+' 건반을 찾아요.';return}pianoStep85++;if(pianoStep85===row.length){$('piano-feedback85').textContent='잘했어요! 순서대로 연주했어요.';pianoStep85=0;return}$('piano-feedback85').textContent=pianoStep85+'/'+row.length+' · 다음은 '+pianoKeys85[row[pianoStep85]][0]}

@@ -543,3 +543,79 @@ button[data-tts-active="true"]::after{content:"";font-size:.86em;font-weight:800
 .study-screen[data-study-kind="preschool"] .study-action-dock93 button:first-child:disabled{background:#e6ece8;color:#63736a;border-color:#cfdad2}
 .listening-status94{padding:7px 9px;background:#eff6ff;color:#244d82;border-radius:8px;font-size:14px;line-height:1.45;margin:5px 0}
 @media(max-width:480px){.study-screen[data-study-kind="diagnostic"] .study-action-dock93 button,.study-screen[data-study-kind="preschool"] .study-action-dock93 button{font-size:14px;line-height:1.25}}
+
+/* v0.95 — bookish, hand-painted explorer visual language. Keep the established
+   touch targets, roles, layout, study feedback and recording semantics. */
+:root{--paper95:#f3eee2;--card95:#fffdf5;--ink95:#2d473d;--line95:#d9ceb6;--moss95:#315b47;--brass95:#9a7135}
+body{background:var(--paper95);color:var(--ink95)}
+main>header{position:relative;isolation:isolate;overflow:hidden;background:#294f43;color:#fffbed;border:1px solid #254537;border-radius:20px;box-shadow:0 3px 0 #bfc6a7}
+main>header::before{content:"";position:absolute;z-index:-1;right:0;top:0;width:min(42%,200px);height:100%;background-image:url("assets/art95/backgrounds.webp");background-size:400% 200%;background-position:0 0;opacity:.39;mask-image:linear-gradient(90deg,transparent,#000 65%);pointer-events:none}
+main>header h1{font-weight:780;letter-spacing:-.05em}
+main>header #grade{color:#e5ebd3;font-size:14px}
+main>header button{background:#fff9e8;color:#294f43;border-color:#d6ccaf}
+main>section,#app>section{background:var(--card95);border:1px solid #e4dcc9;box-shadow:0 2px 0 #e3dac9}
+#child-nav,#parent-nav{gap:7px}
+#child-nav button,#parent-nav button{background:var(--card95);border:1px solid var(--line95);border-radius:13px;color:#365144;font-weight:720;box-shadow:0 2px 0 #dfd6c2}
+#child-nav button[aria-current="page"],#parent-nav button[aria-current="page"]{background:#e3ecd9;border-color:#839d78;color:#244d39;box-shadow:inset 0 -3px 0 #75996a}
+.menu-icon{display:flex!important;justify-content:center;align-items:center}
+.menu-icon svg{display:block;width:32px;height:32px;max-width:100%}
+#profile-picker .profile-card{background:#fffaf0;border:1px solid #cebea0;box-shadow:0 2px 0 #ded2ba;color:#314d40}
+#profile-picker .profile-card[aria-pressed=true]{background:#e3eedb;outline:3px solid #78966a;outline-offset:-3px}
+#profile-picker .character-customize{background:#eae0c6;border-color:#bca986;color:#4d5b39}
+.art95-portrait,.art95-item{overflow:hidden;border-radius:17%;background:#efe8d7}
+.art95-cover{display:block;width:100%;height:auto;border-radius:13px;overflow:hidden;background:#e7dac3}
+.art95-sprite{pointer-events:none}
+.explorer-portrait.art95-portrait .explorer-eyes{opacity:0;transform:none}
+@keyframes explorer-blink{0%,36%,40%,100%{opacity:0}38%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.explorer-portrait.art95-portrait .explorer-eyes{opacity:0!important}}
+/* Gallery: collect paintings rather than repeated admin-style buttons.
+   A separate, always read-only preview works for locked objects too. */
+.explorer-shop .character-preview{background:#eee3ca;border:1px solid #c6b58f;border-radius:20px;grid-template-columns:minmax(100px,220px) minmax(0,1fr);padding:14px;gap:14px}
+.explorer-greet{background:#e8dfc6;border-color:#c6b58f;border-radius:18px;overflow:hidden}
+.explorer-greet .explorer-portrait{max-width:220px}
+.art95-kicker{font-size:11px!important;letter-spacing:.16em;font-weight:800;color:#8c6936!important;margin:0 0 3px!important}
+.art95-preview-label{font-weight:800;color:#315b47!important;font-size:14px!important}
+.explorer-shop .shop-preview-reset95{margin:3px 0;min-height:44px;font-size:13px;background:#fbf6e9;border-color:#cbbda1;color:#3b584b}
+.explorer-shop h3[id^=shop-]{background:transparent;border-bottom:2px solid #d0c0a1;border-radius:0;padding:8px 0;color:#435f4d;font-size:19px}
+.explorer-shop .shop-jump button{background:#fffaf0;border-color:#cbbda1;color:#3b584b}
+.shop-tile95{min-width:0;display:flex;flex-direction:column;background:#fffaf0;border:1px solid #d6c9ad;border-radius:15px;overflow:hidden;box-shadow:0 2px 0 #e4d8bf;margin:0}
+.explorer-shop .shop-tile95 [data-shop-item]{display:flex;flex:1;align-self:stretch;width:100%;min-width:0;background:#fffaf0;border:0;border-radius:14px;margin:0;padding:7px;text-align:center;box-shadow:none}
+.explorer-shop .shop-tile95 [data-shop-item] .explorer-portrait{width:min(100%,150px);max-width:150px}
+.explorer-shop .shop-tile95 [data-shop-item]:disabled{background:#f5eedf;border:0;cursor:default;color:#665d4c}
+.explorer-shop .shop-tile95 [data-shop-item]:disabled .explorer-portrait{filter:none}
+.explorer-shop .shop-tile95 [aria-pressed=true]{outline:3px solid #76966a;outline-offset:-3px;background:#e6eedb}
+.explorer-shop .shop-preview95{width:100%;min-width:0;min-height:44px;font-size:13px;background:#f1e7d2;color:#3c5646;margin:0;border:0;border-top:1px solid #e2d4b6;border-radius:0;font-weight:700}
+.explorer-shop .shop-status{color:#715e3e}
+.explorer-wallet{background:#e6eddc;border-color:#bac8ab;color:#385b45}
+.wallet-coins{background:#f7e9c1;color:#79582f}
+.game-hub-hero,.preschool-playguide83,.playground-feature{background:#e6ecdc;border-color:#b8c9ad;color:#2d5140}
+.game-hub-grid .game-card{background:#fffaf0;border:1px solid #d6c7a9;box-shadow:0 2px 0 #e5dac1}
+.game-hub-grid .game-card h3{color:#365745;letter-spacing:-.025em}
+.game-hub-grid .game-card>button{background:#e9eee0;color:#345542;border-color:#c2d0b3;border-radius:10px;font-weight:720}
+.game-hub-grid .playground-station .art95-cover{max-height:170px;object-fit:contain}
+.piano-card-art{padding:0;background:none;width:100%;overflow:hidden;border-radius:13px;text-align:center}
+.piano-card-art svg{display:block;width:100%;height:auto;max-height:170px}
+.quick-learning,.preschool-intro,.pre-placement-card{background:#e7edda;border-color:#c4d0b5}
+@media(max-width:480px){
+ .menu-icon svg{width:27px;height:27px}
+ .explorer-shop .character-preview{grid-template-columns:minmax(108px,126px) minmax(0,1fr);gap:9px;padding:9px}
+ .explorer-shop .shop-tile95 [data-shop-item] .explorer-portrait{width:min(100%,125px)}
+ .game-hub-grid .playground-station .art95-cover,.game-hub-grid .piano-card-art svg{max-height:125px}
+ .playground-feature .art95-cover{max-height:125px}
+}
+
+.art95-portrait .explorer-actor{transform-box:view-box;transform-origin:80px 145px}
+@media(max-width:480px){main:not(:has(#app>.study-screen)) #profile-picker .profile-card .explorer-portrait{width:57px;height:57px}}
+
+/* Korean-font first-viewport fit and matching hand-painted gallery crops. */
+.game-hub-grid .playground-station .art95-cover{height:auto;aspect-ratio:160/130;max-height:none}
+.game-hub-grid .piano-card85 .piano-card-art svg{height:auto;aspect-ratio:160/130;max-height:none}
+@media(max-width:380px) and (max-height:700px){
+ main:not(:has(#app>.study-screen)) #profile-picker .profile-card .explorer-portrait{width:45px;height:45px}
+ main:has(.preschool-intro) #profile-picker .profile-card{min-height:64px;padding:5px}
+ main:has(.preschool-intro) .pre-placement-card{padding:6px 10px;margin:5px 0}
+ main:has(.preschool-intro) .pre-placement-card button{margin:0;min-height:48px;font-size:14px}
+ main:has(.preschool-intro) .preschool-intro{margin:5px 0;padding:8px 10px}
+ main:has(.preschool-intro) .preschool-intro h2{font-size:18px;margin:0 0 4px}
+ main:has(.preschool-intro) .pre-secondary93 button{font-size:14px;padding:6px 4px;min-height:48px;line-height:1.3;word-break:keep-all}
+}
