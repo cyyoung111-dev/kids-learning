@@ -424,3 +424,5 @@ button[data-tts-active="true"]::after{content:" · 멈추기";font-size:.86em;fo
 .hanja-card{display:flex;align-items:center;justify-content:center;gap:1rem;background:linear-gradient(135deg,#fff5dc,#f4f0ff);border:2px solid #e4d7b8;border-radius:18px;padding:12px;margin:8px auto;color:#273b59;max-width:340px}
 .hanja-glyph{font-size:clamp(3rem,12vw,5rem);font-weight:700;line-height:1.15;font-family:"Noto Serif CJK KR","Noto Sans CJK KR",serif}
 .hanja-sound{font-weight:600;font-size:1.05rem}
+
+.hanja-stage{display:inline-block;font-weight:700;color:#35675c;background:#e4f4de;padding:4px 8px;border-radius:10px;margin-bottom:4px}

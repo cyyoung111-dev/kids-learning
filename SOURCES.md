@@ -153,3 +153,12 @@ content.js의 factualTopics에 주제별 공식 원문 URL, 자체 작성한 지
 - 山: [산림](https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=61759), [등산](https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=40293)
 - 日: [일기](https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=70780), [일출](https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=72622)
 - 月: [월요일](https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=70069), [월말](https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=70003)
+
+## v0.73 한자 어휘 보강 — 국립국어원 (2026-12-27)
+v0.72의 12단어 유지, 아래 12단어 추가. 직접 대조한 의미 및 한자 표기에 기반한 자체 예문·빈칸 문제이며 사전 원문과 삽화 복제 없음.
+- 人: [인구수](https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=72975), [인원](https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=70773)
+- 木: [목재](https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=55881), [목공](https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=55846)
+- 火: [화재](https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=87599), [화산](https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=88010)
+- 休: [휴식](https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=88433), [휴일](https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=73252)
+- 生: [생물](https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=29038), [생명](https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=29034)
+- 金: [현금](https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=73071), [예금](https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=71102). 여기서는 돈 관련 의미만 학습(쇠 의미 및 성씨와 구분).

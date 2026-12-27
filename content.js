@@ -551,3 +551,51 @@ function verifiedHanja72(q){
 const beforeHanja72Source=isVerifiedReadingSource;
 isVerifiedReadingSource=q=>verifiedHanja72(q)||beforeHanja72Source(q);
 function hanja72Summary(s,from='0000-00-00',to='9999-99-99'){const h=(s.history||[]).filter(e=>e.unit==='reading-hanja'&&e.mode==='practice'&&e.day>=from&&e.day<=to);return {n:h.length,correct:h.filter(e=>e.ok).length}}
+
+// v0.73: twelve roots, two independently assessed words per root.
+// v0.72 snapshots retain exact content and IDs; new sessions use a new bank ID.
+const hanja73Roots=hanja72Roots.concat([
+ ['人','인','사람','👥',['인구수','人口數','한 지역에 사는 사람의 수','도시나 마을에 사는 사람의 수를 가리키는 낱말은?','72975'],['인원','人員','모임이나 조직에 속한 사람들','현장 학습에 참가하는 사람들을 가리키는 낱말은?','70773']],
+ ['木','목','나무','🌳',['목재','木材','건물이나 가구를 만들 때 쓰는 나무 재료','책상을 만들 때 쓰는 나무 재료는?','55881'],['목공','木工','나무를 가공해 물건을 만드는 활동','나무를 자르고 이어 의자를 만드는 작업은?','55846']],
+ ['火','화','불','🔥',['화재','火災','불이 나서 물건이나 건물 등에 피해가 생기는 사고','건물에 불이 나 피해가 생긴 사고는?','87599'],['화산','火山','땅속 물질이 분출하면서 만들어진 산','용암과 가스가 분출할 수 있는 산은?','88010']],
+ ['休','휴','쉼','🪑',['휴식','休息','하던 활동을 멈추고 쉬는 일','운동을 잠깐 멈추고 몸을 쉬게 하는 일은?','88433'],['휴일','休日','일을 하지 않고 쉬는 날','학교나 직장에서 쉬는 날을 가리키는 낱말은?','73252']],
+ ['生','생','살아 있음','🌱',['생물','生物','동물과 식물처럼 살아 있는 존재','나무와 새처럼 살아 있는 것을 함께 부르는 낱말은?','29038'],['생명','生命','살아 있는 존재의 목숨','사람이나 동물의 목숨을 가리키는 낱말은?','29034']],
+ ['金','금','돈','🪙',['현금','現金','지폐나 동전처럼 직접 쓸 수 있는 돈','지갑 속에 있는 지폐와 동전을 가리키는 낱말은?','73071'],['예금','預金','은행 같은 금융 기관에 맡겨 둔 돈','은행에 맡겨 놓은 돈을 가리키는 낱말은?','71102']]
+]);
+const hanja73Cloze=[
+ ['깨끗한 물이 집까지 오도록 시에서 (   ) 시설을 설치했어요.','땀을 많이 흘렸으니 물을 마셔 몸의 (   )을 보충해요.'],
+ ['나는 아침마다 선생님과 친구들을 만나 공부하는 (   )에 가요.','어린이도 어른도 학교에서 배우고 있다면 (   )이라고 할 수 있어요.'],
+ ['쉬는 시간에 책을 읽으며 (   ) 습관을 길러요.','책을 빌리는 곳이 아니라 새 책을 사는 가게인 (   )에 갔어요.'],
+ ['산에 자라는 숲인 (   )을 보호하면 동물의 보금자리를 지킬 수 있어요.','주말에 건강을 위해 산에 오르는 (   )을 했어요.'],
+ ['잠자기 전에 오늘의 일을 글로 남기는 (   )를 썼어요.','아침에 수평선 너머로 태양이 솟는 (   )을 보았어요.'],
+ ['일요일이 지나고 다음 날인 (   )에 학교에 갔어요.','한 달이 거의 끝나는 (   )에 이번 달 용돈을 정리해요.'],
+ ['시청은 도시에 거주하는 사람의 수인 (   )를 조사했어요.','버스를 타기 전에 선생님이 현장 학습 참가 (   )을 확인했어요.'],
+ ['책상을 만들려고 나무 재료인 (   )를 준비했어요.','나무를 자르고 다듬어 상자를 만드는 (   ) 활동을 했어요.'],
+ ['건물이 불에 타는 (   )를 예방하려고 전기 기구를 안전하게 사용해요.','용암이 분출할 수 있는 산인 (   )을 과학 시간에 배웠어요.'],
+ ['운동을 하다가 잠시 앉아 몸을 쉬게 하는 (   )을 취했어요.','일하지 않고 쉬는 날인 (   )에 가족과 시간을 보냈어요.'],
+ ['물고기와 나무는 모두 살아 있는 (   )이에요.','아픈 동물의 목숨인 (   )을 구하기 위해 치료했어요.'],
+ ['카드를 사용하지 않고 지폐와 동전인 (   )으로 물건값을 냈어요.','은행에 맡겨 둔 돈인 (   )이 통장에 표시돼요.']
+];
+function hanja73Question(day,g,level,i){
+ const n=Math.floor(Date.parse(day+'T00:00:00Z')/86400000),len=hanja73Roots.length;
+ if(!Number.isFinite(n)||!Number.isInteger(g)||g<1||g>6||![0,1,2].includes(level)||!Number.isInteger(i)||i<0||i>=5)return null;
+ const mod=(a,b)=>(a%b+b)%b,ri=mod(n+Math.floor(i/2),len),r=hanja73Roots[ri],[glyph,sound,meaning,icon,a,b]=r;
+ const wi=mod(Math.floor(n/len),2),target=r[4+wi],other=r[5-wi],type=i%2===0?'root':'context';
+ const answer=type==='root'?meaning:target[0],opts=type==='root'?[answer,hanja73Roots[(ri+1)%len][2],hanja73Roots[(ri+4)%len][2]]:level===0||g===1?[answer,other[0],hanja73Roots[(ri+4)%len][4+wi][0]]:null;
+ if(opts)opts.push(...opts.splice(0,mod(n+i,3)));
+ const q=type==='root'?'한자 '+glyph+' ('+sound+') · 낱말 '+other[0]+'('+other[1]+'): '+other[2]+'.\n이 한자는 무엇과 관련이 있을까요?':level===2&&g>=2?'한자 '+glyph+' ('+sound+') · 배운 두 낱말 중 알맞은 낱말을 써요.\n'+hanja73Cloze[ri][wi]:'한자 '+glyph+' ('+sound+') · 배운 두 낱말 중 알맞은 낱말을 답해요.\n'+target[3];
+ return {schema:1,id:day+':practice:reading-hanja:v73:'+i,unit:'reading-hanja',grade:g,term:Number(day.slice(5,7))>=3&&Number(day.slice(5,7))<=8?1:2,level,verified:false,hanja73:{root:ri,type,word:wi},q,answer,...(opts?{opts}:{responseType:'short'}),ex:'한자 '+glyph+' ('+sound+')의 '+(glyph==='金'?'여기서 쓰인 뜻':'뜻')+': '+meaning+'. '+a[0]+'('+a[1]+'): '+a[2]+'. '+b[0]+'('+b[1]+'): '+b[2]+'.',src:hanja72Source(r),sourceVerified:true,sourceReviewed:'2026-12-27'};
+}
+function verifiedHanja73(q){
+ if(q?.unit!=='reading-hanja'||typeof q.id!=='string')return false;
+ const m=q.id.match(/^(\d{4}-\d{2}-\d{2}):practice:reading-hanja:v73:([0-4])$/);if(!m)return false;
+ const canonical=hanja73Question(m[1],q.grade,q.level,Number(m[2]));
+ return !!canonical&&['q','answer','ex','src','sourceVerified','sourceReviewed','opts','hanja73','responseType'].every(k=>JSON.stringify(q[k])===JSON.stringify(canonical[k]));
+}
+const beforeHanja73Source=isVerifiedReadingSource;
+isVerifiedReadingSource=q=>verifiedHanja73(q)||beforeHanja73Source(q);
+function hanjaQuestionInfo(q){
+ if(verifiedHanja73(q))return {root:hanja73Roots[q.hanja73.root],type:q.hanja73.type};
+ if(verifiedHanja72(q))return {root:hanja72Roots[q.hanja72.root],type:q.hanja72.type};
+ return null
+}
