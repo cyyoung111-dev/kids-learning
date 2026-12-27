@@ -1057,3 +1057,9 @@ main:has(#app>section>.game-hub-grid) #child-nav .menu-label {font-size:13px;col
  #app>section:has(>.game-hub-grid) .game-hub-hero {grid-template-columns:45px minmax(0,1fr);padding:5px 7px}
  #app>section:has(>.game-hub-grid) .game-hub-hero .hero-avatar .explorer-portrait {width:45px}
 }
+/* Single-action piano card must not wait for adjacent two-action cards.
+   Preserve the large image and 44px touch targets on short screens. */
+@media(max-width:600px){
+ #app>section:has(>.preschool-playgrid83) .piano-card85>button{margin-top:6px}
+ #app>section:has(>.game-hub-grid) .game-card .piano-card-art{min-height:0}
+}
