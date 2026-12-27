@@ -93,7 +93,7 @@ const checks21=[
 ];for(const e of checks21)assert(vm.runInContext(e,ctx),e);console.log(checks21.length+' v21 assertions passed');
 const checks22=[
  "(()=>{const old=state;try{state=freshProfile();state.records[today()]={version:8,targets:[1,0,0],answers:{},questions:{}};return diagnosticOfferNeeded()}finally{state=old}})()",
- "(()=>{const old=state;try{state=freshProfile();let d=today();state.diagnostic=scoreDiagnostic(grade(d),Array(15).fill(false),d);state.records[d]={version:8,targets:[1,0,0],answers:{},questions:{}};return refreshDiagnosticPlan(d,true)&&state.records[d].version===23&&Object.values(state.records[d].levels).every(x=>x===0)&&Object.keys(state.records[d].answers).length===0}finally{state=old}})()",
+ "(()=>{const old=state;try{state=freshProfile();let d=today();state.diagnostic=scoreDiagnostic(grade(d),Array(15).fill(false),d);state.records[d]={version:8,targets:[1,0,0],answers:{},questions:{}};return refreshDiagnosticPlan(d,true)&&state.records[d].version===24&&Object.values(state.records[d].levels).every(x=>x===0)&&Object.keys(state.records[d].answers).length===0}finally{state=old}})()",
  "(()=>{let p={targets:[1,0,0],answers:{'문해력:0':{first:true}},questions:{}};return !canRebuildUntouched(today(),p)})()",
  "(()=>{const old=state;try{state=freshProfile();state.history=[{mode:'daily',assigned:today()}];return !canRebuildUntouched(today(),{targets:[1,0,0],answers:{}})}finally{state=old}})()",
  "(()=>{const d=today(),p={targets:[1,0,0],answers:{}};writeDraft(activeProfile,'daily:'+d+':문해력:0',{answer:'작성중'});let x=canRebuildUntouched(d,p);removeDraft(activeProfile,'daily:'+d+':문해력:0');return !x})()",
@@ -537,7 +537,7 @@ const grade3Audit=vm.runInContext(`(()=>{
    if(q.art&&!questionArt(q,'수학').includes('<svg'))throw Error('missing visual '+JSON.stringify(q));
    newCount++;skills[q.grade3.skill]=(skills[q.grade3.skill]||0)+1;standards.add(q.grade3.standard);
   }
-  if(g===3){for(const unit of math21Units(g,term,level)){if(!seen.has(unit))throw Error('missing '+unit);core.add(term+':'+unit);const qs=unitQuestions(unit,date,g,level);if(qs.length!==5||qs.some(q=>String(expected(q.grade3))!==q.answer))throw Error('practice '+term+' '+level+' '+unit);practice+=qs.length}}
+  if(g===3){for(const unit of math21Units(g,term,level)){if(!seen.has(unit))throw Error('missing '+unit);core.add(term+':'+unit);const qs=unitQuestions(unit,date,g,level,21);if(qs.length!==5||qs.some(q=>String(expected(q.grade3))!==q.answer))throw Error('practice '+term+' '+level+' '+unit);practice+=qs.length}}
  }
  // Multiple dates and selectors exercise every subtype and arithmetic boundary.
  for(let term=1;term<=2;term++)for(let level=0;level<=2;level++)for(let day=1;day<=28;day++){
@@ -700,3 +700,34 @@ const money65=vm.runInContext(`(()=>{
  if(allowanceLessonFeedback('not-found',0)!==null||allowanceLessonFeedback('transfer',-1)!==null||JSON.stringify(book)!==before)throw Error('mutation');
  return {checks,options,lessons:allowanceLessons.length,period:r}
 })()`,c17);console.log('v65 allowance learning audit:',JSON.stringify(money65));assert.equal(money65.checks,175);assert.equal(money65.options,33);
+// v67 grade-three supplementary tasks: independent arithmetic and subtype audit.
+const math67=vm.runInContext(`(()=>{
+ const distribution={},kinds={},standards=new Set(),dates=['03','09'];let checked=0,newCount=0,oldExact=0,otherExact=0,practice=0,sessions=0;
+ const expected=m=>{switch(m.skill){
+ case 'part-missing':return m.sum-m.a;case 'start-missing':return m.used+m.left;case 'partial-product':return m.a*m.factor;
+ case 'division-inverse':return m.total/m.divisor;case 'division-check':return m.divisor*m.quotient+m.rem;
+ case 'quadrilateral':return m.w===m.height?'예':'아니요';case 'compass-radius':return m.radius;
+ case 'length-unit':return ['mm','km','m'][m.row];case 'time-regroup':return (m.sec+m.extra)%60;
+ case 'unit-fraction-compare':return '1/'+Math.min(m.d,m.e);
+ case 'fraction-kind-balanced':return m.num<m.d?'진분수':'가분수';
+ case 'improper-from-mixed':case 'fraction-wholes':return (m.whole*m.d+m.a)+'/'+m.d;
+ case 'mixed-compare':return m.whole+'와 '+Math.max(m.a,m.b)+'/'+m.d;
+ case 'decimal-diagram':return '0.'+m.a;
+ case 'measure-unit':return ['mL','L','g','kg'][m.row];
+ case 'picture-row':return m.values[m.row]*m.scale;
+ default:throw Error(m.skill)
+ }};
+ const verify=q=>{if(!validQuestion(q)||!matchesQuestion(q.answer,q)||q.opts?.some(x=>x!==q.answer&&matchesQuestion(x,q)))throw Error('invalid '+JSON.stringify(q));if(!q.grade3Bank)return;
+  const m=q.grade3;if(String(expected(m))!==q.answer||!mathPrincipleControls(q,'수학').includes('원리부터')||!mathConceptCheck(q))throw Error('principle/answer '+JSON.stringify(q));if(q.art&&!questionArt(q,'수학').includes('<svg'))throw Error('missing actual art');if(m.skill==='fraction-kind-balanced')kinds[m.num<m.d?'proper':m.num===m.d?'equal':'improper']=(kinds[m.num<m.d?'proper':m.num===m.d?'equal':'improper']||0)+1;distribution[m.skill]=(distribution[m.skill]||0)+1;standards.add(m.standard);newCount++;
+ };
+ for(const month of dates)for(let level=0;level<=2;level++)for(let d=1;d<=12;d++){
+  const date='2027-'+month+'-'+String(d).padStart(2,'0'),ctx={date,subject:'수학',plan:{version:24,grade:3,levels:{수학:level}}},seen=new Set();
+  for(let i=0;i<60;i++){const q=makeQuestion(ctx,i);verify(q);checked++;if(i<24){const k=q.q+JSON.stringify(q.art||{});if(seen.has(k))throw Error('duplicate '+date+' '+q.q);seen.add(k)}const b=makeQuestion({...ctx,plan:{...ctx.plan,version:23}},i),c=makeQuestion({...ctx,plan:{...ctx.plan,version:21}},i);if(JSON.stringify(b)!==JSON.stringify(c))throw Error('legacy changed');oldExact++}
+  sessions++;
+ }
+ for(const g of [1,2,4,5,6])for(const month of dates)for(let level=0;level<=2;level++)for(let i=0;i<60;i++){const ctx={date:'2027-'+month+'-15',subject:'수학',plan:{version:24,grade:g,levels:{수학:level}}};if(JSON.stringify(makeQuestion(ctx,i))!==JSON.stringify(makeQuestion({...ctx,plan:{...ctx.plan,version:23}},i)))throw Error('other grade');otherExact++}
+ for(let term=1;term<=2;term++)for(let level=0;level<=2;level++)for(const unit of math21Units(3,term,level)){
+  const date='2027-'+dates[term-1]+'-16',qs=unitQuestions(unit,date,3,level);if(qs.length!==5)throw Error('practice');qs.forEach(verify);practice+=qs.length;
+ }
+ return {checked,newCount,otherExact,oldExact,practice,sessions,skills:Object.keys(distribution).length,standards:standards.size,distribution,kinds};
+})()`,c17);console.log('v67 grade3 supplementary audit:',JSON.stringify(math67));assert.equal(math67.checked,4320);assert.equal(math67.otherExact,1800);assert.equal(math67.skills,17);assert.equal(Object.keys(math67.kinds).length,3);
