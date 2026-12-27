@@ -9,6 +9,7 @@ if(s.profileAccessory!=null&&(!Number.isInteger(s.profileAccessory)||s.profileAc
 if(s.preschoolDays!=null&&(!Array.isArray(s.preschoolDays)||new Set(s.preschoolDays).size!==s.preschoolDays.length||!s.preschoolDays.every(d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d))))return false;
 if(s.preschoolExposure78!==undefined&&!validPreschoolExposure78(s.preschoolExposure78))return false;
 if(!validPreschoolChallengeExposure84(s.preschoolChallengeExposure84))return false;
+if(!validPreschoolPlacement85(s.preschoolPlacement85))return false;
 if(s.preschoolParticipation!=null&&!validPreschoolParticipation(s.preschoolParticipation))return false;
 if(s.diagnostic!=null&&!validDiagnostic(s.diagnostic))return false;
 if(s.allowance!=null&&!validAllowance(s.allowance))return false;
