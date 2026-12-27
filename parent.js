@@ -14,7 +14,7 @@ function chapterArt100(subject){
  return id?'<span class="chapter-art100 chapter-art-'+id+'" data-chapter-art="'+id+'" aria-hidden="true"></span>':'';
 }
 function chapterProgress100(p,r){
- return '<div class="plan-levels chapter-progress100">'+subjects.map(s=>{
+ return '<div class="chapter-progress100">'+subjects.map(s=>{
  const a=r.subjects[s],level=studyLevelName(frozenPlanLevel(p,s));
  return '<div class="chapter-progress-card100">'+chapterArt100(s)+'<div><strong>'+s+'</strong><small>'+level+' · '+a.done+'/'+a.target+'</small><progress aria-label="'+s+' 학습 진행" max="'+Math.max(1,a.target)+'" value="'+a.done+'"></progress></div></div>';
  }).join('')+'</div>';

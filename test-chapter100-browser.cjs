@@ -11,7 +11,7 @@ const counts=await p.evaluate(()=>planProgress(plan()).subjects);
 let boxes=[];
 for(const [w,h] of [[360,640],[390,844],[800,1024],[1280,800]]){
  await p.setViewportSize({width:w,height:h});await p.locator('.daily-overview h2').scrollIntoViewIfNeeded();assert(await fit());
- if(candidate){const art=await p.locator('.chapter-progress100 [data-chapter-art]').evaluateAll(es=>es.map(e=>({id:e.dataset.chapterArt,hidden:e.getAttribute('aria-hidden'),position:getComputedStyle(e).backgroundPosition,ratio:e.getBoundingClientRect().width/e.getBoundingClientRect().height})));assert.equal(art.length,3);assert.equal(new Set(art.map(a=>a.position)).size,3);assert(art.every(a=>a.hidden==='true'&&Math.abs(a.ratio-1)<.04));
+ if(candidate){const art=await p.locator('.chapter-progress100 [data-chapter-art]').evaluateAll(es=>es.map(e=>({id:e.dataset.chapterArt,hidden:e.getAttribute('aria-hidden'),position:getComputedStyle(e).backgroundPosition,background:getComputedStyle(e).backgroundImage,ratio:e.getBoundingClientRect().width/e.getBoundingClientRect().height})));assert.equal(art.length,3);assert.equal(new Set(art.map(a=>a.position)).size,3);assert(art.every(a=>a.hidden==='true'&&a.background.includes('/assets/art100/chapters.webp')&&Math.abs(a.ratio-1)<.04));
  const vals=await p.locator('.chapter-progress100 progress').evaluateAll(es=>es.map(e=>[e.value,e.max]));assert.deepEqual(vals,Object.values(counts).map(x=>[x.done,Math.max(1,x.target)]));boxes.push({width:w,art:art.map(a=>a.position),values:vals});}
  if(w===390||w===800)await p.screenshot({path:path.join(out,(candidate?'after':'before')+'-daily-'+w+'.png')});
 }
