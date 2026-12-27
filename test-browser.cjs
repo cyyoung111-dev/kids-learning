@@ -66,7 +66,7 @@ const server=http.createServer((req,res)=>{
    await p.waitForFunction(()=>document.querySelector('#grade')?.textContent?.includes('첫째'));
    assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).history.length),before.history.length);passed++;
    // Parent read-only report and non-persistent voice failure path.
-   await openParent(p);await p.getByRole('button',{name:'학습 리포트'}).click();
+   await openParent(p);await p.getByRole('button',{name:'학습 리포트',exact:true}).click();
    assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).history.length),before.history.length);passed++;
    await p.getByRole('button',{name:'아이 화면으로',exact:true}).click();await p.getByRole('button',{name:'탐험 놀이터',exact:true}).click();await p.getByRole('button',{name:'마트 게임',exact:true}).click();
    await p.locator('#apple').fill('1');await p.locator('#milk').fill('1');await p.locator('#change').fill('2000');

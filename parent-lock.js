@@ -110,6 +110,7 @@ function parentSecurity(){
 }
 function lockOnHide(resume=false){
  if(!parentMode&&!gateVisible)return;
+ if(typeof clearCloudParentReport==='function')clearCloudParentReport();
  const next=resume&&!parentMode&&['login','setup','recover'].includes(gateMode)?gateMode:null;
  invalidateParentGate();gateResumeMode=next;parentMode=false;renderRole();stopVoice();current=null;practiceSession=null;draftReset();
  $('app').innerHTML='<section><h2>부모 모드가 잠겼어요</h2><p>아이 화면으로 돌아가거나 부모 PIN으로 다시 열어 주세요.</p><button onclick="navigate(home)">아이 화면</button><button type="button" onclick="openParentGate();screenStart()">부모 PIN 다시 입력</button></section>'
