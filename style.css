@@ -375,3 +375,14 @@ main:has(#app>.study-screen) #profile-picker .explorer-actor,main:has(#app>.stud
 .money-lesson-options{display:grid;gap:7px}.money-lesson-options button{width:100%;text-align:left;margin:0;min-height:48px}
 #allowance-lesson-feedback{font-weight:700;white-space:pre-line}
 @media(max-width:360px){.money-lesson-grid{grid-template-columns:1fr}}
+
+/* v66: a quick learning entry without adding another persistent navigation row. */
+#home-quick{display:none}
+@media(max-width:899px){main:has(#app>.daily-overview) #home-quick{display:block;margin:6px 0}}
+.quick-learning{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#e5f5ea;border:1px solid #b0d9c1;border-radius:14px;padding:8px 10px;color:#245d58}
+.quick-learning>div{display:flex;flex-direction:column;gap:2px}.quick-learning small{font-size:13px}
+.quick-learning button{margin:0;min-height:44px;background:#276647;color:white;border-color:#205839;font-weight:800;font-size:15px}
+#child-nav button[aria-current=page],#parent-nav button[aria-current=page]{outline:2px solid #387965;outline-offset:-2px;box-shadow:0 0 0 2px #e7f5ea;font-weight:800}
+.preschool-intro{background:#f5fcf6;border:1px solid #c6e2cc;margin:5px 0 8px;padding:10px 12px}.preschool-intro h2{margin:0 0 5px;font-size:clamp(20px,4.8vw,26px)}.preschool-intro button{width:100%;margin:4px 0;background:#245d58;color:white;font-weight:800;min-height:48px}.preschool-intro p{margin:6px 0;font-size:15px}
+.pre-choices .choice-number{display:inline-flex;margin-right:6px}.pre-choices button.pre-correct{opacity:1;background:#d6f3dd;border:2px solid #26764a;color:#184d31}.pre-choices button:disabled:not(.pre-correct){opacity:.55}
+#app>section{scroll-margin-top:10px}

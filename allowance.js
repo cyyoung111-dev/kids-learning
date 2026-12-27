@@ -21,7 +21,7 @@ function allowanceAdd(book,e){const next={...book,entries:[...book.entries,e]};r
 function allowanceSetGoal(book,goal){const next={...book,goal};return validAllowance(next)?next:null}
 function moneyText(n){return n.toLocaleString('ko-KR')+'원'}
 function allowanceScreen(){
- current=null;const book=state.allowance||emptyAllowance(),t=allowanceTotals(book);
+ markMainMenu("child-allowance");current=null;const book=state.allowance||emptyAllowance(),t=allowanceTotals(book);
  $('app').innerHTML='<section><h2>나의 용돈기입장</h2><p class="muted">실제 돈을 옮기지 않아요. 직접 기록하는 경제 학습장입니다.</p><p id="allowance-summary" aria-live="polite"></p><button type="button" onclick="navigate(allowanceLearningScreen)">💰 돈의 원리 탐험</button><label>기록 종류 <select id="allowance-type"><option value="income">받은 돈</option><option value="expense">쓴 돈</option><option value="save">저축</option><option value="withdraw">저축에서 꺼냄</option></select></label><label>금액(원) <input id="allowance-amount" type="number" min="1" max="100000000" step="1" inputmode="numeric"></label><label>메모 <input id="allowance-note" maxlength="60" placeholder="간식, 심부름 등"></label><button onclick="saveAllowance()">기록 추가</button><p id="allowance-feedback" aria-live="polite"></p><h3>저축 목표</h3><label>목표 금액(원) <input id="allowance-goal" type="number" min="0" max="100000000" step="1" inputmode="numeric"></label><button onclick="saveAllowanceGoal()">목표 저장</button><p id="allowance-progress"></p><h3>최근 기록</h3><p id="allowance-history" style="white-space:pre-line"></p><button onclick="undoAllowance()">마지막 기록 취소</button></section>';
  $('allowance-summary').textContent='쓸 수 있는 돈 '+moneyText(t.cash)+' · 저축한 돈 '+moneyText(t.savings)+' · 전체 받은 돈 '+moneyText(t.income)+' · 전체 쓴 돈 '+moneyText(t.expense);
  $('allowance-goal').value=String(book.goal);
@@ -99,7 +99,7 @@ function allowanceLessonFeedback(id,choice){
  return {ok:choice===l.answer,ex:l.ex}
 }
 function allowanceLearningScreen(){
- if(parentMode||preschoolActive())return;
+ if(parentMode||preschoolActive())return;markMainMenu("child-allowance");
  if(saveFailed||storageBlocked||archiveBootPending){$('app').innerHTML='<section><h2>돈의 원리 탐험</h2><p>저장 기록 확인이 필요해요. 부모 설정에서 백업을 확인해 주세요.</p><button onclick="navigate(allowanceScreen)">← 용돈기입장</button></section>';return}
  current=null;activeAllowanceLesson=null;const book=state.allowance||emptyAllowance(),t=allowanceTotals(book),week=allowancePeriodSummary(book,today());
  const esc=learningEscape;
