@@ -39,7 +39,7 @@ function kidsAutoReloadSafeRoute(){
 }
 function kidsAutoIdleEntered(){
  kidsAutoStatus(kidsAutoNotice);
- if(kidsAutoReady()&&(kidsAutoRemoteWaiting||kidsAutoTimer!==null||Date.now()-kidsAutoLast>40000))kidsAutoSchedule(500)
+ if(kidsAutoReady())kidsAutoSchedule(kidsAutoRemoteWaiting||kidsAutoTimer!==null?500:Math.max(500,3000-(Date.now()-kidsAutoLast)))
 }
 async function kidsAutoNoOtherTab(){try{if(!kidsAutoPresence||!navigator.locks?.query)return false;const q=await navigator.locks.query();return q.held.filter(x=>x.name===kidsAutoPresenceName).length===1&&!q.pending.some(x=>x.name===kidsAutoPresenceName)}catch{return false}}
 async function kidsAutoRenew(session,fetcher=fetch){

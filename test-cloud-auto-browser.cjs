@@ -130,7 +130,7 @@ if(live&&![emailA,emailB,pwA,pwB].every(Boolean))throw Error('synthetic-only cre
  // v76: active study must defer a remote change, then unit-list pause applies
  // it with the same route and original unfinished snapshot.
  await D.bringToFront();await D.getByRole('button',{name:'한자 어휘 이어 하기',exact:true}).click();const pending76=await D.evaluate(()=>JSON.stringify(readPracticeSnapshot('reading-hanja')));assert.equal(await D.evaluate(()=>kidsAutoSafeRoute()),null);
- await C.bringToFront();if(await C.evaluate(()=>parentMode))await C.locator('#exit-parent').click();await C.getByRole('button',{name:'오늘의 학습',exact:true}).click();await C.waitForFunction(()=>!kidsAutoBusy&&state.history?.some(e=>e.answerDetail?.input==='틀린 한자'),{},{timeout:30000});
+ await C.bringToFront();if(await C.evaluate(()=>parentMode))await C.locator('#exit-parent').click();await C.getByRole('button',{name:'오늘의 학습',exact:true}).click();try{await C.waitForFunction(()=>!kidsAutoBusy&&state.history?.some(e=>e.answerDetail?.input==='틀린 한자'),{},{timeout:30000})}catch(e){console.log('v76 fixture C wait diagnosis',await C.evaluate(()=>({route:kidsAutoSafeRoute(),ready:kidsAutoReady(),notice:kidsAutoNotice,busy:kidsAutoBusy,hidden:document.hidden,parentMode,history:state.history?.length||0,base:kidsCloudReadBaseline(kidsAutoDevice()?.session.id)?.revision})),{serverRevision:db.get(ids[emailB])?.head?.revision});throw e}
  const oldRev76=await C.evaluate(()=>kidsCloudReadBaseline(kidsAutoDevice().session.id).revision);
  // Direct persisted sibling change must schedule without any button/input event.
  await C.evaluate(()=>{const sibling=loadProfile('secondary');sibling.stars=18;persistProfile('secondary',sibling)});
