@@ -437,7 +437,7 @@ function groupStudyControls(panel,q){
 function placeStudyActions104(){
  const panel=activeStudyPanel();if(!panel||typeof window==='undefined'||typeof window.matchMedia!=='function')return;
  const dock=panel.querySelector('.study-action-dock93');if(!dock)return;
- const short=window.matchMedia('(max-width:600px) and (max-height:760px) and (orientation:portrait)').matches;
+ const short=panel.dataset.studyKind!=='diagnostic'&&window.matchMedia('(max-width:600px) and (max-height:760px) and (orientation:portrait)').matches;
  if(!short){if(dock.parentElement!==panel)panel.append(dock);return}
  const choices=panel.querySelector('.answer-choices,.pre-choices');
  const feedback=panel.querySelector('#feedback,#pre-feedback');
