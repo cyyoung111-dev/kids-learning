@@ -833,8 +833,9 @@ function glossaryEntries110(){
  return [...math,...reading,...base]
 }
 function glossaryFind110(query='',category='전체'){
- const key=String(query).normalize('NFKC').trim().replace(/\s+/g,'').slice(0,40);
- return glossaryEntries110().filter(r=>(category==='전체'||r.category===category)&&(!key||[r.word,r.hanja].some(v=>v&&v.includes(key)))).sort((a,b)=>Number(b.word===key||b.hanja===key)-Number(a.word===key||a.hanja===key))
+ const normalize=v=>String(v||'').normalize('NFKC').trim().replace(/\s+/g,'');
+ const key=normalize(query).slice(0,40),exact=r=>[r.word,r.hanja].some(v=>v&&normalize(v)===key);
+ return glossaryEntries110().filter(r=>(category==='전체'||r.category===category)&&(!key||[r.word,r.hanja].some(v=>v&&normalize(v).includes(key)))).sort((a,b)=>Number(exact(b))-Number(exact(a)))
 }
 
 // v0.111 draft: source-grounded additional explanatory paragraphs.

@@ -12,6 +12,7 @@ const result=vm.runInContext(`(()=>{
   if(row.category==='읽을 글')counts.reading++;
  }
  ck(glossaryFind110(' 차 이 ')[0].word==='차이','whitespace');
+ ck(glossaryFind110('금속활자')[0].word==='금속 활자'&&glossaryFind110('저축 목 표')[0].word==='저축 목표','compound word whitespace');
  ck(glossaryFind110('水').length>=2,'root search');
  ck(glossaryFind110('이상','수학 문장')[0].hanja==='以上','math sense');
  ck(!glossaryFind110('<script>alert(1)</script>').length,'unmatched unsafe query');
