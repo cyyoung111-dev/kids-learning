@@ -1,10 +1,10 @@
 // Real Chrome transition from deployed v0.119: no restart or cache clearing is allowed.
 const assert=require('node:assert/strict'),http=require('node:http'),path=require('node:path'),fs=require('node:fs'),os=require('node:os');
 const {chromium}=require('playwright');const old=path.resolve(process.argv[2]||'baseline-v119'),fresh=__dirname;
-const releaseVersion=dir=>Number(fs.readFileSync(path.join(dir,'index.html'),'utf8').match(/name="learning-build" content="v0\.(\d+)"/)?.[1]);const previousVersion=releaseVersion(old),candidateVersion=releaseVersion(fresh);assert.equal(previousVersion,118);assert.equal(candidateVersion,119);assert.equal(candidateVersion,previousVersion+1);assert(fs.readFileSync(path.join(old,'sw.js'),'utf8').includes("+'v"+previousVersion+"'"));assert(fs.readFileSync(path.join(fresh,'sw.js'),'utf8').includes("+'v"+candidateVersion+"'"));
+const releaseVersion=dir=>Number(fs.readFileSync(path.join(dir,'index.html'),'utf8').match(/name="learning-build" content="v0\.(\d+)"/)?.[1]);const previousVersion=releaseVersion(old),candidateVersion=releaseVersion(fresh);assert.equal(previousVersion,119);assert.equal(candidateVersion,120);assert.equal(candidateVersion,previousVersion+1);assert(fs.readFileSync(path.join(old,'sw.js'),'utf8').includes("+'v"+previousVersion+"'"));assert(fs.readFileSync(path.join(fresh,'sw.js'),'utf8').includes("+'v"+candidateVersion+"'"));
 let root=old, mixed=false,mixedHits=0;
 const types={'.js':'text/javascript','.html':'text/html','.css':'text/css','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'};
-const server=http.createServer((req,res)=>{try{const url=new URL(req.url,'http://localhost'),file=path.resolve(root,'.'+(url.pathname==='/'?'/index.html':url.pathname));if(!file.startsWith(root+path.sep)||!fs.statSync(file).isFile())throw Error();res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream','Cache-Control':url.pathname.endsWith('/sw.js')?'no-store':'public, max-age=600'});if(mixed&&root===fresh&&url.pathname==='/games.js'){mixedHits++;res.end(fs.readFileSync(path.join(old,'games.js')))}else res.end(fs.readFileSync(file))}catch{res.writeHead(404);res.end()}});
+const server=http.createServer((req,res)=>{try{const url=new URL(req.url,'http://localhost'),file=path.resolve(root,'.'+(url.pathname==='/'?'/index.html':url.pathname));if(!file.startsWith(root+path.sep)||!fs.statSync(file).isFile())throw Error();res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream','Cache-Control':url.pathname.endsWith('/sw.js')?'no-store':'public, max-age=600'});if(mixed&&root===fresh&&url.pathname==='/questions.js'){mixedHits++;res.end(fs.readFileSync(path.join(old,'questions.js')))}else res.end(fs.readFileSync(file))}catch{res.writeHead(404);res.end()}});
 (async()=>{
  await new Promise(r=>server.listen(0,r));const url='http://localhost:'+server.address().port+'/';
  const profile=fs.mkdtempSync(path.join(os.tmpdir(),'learning-upgrade-'));let c;
@@ -37,7 +37,7 @@ const server=http.createServer((req,res)=>{try{const url=new URL(req.url,'http:/
   const deadline=Date.now()+20000;while(!mixedHits&&Date.now()<deadline)await new Promise(r=>setTimeout(r,100));assert(mixedHits>0,'mixed asset was not served');
   await p.waitForFunction(async()=>{const r=await navigator.serviceWorker.getRegistration();return !r.installing&&!r.waiting&&!(await caches.keys()).some(k=>k.endsWith(':v120'))},{},{timeout:20000});
   assert.equal(await p.locator('meta[name="learning-build"][content="v0.119"]').count(),1);assert.deepEqual(await protectedData(),original);
-  console.log('Mixed-release actual SW test: stale games.js rejected, candidate cache removed, old controller and profile records preserved.');
+  console.log('Mixed-release actual SW test: stale questions.js rejected, candidate cache removed, old controller and profile records preserved.');
   mixed=false;await p.getByRole('button',{name:'업데이트 확인'}).click();await p.getByRole('button',{name:'새 버전 적용'}).waitFor({timeout:30000});
   await p.getByRole('button',{name:'새 버전 적용'}).click();await p.getByText('다른 배움탐험 탭이 열려 있어요.',{exact:false}).waitFor();
   assert.equal(await p.locator('meta[name="learning-build"][content="v0.119"]').count(),1);
