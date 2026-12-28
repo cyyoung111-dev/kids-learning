@@ -793,3 +793,46 @@ function extendReading109(q,grade){
 }
 isVerifiedReadingSource=function(q){return q?.readingLong109===1?!!originalReading109(q):verifyBefore109(q)};
 readingEvidenceFor=function(q){if(q?.readingLong109!==1)return evidenceBefore109(q);const old=originalReading109(q);return old?evidenceBefore109(old):''};
+
+// v0.110: a local learning glossary. No external queries, account access,
+// generated definitions on misses, or storage writes. Reuse the already
+// verified Hanja vocabulary and distinguish dictionary vs passage references.
+const wordMath110=[
+ ['합계','合計','여러 수나 금액을 모두 더한 값.','사과 3개와 배 4개의 개수 합계는 7개예요.','85612'],
+ ['차이','差異','서로 다른 정도. 수량을 비교하는 문제에서는 얼마만큼 다른지를 살펴봐요.','8개와 5개는 3개만큼 차이가 나요.','62404'],
+ ['차','差','한 수에서 다른 수를 뺀 결과.','9와 4의 차는 5예요.','91720'],
+ ['각각','各各','여러 대상을 하나씩 따로 생각하는 말.','두 친구에게 사탕을 각각 2개씩 주면 친구 한 명이 2개씩 받아요.','29233'],
+ ['나머지','','쓰거나 나눈 뒤에 남은 양.','사탕 11개를 4개씩 나누면 2묶음이 되고 나머지는 3개예요.','59230'],
+ ['이상','以上','기준이 되는 수와 그보다 큰 수를 말해요.','5 이상에는 5, 6, 7이 들어가요.','66580'],
+ ['이하','以下','기준이 되는 수와 그보다 작은 수를 말해요.','5 이하에는 5, 4, 3이 들어가요.','70755'],
+ ['초과','超過','기준이 되는 수보다 큰 것. 기준과 같은 수는 들어가지 않아요.','5 초과에는 6이 들어가지만 5는 들어가지 않아요.','79211'],
+ ['미만','未滿','기준이 되는 수보다 작은 것. 기준과 같은 수는 들어가지 않아요.','5 미만에는 4가 들어가지만 5는 들어가지 않아요.','15762']
+];
+const wordReading110=[
+ ['전통','傳統','오랫동안 여러 세대를 거쳐 전해 온 생활 방식이나 문화.','한옥과 김장 같은 전통을 알아봐요.','70841','kimjang'],
+ ['점자','點字','손끝으로 볼록한 점의 배열을 읽는 문자 방식.','엘리베이터의 버튼에 점자가 표시되어 있어요.','91559','braille'],
+ ['응결','','공기 속 수증기가 액체 물방울로 바뀌는 현상.','차가운 컵 겉에 생긴 물방울을 관찰해요.',null,'water'],
+ ['재사용','','쓰던 물건을 버리지 않고 다시 사용하는 것.','지난해 쓰던 가방을 올해도 사용해요.',null,'reuse'],
+ ['재활용','','쓰고 난 물건의 재료를 다시 이용해 제품을 만드는 방법.','다 쓴 종이의 재료를 이용해 새 종이를 만들 수 있어요.',null,'reuse'],
+ ['자전축','','지구가 스스로 돌 때 중심을 지나는 가상의 선.','지구의 자전축이 기울어진 모습을 그림에서 살펴봐요.',null,'seasons'],
+ ['꽃가루','','꽃에서 만들어져 씨앗이 생기는 데 관여하는 작은 알갱이.','벌이 꽃을 찾아다니며 꽃가루를 옮겨요.',null,'bees'],
+ ['질량','','물체에 들어 있는 물질의 양.','같은 부피의 두 물체의 질량이 서로 다를 수 있어요.',null,'ice-density'],
+ ['부피','','물체가 차지하는 공간의 크기.','100mL씩 물을 담은 두 컵에는 같은 부피의 물이 들어 있어요.',null,'ice-density'],
+ ['밀도','','같은 부피에 들어 있는 질량이 얼마나 되는지를 나타내는 양.','같은 부피의 물과 얼음은 질량이 다르므로 밀도도 달라요.',null,'ice-density'],
+ ['축척','','지도에서 잰 길이와 실제 거리 사이의 비율.','지도의 1cm가 실제 100m라는 관계를 먼저 확인해요.',null,'map-scale'],
+ ['가격','','물건을 사거나 팔 때 내는 돈의 액수.','두 가게에서 공책의 가격을 비교해 봐요.',null,'budget']
+];
+const rootExamples110={
+ 수도:'수도에서 나온 물로 손을 씻어요.',수분:'목이 마르면 물을 마셔 수분을 보충해요.',학교:'학교에서 새로운 내용을 배워요.',학생:'학생들이 책을 읽으며 공부해요.',독서:'나는 잠들기 전에 독서를 해요.',서점:'서점에서 궁금한 주제의 책을 찾아봐요.',산림:'산림에는 다양한 나무와 생물이 있어요.',등산:'가족과 함께 등산을 해요.',일기:'오늘 겪은 일을 일기에 써요.',일출:'아침에 일출을 보았어요.',월요일:'월요일에 학교에 가요.',월말:'월말에 한 달 동안 쓴 용돈을 살펴봐요.',인구수:'두 마을의 인구수를 비교해요.',인원:'나들이에 갈 인원을 확인해요.',목재:'목재를 이용해 책상을 만들어요.',목공:'나무를 다듬는 목공 활동을 해요.',화재:'화재가 나면 안전하게 대피해요.',화산:'화산의 모양과 특징을 책에서 읽어요.',휴식:'운동한 뒤 잠시 휴식을 취해요.',휴일:'휴일에 가족과 책을 읽어요.',생물:'연못에 사는 생물을 관찰해요.',생명:'작은 씨앗에서 새 생명이 자라요.',현금:'현금으로 물건을 살 수 있어요.',예금:'은행에 예금을 해요.'
+};
+function glossaryEntries110(){
+ const dict=id=>'https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo='+id;
+ const base=hanja73Roots.flatMap(r=>r.slice(4).map(w=>({word:w[0],hanja:w[1],meaning:w[2],example:rootExamples110[w[0]],root:r[0]+' ('+r[1]+') · '+r[2],category:'한자 어휘',sourceUrl:dict(w[4]),sourceLabel:'국립국어원 한국어기초사전'})));
+ const math=wordMath110.map(([word,hanja,meaning,example,id])=>({word,hanja,meaning,example,category:'수학 문장',sourceUrl:dict(id),sourceLabel:'국립국어원 한국어기초사전 · 수학 맥락 풀이'}));
+ const reading=wordReading110.map(([word,hanja,meaning,example,id,topic])=>{const source=readingBank16.find(r=>r.id===topic)?.source||'',url=source.match(/https?:\/\/[^\s]+/)?.[0];return {word,hanja,meaning,example,category:'읽을 글',sourceUrl:id?dict(id):url,sourceLabel:id?'국립국어원 한국어기초사전':'기존 사실 지문 자료 · 학습용 쉬운 뜻'}});
+ return [...math,...reading,...base]
+}
+function glossaryFind110(query='',category='전체'){
+ const key=String(query).normalize('NFKC').trim().replace(/\s+/g,'').slice(0,40);
+ return glossaryEntries110().filter(r=>(category==='전체'||r.category===category)&&(!key||[r.word,r.hanja].some(v=>v&&v.includes(key)))).sort((a,b)=>Number(b.word===key||b.hanja===key)-Number(a.word===key||a.hanja===key))
+}
