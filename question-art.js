@@ -26,6 +26,11 @@ const artThemes={
  'legacy-fact-0':['🌙','⭐','우주 탐험'],'legacy-fact-1':['🌍','⭐','우주 탐험'],'legacy-fact-2':['📜','🖌️','우리 역사']
 };
 function questionArt(q,s){
+ if(s==='문해력'&&studyPhoto106[q?.contentId]&&isVerifiedReadingSource(q)){
+  return studyPhotoMarkup106(q)||studySceneMarkup106('listen');
+ }
+ if(s==='영어')return studySceneMarkup106(contextScene106(q,s));
+
  if(s==='문해력'&&(q?.hanja72||q?.hanja73)){const info=hanjaQuestionInfo(q);if(info){const r=info.root;return '<div class="hanja-card"><span lang="ko-Hani" class="hanja-glyph">'+r[0]+'</span><div><small class="hanja-stage">'+(info.type==='root'?'① 뜻 알아보기':'② 낱말 적용하기')+'</small><br><span class="hanja-sound">소리: '+r[1]+'</span></div></div>'}}
  if(s==='수학'&&validGraph23(q))return graph23Art(q);
  if(s==='수학'&&validPlace20(q.place20))return place20Art(q.place20);
@@ -146,7 +151,7 @@ function questionArt(q,s){
  let left,right,caption,labels=[];
  if(s==='수학'){
   const k=mathPrincipleKey(q),meta=mathFallbackArt77[k]||mathFallbackArt77.other;
-  [left,right,caption]=meta;labels=knownMathQuantities77(q,k);
+  [left,right,caption]=meta;labels=knownMathQuantities77(q,k);if(!labels.length)return studySceneMarkup106('math');
  }else if(s==='문해력'){[left,right,caption]=(Object.hasOwn(artThemes,q.contentId)?artThemes[q.contentId]:null)||['📚','🔎','문해력 탐험']}
  else{[left,right,caption]=q.englishSkill!=='듣기 이해'&&[19,20].includes(q.englishBank)&&Object.hasOwn(english19Art,q.englishTheme)?english19Art[q.englishTheme]:['🎧','💬','영어 탐험']}
  return '<svg class="question-art" viewBox="0 0 320 112" role="img" aria-label="'+caption+'"><rect x="0" y="0" width="320" height="112" rx="16" fill="#e8f5ee"/><path d="M0 85 Q60 62 125 86 T320 82 V112 H0Z" fill="#b8dfcb"/><rect x="35" y="13" width="110" height="80" rx="15" fill="#fff" stroke="#a2cdb9"/><rect x="175" y="13" width="110" height="80" rx="15" fill="#fff" stroke="#a2cdb9"/><text x="90" y="54" text-anchor="middle" font-size="33">'+left+'</text><text x="230" y="54" text-anchor="middle" font-size="33">'+right+'</text>'+labels.map((n,i)=>'<text x="'+(i?230:90)+'" y="78" fill="#245d58" text-anchor="middle" font-size="17" font-weight="bold">'+learningEscape(typeof n==='number'?n.toLocaleString('ko-KR'):n)+'</text>').join('')+'<text x="160" y="107" fill="#245d58" text-anchor="middle" font-size="13">'+caption+'</text></svg>';
@@ -445,7 +450,7 @@ function renderMathWorked105(q,feedback,text){
  if(existing)existing.remove();
  if(show){const markup=mathWorkedArt105(q);if(markup){const box=document.createElement('div');box.innerHTML=markup;feedback.after(box.firstElementChild)}}
 }
-function learningSolution(q){const evidence=readingEvidenceFor(q),solution=evidence?q.ex+' 글 속 단서: '+evidence:mathWorkEligible(q)?mathTeachingSolution105(q):mathSolution(q);return q.thinkPrompt90?solution+' · 부모와 생각: '+q.thinkPrompt90:solution}
+function learningSolution(q){const evidence=readingEvidence106(q),solution=evidence?readingTeaching106(q,evidence):mathWorkEligible(q)?mathTeachingSolution105(q):q.englishSkill?englishTeaching106(q):mathSolution(q),contrast=(evidence||q.englishSkill)?studyWrongContrast106(q):'';return (q.thinkPrompt90?solution+' · 부모와 생각: '+q.thinkPrompt90:solution)+contrast}
 function readMathPrinciple(){
  if(!mathWorkEligible(current))return false;const [title,understand,apply]=mathPrinciples[mathPrincipleKey(current)];
  // Read the displayed teaching instructions, not the problem solution.
@@ -729,3 +734,167 @@ const reading90Art={
  'silla-crown':['박물관 탐험','#f4eddc','<rect x="76" y="94" width="168" height="14" rx="3" fill="#b4a389"/><rect x="105" y="23" width="110" height="71" rx="5" fill="#d7e9ec" opacity=".65" stroke="#86aab1" stroke-width="2"/><path d="M126 80Q157 64 194 80L190 86H130Z" fill="#b7954f"/><path d="M133 80V56 M160 76V42 M187 80V56" stroke="#c8a55e" stroke-width="5" stroke-linecap="round"/><rect x="120" y="13" width="80" height="6" rx="3" fill="#a8c0c4"/>']
 };
 function reading90Scene(id){const r=reading90Art[id];return '<svg class="question-art reading15-scene" viewBox="0 0 320 122" role="img" aria-label="'+r[0]+' · 개념 그림"><rect width="320" height="122" rx="16" fill="'+r[1]+'"/>'+r[2]+'<rect x="66" y="105" width="188" height="15" rx="7" fill="#fff" opacity=".92"/><text x="160" y="116" text-anchor="middle" font-size="11" fill="#385d59">'+r[0]+' · 개념 그림</text></svg>'}
+
+// Proposed next release, not part of v0.105 or operating build.
+// Real-photo references selected and verified on the file/license pages.
+const studyPhoto106={
+ 'cloud-watch':['cloud-bright','실제 하늘에서 관찰한 적운','Hoodedwarbler12 · 퍼블릭 도메인','Cumulus_Cloud.jpg',['핵심 내용 짧게 답하기']],
+ 'ice-density':['ice-alt','물컵 속에 있는 실제 얼음','Cleiton Andrade Andrade · CC0','Ice_cubes_on_water.jpg',['글 속 단서 찾기']],
+ lava:['lava-real','1973년 하와이 킬라우에아의 지표 용암 흐름','Don Peterson / USGS · 퍼블릭 도메인','Poliokeawe_Pali_lava_flow_1_january_1973.jpg',['핵심 내용 짧게 답하기']],
+ celadon:['celadon-real','국립중앙박물관 고려 시대 청자','Gary Todd · CC0','Celadon_Vase,_Goryeo_Dynasty_(17263591814).jpg',['글 속 단서 찾기']],
+ 'forest-fungi':['forest-real','숲속 쓰러진 나무와 균류','Tyler Vigen · CC0','Mossy_log.jpg',['글 속 단서 찾기']]
+};
+function studyPhotoEligible106(q){
+ const m=studyPhoto106[q?.contentId];if(!m||!isVerifiedReadingSource(q))return null;
+ if(m[4].includes(q.readingSkill)&&!q.attemptSaved)return null;
+ return m;
+}
+function studyPhotoMarkup106(q){
+ const m=studyPhotoEligible106(q);if(!m)return '';
+ const [file,description,credit,source]=m;
+ return '<figure class="photo-art question-art study-photo106" data-study-photo="real"><img src="assets/learning106/'+file+'.webp" alt="'+learningEscape(description)+'"><figcaption>실제 사진 · '+learningEscape(description)+' · <a href="https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(source)+'" target="_blank" rel="noopener noreferrer">'+learningEscape(credit)+'</a></figcaption></figure>';
+}
+const studyScene106={home:0,school:1,friends:2,travel:3,food:4,nature:5,listen:6,shop:7,math:8};
+const studyEnglishTheme106={'일상':'home','시간':'home','학교':'school','찾기':'school','친구':'friends','활동':'friends','이동':'travel','여행':'travel','음식':'food','식사':'food','자연':'nature','경제':'shop','가상 상점':'shop','날씨':'listen'};
+function contextScene106(q,s){
+ if(s==='영어')return q.englishSkill==='듣기 이해'||q.englishBank!==20?'listen':studyEnglishTheme106[q.englishTheme]||'listen';
+ if(s==='수학')return 'math';
+ return 'listen';
+}
+function studySceneMarkup106(key){
+ const index=studyScene106[key]??6,row=Math.floor(index/3),column=index%3;
+ const label=key==='math'?'수학 원리 탐험':'영어·읽기 학습 장면';
+ // Same atlas, no labels/object counts, available offline. Decorative only.
+ return '<svg class="question-art study-scene106" viewBox="'+(column*400)+' '+(row*400+44)+' 400 312" width="320" height="136" preserveAspectRatio="xMidYMid slice" role="img" aria-label="'+label+'" data-study-scene="'+key+'"><image href="assets/learning106/study-scenes.webp" x="0" y="0" width="1200" height="1200"/></svg>';
+}
+
+// Hand-selected exact sentences from existing checked passages for five new photo topics.
+// 7 available tier/skill combinations per topic (no short/inference in tier 0).
+const evidence106More={
+ stock:[[[0],[],[]],[[0],[0],[1]],[[0],[0],[1,2,3]]],
+ bond:[[[0],[],[]],[[0,1],[0,1],[1]],[[0,1],[0,1],[1,3]]],
+ property:[[[0],[],[]],[[0],[0],[0,1]],[[0],[0],[0,2,3]]],
+ risk:[[[1],[],[]],[[0,1],[0,1],[1]],[[0,1],[0,1],[1,3]]],
+ diversify:[[[0,1],[],[]],[[0],[0],[0,1]],[[0,1],[0],[0,1,2,3]]],
+ "legacy-fact-1":[[[0,1],[],[]],[[1],[1],[1]],[[1],[1],[1,2]]],
+ "legacy-fact-2":[[[0],[],[]],[[0],[0],[0]],[[0],[0],[0,1]]],
+ seasons:[[[0,1],[],[]],[[0,1],[0],[1,2]],[[0,1],[0],[1,2,4]]],
+ bees:[[[0,1],[],[]],[[0,1],[0,1],[1,2]],[[0,1],[0,1],[1,3,4]]],
+ tides:[[[1],[],[]],[[2],[2],[3]],[[2],[2],[3,4,5]]],
+ cheomseongdae:[[[0],[],[]],[[0],[0],[2]],[[0],[0],[2,3]]],
+ jeju:[[[1],[],[]],[[2],[1],[0,3]],[[2],[1],[3,4,5]]],
+ "save-goal":[[[0,1],[],[]],[[0,1],[0,1],[1,2]],[[0,1],[0,1],[2,3,4]]],
+ compound:[[[0],[],[]],[[1],[1],[1]],[[1],[1],[1,3]]],
+ rainbow:[[[0],[],[]],[[0],[0,1],[0,1]],[[0],[0,2],[0,1,2]]],
+ coral:[[[0],[],[]],[[0],[1],[1,2]],[[0],[1],[1,2]]],
+ jikji:[[[0],[],[]],[[1],[0,1],[1,2]],[[0],[0],[0,2,3]]],
+ woodblocks:[[[0],[],[]],[[0],[1],[1,2]],[[0],[1],[1,2]]],
+ jupiter:[[[0],[],[]],[[0],[0],[1,2]],[[0],[0],[1,2]]],
+ "voyager-2026":[[[1],[],[]],[[0],[0],[0,1]],[[0],[0],[0,1,2]]],
+ groundwater:[[[0,1],[],[]],[[1],[1],[1,2]],[[1],[1],[1,2]]],
+ exercise:[[[0,1],[],[]],[[1],[2],[0,2]],[[0],[2],[0,2]]],
+ "purchasing-power":[[[0,1],[],[]],[[0],[0],[1]],[[0],[0],[1,2]]],
+ "needs-wants":[[[0,1],[],[]],[[0,1],[2],[0,1,2]],[[0,1],[2],[0,1,2]]],
+ "unit-price":[[[0,1],[],[]],[[1],[2],[2,3]],[[1],[2],[2,3]]],
+ water:[[[1],[],[]],[[1],[1],[1]],[[1],[1],[1,2,3]]],
+ hands:[[[0],[],[]],[[0],[0],[0]],[[0],[0],[0,3]]],
+ hwaseong:[[[0,1],[],[]],[[0,1],[1],[2]],[[0,1],[1],[2,3]]],
+ kimjang:[[[0,1],[],[]],[[0,1],[0],[1]],[[0,1,2],[0],[1,2,3]]],
+ reuse:[[[0],[],[]],[[0],[1],[0]],[[0],[1],[0,2,3]]],
+ eclipse:[[[0],[],[]],[[0],[0,1],[2]],[[0],[0,1],[2,4]]],
+ artemis:[[[1],[],[]],[[0],[0],[0,1]],[[0],[0],[1,2]]],
+ budget:[[[0,1],[],[]],[[1],[1],[0]],[[1],[1],[0,2,3]]],
+ "legacy-fact-0":[[[0,1],[],[]],[[0],[0],[0]],[[0],[0],[0,1]]],
+ magnets:[[[0],[],[]],[[0],[2],[1,2,3]],[[1],[1],[1,2]]],
+ hearing:[[[0],[],[]],[[1],[3],[2,3]],[[1],[3],[2,3]]],
+ braille:[[[0],[],[]],[[1],[0],[1,2]],[[0],[0],[2,3]]],
+ "opportunity-cost":[[[0],[],[]],[[0],[1],[1]],[[0],[1],[1,2]]],
+ "emergency-savings":[[[0,1],[],[]],[[1,2],[2],[0,1]],[[0,1],[1],[0,1,2]]],
+ lava:[[[0],[],[]],[[0],[1],[0,1]],[[0],[1],[0,1,3]]],
+ 'ice-density':[[[0],[],[]],[[2],[3],[0,1,2]],[[2],[1],[0,1,2]]],
+ 'cloud-watch':[[[0],[],[]],[[0],[0],[1,2]],[[0],[0],[1,2,3]]],
+ celadon:[[[0],[],[]],[[0],[2],[2]],[[0,2],[1],[1,2]]],
+ 'forest-fungi':[[[0],[],[]],[[0],[1],[1,2]],[[1],[1],[1,2]]]
+};
+function readingEvidence106(q){
+ const old=readingEvidenceFor(q);if(old)return old;
+ const row=readingBank15.find(r=>r.id===q?.contentId),map=evidence106More[q?.contentId];if(!row||!map||!isVerifiedReadingSource(q))return '';
+ const v=row.variants.findIndex(x=>x.skill===q.readingSkill),indices=map[q.readingTier]?.[v]||[],sentences=row.passages[q.readingTier]?.split(/(?<=[.!?])\s+/)||[];
+ return indices.length&&indices.every(i=>typeof sentences[i]==='string')?indices.map(i=>sentences[i]).join(' '):'';
+}
+
+// Candidate: principle-based help for common generated frames and question words.
+const englishFrames106={
+ color:['물건의 색을 나타내요','색을 나타내는 말은 물건 앞에 놓일 수 있고, 완전한 문장에서는 be 동사 뒤에 놓일 수 있어요.','주변에 있는 다른 물건의 색을 영어로 말해 보세요.','어떤 물건인지와 어떤 색인지 두 가지를 나누어 확인해 보세요.'],
+ borrow:['물건을 빌려 달라고 부탁해요','Can I borrow ...? 에서 borrow는 잠시 빌리겠다는 뜻이에요. Can I ...?는 내가 해도 되는지 정중하게 물을 때 쓰여요.','연필 대신 지우개를 빌리고 싶을 때도 말해 보세요.','상대방 물건을 잠시 쓰고 돌려줄 때 어떤 부탁을 하는지 생각해 보세요.'],
+ request:['원하는 것을 정중하게 부탁해요','Can I have ...? 또는 I would like ...는 필요한 물건이나 음식을 정중하게 요청하는 말이에요.','먹거나 마시고 싶은 다른 것을 골라 같은 방식으로 부탁해 보세요.','원하는 음식이나 물건을 정중하게 부탁하는 표현을 떠올려 보세요.'],
+ location:['물건이 있는 위치를 알려 줘요','Where는 장소를 묻는 말이에요. on은 위에, in은 안에, under는 아래에 있음을 나타내요.','책이나 가방을 다른 곳으로 옮긴 뒤 영어로 위치를 설명해 보세요.','질문이 어떤 물건을 가리키는지, 위치가 어디인지 찾으세요.'],
+ ability:['할 수 있는 일을 이야기해요','What can you do?는 어떤 일을 할 수 있는지 묻고, I can 뒤에는 동작을 나타내는 말의 기본형이 와요.','자신이 할 수 있는 다른 일을 영어로 말해 보세요.','상대방이 물어보는 것은 이름이나 기분이 아니라 할 수 있는 일이에요.'],
+ routine:['일과를 하는 시각을 말해요','What time은 시각을 물어요. at 뒤에 시각을 붙이면 언제 그 일을 하는지 설명할 수 있어요.','등교하는 시간이나 잠자리에 드는 시간을 영어로 말해 보세요.','어떤 일과의 시각을 듣고 있는지 먼저 구별해 보세요.'],
+ price:['가격을 묻고 답해요','How much is ...?는 물건의 가격을 물어요. 가격을 말할 때 숫자와 화폐 단위를 함께 확인해요.','다른 가격을 정해 상점에서 묻고 답하는 놀이를 해 보세요.','어떤 물건의 가격을 묻는지와 금액을 구별하세요.'],
+ reason:['이유를 설명해요','Why는 이유를 묻는 말이에요. because 뒤에는 그 이유를 나타내는 문장이 와요.','같은 상황에서 다른 이유를 생각해 영어로 말해 보세요.','하고 싶은 일 자체와 그 일을 하고 싶은 이유를 구별하세요.']
+};
+const englishCue106=[
+ [/^how are you\b/i,['기분이나 상태를 이야기해요','How are you?는 인사하면서 상대의 상태를 묻는 말이에요. 시간에 따른 인사와는 목적이 달라요.','오늘의 기분을 영어로 말해 보세요.','상대가 시간에 따른 인사를 하는지 상태를 묻는지 구별하세요.']],
+ [/^what(?:'s| is) your name\b/i,['이름을 묻고 답해요','name은 이름을 뜻해요. 상대가 이름을 물으면 자신의 이름을 알려 주는 표현이 알맞아요.','인형의 이름을 정해 서로 이름을 묻고 답해 보세요.','상대가 어떤 정보를 묻는지 생각해 보세요.']],
+ [/^how old\b/i,['나이를 말해요','How old는 나이를 묻는 표현이에요. 몇 살인지 알려 주는 것이 질문에 맞아요.','자신과 가족의 나이를 영어로 이야기해 보세요.','질문에서 나이를 묻는 표현을 들어 보세요.']],
+ [/^where (?:is|are) (?:the|my|your|his|her|our|their)\b/i,englishFrames106.location],
+ [/^what time\b/i,englishFrames106.routine],
+ [/^how much (?:is|are) (?:the|this|that|these|those)\b/i,englishFrames106.price],
+ [/^why\b/i,englishFrames106.reason],
+ [/^what can you do\b/i,englishFrames106.ability],
+ [/^what would you like\b/i,englishFrames106.request]
+];
+function englishGuide106(q){
+ if(Object.hasOwn(englishFrames106,q?.contextFrame90))return englishFrames106[q.contextFrame90];
+ const cue=String(q?.dialogueCue||'');return englishCue106.find(([r])=>r.test(cue))?.[1]||null;
+}
+function englishRetryHint106(q){
+ // First attempt: never reveal the target expression or translation.
+ const g=englishGuide106(q),answer=String(q?.answer||'').replace(/\s+/g,'').toLowerCase(),hint=g?.[3]||'질문이 묻는 내용과 들은 표현 또는 읽은 문장을 다시 연결해 보세요.';
+ const safe=[hint,'다시 한번 차근차근 생각해 보세요.','상황을 살펴보고 알맞은 내용을 골라 보세요.','한번 더 들어 보세요.'].find(x=>!answer||!x.replace(/\s+/g,'').toLowerCase().includes(answer));return safe||'';
+}
+function englishTeaching106(q){
+ const g=englishGuide106(q),skill=q.englishSkill||'',cue=q.dialogueCue?'상대가 무슨 정보를 묻는지 확인해요.':skill==='듣기 이해'?'소리를 듣고 단어 전체의 뜻을 연결해요.':skill==='읽기 이해'?'문장의 단어와 전체 뜻을 연결해요.':'필요한 우리말 뜻에 어울리는 영어 표현을 만들어 봐요.';
+ return '\n① '+(g?.[0]||'문제에서 묻는 것')+'\n'+(g?.[1]||cue)+'\n\n② 표현과 뜻 확인\n'+q.ex+'\n\n③ 다른 상황에 적용\n'+(g?.[2]||'표현을 소리 내어 읽고, 어떤 상황에서 쓸 수 있는지 부모님에게 이야기해 보세요.');
+}
+
+function readingHint106(q){
+ const map={'글 속 단서 찾기':'질문에 나온 대상이나 행동을 글에서 찾아보세요.','핵심 내용 짧게 답하기':'질문에 맞는 낱말이나 표현을 글에서 찾아보세요.','이유·관계 생각하기':'글의 두 사건이나 사실을 연결해 보세요. 무엇이 원인이고 결과인가요?'};
+ const answer=String(q?.answer||'').replace(/\s+/g,'').toLowerCase(),choices=[map[q.readingSkill]||'글에서 알맞은 근거를 찾아보세요.','다시 한번 차근차근 생각해 보세요.','알맞은 곳을 찾아 보세요.'];
+ return choices.find(x=>!answer||!x.replace(/\s+/g,'').toLowerCase().includes(answer))||'';
+}
+function readingTeaching106(q,evidence){
+ const guides={'글 속 단서 찾기':['질문에 맞는 사실을 찾아요.','글 속 어떤 문장이 답을 알려 줬나요?'],'핵심 내용 짧게 답하기':['질문이 요구하는 낱말이나 핵심 내용을 찾고 짧게 정리해요.','찾은 낱말의 뜻을 다른 말로 설명해 보세요.'],'이유·관계 생각하기':['글에 있는 사실을 연결하여 까닭을 생각해요.','글 속 사실과 자신의 생각을 구분해서 왜 그런지 설명해 보세요.']};
+ const guide=guides[q.readingSkill]||['글에서 근거를 찾고 질문과 연결해요.','왜 그런지 자신의 말로 생각해 보세요.'];
+ return '\n① 질문의 뜻\n'+guide[0]+'\n\n② 글 속 단서: '+evidence+'\n'+q.ex+'\n\n③ 내 말로 설명해 보기\n'+guide[1]
+}
+function renderStudyPhotoAfter106(q,feedback,text){
+ if(!feedback?.parentElement||typeof feedback.after!=='function')return;
+ const existing=feedback.parentElement.querySelector?.('[data-study-post-photo]');
+ if(existing)existing.remove();
+ if(!q?.attemptSaved||!text.includes('② 글 속 단서:')||!studyPhoto106[q.contentId]||!studyPhoto106[q.contentId][4].includes(q.readingSkill)||document.getElementById('question-art')?.querySelector?.('[data-study-photo]'))return;
+ const markup=studyPhotoMarkup106(q);if(!markup)return;
+ const box=document.createElement('div');box.innerHTML=markup;box.firstElementChild.setAttribute('data-study-post-photo','true');feedback.after(box.firstElementChild)
+}
+
+function studyWrongContrast106(q){
+ if(q!==current||!q.attemptSaved||!Array.isArray(q.opts))return '';
+ let wrong=q.teachingWrong106;
+ if(!wrong&&state?.history){
+  const p=practiceSession;
+  const entry=state.history.slice().reverse().find(e=>!e.ok&&typeof e.answerDetail?.input==='string'&&(p?e.mode==='practice'&&e.practiceSession===p.sessionId&&e.practiceIndex===p.i&&(e.practiceRetry===true)===(p.phase==='retry'):e.mode===(q.reviewMode?'review':'daily')&&e.assigned===date&&e.subject===subject&&e.answerDetail.key===subject+':'+q.i)&&q.opts.includes(e.answerDetail.input)&&!matchesQuestion(e.answerDetail.input,q));
+  wrong=entry?.answerDetail?.input;
+ }
+ if(!q.opts.includes(wrong)||matchesQuestion(wrong,q))return '';
+ if(q.englishSkill){
+  const korean=q.englishSkill!=='표현 연습'&&q.englishBank!==20;
+  if(korean)return '\n\n다른 보기와 비교: 선택했던 뜻은 '+wrong+'이지만, 이 영어 표현이 뜻하는 것은 '+q.answer+'이에요.';
+  if(typeof english90Pool==='function'){
+   const meanings=new Set();for(let g=1;g<=6;g++)for(const r of english90Pool(g))if(englishKey77(r.phrase)===englishKey77(wrong))meanings.add(r.meaning);
+   if(meanings.size===1)return '\n\n다른 보기와 비교: '+wrong+'은(는) '+[...meanings][0]+'라는 뜻이에요. 위 질문이 요구하는 뜻과 구별해 보세요.';
+  }
+  return '\n\n다른 보기와 비교: 선택했던 표현은 '+wrong+'이에요. 위에 표시한 질문과 올바른 대답이 의미상 어떻게 연결되는지 확인해요.';
+ }
+ return '\n\n다른 보기와 비교: 선택했던 답은 '+wrong+'이에요. 위에서 찾은 글 속 단서와 질문이 요구하는 답 '+q.answer+'를 대조해 보세요.';
+}

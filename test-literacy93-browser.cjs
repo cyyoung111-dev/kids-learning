@@ -36,7 +36,7 @@ const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://l
  assert.equal(q2.contentId,'fossil-traces');assert.match(q2.answer,/절대/);
  assert.equal(q2.opts.filter(x=>x.includes('반드시')).length,1);
  assert.match(await p.locator('#question-source').innerText(),/출처 사실 대조 완료/);
- await p.locator('#choice-'+q2.opts.indexOf(q2.answer)).click();await p.getByRole('button',{name:'확인',exact:true}).click();assert.match(await p.locator('#feedback').innerText(),/정답!.*글 속 단서:/);
+ await p.locator('#choice-'+q2.opts.indexOf(q2.answer)).click();await p.getByRole('button',{name:'확인',exact:true}).click();assert.match(await p.locator('#feedback').innerText(),/정답![\s\S]*글 속 단서:/);
  assert.equal(await p.evaluate(()=>Object.keys(plan().answers).length),2);
  assert(await p.evaluate(()=>JSON.stringify(state.records['2026-12-26'])===window.prior93&&validFamily(familyBackupLatest())));
  assert.deepEqual(errors,[]);console.log('v93 actual Chrome: Jikji plausible alternatives, fossil absolute-correct/absolute-wrong option pair, source/evidence feedback and real scoring, legacy dated snapshot unchanged.');await c.close();
