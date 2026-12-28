@@ -7,7 +7,7 @@ const result=vm.runInContext(`(()=>{
  const old=JSON.stringify(p);if(!playgroundFeature83(p,3).includes('이어서 탐험하기')||JSON.stringify(p)!==old)throw Error('feature write');
  const pair=miniInitial('pairs',miniPairCases[0]);pair.matched=[0,2];if(!miniProgress83('pairs',pair).includes('2/4'))throw Error('pair progress');
  const detective=miniInitial('detective',miniDetectiveCases[0]);detective.stage=1;detective.clue=0;if(!miniProgress83('detective',detective).includes('1/2'))throw Error('detective progress');
- const arts=[...gameCatalog.map(x=>x.id),...Object.keys(preschoolCategories)].map(playgroundScene83);if(arts.length!==12||arts.some(x=>!x.startsWith('<svg')||x.includes('http')||x.includes('<script'))||new Set(arts).size!==12)throw Error('vector art');
+ const arts=[...gameCatalog.filter(x=>!x.grouped).map(x=>x.id),...Object.keys(preschoolCategories)].map(playgroundScene83);if(arts.length!==12||arts.some(x=>!x.startsWith('<svg')||x.includes('http')||x.includes('<script'))||new Set(arts).size!==12)throw Error('vector art');
  state=p;parentMode=false;miniScreen={id:'maze',mission:m.mission,profile:activeProfile};const beforeTap=JSON.stringify(state);mazeTap83(15);if(JSON.stringify(state)!==beforeTap)throw Error('invalid tap jumped');
  return {art:arts.length,gradeDenominator:true,pendingResume:true,readOnly:true,pairProgress:true,detectiveProgress:true,invalidTapBlocked:true}
 })()`,ctx);console.log('v83 playground model:',JSON.stringify(result));assert.equal(result.art,12)

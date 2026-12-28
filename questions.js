@@ -901,6 +901,7 @@ function rotationMarked78(q,key,last,day){
  if(key)last.set(key,day);return result
 }
 function reviewBadge78(q){
+ if(q?.languageProbe121===true)return '<p class="muted rotation-review-label">🌱 새로운 수준 도전 · 충분히 생각해 봐요.</p>';
  if(q?.skillProbe120===true)return '<p class="muted rotation-review-label">🌱 개념 도전 · 배운 원리를 새로운 상황에 적용해요.</p>';
  return ['오늘 다시 복습','최근 학습 복습'].includes(q?.rotationReview)?'<p class="muted rotation-review-label">🌱 '+q.rotationReview+' · 이전에 만난 문제나 표현이에요.</p>':q?.generationLabel90?'<p class="muted rotation-review-label">✨ '+q.generationLabel90+'</p>':q?.readingBank===16?'<p class="muted rotation-review-label">✨ 새 자료 · 글의 근거를 찾아요.</p>':''
 }
@@ -940,6 +941,7 @@ function assignLearningRotation78(profile,p,day){
 }
 function rotationQuestionForSlot78(ctx,slot){
  const p=ctx.plan,index=p.rotation78?.indices?.[ctx.subject]?.[slot];
+ if(p.languageProbes121?.[ctx.subject]?.slot===slot)return languageProbeQuestion121(p,ctx.date,p.languageProbes121[ctx.subject]);
  if(ctx.subject==='수학'&&p.skillProbe120?.slot===slot)return mathProbeQuestion120(p,ctx.date,p.skillProbe120);
  if(!Number.isInteger(index)||index<0)return makeQuestion(ctx,slot);
  const q=makeQuestion(ctx,index),review=p.rotation78?.reviews?.[ctx.subject]?.[slot];
@@ -950,7 +952,7 @@ function rotationQuestionForSlot78(ctx,slot){
 // The recommendation uses independent first daily attempts only. Existing
 // daily records and all score/reward reports remain unchanged.
 function adaptiveEligible82(q,a,subject){
- return typeof a?.first==='boolean'&&!(subject==='수학'&&q?.skillProbe120===true)&&!['오늘 다시 복습','최근 학습 복습'].includes(q?.rotationReview)&&!(subject==='영어'&&(a.firstEnglishMode==='text'||a.firstListeningRequested94===false))
+ return typeof a?.first==='boolean'&&q?.languageProbe121!==true&&!(subject==='수학'&&q?.skillProbe120===true)&&!['오늘 다시 복습','최근 학습 복습'].includes(q?.rotationReview)&&!(subject==='영어'&&(a.firstEnglishMode==='text'||a.firstListeningRequested94===false))
 }
 function adaptiveProfile82(profile){
  const records={};for(const [day,p] of Object.entries(profile.records||{})){
@@ -1155,3 +1157,75 @@ function mathSkillReview120(profile,g,day){
  if(!Number.isInteger(g)||g<1||g>6)return [];
  return [...mathSkillUnits120].map(u=>mathSkillDecision120(profile,day,g,u,questionRotationKey78)).filter(r=>r.base.n>0).sort((a,b)=>b.base.n-a.base.n);
 }
+
+// v121: Separate, observed language levels by skill. Dates refer to actual
+// independent first attempts. Past snapshots and enrollment remain unchanged.
+const languageSkills121={'문해력':['글 속 단서 찾기','핵심 내용 짧게 답하기','이유·관계 생각하기'],'영어':['듣기 이해','읽기 이해','표현 연습']};
+function languageSkill121(q,s){return s==='문해력'?q?.readingSkill:q?.englishSkill}
+function languageValidEvidence121(q,a,s){
+ if(!q||!a||typeof a.first!=='boolean'||a.hintPending||a.skipped||q.rotationReview||![1,2].includes(q.level))return false;
+ if(s==='문해력')return q.contentId&&isVerifiedReadingSource(q);
+ if(s==='영어'){const skill=q.englishSkill;return skill==='듣기 이해'?a.firstEnglishMode==='listening'&&a.firstListeningRequested94===true:skill==='읽기 이해'?a.firstEnglishMode==='reading':skill==='표현 연습'?a.firstEnglishMode==='expression'&&(!q.opts||!q.opts.length):false}
+ return false;
+}
+function languageEvidence121(profile,before,enrolled,s,skill){
+ const byGrade=new Map(),seen=new Set(),min=new Date(Date.parse(before+'T00:00:00Z')-90*86400000).toISOString().slice(0,10);
+ for(const [d,p] of Object.entries(profile.records||{}).sort(([a],[b])=>a.localeCompare(b))){
+  if(d<min||d>=before)continue;
+  for(const [k,a] of Object.entries(p.answers||{})){
+   const q=p.questions?.[k],g=q?.grade,actual=a.actual||d;
+   if(!k.startsWith(s+':')||languageSkill121(q,s)!==skill||!Number.isInteger(g)||g<enrolled||g>6||actual<min||actual>=before||!languageValidEvidence121(q,a,s))continue;
+   const key=questionRotationKey78(q,s,g);if(!key||seen.has(key))continue;seen.add(key);
+   const rows=byGrade.get(g)||[];rows.push({day:actual,key,ok:a.first,advanced:q.level===2,form:s==='문해력'?q.topic:q.contextFrame90||q.unit,probe:q.languageProbe121===true&&q.enrolledGrade120===enrolled});byGrade.set(g,rows);
+  }
+ }
+ return byGrade;
+}
+function languageDecision121(profile,day,g,s,skill){
+ const evidence=languageEvidence121(profile,day,g,s,skill),base=mathEvidenceStats120(evidence.get(g)||[]),r={subject:s,skill,enrolled:g,verifiedGrade:g,challengeGrade:null,base,probe:null,reason:'insufficient'};
+ if(base.n<8||base.days<3||base.rate<.85||base.advanced<2||base.forms<2)return r;
+ for(let n=g+1;n<=6;n++){
+  const rows=(evidence.get(n)||[]).filter(e=>e.probe),st=mathEvidenceStats120(rows);r.probe=st;
+  if(st.n>=6&&st.days>=3&&st.rate>=.83&&st.advanced>=2&&st.forms>=2){r.verifiedGrade=n;r.reason='verified';continue}
+  if(st.n>=3&&st.rate<.6){const last=rows.at(-1)?.day,rest=(evidence.get(n-1)||[]).filter(x=>x.day>last&&x.ok);if(!last||Date.parse(day)-Date.parse(last)<7*86400000||rest.length<4||new Set(rest.map(x=>x.day)).size<2){r.reason='review';return r}}
+  r.reason='ready';r.challengeGrade=n;return r;
+ }
+ return r;
+}
+function languageProbeQuestion121(p,day,spec){
+ const s=spec.subject,plan={...p,grade:spec.grade,levels:{...p.levels,[s]:spec.level}};
+ const pool=s==='문해력'?languageReadingPool121(spec.grade,spec.level):english90Pool(spec.grade),ids=pool.map(r=>r.id);
+ if(!ids.includes(spec.rowId))throw Error('unavailable language challenge');
+ const newRow=s==='문해력'&&readingProbeRows121.find(r=>r.id===spec.rowId);if(newRow){const q=newReadingProbe121(newRow,spec.skill,spec.level,spec.grade,day);if(!isVerifiedReadingSource(q)||!validQuestion(q))throw Error('source');return {...q,id:day+':'+s+':'+spec.slot,languageProbe121:true,enrolledGrade120:p.grade}}
+ const order=[spec.rowId,...ids.filter(id=>id!==spec.rowId)].filter(id=>s!=='문해력'||!id.startsWith('readprobe121-'));
+ if(s==='문해력'){plan.readingOrder=order;plan.readingFocus=spec.skill}
+ else{plan.englishOrder=order;plan.englishFocus=spec.skill;plan.englishFrame90=null}
+ const q=makeQuestion({date:day,subject:s,plan},0);
+ if(languageSkill121(q,s)!==spec.skill||s==='문해력'&&!isVerifiedReadingSource(q)||s==='영어'&&spec.skill==='표현 연습'&&q.opts?.length)throw Error('invalid language challenge');
+ return {...q,id:day+':'+s+':'+spec.slot,languageProbe121:true,enrolledGrade120:p.grade};
+}
+function addLanguageProbes121(profile,p,day){
+ if((profile.config?.difficulty||'auto')!=='auto'||p.grade<1||p.grade>=6)return p;
+ const g=p.grade,specs={};
+ for(const s of Object.keys(languageSkills121)){
+  if(p.targets[subjects.indexOf(s)]<3)continue;
+  const slots=Object.entries(p.questions).filter(([k,q])=>k.startsWith(s+':')&&!q.rotationReview&&languageSkills121[s].includes(languageSkill121(q,s)));
+  const decisions=slots.map(([k,q])=>({slot:Number(k.split(':')[1]),skill:languageSkill121(q,s),d:languageDecision121(profile,day,g,s,languageSkill121(q,s))})).filter(r=>r.d.challengeGrade).sort((a,b)=>(a.d.probe?.n||0)-(b.d.probe?.n||0)||a.slot-b.slot);
+  // Unlike an age label, a higher-level question must actually use a new
+  // topic/phrase unavailable at the previous grade, with an evidence passport.
+  const seen=new Set([...Object.values(profile.records||{}).flatMap(r=>Object.entries(r.questions||{}).filter(([k])=>k.startsWith(s+':')).map(([,q])=>questionRotationKey78(q,s,q.grade))),...slots.map(([,q])=>questionRotationKey78(q,s,q.grade)),...rotationSeen78(profile,day,g,true,true).keys()]);
+  for(const row of decisions){
+   const n=row.d.challengeGrade,level=(row.d.probe?.n||0)%3===2?2:1,prior=s==='문해력'?languageReadingPool121(n-1,2):english90Pool(n-1),current=s==='문해력'?languageReadingPool121(n,level):english90Pool(n),priorKeys=new Set(prior.map(r=>s==='문해력'?r.id:rotationEnglishKey78(r.phrase)));
+   const candidates=current.filter(r=>!priorKeys.has(s==='문해력'?r.id:rotationEnglishKey78(r.phrase))).sort((a,b)=>hash(day+row.skill+a.id)-hash(day+row.skill+b.id));
+   for(const candidate of candidates){
+    const spec={subject:s,slot:row.slot,skill:row.skill,grade:n,level,rowId:candidate.id};let q;try{q=languageProbeQuestion121(p,day,spec)}catch(_){continue}
+    const key=questionRotationKey78(q,s,n);if(seen.has(key))continue;
+    specs[s]=spec;p.questions[s+':'+row.slot]=q;p.rotation78.reviews[s][row.slot]=null;break
+   }
+   if(specs[s])break;
+  }
+ }
+ if(Object.keys(specs).length)p.languageProbes121=specs;
+ return p;
+}
+function languageReview121(profile,g,day){if(!Number.isInteger(g)||g<1||g>6)return [];return Object.entries(languageSkills121).flatMap(([s,skills])=>skills.map(k=>languageDecision121(profile,day,g,s,k))).filter(r=>r.base.n>0)}
