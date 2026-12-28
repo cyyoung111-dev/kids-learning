@@ -20,11 +20,11 @@ const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://l
    if(!before)assert(primary.visible,'primary quick action offscreen '+width);
    if(!before)assert.match(first,/오늘의 학습 지도/);
    await quick.click();await settle(p);await p.locator('#answer').fill('임시 입력 보존');await p.getByRole('button',{name:'학습 나가기',exact:true}).click();await settle(p);
-   const destination=await rect(p.locator('.daily-overview h2'));const action=await rect(p.getByRole('button',{name:'남은 학습 이어가기',exact:true}));
+   const destination=await rect(p.locator('.daily-overview h2'));const resume=before?p.getByRole('button',{name:'남은 학습 이어가기',exact:true}):p.locator('#home-start125');const action=await rect(resume);
    console.log('NAV_'+(before?'BEFORE':'AFTER')+' pause-'+width+' '+JSON.stringify({destination,action}));
    if(!before){assert(destination.visible&&action.visible);assert.equal(await p.locator('#child-home').getAttribute('aria-current'),'page')}
    if(width!==360){await c.close();continue}
-   await p.getByRole('button',{name:'남은 학습 이어가기',exact:true}).click();assert.equal(await p.locator('#answer').inputValue(),'임시 입력 보존');if(!before)assert(await p.locator('#home-quick').isHidden());await p.getByRole('button',{name:'학습 나가기',exact:true}).click();
+   await resume.click();assert.equal(await p.locator('#answer').inputValue(),'임시 입력 보존');if(!before)assert(await p.locator('#home-quick').isHidden());await p.getByRole('button',{name:'학습 나가기',exact:true}).click();
    for(const [button,heading] of [['#child-unit','단원별 연습'],['#child-review','오답·간격 복습'],['#child-game','탐험 놀이터'],['#child-allowance','나의 용돈기입장']]){
     await p.locator(button).click();await settle(p);const h=p.locator('#app>section').first().locator('h2');const position=await rect(h);console.log('NAV_'+(before?'BEFORE':'AFTER')+' menu '+button+' '+JSON.stringify({heading:await h.innerText(),position}));
     if(!before){assert(position.visible);assert.equal(await p.locator(button).getAttribute('aria-current'),'page');assert(await p.locator('#home-quick').isHidden())}
