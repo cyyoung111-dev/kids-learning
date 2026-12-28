@@ -467,7 +467,7 @@ function mathPrincipleControls(q,s){
  const showExample=example&&!result.split('|').some(a=>matchesQuestion(a,q));
  return '<section class="math-principle" aria-label="수학 원리 공부" data-principle="'+key+'"><h3>🧩 원리부터 알아봐요 · '+learningEscape(title)+'</h3><ol><li><strong>생각하기</strong> '+learningEscape(understand)+'</li><li><strong>적용하기</strong> '+learningEscape(apply)+'</li></ol>'+(showExample?'<details class="principle-example"><summary>다른 예로 원리 살펴보기</summary><p>'+learningEscape(example)+'</p></details>':'')+'<p class="principle-prompt"><strong>내 말로 설명하기:</strong> '+learningEscape(prompt)+'</p><button type="button" class="principle-read" onclick="readMathPrinciple()">원리 듣기</button>'+mathConceptControls(q,s)+'</section>'
 }
-function mathWorkControls(q,s){return s==='수학'&&mathWorkEligible(q)?'<label class="work-note-label" for="work-note">✏️ 풀이 생각 (선택)</label><textarea id="work-note" maxlength="500" rows="2" placeholder="그림이나 식을 생각하며 왜 그렇게 푸는지 적어 보세요."></textarea><p class="muted">말로 먼저 설명해도 좋아요. 적은 풀이 글은 부모님이 볼 수 있으며 자동 정답률에는 반영하지 않아요.</p>':''}
+function mathWorkControls(q,s){return s==='수학'&&mathWorkEligible(q)?'<label class="work-note-label" for="work-note">✏️ 풀이 생각 (선택)</label><textarea id="work-note" maxlength="500" rows="2" placeholder="그림이나 식을 생각하며 왜 그렇게 푸는지 적어 보세요."></textarea>'+noteVoiceControls127('work-note','풀이 생각 말하기')+'<p class="muted">풀이 글은 부모님이 볼 수 있으며 자동 정답률에는 반영하지 않아요.</p>':''}
 function mathWorkEntry(q){
  const value=document.getElementById('work-note')?.value;
  if(!mathWorkEligible(q)||typeof value!=='string'||!value.trim())return {};
