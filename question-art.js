@@ -245,7 +245,7 @@ function learningHintControls(q,s){
 function renderLearningText(q,s){
  const el=document.getElementById('q');if(!el)return;q={...q,q:listeningPrompt93(q)};
  if(s==='문해력'&&q.q.includes('\n')){
-  const at=q.q.lastIndexOf('\n');el.innerHTML=((q.readingLong109===1||q.readingLong111===1||q.readingGuided112===1||q.readingLong115===1||q.readingLong117===1)?'<div class="reading-passage long-reading109"><small>📖 읽을 글</small>'+q.q.slice(0,at).split('\n\n').map(p=>'<p>'+learningEscape(p)+'</p>').join('')+'</div>':'<div class="reading-passage"><small>📖 읽을 글</small><p>'+learningEscape(q.q.slice(0,at))+'</p></div>')+'<div class="reading-prompt"><small>🔎 질문</small><p>'+learningEscape(q.q.slice(at+1))+'</p></div>'
+  const at=q.q.lastIndexOf('\n');el.innerHTML=((q.readingLong109===1||q.readingLong111===1||q.readingGuided112===1||q.readingLong115===1||q.readingLong117===1||q.readingProbeBank121===1)?'<div class="reading-passage long-reading109"><small>📖 읽을 글</small>'+q.q.slice(0,at).split('\n\n').map(p=>'<p>'+learningEscape(p)+'</p>').join('')+'</div>':'<div class="reading-passage"><small>📖 읽을 글</small><p>'+learningEscape(q.q.slice(0,at))+'</p></div>')+'<div class="reading-prompt"><small>🔎 질문</small><p>'+learningEscape(q.q.slice(at+1))+'</p></div>'
  }else if(s==='영어'&&q.englishBank===20&&q.q.includes('\n')){
   const at=q.q.lastIndexOf('\n');el.innerHTML='<div class="dialogue-context"><small>💬 회화 상황</small><p>'+learningEscape(q.q.slice(0,at).replace(/^상황: /,''))+'</p><div class="dialogue-flow">'+(dialogueListening93(q)?'<span>① 영어 상황·질문 듣기</span><span>② 알맞은 대답 고르기</span>':'<span>① 상대방 말 듣기</span><span>② 내 대답 말하기</span>')+'</div><p>'+learningEscape(q.q.slice(at+1))+'</p></div>'
  }else el.textContent=q.q
