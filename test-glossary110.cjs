@@ -18,11 +18,13 @@ const result=vm.runInContext(`(()=>{
  ck(!glossaryFind110('<script>alert(1)</script>').length,'unmatched unsafe query');
  ck(!glossaryFind110('알수없는말').length,'invented fallback');
  for(const w of ['지하수','화석','위상','만조','간조','달팽이관','금속 활자','저축 목표'])ck(glossaryFind110(w,'읽을 글').some(r=>r.word===w),'new sourced word missing '+w);
+ for(const [w,h,id] of [['일식','日蝕','73678'],['보존','保存','14528'],['습도','濕度','83455'],['식별','識別','90728'],['자전','自轉','73166'],['화폐','貨幣','87697'],['분해','分解','60269']]){const r=glossaryFind110(h)[0];ck(r.word===w&&r.sourceUrl.endsWith(id),'new accurate Hanja or source');}
+ ck(glossaryFind110('日食')[0].word==='일식'&&glossaryFind110('상감')[0].sourceLabel.includes('기존 사실 지문'),'alternate Hanja and passage-specific source');
  ck(glossaryFind110('','한자 어휘').length===24,'category');
  ck(glossaryFind110('이상')[0].meaning.includes('기준이 되는 수와'),'inclusive boundary');
  ck(glossaryFind110('초과')[0].meaning.includes('같은 수는 들어가지 않아요'),'exclusive boundary');
  return counts
-})()`,ctx);assert.deepEqual(JSON.parse(JSON.stringify(result)),{total:53,roots:24,math:9,reading:20});console.log('GLOSSARY110',JSON.stringify(result));
+})()`,ctx);assert.deepEqual(JSON.parse(JSON.stringify(result)),{total:71,roots:24,math:9,reading:38});console.log('GLOSSARY110',JSON.stringify(result));
 // The source bank is independent of the app; load the whole model to
 // exercise the existing validated story metadata and after-answer explanation.
 const disk=new Map(),nodes={},model=vm.createContext({document:{getElementById:k=>nodes[k]??={}},localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,String(v)),removeItem:k=>disk.delete(k)},location:{protocol:'file:'},navigator:{},console,alert:()=>{}});
