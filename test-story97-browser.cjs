@@ -19,8 +19,8 @@ const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://l
  }
  const original=await p.evaluate(()=>localStorage.getItem('learning-v1'));await p.locator('.profile-card[data-profile="secondary"]').click();await p.locator('.profile-card[data-profile="secondary"][aria-pressed="true"]').waitFor();await p.setViewportSize({width:360,height:640});
  const btn=await p.getByRole('button',{name:'그림 놀이 시작',exact:true}).boundingBox();assert(btn&&btn.y+btn.height<=640,JSON.stringify(btn));await shot('preschool-phone');
- await p.getByRole('button',{name:'내 캐릭터 꾸미기',exact:true}).click();const locked=await p.evaluate(()=>Object.fromEntries(['character','accessory','background'].map(k=>[k,[...document.querySelectorAll('[data-shop-item^="'+k+':"]')].filter(e=>!e.disabled).length])));assert.deepEqual(locked,{character:4,accessory:1,background:1});
- assert.equal(await p.locator('[data-shop-item]').count(),56);const before=await p.evaluate(()=>JSON.stringify(state));
+ await p.getByRole('button',{name:'내 캐릭터 꾸미기',exact:true}).click();const locked=await p.evaluate(()=>Object.fromEntries(['character','accessory','background'].map(k=>[k,[...document.querySelectorAll('[data-shop-item^="'+k+':"]')].filter(e=>!e.disabled).length])));assert.deepEqual(locked,{character:6,accessory:3,background:3});
+ assert.equal(await p.locator('[data-shop-item]').count(),103);const before=await p.evaluate(()=>JSON.stringify(state));
  for(const [kind,index] of [['character',14],['accessory',10],['background',8]])assert.equal(await p.evaluate(([kind,index])=>changeExplorer(kind,index,true),[kind,index]),false);
  for(const [i,name] of ['레서판다 미리보기','항해 모자 미리보기','한옥 꽃마당 미리보기'].entries()){await p.locator('[data-shop-tab130='+['character','accessory','background'][i]+']').click();await p.getByRole('button',{name,exact:true}).click()}
  assert.deepEqual(await p.evaluate(()=>[explorerPreview95.character,explorerPreview95.accessory,explorerPreview95.background]),[14,10,8]);assert.equal(await p.evaluate(()=>JSON.stringify(state)),before);

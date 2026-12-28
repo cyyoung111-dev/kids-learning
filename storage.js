@@ -1,10 +1,14 @@
 function profileKey(id){return id==='secondary'?'learning-v1-secondary':'learning-v1'}
 function freshProfile(){return {records:{},config:{weekday:25,weekend:20},stars:0}}
 const objectRecord=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+function normalizeExplorerName132(x){return typeof x==='string'?x.normalize('NFC').trim():null}
+function validExplorerName132(x){return x===undefined||typeof x==='string'&&normalizeExplorerName132(x)===x&&[...x].length<=20&&!/[\u0000-\u001f\u007f]/.test(x)}
+
 function validProfile(s,id){if(!objectRecord(s)||!objectRecord(s.records)||!objectRecord(s.config)||!Number.isSafeInteger(s.stars)||s.stars<0||(s.profile&&s.profile!==id))return false;
 if(s.reflections!=null&&!validReflections(s.reflections))return false;
 if(!validCuriosity122(s.curiosity122))return false;
 if(s.explorerStyle!=null&&!validExplorerStyle(s.explorerStyle))return false;
+if(!validExplorerName132(s.explorerName132))return false;
 if(s.profileCharacter!=null&&(!Number.isInteger(s.profileCharacter)||s.profileCharacter<0||s.profileCharacter>5))return false;
 if(s.profileAccessory!=null&&(!Number.isInteger(s.profileAccessory)||s.profileAccessory<0||s.profileAccessory>3))return false;
 if(s.preschoolDays!=null&&(!Array.isArray(s.preschoolDays)||new Set(s.preschoolDays).size!==s.preschoolDays.length||!s.preschoolDays.every(d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d))))return false;

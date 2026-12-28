@@ -71,3 +71,6 @@ v0.43: 출처 기반 신규 문해력 10주제의 문맥용 SVG(자석·얼음·
 - forest-real.webp: Tyler Vigen / CC0 1.0, 이끼·균류가 자라는 나무. https://commons.wikimedia.org/wiki/File:Mossy_log.jpg
 - study-scenes.webp: 프로젝트 독립 생성 동화책 풍 3×3 아틀라스. 기존 art100/chapters.webp 스타일만 참고. 좌→우 위→아래 집, 학교, 친구, 역, 식당, 자연, 듣기, 마트, 수학 공방. 단서/숫자/문구를 제공하지 않는 상황 삽화. 듣기에는 중립 장면 고정, 수량·도형은 기존 정확 도식 우선. 카메라 사진과 생성 삽화 명확한 구분.
 - 5개 콘텐츠 위치: cloud-watch, ice-density, lava, celadon, forest-fungi. 답을 직접 보여줄 수 있는 질문(예: 뜬다, 푸른빛, 용암)에서는 사진을 채점 후 해설에 표시하는 방식 검토. 정답 추측 단서 검사 후 반영.
+
+### v0.132 — 추가 탐험가 꾸미기 컬렉션
+- `assets/art132/characters132.webp`, `accessories132.webp`, `backgrounds132.webp`, `pets132.webp`: 이 프로젝트를 위해 생성한 오리지널 그림책풍 일러스트 시트. 기존 atlas 그림체를 참고한 새 구성으로, 각 클래스의 격자와 투명 영역을 개별 표시하도록 설계했다. 외부 로고·상표·광고 없음. 캐릭터/액세서리/배경 각 12종, 펫 10종. 기존 v95/v97 자료와 ID는 변경하지 않는다.
