@@ -665,6 +665,7 @@ function renderStudyGlossary118(panel,q,s){
    query.value='';paint();dlg.showModal();close.focus({preventScroll:true});
  });
  close.addEventListener('click',()=>dlg.close());query.addEventListener('input',paint);
+ dlg.addEventListener('keydown',e=>{if(e.key==='Escape'&&dlg.open){e.preventDefault();dlg.close()}});
  dlg.addEventListener('close',()=>{if(btn.isConnected)btn.focus({preventScroll:true})});
  group.append(btn);panel.append(dlg);
 }
