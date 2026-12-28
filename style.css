@@ -1332,3 +1332,25 @@ main:has(#app>section.daily-overview,#app>section.home-pre125) #profile-wallet12
 .playground-levels128 ul{padding-left:21px;margin:8px 0;line-height:1.6}
 .playground-levels128 small{display:block;color:#586c5c}
 .playground-foundation128 .game-hub-grid{margin-top:8px}
+
+/* v129 usability review: primary actions, quieter optional controls, no duplicate labels. */
+.unit-overview129 .unit-row100{align-items:center;gap:10px}
+.unit-name129{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.unit-name129 strong{font-size:16px;color:#254b3e;line-height:1.45;word-break:keep-all;overflow-wrap:break-word}
+.unit-name129 small{font-size:13px;color:#53665b;line-height:1.4;word-break:keep-all;overflow-wrap:break-word}
+.unit-overview129 .unit-row100 button{flex:0 0 auto;min-width:88px;max-width:40%;background:#e6eedf;color:#234b39;border-color:#bdccb2;font-size:14px}
+.study-screen[data-study-kind="preschool"] .study-action-dock93:has(#pre-next:not(:disabled)) button[onclick="preschoolNext(true)"]{display:none}
+.study-screen[data-study-kind="preschool"] #curiosity122{display:block;width:100%;min-height:44px;margin:8px 0;background:#f2f4e7;color:#36513f;border:1px solid #bdcbb2;word-break:keep-all;line-height:1.4}
+.mini-top102{justify-content:flex-start}
+.piano-controls96 button[aria-pressed="true"]{background:#28634e;color:white;border-color:#1b513e;font-weight:750}
+.piano-controls96 button[aria-pressed="false"]{background:#e8eddf;color:#264f3d;border-color:#bac9b0}
+.piano-controls96 button:disabled{background:#e8e6de;color:#72766c;border-color:#d4d5cd;opacity:.8}
+.shop-preview-actions98 #explorer-preview-apply98:not(:disabled){background:#28634e;color:white;border-color:#1c513f;font-weight:750}
+@media(max-width:480px){.unit-name129 strong{font-size:15px}.unit-name129 small{font-size:12px}.unit-overview129 .unit-row100 button{font-size:13px;padding:7px 9px}.unit-overview129 .unit-row100{gap:8px}}
+
+.weekday-grid129{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.weekday-grid129 label{min-width:0;display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0;padding:7px 9px;border:1px solid #d6ddce;border-radius:7px;background:#f7f8f1}
+.weekday-grid129 input{width:64px;max-width:70%;min-width:0;min-height:44px;margin:0;padding:5px 6px}
+@media(max-width:600px){.weekday-grid129{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+@media(max-width:600px) and (max-height:700px) and (orientation:portrait){#app>.study-screen .pre-choices.pre-short104:has(button:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}}
