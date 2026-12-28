@@ -335,12 +335,13 @@ function explorerRewardSummary(s){
 // records, reward types, or network calls. Each station is a distinct place.
 const playgroundArtIds95=['market','travel','maze','pairs','detective','number','shape','korean','english','pattern','life','piano'];
 function playgroundScene83(id){
- const i=playgroundArtIds95.indexOf(id),c=explorerArt95.menus.cells[i<0?10:i];
+ const i=playgroundArtIds95.indexOf(id==='words'?'korean':id),c=explorerArt95.menus.cells[i<0?10:i];
  // Keep whole human-readable scene instead of stretching it into a banner.
- return '<svg class="playground-scene art95-cover" viewBox="0 0 160 130" aria-hidden="true" focusable="false">'+explorerSprite95('menus',i<0?10:i,0,-15,160,160)+'</svg>'
+ return '<svg class="playground-scene art95-cover" viewBox="0 0 160 130" aria-hidden="true" focusable="false">'+explorerSprite95('menus',i<0?10:i,0,-15,160,160)+(id==='words'?'<g transform="translate(89 87)"><rect x="0" y="0" width="30" height="32" rx="5" fill="#f9edcc" stroke="#7a5d32"/><text x="15" y="22" text-anchor="middle" font-size="19" font-weight="700" fill="#355744">말</text><rect x="31" y="0" width="30" height="32" rx="5" fill="#dce9d4" stroke="#53734d"/><text x="46" y="22" text-anchor="middle" font-size="19" font-weight="700" fill="#355744">뜻</text></g>':'')+'</svg>'
 }
 
 function playgroundStation83(x,s,g){
+ if(x.id==='words'){const available=wordPuzzleCases119(g,s),progress=gameProgress(s,'words');return {count:available.filter(c=>progress.includes(c.id)).length,total:available.length,pending:available.filter(c=>{const d=wordPuzzleDraft119(c);return d?.selected.length>0&&!d.solved}).length}}
  const fresh=miniGameDefinitions.some(m=>m.id===x.id),available=fresh?miniCasesForGrade(x.id,g):x.missions.map(id=>({id})),progress=gameProgress(s,x.id);
  // Prior-grade unfinished missions remain resumable, but do not inflate
  // the current-grade denominator; progress is a read-only projection.
@@ -448,3 +449,135 @@ function pianoFree85(){pianoStop85();pianoExercise85=-1;pianoStep85=0;if($('pian
 function pianoPress85(i,pointerId=null){if(parentMode||!$('piano-feedback85')||!pianoKeys85[i])return;stopSpeechPlayback();const ok=pianoTone85(i,0,pointerId),el=document.querySelector('[data-piano-key="'+i+'"]');if(el){el.classList.add('piano-pressed85');if(pointerId===null||!ok||!pianoHeld86.has(pointerId))setTimeout(()=>el.classList.remove('piano-pressed85'),180)}if(!ok){$('piano-feedback85').textContent='소리를 낼 수 없어요. 기기 소리 설정을 확인해 주세요.';return}if(pianoExercise85<0){$('piano-feedback85').textContent=pianoKeys85[i][0]+' ♪';return}const row=pianoExercises85[pianoExercise85];if(row[pianoStep85]!==i){$('piano-feedback85').textContent='괜찮아요! '+pianoKeys85[row[pianoStep85]][0]+' 건반을 찾아요.';return}pianoStep85++;if(pianoStep85===row.length){$('piano-feedback85').textContent='잘했어요! 순서대로 연주했어요.';pianoStep85=0;return}$('piano-feedback85').textContent=pianoStep85+'/'+row.length+' · 다음은 '+pianoKeys85[row[pianoStep85]][0]}
 function pianoExerciseStart85(){pianoExercise85=(pianoExercise85+1)%pianoExercises85.length;pianoStep85=0;pianoDemo85()}
 function pianoDemo85(){if(! $('piano-feedback85')||pianoExercise85<0)return;pianoStop85();const row=pianoExercises85[pianoExercise85];pianoStep85=0;const ok=row.every((n,i)=>pianoTone85(n,i*.5));$('piano-feedback85').textContent=ok?'따라 쳐요: '+row.map(i=>pianoKeys85[i][0]).join(' → '):'소리 설정을 확인해 주세요.'}
+
+// v0.119: Optional meaning-to-word game. The existing generic draft format
+// and stable game reward IDs preserve compatibility with older releases.
+// No new graded attempts, skill statistics, or miniGameSessions schema.
+const wordPuzzleBasic119=[
+ ['w1-1',1,'학교','학습 공간',['공','원']],['w1-2',1,'독서','책 읽는 시간',['학','생']],['w1-3',1,'일기','오늘의 기록',['달','력']],['w1-4',1,'휴식','몸과 마음 돌보기',['운','동']],['w1-5',1,'생물','주변의 생명',['식','꽃']],['w1-6',1,'가격','물건과 돈',['잔','돈']],
+ ['w2-1',2,'전통','오래 이어진 생활',['현','대']],['w2-2',2,'점자','손끝으로 읽기',['문','손']],['w2-3',2,'꽃가루','식물의 성장',['나','무']],['w2-4',2,'응결','물의 변화',['증','발']],['w2-5',2,'나머지','수량의 관계',['합','계']],['w2-6',2,'보존','문화유산 지키기',['복','원']],
+ ['w3-1',3,'자전축','우주와 지구',['공','회']],['w3-2',3,'산호초','바닷속 생물',['해','물']],['w3-3',3,'영양분','생물의 성장',['수','질']],['w3-4',3,'밀도','물체의 성질',['질','량']],['w3-5',3,'금속 활자','역사 속 기술',['목','판']],['w3-6',3,'식별','정보를 구분하기',['인','정']]
+].map(([_,band,word,title,decoys])=>({band,word,title,decoys}));
+// Stable word identity is derived from the actual Hangul spelling, not
+// dictionary index or date; repeated learning never creates another reward.
+function wordPuzzleHash119(s){return Array.from(String(s)).reduce((a,c)=>(Math.imul(a,31)+c.charCodeAt(0))>>>0,7)}
+const wordPuzzleId119=word=>'wp-'+Array.from(word.replace(/\s+/g,'')).map(x=>x.codePointAt(0).toString(16)).join('-');
+const wordPuzzleEasy119=new Set('합계 차이 각각 나머지 가격 수도 수분 학교 학생 독서 서점 산림 등산 일기 일출 월요일 월말 인원 목재 목공 화재 화산 휴식 휴일 생물 생명 현금 예금 전통 꽃가루'.split(' '));
+const wordPuzzleHard119=new Set('밀도 질량 부피 축척 자전축 위상 만조 간조 달팽이관 상감 전력 분해 영양분 마그마 태양전지 산호초'.split(' ').concat('금속 활자'));
+const wordPuzzleBank119=glossaryEntries110().filter(r=>Array.from(r.word.replace(/\s+/g,'')).length>=2).map(r=>{
+ const base=wordPuzzleBasic119.find(c=>c.word===r.word),letters=Array.from(r.word.replace(/\s+/g,''));
+ const difficulty=wordPuzzleEasy119.has(r.word)?1:wordPuzzleHard119.has(r.word)?3:2;
+ const extra=Array.from('학문빛물숲길책산별꽃돌날손눈잎봄금소나무집').filter((x,i,a)=>!letters.includes(x)&&a.indexOf(x)===i&&!base?.decoys.includes(x)).sort((a,b)=>wordPuzzleHash119(r.word+a)-wordPuzzleHash119(r.word+b));
+ const decoys=[...(base?.decoys||[]),...extra].slice(0,difficulty+1);
+ return {id:wordPuzzleId119(r.word),word:r.word,title:base?.title||r.category,band:base?.band||null,difficulty,decoys}
+});
+gameCatalog.push({id:'words',name:'낱말 퍼즐',description:'배운 내용의 뜻과 문장 단서로 낱말을 완성해요.',missions:wordPuzzleBank119.map(c=>c.id),open:'wordPuzzleMenu119()'});
+function wordPuzzleLearned119(p,through=today()){
+ const items=[];
+ for(const [day,record] of Object.entries(p?.records||{}).filter(([d])=>d<=through).sort(([a],[b])=>b.localeCompare(a)).slice(0,30)){
+  for(const [key,a] of Object.entries(record.answers||{})){
+   const subject=key.split(':')[0],q=record.questions?.[key];
+   if(!['문해력','수학'].includes(subject)||!q||!validQuestion(q)||a.hintPending==='daily'||a.hintPending==='review')continue;
+   items.push({day,subject,wrong:a.first===false,text:q.q+' '+q.answer+' '+(q.ex||'')})
+  }
+ }
+ const hist=(p?.history||[]).filter(e=>e.mode==='practice'&&e.day<=through&&['문해력','수학'].includes(e.subject)&&e.answerDetail?.prompt);
+ const attemptKey=e=>typeof e.practiceSession==='string'&&Number.isInteger(e.practiceIndex)?e.practiceSession+':'+e.practiceIndex:null;
+ const previouslyWrong=new Set(hist.filter(e=>!e.ok&&attemptKey(e)).map(attemptKey));
+ for(const e of hist.slice(-80)){
+  if(e.practiceHintPending&&!e.practiceHintRetry)continue;
+  items.push({day:e.day,subject:e.subject,wrong:!e.ok||!!attemptKey(e)&&previouslyWrong.has(attemptKey(e)),text:e.answerDetail.prompt+' '+e.answerDetail.expected})
+ }
+ const matched=new Map(),done=new Set(gameProgress(p,'words')),normalize=x=>String(x).replace(/\s+/g,'');
+ const searchable=wordPuzzleBank119;
+ for(const item of items.sort((a,b)=>b.day.localeCompare(a.day)).slice(0,120)){
+  const text=normalize(item.text),aliases=new Set();
+  if(item.subject==='수학'){if(/모두|합계|총\s/.test(item.text))aliases.add('합계');if(/남은|나머지|남나요|남았|남겨/.test(item.text))aliases.add('나머지');if(/씩|각각/.test(item.text))aliases.add('각각');if(/몇.{1,12}더\s*(많|적|길|짧|읽)/.test(item.text))aliases.add('차이')}
+  for(const c of searchable){
+   const word=normalize(c.word);if(!text.includes(word)&&!aliases.has(c.word))continue;
+   // Homographs must match the meaning of the actual dictionary entry.
+   if(c.word==='수도'&&!/수도(?:꼭지|관|시설|에서)|수돗물/.test(text))continue;
+   if(['이상','이하','초과','미만'].includes(c.word)&&item.subject!=='수학')continue;
+   const old=matched.get(c.id);if(!old||item.wrong&&!old.wrong)matched.set(c.id,{...c,learned:true,wrong:item.wrong,day:item.day,subject:item.subject})
+  }
+ }
+ return [...matched.values()].sort((a,b)=>Number(done.has(a.id))-Number(done.has(b.id))||Number(b.wrong)-Number(a.wrong)||b.day.localeCompare(a.day)||a.word.localeCompare(b.word,'ko')).slice(0,12)
+}
+function wordPuzzleLevel119(p,g){
+ const done=gameProgress(p,'words').length;
+ return {done,level:1+Math.floor(done/4),next:Math.min(4-done%4,wordPuzzleBank119.length-done),
+  difficulty:Math.min(3,Math.max(Math.ceil(diagnosticGrade(g)/2),1+Math.floor(done/8)))}
+}
+function wordPuzzleCases119(g,p=state){
+ const learned=wordPuzzleLearned119(p),done=new Set(gameProgress(p,'words')),level=wordPuzzleLevel119(p,g),band=Math.ceil(diagnosticGrade(g)/2);
+ const known=learned.filter(c=>!done.has(c.id)).slice(0,4),knownIds=new Set(learned.map(c=>c.id));
+ let fresh=wordPuzzleBank119.filter(c=>!done.has(c.id)&&!knownIds.has(c.id)&&c.difficulty<=level.difficulty);
+ fresh.sort((a,b)=>Number(b.band===band)-Number(a.band===band)||b.difficulty-a.difficulty||a.id.localeCompare(b.id));
+ const picked=[...known,...fresh.slice(0,known.length?Math.max(4,8-known.length):6).map(c=>({...c,discovery:true}))];
+ // If new material is temporarily exhausted, still surface unmastered
+ // learned words; completed words may be replayed voluntarily with no reward.
+ const seen=new Set(picked.map(c=>c.id));
+ if(picked.length<6)for(const c of learned){if(!seen.has(c.id)&&picked.length<6){picked.push(c);seen.add(c.id)}}
+ if(picked.length<6)for(const c of wordPuzzleBank119.filter(c=>c.difficulty<=level.difficulty)){if(!seen.has(c.id)&&picked.length<6){picked.push({...c,discovery:!done.has(c.id)});seen.add(c.id)}}
+ return picked
+}
+const wordPuzzleCase119=id=>wordPuzzleBank119.find(c=>c.id===id);
+const wordPuzzleEntry119=c=>glossaryEntries110().find(r=>r.word===c?.word);
+const wordPuzzleLetters119=c=>Array.from(c.word.replace(/\s+/g,''));
+function wordPuzzleTiles119(c){
+ const letters=wordPuzzleLetters119(c),arr=[...letters,...c.decoys].map((letter,i)=>({letter,i}));
+ arr.sort((a,b)=>wordPuzzleHash119(c.id+':'+a.letter+':'+a.i)-wordPuzzleHash119(c.id+':'+b.letter+':'+b.i));
+ if(arr.slice(0,letters.length).map(t=>t.letter).join('')===letters.join(''))arr.push(arr.shift());
+ return arr.map(t=>t.letter)
+}
+function wordPuzzleAnswer119(c,selected){const tiles=wordPuzzleTiles119(c);return selected.map(i=>tiles[i]).join('')===wordPuzzleLetters119(c).join('')}
+function wordPuzzleValid119(c,a){return !!c&&Array.isArray(a)&&a.length<=wordPuzzleLetters119(c).length&&new Set(a).size===a.length&&a.every(i=>Number.isInteger(i)&&i>=0&&i<wordPuzzleTiles119(c).length)}
+function wordPuzzleClue119(c){const r=wordPuzzleEntry119(c);if(!r)return null;const contains=r.example.includes(r.word),blank=r.word.replace(/[^\s]/g,'□');return {meaning:r.meaning,context:contains?r.example.replaceAll(r.word,blank):r.example,masked:contains}}
+const wordPuzzleKey119=c=>'word-puzzle119:'+c.id;
+function wordPuzzleDraft119(c){const d=readDraft(activeProfile,wordPuzzleKey119(c));if(!d)return null;
+ try{const selected=JSON.parse(d.selected);if(!wordPuzzleValid119(c,selected))return null;return {selected,solved:d.solved==='1'&&wordPuzzleAnswer119(c,selected)&&gameProgress(state,'words').includes(c.id)}}catch{return null}
+}
+function wordPuzzleAvailable119(){
+ const rows=wordPuzzleCases119(grade(today())),seen=new Set(rows.map(c=>c.id));
+ const pending=wordPuzzleBank119.filter(c=>{if(seen.has(c.id))return false;const d=wordPuzzleDraft119(c);return d?.selected.length>0&&!d.solved});
+ for(const c of pending)seen.add(c.id);
+ const replay=gameProgress(state,'words').slice(-4).reverse().map(wordPuzzleCase119).filter(c=>c&&!seen.has(c.id));
+ return [...pending,...rows,...replay.map(c=>({...c,replay:true}))]
+}
+let wordPuzzleRun119=null;
+function wordPuzzleMenu119(){
+ if(parentMode||preschoolActive())return;
+ stopVoice();draftReset();current=null;practiceSession=null;miniScreen=null;wordPuzzleRun119=null;
+ const cases=wordPuzzleAvailable119(),done=gameProgress(state,'words'),level=wordPuzzleLevel119(state,grade(today()));
+ $('app').innerHTML='<section class="word-puzzle-menu119"><button type="button" onclick="gameHub()">← 놀이터</button><h2>낱말 퍼즐</h2><p>뜻을 읽고 문장 속 낱말을 생각해요. 알맞은 글자를 순서대로 골라 완성해요.</p><p class="muted">'+(cases.some(c=>c.learned)?'배운 낱말과 새로운 낱말을 함께 탐험해요.':'새로운 낱말로 탐험을 시작해요.')+' · 첫 완료 별 1개</p><div class="word-puzzle-level119"><strong>낱말 탐험 레벨 '+level.level+'</strong><span>'+level.done+'/'+wordPuzzleBank119.length+'개 낱말 완성</span><progress value="'+(level.next?level.done%4:4)+'" max="4"></progress><small>'+ (level.next?'다음 레벨까지 '+level.next+'개':'현재 낱말을 모두 완성했어요. 다시 도전도 가능해요.')+' · 현재 '+['','쉬운','교과','도전'][level.difficulty]+' 낱말까지</small></div><div class="word-puzzle-menu-grid119">'+cases.map((c,i)=>{const d=wordPuzzleDraft119(c);return '<article><small>'+miniEsc(c.learned?(c.wrong?'다시 생각 · ':'학습 연결 · ')+c.subject+' '+c.day.slice(5).replace('-','/'):c.discovery?'새로운 낱말':'다시 탐험')+'</small><h3>'+miniEsc(c.title)+'</h3><small>'+['','쉬운 낱말','교과 낱말','도전 낱말'][c.difficulty]+'</small><p>'+miniEsc(wordPuzzleClue119(c)?.meaning||'')+'</p><button type="button" onclick="openWordPuzzle119(\''+c.id+'\')">'+(d&&!d.solved&&d.selected.length?'이어 하기':done.includes(c.id)?'다시 도전':'퍼즐 시작')+'</button></article>'}).join('')+'</div></section>'
+}
+function openWordPuzzle119(id){
+ if(!miniAllowed()||!wordPuzzleAvailable119().some(c=>c.id===id))return;
+ const c=wordPuzzleCase119(id),saved=wordPuzzleDraft119(c);
+ if(saved?.solved&&!removeDraft(activeProfile,wordPuzzleKey119(c))){alert('저장 상태를 확인해 주세요.');return}
+ stopVoice();draftReset();current=null;practiceSession=null;miniScreen=null;
+ wordPuzzleRun119={id,profile:activeProfile,selected:saved&&!saved.solved?saved.selected:[],solved:false,hint:false};renderWordPuzzle119('',true)
+}
+function wordPuzzleActive119(){return wordPuzzleRun119&&wordPuzzleRun119.profile===activeProfile&&!parentMode&&!preschoolActive()&&!!$('word-puzzle-board119')}
+function wordPuzzleMove119(index){
+ if(!wordPuzzleActive119()||wordPuzzleRun119.solved||holdLearning())return;
+ const s=wordPuzzleRun119,c=wordPuzzleCase119(s.id),next=index==='undo'?s.selected.slice(0,-1):index==='reset'?[]:s.selected.includes(index)?s.selected:[...s.selected,index];
+ if(!wordPuzzleValid119(c,next)||next===s.selected)return;
+ if(!writeDraft(activeProfile,wordPuzzleKey119(c),{selected:JSON.stringify(next),solved:'0'})){wordPuzzleFeedback119('임시 저장에 실패했어요. 다시 눌러 주세요.');return}
+ s.selected=next;renderWordPuzzle119(''); if(typeof document.querySelector==='function')document.querySelector(s.selected.length===wordPuzzleLetters119(c).length?'.word-puzzle-check119':'.word-puzzle-tiles119 button:not([disabled])')?.focus({preventScroll:true})
+}
+function wordPuzzleFeedback119(message){const el=$('word-puzzle-feedback119');if(el)el.textContent=message}
+function wordPuzzleHint119(){if(!wordPuzzleActive119()||wordPuzzleRun119.solved)return;wordPuzzleRun119.hint=true;wordPuzzleFeedback119('첫 글자는 '+wordPuzzleLetters119(wordPuzzleCase119(wordPuzzleRun119.id))[0]+'예요. 뜻을 다시 읽어 봐요.')}
+function wordPuzzleCheck119(){
+ if(!wordPuzzleActive119()||wordPuzzleRun119.solved||holdLearning())return;
+ const s=wordPuzzleRun119,c=wordPuzzleCase119(s.id);
+ if(!wordPuzzleAnswer119(c,s.selected)){wordPuzzleFeedback119('뜻과 문장을 다시 읽고 글자의 순서를 바꿔 봐요.');return}
+ const result=saveGameReward81('words',c.id);if(!result.ok){wordPuzzleFeedback119(rewardRetryMessage81(result.retry));return}
+ s.solved=true;const saved=writeDraft(activeProfile,wordPuzzleKey119(c),{selected:JSON.stringify(s.selected),solved:'1'});renderWordPuzzle119((result.earned?'낱말 완성! 별 1개를 받았어요. 탐험 레벨 '+wordPuzzleLevel119(state,grade(today())).level+'!':'낱말 완성! 다시 생각하는 것도 좋은 공부예요.')+(saved?'':' · 임시 저장 확인 필요'))
+}
+function renderWordPuzzle119(message='',start=false){
+ const s=wordPuzzleRun119,c=wordPuzzleCase119(s?.id),r=wordPuzzleEntry119(c),clue=wordPuzzleClue119(c);if(!s||!r||!clue||s.profile!==activeProfile)return;
+ const tiles=wordPuzzleTiles119(c),letters=wordPuzzleLetters119(c),n=letters.length,filled=s.selected.map(i=>tiles[i]);
+ $('app').innerHTML='<section id="word-puzzle-board119" class="word-puzzle119"><div class="mini-top102"><button type="button" onclick="wordPuzzleMenu119()">← 낱말 목록</button><button type="button" onclick="wordPuzzleMenu119()">잠시 쉬기</button></div><h2>'+miniEsc(c.title)+'</h2><div class="word-puzzle-clue119"><small>뜻 단서</small><p>'+miniEsc(clue.meaning)+'</p><small>'+(clue.masked?'문장의 빈칸':'관련 상황')+'</small><p>'+miniEsc(clue.context)+'</p></div><div class="word-puzzle-answer119" role="group" aria-label="내가 고른 글자">'+Array.from({length:n},(_,i)=>'<span aria-label="'+(i+1)+'번째 글자 '+(filled[i]||'비어 있음')+'">'+miniEsc(filled[i]||'')+'</span>').join('')+'</div><p id="word-puzzle-feedback119" class="mini-status" data-kind="'+(s.solved?'success':'info')+'" role="status">'+miniEsc(message||'글자 카드를 순서대로 골라요.')+'</p><div class="word-puzzle-tiles119" role="group" aria-label="글자 카드">'+tiles.map((t,i)=>'<button type="button" data-word-tile119="'+i+'" '+(s.solved||s.selected.includes(i)||s.selected.length>=n?'disabled':'')+' onclick="wordPuzzleMove119('+i+')">'+miniEsc(t)+'</button>').join('')+'</div>'+(s.solved?'<article class="word-entry110"><h3>'+miniEsc(r.word)+(r.hanja?' · '+miniEsc(r.hanja):'')+'</h3><p>'+miniEsc(r.meaning)+'</p><p><strong>예문</strong> '+miniEsc(r.example)+'</p><p><strong>함께 이야기</strong> 이 낱말을 넣어 새로운 문장을 만들어 봐요.</p></article><button type="button" onclick="wordPuzzleMenu119()">다른 낱말 탐험</button>':'<div class="word-puzzle-actions119"><button type="button" onclick="wordPuzzleMove119(\'undo\')" '+(!filled.length?'disabled':'')+'>한 글자 지우기</button><button type="button" onclick="wordPuzzleMove119(\'reset\')" '+(!filled.length?'disabled':'')+'>다시 고르기</button><button type="button" onclick="wordPuzzleHint119()">첫 글자 힌트</button><button type="button" class="word-puzzle-check119" onclick="wordPuzzleCheck119()" '+(filled.length!==n?'disabled':'')+'>낱말 확인</button></div>')+'</section>';
+ if(start)$('word-puzzle-board119')?.scrollIntoView?.({block:'start',behavior:'instant'})
+}
