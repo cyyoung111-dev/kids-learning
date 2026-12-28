@@ -42,6 +42,7 @@ const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://l
  assert.deepEqual(await p.evaluate(()=>state.history.filter(e=>e.subject==='영어').map(e=>e.englishMode)),['text','listening']);
  assert.equal(await p.evaluate(()=>JSON.stringify(plan().questions)),initial.questions);assert.equal(await p.evaluate(()=>localStorage.getItem('learning-v1-secondary')),initial.sibling);
  await p.getByRole('button',{name:'부모 모드',exact:true}).click();await p.locator('#pin-new').fill('024680');await p.locator('#pin-repeat').fill('024680');await p.getByRole('button',{name:'PIN 설정',exact:true}).click();await p.getByRole('button',{name:'코드를 보관했어요 · 부모 모드 열기'}).click();
+ await p.getByText('영어 듣기·수학 원리',{exact:true}).click();
  for(const report of [await p.locator('#app').innerText(),await p.evaluate(()=>cloudParentProfileMarkup(state,'primary',7,today()))]){
   assert.match(report,/글로 보기 대체 · 1\/1 정답/);assert.match(report,/듣기 문항 \(글 대체 미사용\) · 1\/1 정답/);
  }

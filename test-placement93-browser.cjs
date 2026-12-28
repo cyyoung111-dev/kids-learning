@@ -23,7 +23,7 @@ const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://l
  await p.getByRole('button',{name:'학습 시작',exact:true}).click();
  assert.equal(await p.evaluate(()=>plan().version),28);assert.equal(await p.evaluate(()=>plan().levels.문해력),0);assert.equal(await p.evaluate(()=>Object.values(plan().questions).some(q=>['stock','bond','property','risk','purchasing-power','unit-price','savings-interest'].includes(q.contentId))),false);
  const saved=await p.evaluate(()=>JSON.stringify(state.records));await p.getByRole('button',{name:'부모 모드',exact:true}).click();await p.locator('#pin-new').fill('024680');await p.locator('#pin-repeat').fill('024680');await p.getByRole('button',{name:'PIN 설정',exact:true}).click();await p.getByRole('button',{name:'코드를 보관했어요 · 부모 모드 열기'}).click();
- assert.match(await p.locator('#app').innerText(),/수학 영역별 시작 점검/);for(const domain of ['수와 연산','분수·수 감각','도형','자료 해석'])assert.match(await p.locator('#app').innerText(),new RegExp(domain+' · 1/3'));
+ await p.getByText('진단·다음 학습 추천',{exact:true}).click();assert.match(await p.locator('#app').innerText(),/수학 영역별 시작 점검/);for(const domain of ['수와 연산','분수·수 감각','도형','자료 해석'])assert.match(await p.locator('#app').innerText(),new RegExp(domain+' · 1/3'));
  assert.equal(await p.evaluate(()=>JSON.stringify(state.records)),saved);assert.equal(await p.evaluate(()=>localStorage.getItem('learning-v1-secondary')),sibling);assert.deepEqual(errors,[]);
  await context.close();
  // A v3 pending question remains on exact v3 index after upgrade to v4.
