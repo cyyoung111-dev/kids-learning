@@ -1140,7 +1140,7 @@ main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#min
  html:has(#app>.study-screen .study-action-dock93){scroll-padding-bottom:calc(80px + env(safe-area-inset-bottom))}
  #app>.study-screen :is(.study-group,.answer-choices button,.pre-choices button,#answer,#work-note,#feedback,#pre-feedback){scroll-margin-bottom:10px}
 }
-@media(max-width:600px) and (max-height:760px) and (orientation:portrait){
+@media(max-width:600px) and (max-height:700px) and (orientation:portrait){
  html:has(#app>.study-screen:not([data-study-kind="diagnostic"]) .study-action-dock93){scroll-padding-bottom:10px}
  #app>.study-screen:not([data-study-kind="diagnostic"]):has(.study-action-dock93){padding-bottom:14px!important}
  #app>.study-screen:not([data-study-kind="diagnostic"]) .study-action-dock93{position:static;left:auto;bottom:auto;transform:none;width:100%;margin:10px 0 0;box-shadow:none}
@@ -1160,3 +1160,11 @@ main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#min
  #app>.study-screen .pre-choices.pre-short104 .choice-number{width:23px;min-width:23px;max-width:23px;height:23px;flex:0 0 23px;font-size:12px;margin:0}
  #app>.study-screen .pre-choices.pre-short104 .choice-label{flex:0 1 auto;overflow-wrap:anywhere;line-height:1.25}
 }
+
+/* v0.105: preserve the teaching sequence in visible feedback and TTS text. */
+.study-screen #feedback {white-space:pre-line}
+
+.study-screen #feedback[data-math-explanation="true"] {font-size:clamp(16px,2.6vw,19px);font-weight:550;line-height:1.65}
+.study-screen .math-worked105{margin:8px 0;padding:9px;background:#f6f8ee;border:1px solid #c3d2ba;border-radius:9px}
+.study-screen .math-worked105 svg{display:block;width:min(100%,400px);height:auto;margin:auto}
+.study-screen .math-worked105 figcaption{font-size:14px;font-weight:650;text-align:center;color:#345a51;margin:5px 0 0}
