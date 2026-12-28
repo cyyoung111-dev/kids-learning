@@ -649,7 +649,7 @@ function renderStudyGlossary118(panel,q,s){
  const group=panel.querySelector('.study-listen-group');if(!group)return;
  const btn=document.createElement('button');btn.type='button';btn.id='study-word118';btn.className='study-word118';btn.textContent='🔎 낱말 뜻';btn.setAttribute('aria-haspopup','dialog');
  const dlg=document.createElement('dialog');dlg.id='study-word-dialog118';dlg.className='study-word-dialog118';dlg.setAttribute('aria-labelledby','study-word-title118');
- dlg.innerHTML='<div class="study-word-head118"><h2 id="study-word-title118">낱말 뜻 찾기</h2><button type="button" id="study-word-close118" autofocus>문제로 돌아가기</button></div><p id="study-word-note118"></p><label for="study-word-query118">모르는 낱말</label><input id="study-word-query118" type="search" maxlength="40" autocomplete="off" placeholder="낱말을 입력해요"><p id="study-word-count118" role="status"></p><div id="study-word-results118"></div>';
+ dlg.innerHTML='<div class="study-word-head118"><div id="study-word-title118" role="heading" aria-level="2">낱말 뜻 찾기</div><button type="button" id="study-word-close118" autofocus>문제로 돌아가기</button></div><p id="study-word-note118"></p><label for="study-word-query118">모르는 낱말</label><input id="study-word-query118" type="search" maxlength="40" autocomplete="off" placeholder="낱말을 입력해요"><p id="study-word-count118" role="status"></p><div id="study-word-results118"></div>';
  const query=dlg.querySelector('input'),note=dlg.querySelector('#study-word-note118'),count=dlg.querySelector('#study-word-count118'),results=dlg.querySelector('#study-word-results118'),close=dlg.querySelector('#study-word-close118');
  const paint=()=>{
    const graded=!!current?.attemptSaved,term=query.value.trim();
