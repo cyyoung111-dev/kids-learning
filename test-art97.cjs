@@ -4,8 +4,8 @@ function load(root){const disk=new Map(),nodes={},ctx=vm.createContext({document
 const c=load(__dirname),result=vm.runInContext(`(()=>{
  const p=freshProfile(),names={character:explorerNames,accessory:explorerAccessories,background:explorerBackgrounds},free={},newItems=[];
  for(const kind of Object.keys(names)){
-  free[kind]=names[kind].map((_,i)=>i).filter(i=>explorerUnlocked95(p,explorerItem(kind,i)));
-  for(let i=explorerNewBoundary97[kind];i<names[kind].length;i++){
+  free[kind]=names[kind].slice(0,explorerNewBoundary132[kind]).map((_,i)=>i).filter(i=>explorerUnlocked95(p,explorerItem(kind,i)));
+  for(let i=explorerNewBoundary97[kind];i<explorerNewBoundary132[kind];i++){
    const item=explorerItem(kind,i);if(item.price!==0||item.level<3||explorerUnlocked95(p,item)||explorerUnlocked95(p,item,item.level-1)||!explorerUnlocked95(p,item,item.level))throw Error('new gate '+item.id);
    newItems.push(item.id)
   }

@@ -23,9 +23,9 @@ const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://l
  await p.locator('[data-shop-tab130=background]').click();await p.getByRole('button',{name:'별빛 밤 미리보기',exact:true}).click();assert.equal(await p.locator('.character-preview .explorer-portrait').getAttribute('data-background'),'2');await p.getByRole('button',{name:'원래 착용 보기'}).click();assert.equal(await p.locator('.character-preview .explorer-portrait').getAttribute('data-background'),'1');
  await p.setViewportSize({width:800,height:1024});await shot('02-shop-tablet');assert(await checkFit());
  const beforePrimary=await p.evaluate(()=>localStorage.getItem('learning-v1'));await p.setViewportSize({width:390,height:844});await p.locator('.profile-card[data-profile="secondary"]').click();await p.locator('.profile-card[data-profile="secondary"][aria-pressed="true"]').waitFor();await p.getByRole('button',{name:'내 캐릭터 꾸미기'}).click();
- // Fresh family baseline: 4 characters, 1 accessory, 1 background only.
+ // Fresh family baseline: 6 characters, 3 accessories, 3 backgrounds after adding two starters per kind.
  const unlocked=await p.evaluate(()=>Object.fromEntries(['character','accessory','background'].map(k=>[k,[...document.querySelectorAll('[data-shop-item^="'+k+':"]')].filter(x=>!x.disabled).length])));
- assert.deepEqual(unlocked,{character:4,accessory:1,background:1});
+ assert.deepEqual(unlocked,{character:6,accessory:3,background:3});
  const raw=await p.evaluate(()=>JSON.stringify(state));for(const [kind,i] of [['accessory',1],['background',1],['character',3]])assert.equal(await p.evaluate(([kind,i])=>changeExplorer(kind,i,true),[kind,i]),false);
  await p.getByRole('button',{name:'사자 미리보기',exact:true}).click();assert.equal(await p.locator('.character-preview .explorer-portrait').getAttribute('data-explorer'),'12');assert.equal(await p.evaluate(()=>JSON.stringify(state)),raw);await p.locator('[data-shop-tab130=accessory]').click();await p.getByRole('button',{name:'우주 헬멧 미리보기',exact:true}).click();assert.equal(await p.locator('.character-preview .explorer-portrait').getAttribute('data-accessory'),'7');await shot('03-preview-phone');assert.equal(await p.evaluate(()=>JSON.stringify(state)),raw);
  for(const w of [320,390,800,1280]){await p.setViewportSize({width:w,height:844});assert(await checkFit())}

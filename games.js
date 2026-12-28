@@ -143,9 +143,10 @@ function miniGameSummary(s){return miniGameDefinitions.map(g=>({id:g.id,name:g.n
 
 // v0.38 original vector illustrations: kept in code so offline sprite states and
 // map construction change together. The six identity indices and old reward IDs are unchanged.
-const explorerNames=['새싹','토끼','여우','부엉이','고양이','곰','숲 탐험가','별빛 탐험가','과학 탐험가','책별 탐험가','판다','펭귄','사자','강아지','레서판다','고슴도치','꼬마 공룡','귤빛 펭귄','정원 탐험가','지도 탐험가','보라빛 탐험가','바람 탐험가'];
-const explorerAccessories=['기본','탐험 모자','별 배지','목도리','동그란 안경','꽃 머리띠','음악 헤드폰','우주 헬멧','탐험 가방','무지개 리본','항해 모자','보석 왕관','나비 머리핀','뜨개 모자','빨간 선글라스','민트 나비넥타이','노란 비옷 모자','가죽 책가방'];
-const explorerBackgrounds=['기본 배경','푸른 숲','별빛 밤','바닷가','벚꽃 정원','도서관','우주 여행','눈꽃 마을','한옥 꽃마당','바다 항구','단풍 숲','별 관측소','향긋한 빵집','정글 폭포','공룡 박물관','산속 눈집'];
+const explorerNames=['새싹','토끼','여우','부엉이','고양이','곰','숲 탐험가','별빛 탐험가','과학 탐험가','책별 탐험가','판다','펭귄','사자','강아지','레서판다','고슴도치','꼬마 공룡','귤빛 펭귄','정원 탐험가','지도 탐험가','보라빛 탐험가','바람 탐험가',"바다 수달","초록길 탐험가","알파카","주황 숲친구","눈표범","코알라","바다 돌고래","황금 드래곤","숲길 친구","햇살 탐험가","꽃길 탐험가","우주 과학자"];
+const explorerAccessories=['기본','탐험 모자','별 배지','목도리','동그란 안경','꽃 머리띠','음악 헤드폰','우주 헬멧','탐험 가방','무지개 리본','항해 모자','보석 왕관','나비 머리핀','뜨개 모자','빨간 선글라스','민트 나비넥타이','노란 비옷 모자','가죽 책가방',"민트 베레모","복숭아 리본핀","해바라기 화관","깃털 숲모자","별 안경","비행 모자","눈꽃 귀마개","별 마법 모자","루비 베레모","파랑 나비넥타이","하늘 헤드폰","나침반 가방"];
+const explorerBackgrounds=['기본 배경','푸른 숲','별빛 밤','바닷가','벚꽃 정원','도서관','우주 여행','눈꽃 마을','한옥 꽃마당','바다 항구','단풍 숲','별 관측소','향긋한 빵집','정글 폭포','공룡 박물관','산속 눈집',"꽃밭 산책로","햇살 책쉼터","라벤더 언덕","산호초 바닷속","반딧불 초원","작은 기차역","한옥 시장길","대나무 숲","사막 오아시스","하늘 섬","과학 공방","오로라 숲"];
+const explorerPets132=['펫 없이 탐험','포근 토끼','골든 강아지','구름 고양이','꼬마 고슴도치','노래 새','사막 여우','아기 알파카','초록 거북','눈꽃 부엉이','장난꾸러기 수달'];
 // v0.95: original painted atlas art. All catalog indices are unchanged.
 // SVG viewports crop the atlases without duplicating raster payloads; each
 // equipped item's placement is relative to the measured character face.
@@ -153,8 +154,12 @@ const explorerArt95={"characters":{"size":[1254,1254],"cells":[[73,26,172,281],[
 // v0.97 collection is appended; original atlas coordinates and item IDs stay fixed.
 Object.assign(explorerArt95,{"characters97":{"size":[1774,887],"cells":[[46,18,329,409],[514,19,310,407],[948,20,302,407],[1407,39,293,389],[55,455,328,422],[516,455,300,422],[921,462,366,415],[1413,456,270,421]]},"accessories97":{"size":[1774,887],"cells":[[17,74,415,297],[464,68,403,284],[900,100,410,344],[1355,10,387,412],[16,562,412,188],[474,549,380,210],[906,444,395,429],[1363,460,391,404]]},"backgrounds97":{"size":[1774,887],"cells":[[0,0,444,444],[444,0,443,444],[887,0,443,444],[1330,0,444,444],[0,444,444,443],[444,444,443,443],[887,444,443,443],[1330,444,444,443]]}});
 explorerArt95.actors.push(...[[20.08,24,101.35,126,64.51,28.65,90.85,"#f2d0a5"],[30.62,24,95.97,126,67.19,30.65,94.28,"#f1d6af"],[20.41,24,93.49,126,63.32,36.84,90.56,"#c3bd74"],[31.74,24,94.9,126,61.25,39.52,90.4,"#f7e5ca"],[27.45,24,97.93,126,67.0,26.27,88.79,"#f2c39a"],[32.82,24,89.57,126,67.44,25.68,89.39,"#efc094"],[21.71,24,111.12,126,65.6,26.72,90.19,"#d4a579"],[38.1,24,80.81,126,66.5,24.54,86.55,"#f2c399"]]);
+// v0.132: original storybook reward collection, append-only IDs and exact atlas cells.
+Object.assign(explorerArt95,{"characters132":{"size":[1448,1086],"cells":[[86,16,219,334],[410,10,265,346],[799,4,211,350],[1118,5,254,349],[35,373,270,334],[385,383,318,322],[774,379,257,326],[1119,371,294,331],[78,727,216,357],[419,729,257,356],[767,732,277,352],[1154,724,228,360]]},"accessories132":{"size":[1448,1086],"cells":[[19,74,327,223],[385,115,317,163],[734,97,335,190],[1097,67,336,235],[14,457,338,155],[391,385,305,306],[739,391,326,284],[1097,383,337,301],[15,780,337,233],[387,802,314,207],[746,753,308,288],[1110,757,312,292]]},"backgrounds132":{"size":[1448,1086],"cells":[[0,0,362,362],[362,0,362,362],[724,0,362,362],[1086,0,362,362],[0,362,362,362],[362,362,362,362],[724,362,362,362],[1086,362,362,362],[0,724,362,362],[362,724,362,362],[724,724,362,362],[1086,724,362,362]]},"pets132":{"size":[1774,887],"cells":[[20,60,335,345],[355,42,344,359],[730,30,312,375],[1080,48,311,353],[1421,54,322,350],[27,459,317,391],[376,465,305,383],[711,518,330,313],[1085,477,296,365],[1424,486,330,365]]}});
+explorerArt95.actors.push(...[[38.4,24,82.62,126,50.74,31.56,82.91,"#eec4a0"],[30.1,24,96.5,126,61.37,22.85,84.81,"#eec4a0"],[38.08,24,75.96,126,63.1,21.43,85.11,"#eec4a0"],[26.5,24,91.7,126,62.86,22.07,83.77,"#eec4a0"],[22.19,24,101.86,126,61.73,34.6,87.83,"#eec4a0"],[14.71,24,124.43,126,64.89,34.63,97.0,"#eec4a0"],[21.6,24,99.33,126,49.77,40.42,84.59,"#eec4a0"],[24.58,24,111.92,126,65.28,31.23,92.23,"#eec4a0"],[38.82,24,76.24,126,63.83,25.55,89.95,"#eec4a0"],[32.98,24,90.96,126,63.23,28.47,88.29,"#eec4a0"],[26.28,24,99.15,126,60.87,30.52,86.21,"#eec4a0"],[36.79,24,79.8,126,62.85,24.21,88.76,"#eec4a0"]]);
+const explorerAtlasBoundary132={characters:22,accessories:17,backgrounds:16,pets:0};
 const explorerAtlasBoundary97={characters:14,accessories:9,backgrounds:8};
-function explorerAtlas97(sheet,index){const boundary=explorerAtlasBoundary97[sheet];if(boundary!==undefined&&index>=boundary)return {sheet:sheet+"97",index:index-boundary,folder:"art97"};return {sheet,index,folder:"art95"}}
+function explorerAtlas97(sheet,index){const fresh=explorerAtlasBoundary132[sheet];if(fresh!==undefined&&index>=fresh)return {sheet:sheet+"132",index:index-fresh,folder:"art132"};const boundary=explorerAtlasBoundary97[sheet];if(boundary!==undefined&&index>=boundary)return {sheet:sheet+"97",index:index-boundary,folder:"art97"};return {sheet,index,folder:"art95"}}
 function explorerCell97(sheet,index){const p=explorerAtlas97(sheet,index);return explorerArt95[p.sheet]?.cells[p.index]}
 function explorerSprite95(sheet,index,x,y,w,h,cls=''){
  const mapped=explorerAtlas97(sheet,index),spec=explorerArt95[mapped.sheet],c=spec?.cells[mapped.index];if(!c)return '';
@@ -164,8 +169,8 @@ function explorerSprite95(sheet,index,x,y,w,h,cls=''){
  return '<image class="art95-sprite '+cls+'" data-art-sheet="'+sheet+'" data-art-index="'+index+'" x="'+n(x-c[0]*sx)+'" y="'+n(y-c[1]*sy)+'" width="'+n(aw*sx)+'" height="'+n(ah*sy)+'" href="assets/'+mapped.folder+'/'+mapped.sheet+'.webp" preserveAspectRatio="none" style="clip-path:inset('+[top,right,bottom,left].map(v=>n(v)+'%').join(' ')+') fill-box" aria-hidden="true"/>'
 }
 function explorerItemArt95(kind,index){
- if(kind==='accessory'&&index===0)return '<svg class="explorer-portrait art95-item" viewBox="0 0 160 160" aria-hidden="true"><rect x="4" y="4" width="152" height="152" rx="28" fill="#efe8d6"/><path d="M56 83l17 18 32-37" fill="none" stroke="#58775d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
- const sheet=kind==='background'?'backgrounds':'accessories',i=kind==='background'?index:index-1,c=explorerCell97(sheet,i),w=kind==='background'?152:116,h=kind==='background'?152:w*c[3]/c[2],fit=Math.min(1,120/h);
+ if((kind==='accessory'||kind==='pet')&&index===0)return '<svg class="explorer-portrait art95-item" viewBox="0 0 160 160" aria-hidden="true"><rect x="4" y="4" width="152" height="152" rx="28" fill="#efe8d6"/><path d="M56 83l17 18 32-37" fill="none" stroke="#58775d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ const sheet=kind==='background'?'backgrounds':kind==='pet'?'pets':'accessories',i=kind==='background'?index:index-1,c=explorerCell97(sheet,i),w=kind==='background'?152:116,h=kind==='background'?152:w*c[3]/c[2],fit=Math.min(1,120/h);
  return '<svg class="explorer-portrait art95-item" viewBox="0 0 160 160" aria-hidden="true"><rect x="4" y="4" width="152" height="152" rx="28" fill="#efe8d6"/>'+explorerSprite95(sheet,i,kind==='background'?4:(160-w*fit)/2,kind==='background'?4:(160-h*fit)/2,kind==='background'?152:w*fit,kind==='background'?152:h*fit)+'</svg>'
 }
 function explorerAccessoryArt95(i,a){
@@ -190,6 +195,18 @@ function explorerAccessoryArt95(i,a){
   case 15:ww=29;hh=ww*ratio;xx=80-ww/2;yy=neck-3;break;
   case 16:ww=Math.min(125,sep*3.5);hh=Math.min(125,ww*ratio);xx=80-ww/2;yy=eye-hh*.55;back=true;break;
   case 17:ww=44;hh=ww*ratio;xx=85;yy=neck+15;break;
+  case 18:ww=sep*2.6;hh=ww*ratio;xx=80-ww/2;yy=eye-hh-4;break;
+  case 19:ww=34;hh=ww*ratio;xx=80+sep*.52;yy=eye-hh-3;break;
+  case 20:ww=sep*2.65;hh=ww*ratio;xx=80-ww/2;yy=eye-hh-4;break;
+  case 21:ww=sep*3.05;hh=ww*ratio;xx=80-ww/2;yy=eye-hh-2;break;
+  case 22:ww=sep/.49;hh=ww*ratio;xx=80-ww/2;yy=eye-hh/2;break;
+  case 23:ww=sep*2.85;hh=ww*ratio;xx=80-ww/2;yy=eye-hh*.78;break;
+  case 24:ww=sep*2.95;hh=ww*ratio;xx=80-ww/2;yy=eye-hh*.55;break;
+  case 25:ww=Math.min(110,sep*3.3);hh=Math.min(eye+6,ww*ratio);xx=80-ww/2;yy=eye-hh-3;break;
+  case 26:ww=sep*2.7;hh=ww*ratio;xx=80-ww/2;yy=eye-hh-4;break;
+  case 27:ww=40;hh=ww*ratio;xx=80-ww/2;yy=neck-5;break;
+  case 28:ww=sep*2.8;hh=ww*ratio;xx=80-ww/2;yy=eye-hh*.53;break;
+  case 29:ww=43;hh=ww*ratio;xx=83;yy=neck+12;break;
   default:return {back:'',front:''};
  }
  xx=min(xx,5,155-ww);yy=min(yy,5,153-hh);
@@ -197,13 +214,14 @@ function explorerAccessoryArt95(i,a){
  if(a===16)return {back:art,front:''};
  return back?{back:art,front:'<path d="M'+(80+sep*.45)+' '+(neck+6)+' q4 12 7 23" stroke="#805e31" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".82"/>'}:{back:'',front:art}
 }
-function explorerPortrait(index,accessory=0,decorative=true,background=0,motion='static'){
+function explorerPortrait(index,accessory=0,decorative=true,background=0,motion='static',pet=0){
  const i=Number.isInteger(index)&&index>=0&&index<explorerNames.length?index:0,a=Number.isInteger(accessory)&&accessory>=0&&accessory<explorerAccessories.length?accessory:0,b=Number.isInteger(background)&&background>=0&&background<explorerBackgrounds.length?background:0;
  const [x,y,w,h,eye,sep,neck,color]=explorerArt95.actors[i],wear=explorerAccessoryArt95(i,a),moving=motion==='idle'?' explorer-live':motion==='celebrate'?' explorer-cheering':'';
  // The blink is a brief painted-face lid overlay, separated from the
  // character and equipment. Reduced-motion preference still disables it.
- const lids=[80-sep/2,80+sep/2].map(cx=>'<ellipse cx="'+cx+'" cy="'+eye+'" rx="'+(sep*.205)+'" ry="'+(sep*.237)+'" fill="'+color+'"/><path d="M'+(cx-sep*.17)+' '+(eye+1)+' q'+(sep*.17)+' '+(sep*.17)+' '+(sep*.34)+' 0" fill="none" stroke="#5a4438" stroke-width="1.8" stroke-linecap="round"/>').join('');
- return '<svg class="explorer-portrait art95-portrait'+moving+'" data-explorer="'+i+'" data-accessory="'+a+'" data-background="'+b+'" viewBox="0 0 160 160" '+(decorative?'aria-hidden="true"':'role="img" aria-label="'+explorerNames[i]+' · '+explorerAccessories[a]+' · '+explorerBackgrounds[b]+'"')+'>'+explorerSprite95('backgrounds',b,0,0,160,160,'art95-scene')+'<ellipse cx="80" cy="148" rx="42" ry="4" fill="#342f25" opacity=".23"/><g class="explorer-actor">'+wear.back+explorerSprite95('characters',i,x,y,w,h,'art95-character')+'<g class="explorer-eyes">'+lids+'</g>'+wear.front+'</g></svg>'
+ const lids=(i>=22?[]:[80-sep/2,80+sep/2]).map(cx=>'<ellipse cx="'+cx+'" cy="'+eye+'" rx="'+(sep*.205)+'" ry="'+(sep*.237)+'" fill="'+color+'"/><path d="M'+(cx-sep*.17)+' '+(eye+1)+' q'+(sep*.17)+' '+(sep*.17)+' '+(sep*.34)+' 0" fill="none" stroke="#5a4438" stroke-width="1.8" stroke-linecap="round"/>').join('');
+ const pi=Number.isInteger(pet)&&pet>0&&pet<explorerPets132.length?pet:0,pc=pi?explorerCell97('pets',pi-1):null,petScale=pc?Math.min(51/pc[2],53/pc[3]):0,petArt=pc?explorerSprite95('pets',pi-1,155-pc[2]*petScale,149-pc[3]*petScale,pc[2]*petScale,pc[3]*petScale,'explorer-pet132'):'';
+ return '<svg class="explorer-portrait art95-portrait'+moving+'" data-explorer="'+i+'" data-accessory="'+a+'" data-background="'+b+'" data-pet="'+pi+'" viewBox="0 0 160 160" '+(decorative?'aria-hidden="true"':'role="img" aria-label="'+explorerNames[i]+' · '+explorerAccessories[a]+' · '+explorerBackgrounds[b]+(pi?' · '+explorerPets132[pi]:'')+'"')+'>'+explorerSprite95('backgrounds',b,0,0,160,160,'art95-scene')+'<ellipse cx="80" cy="148" rx="42" ry="4" fill="#342f25" opacity=".23"/><g class="explorer-actor">'+wear.back+explorerSprite95('characters',i,x,y,w,h,'art95-character')+'<g class="explorer-eyes">'+lids+'</g>'+wear.front+'</g>'+petArt+'</svg>'
 }
 function villageBuildingShape(i){
  const outline='#435768',wall=['#ffe8b4','#ffe3cc','#dfebff','#efe0f5'][i],roof=['#d37a66','#ed9654','#5a9abe','#9f79bb'][i];
@@ -259,14 +277,25 @@ const explorerLevels={
  accessory:[1,1,1,1,1,1,2,4,2,2,3,8,4,5,6,7,9,12],
  background:[1,1,1,1,2,2,4,3,3,4,5,6,7,8,10,12]
 };
+// Separate, append-only 132 collection. Existing purchase ledger and 97
+// earned-only fields remain valid on upgrades and older client backups.
+const explorerNewBoundary132={character:22,accessory:18,background:16,pet:0};
+explorerPrices.character.push(0,0,0,0,0,0,0,6,8,10,12,16);
+explorerPrices.accessory.push(0,0,0,0,0,0,0,3,4,5,6,8);
+explorerPrices.background.push(0,0,0,0,0,0,0,6,8,10,13,16);
+explorerLevels.character.push(1,1,2,3,5,7,9,2,3,4,5,6);
+explorerLevels.accessory.push(1,1,2,3,4,5,6,1,2,3,4,5);
+explorerLevels.background.push(1,1,3,4,6,8,10,2,3,4,5,6);
+explorerPrices.pet=Array(11).fill(0);
+explorerLevels.pet=[1,2,3,4,5,6,8,10,12,15,18];
 const explorerLevelGate95={'character:3':2,'character:5':2,'character:6':2,'character:7':3,'accessory:1':2,'accessory:2':2,'accessory:3':3,'background:1':2};
 function explorerItem(kind,i){
- const names={character:explorerNames,accessory:explorerAccessories,background:explorerBackgrounds};
+ const names={character:explorerNames,accessory:explorerAccessories,background:explorerBackgrounds,pet:explorerPets132};
  if(!Object.hasOwn(names,kind)||!Number.isInteger(i)||i<0||i>=names[kind].length)return null;
  return {id:kind+':'+i,kind,index:i,name:names[kind][i],price:explorerPrices[kind][i],level:explorerLevelGate95[kind+':'+i]||explorerLevels[kind][i]}
 }
 function explorerItemById(id){
- if(typeof id!=='string'||!/^(character|accessory|background):(?:0|[1-9][0-9]*)$/.test(id))return null;
+ if(typeof id!=='string'||!/^(character|accessory|background|pet):(?:0|[1-9][0-9]*)$/.test(id))return null;
  const [kind,n]=id.split(':');return explorerItem(kind,Number(n))
 }
 function explorerOwned(s,item){return !!item&&(item.price===0||Array.isArray(s?.explorerStyle?.owned)&&s.explorerStyle.owned.includes(item.id))}
@@ -274,7 +303,17 @@ function legacyEquipped95(s,item){
  if(!s||!item)return false;return s.explorerStyle?.[item.kind]===item.index||(item.kind==='character'&&s.profileCharacter===item.index)||(item.kind==='accessory'&&s.profileAccessory===item.index)
 }
 const explorerNewBoundary97={character:14,accessory:10,background:8};
-function explorerNewItem97(item){return !!item&&item.index>=explorerNewBoundary97[item.kind]}
+function explorerNewItem97(item){return !!item&&item.index>=explorerNewBoundary97[item.kind]&&item.index<explorerNewBoundary132[item.kind]}
+function explorerNewItem132(item){return !!item&&Object.hasOwn(explorerNewBoundary132,item.kind)&&item.index>=explorerNewBoundary132[item.kind]}
+function explorerBaseToken132(s,kind){return kind==='pet'?'[null,null,null]':JSON.stringify([...JSON.parse(explorerBaseToken97(s,kind)),explorerActive97(s,kind)??null])}
+function explorerActive132(s,kind){const e=s?.explorerStyle?.extra132?.active?.[kind],item=e&&explorerItem(kind,e.index);return explorerNewItem132(item)&&s.explorerStyle.extra132.earned.includes(item.id)&&e.base===explorerBaseToken132(s,kind)?e.index:null}
+function validExplorerExtra132(e){
+ if(e===undefined)return true;
+ if(!e||e.version!==1||!Array.isArray(e.earned)||e.earned.length>47||new Set(e.earned).size!==e.earned.length||e.earned.some(id=>!explorerNewItem132(explorerItemById(id)))||!e.active||typeof e.active!=='object'||Array.isArray(e.active))return false;
+ return Object.entries(e.active).every(([k,v])=>Object.hasOwn(explorerNewBoundary132,k)&&v&&explorerNewItem132(explorerItem(k,v.index))&&e.earned.includes(k+':'+v.index)&&typeof v.base==='string'&&v.base.length<=64&&/^\[(?:null|[0-9]+),(?:null|[0-9]+),(?:null|[0-9]+)\]$/.test(v.base))
+}
+function explorerNickname132(p){return typeof p?.explorerName132==='string'?p.explorerName132:''}
+
 function explorerBaseToken97(s,kind){return JSON.stringify([s?.explorerStyle?.[kind]??null,kind==='character'?s?.profileCharacter??null:kind==='accessory'?s?.profileAccessory??null:null])}
 function explorerActive97(s,kind){const e=s?.explorerStyle?.extra97?.active?.[kind],item=e&&explorerItem(kind,e.index);return explorerNewItem97(item)&&s.explorerStyle.extra97.earned.includes(item.id)&&e.base===explorerBaseToken97(s,kind)?e.index:null}
 function validExplorerExtra97(e){
@@ -284,6 +323,7 @@ function validExplorerExtra97(e){
 }
 function explorerUnlocked95(s,item,level=null){
  if(!item)return false;
+ if(explorerNewItem132(item))return !!s?.explorerStyle?.extra132?.earned?.includes(item.id)||(item.price===0&&(level??explorerRewardSummary(s).level)>=item.level);
  if(explorerNewItem97(item))return !!s?.explorerStyle?.extra97?.earned?.includes(item.id)||(level??explorerRewardSummary(s).level)>=item.level;
  if(item.price>0)return explorerOwned(s,item);
  if(!explorerLevelGate95[item.id]||legacyEquipped95(s,item)||s.explorerStyle?.freeEarned95?.includes(item.id))return true;
@@ -291,9 +331,9 @@ function explorerUnlocked95(s,item,level=null){
 }
 function validExplorerStyle(s){
  if(s===undefined||s===null)return true;
- if(!s||s.version!==1||!validExplorerExtra97(s.extra97)||s.freeEarned95!==undefined&&(!Array.isArray(s.freeEarned95)||new Set(s.freeEarned95).size!==s.freeEarned95.length||s.freeEarned95.some(id=>!Object.hasOwn(explorerLevelGate95,id)))||!Array.isArray(s.owned)||s.owned.length>32||new Set(s.owned).size!==s.owned.length||s.owned.some(id=>!explorerItemById(id)||explorerItemById(id).price===0))return false;
+ if(!s||s.version!==1||!validExplorerExtra97(s.extra97)||!validExplorerExtra132(s.extra132)||s.freeEarned95!==undefined&&(!Array.isArray(s.freeEarned95)||new Set(s.freeEarned95).size!==s.freeEarned95.length||s.freeEarned95.some(id=>!Object.hasOwn(explorerLevelGate95,id)))||!Array.isArray(s.owned)||s.owned.length>32||new Set(s.owned).size!==s.owned.length||s.owned.some(id=>!explorerItemById(id)||explorerItemById(id).price===0||explorerNewItem132(explorerItemById(id))))return false;
  for(const kind of ['character','accessory','background'])if(s[kind]!=null){
-  const item=explorerItem(kind,s[kind]);if(!item||explorerNewItem97(item)||!explorerOwned({explorerStyle:s},item))return false;
+  const item=explorerItem(kind,s[kind]);if(!item||explorerNewItem97(item)||explorerNewItem132(item)||!explorerOwned({explorerStyle:s},item))return false;
   if(kind==='character'&&s[kind]<6||kind==='accessory'&&s[kind]<4)return false;
  }
  return true
@@ -324,7 +364,7 @@ function explorerRewardSummary(s){
  const preschool=new Set((s?.preschoolDays||[]).filter(x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x))).size;
  const xp=2*attempts+8*subjectsDone+10*daysDone+3*review.size+5*practiceDays.size+15*preschool;
  const earned=dailyCoins+Math.floor(review.size/5)+practiceDays.size+3*preschool;
- const owned=[...new Set(s?.explorerStyle?.owned||[])],spent=owned.reduce((n,id)=>n+(explorerItemById(id)?.price||0),0);
+ const owned=[...new Set([...(s?.explorerStyle?.owned||[]),...(s?.explorerStyle?.extra132?.earned||[]).filter(id=>explorerNewItem132(explorerItemById(id)))])],spent=owned.reduce((n,id)=>n+(explorerItemById(id)?.price||0),0);
  return {xp,level:1+Math.floor(xp/60),progress:xp%60,next:60-xp%60,earned,spent,coins:Math.max(0,earned-spent),attempts,subjectsDone,daysDone,reviews:review.size,practice:practiceDays.size,preschool,shortfall:Math.max(0,spent-earned)}
 }
 
@@ -747,7 +787,7 @@ function playgroundBasicAllowed128(mode){
 function playgroundBasicCards128(e){
  return Object.entries(preschoolCategories).map(([id,[icon,title]])=>{
   const pending=readPreschoolSession(today(),id),challenge=readPreschoolSession(today(),'challenge-'+id),area=id==='english'?'english':id==='korean'?'reading':id==='number'?'number':'logic',challengeOpen=playgroundBasicChallenge128(id,e);
-  return '<article class="game-card playground-station">'+playgroundScene83(id)+'<h3>'+title+'</h3>'+(pending?'<p class="playground-tag">이어 놀기 · '+(pending.index+1)+'번째</p>':'<p>'+preschoolCategories[id][2]+'</p>')+'<button onclick="preschoolStart(\''+id+'\')">'+title+(pending?' 이어하기':' 시작')+'</button>'+(challengeOpen?'<button class="pre-challenge84" onclick="preschoolStart(\'challenge-'+id+'\')">🚀 '+(challenge?'도전 이어하기':'도전하기')+'</button>':'')+'</article>'
+  return '<article class="game-card playground-station">'+playgroundScene83(id)+'<h3>'+title+'</h3>'+(pending?'<p class="playground-tag">이어 놀기 · '+(pending.index+1)+'번째</p>':'<p>'+preschoolCategories[id][2]+'</p>')+'<button onclick="preschoolStart(\''+id+'\')">'+title+(pending?' 이어하기':' 시작')+'</button>'+(challengeOpen?'<button class="pre-challenge84" onclick="preschoolStart(\'challenge-'+id+'\')">🚀 '+(challenge?'도전 이어하기':'도전하기')+'</button>':'<p class="pre-challenge-locked132" role="status">🔒 도전 준비 · 기본 놀이로 수준 확인</p>')+'</article>'
  }).join('')
 }
 function playgroundCard128(x,e){
@@ -778,6 +818,6 @@ function sharedPlayground128(){
  const legend={number:'수학',reading:'문해력',english:'영어',logic:'생각 놀이'},labels=['기초','기본','도전','확장','심화'];
  const summary='<details class="playground-levels128"><summary>나의 놀이 단계 · 열린 놀이 '+(unlocked.length+7)+'개</summary><p>'+['number','reading','english'].map(k=>legend[k]+' '+labels[e[k].stage]).join(' · ')+'</p>'+(locked.length?'<p>다음에 만날 놀이</p><ul>'+locked.map(x=>'<li>'+miniEsc(x.name)+' · '+legend[playgroundGateTable128[x.id].area]+' '+labels[playgroundGateTable128[x.id].min]+'부터</li>').join('')+'</ul>':'<p>모든 탐험을 열었어요!</p>')+'<small>학년이나 나이가 아닌 실제 학습 근거로 열려요. 이어 하던 놀이는 유지돼요.</small></details>';
  const base=playgroundBasicCards128(e),advanced=unlocked.map(x=>playgroundCard128(x,e)).join('');
- const hero=compact?'<div class="preschool-playguide83">'+explorerPortrait(profileCharacter(activeProfile),profileAccessory(activeProfile),true,profileBackground(activeProfile),'idle')+'<p>지금 할 수 있는 놀이에서 시작해요. 배움에 따라 다음 놀이가 열려요.</p></div>':'<div class="game-hub-hero"><div class="hero-avatar">'+explorerPortrait(profileCharacter(activeProfile),profileAccessory(activeProfile),true,profileBackground(activeProfile),'idle')+'</div><div><h3>'+explorerNames[profileCharacter(activeProfile)]+' · 탐험 레벨 '+g.level+'</h3><p>별 '+state.stars+'개 · 꾸밈 코인 '+g.coins+'개 · 다음 레벨까지 '+g.next+' XP</p><progress value="'+g.progress+'" max="60"></progress><div class="companion-chip">'+explorerPortrait(companionIndex(state))+'<span>함께하는 탐험 친구 · '+avatars[companionIndex(state)][0]+'</span></div><p class="muted">학습 성적과 게임 보상은 달라요.</p></div></div>';
+ const hero=compact?'<div class="preschool-playguide83">'+explorerPortrait(profileCharacter(activeProfile),profileAccessory(activeProfile),true,profileBackground(activeProfile),'idle',profilePet132(activeProfile))+'<p>지금 할 수 있는 놀이에서 시작해요. 배움에 따라 다음 놀이가 열려요.</p></div>':'<div class="game-hub-hero"><div class="hero-avatar">'+explorerPortrait(profileCharacter(activeProfile),profileAccessory(activeProfile),true,profileBackground(activeProfile),'idle',profilePet132(activeProfile))+'</div><div><h3>'+explorerNames[profileCharacter(activeProfile)]+' · 탐험 레벨 '+g.level+'</h3><p>별 '+state.stars+'개 · 꾸밈 코인 '+g.coins+'개 · 다음 레벨까지 '+g.next+' XP</p><progress value="'+g.progress+'" max="60"></progress><div class="companion-chip">'+explorerPortrait(companionIndex(state))+'<span>함께하는 탐험 친구 · '+avatars[companionIndex(state)][0]+'</span></div><p class="muted">학습 성적과 게임 보상은 달라요.</p></div></div>';
  $('app').innerHTML='<section class="shared-playground128"><h2>'+(compact?'그림 놀이터 🎮':'탐험 놀이터')+'</h2>'+hero+(compact?'<div class="game-hub-grid preschool-playgrid83">'+base+pianoCard85()+advanced+'</div>':playgroundFeature128(e)+'<h3 class="playground-map-title">🗺️ 탐험 지도</h3><p class="muted">원하는 놀이를 골라요. 시간 제한 없이 즐겨요.</p><div class="game-hub-grid playground-map-grid">'+advanced+pianoCard85()+'</div><details class="playground-foundation128"><summary>기초 그림 놀이</summary><div class="game-hub-grid preschool-playgrid83">'+base+'</div></details>')+summary+'<h3>나의 탐험 공간</h3><button onclick="navigate(characterScreen)">캐릭터 꾸미기</button><button onclick="avatarScreen()">탐험 친구 선택</button><button onclick="collection()">탐험 도감</button><button onclick="village()">탐험 마을</button></section>';screenStart();return true
 }
