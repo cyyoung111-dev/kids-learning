@@ -34,7 +34,7 @@ function kidsCloudGuide130(){
  const el=$('kids-cloud-guide130');if(!el)return;const connected=!!kidsCloudSession&&kidsCloudSession.expires>Date.now(),device=typeof kidsAutoDevice==='function'&&kidsAutoDevice(),paused=device&&typeof kidsAutoAuthPaused==='function'&&kidsAutoAuthPaused(device),base=connected&&kidsCloudReadBaseline(kidsCloudSession.id);
  const step=!connected?1:device&&!paused?3:2;
  const msg=!connected?(paused?'로그인 만료 · 같은 부모 계정으로 다시 로그인':'1단계 · 부모 계정 로그인'):!base?'2단계 · 기기와 서버 기록 비교':device&&!paused?'자동 동기화 연결됨 · 마지막 저장 결과는 아래에서 확인':'2단계 · 기록 비교 후 자동 동기화 연결';
- const steps=$('kids-cloud-steps131');if(steps)for(const child of steps.children){child.classList.toggle('current',Number(child.dataset.step)===step);if(Number(child.dataset.step)===step)child.setAttribute('aria-current','step');else child.removeAttribute('aria-current')}
+ const steps=$('kids-cloud-steps131');if(steps?.children)for(const child of steps.children){child.classList.toggle('current',Number(child.dataset.step)===step);if(Number(child.dataset.step)===step)child.setAttribute('aria-current','step');else child.removeAttribute('aria-current')}
  el.textContent=msg;const row=$('kids-cloud-opt-row130');if(row)row.hidden=!connected||!!device;
  const auto=$('kids-cloud-auto');if(auto)auto.hidden=!connected&&!device;
 }
