@@ -11,7 +11,7 @@ const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://l
  const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());await p.clock.setFixedTime(new Date('2026-12-27T12:00:00+09:00'));await p.goto(url);
  const academic=await p.evaluate(()=>JSON.stringify({records:state.records,history:state.history,diagnostic:state.diagnostic}));
  const fit=async()=>{const x=await p.evaluate(()=>({width:innerWidth,doc:document.documentElement.scrollWidth}));assert(x.doc<=x.width+1,JSON.stringify(x))};
- await p.locator('#child-game').click();assert.equal(await p.locator('.playground-map-grid .playground-scene').count(),5);assert.equal(await p.locator('.playground-feature .playground-scene').count(),1);assert.match(await p.locator('.playground-feature').innerText(),/꽃밭 산책/);
+ await p.locator('#child-game').click();assert.equal(await p.locator('.playground-map-grid .playground-scene').count(),6);assert.equal(await p.getByRole('button',{name:'낱말 퍼즐 시작',exact:true}).count(),1);assert.equal(await p.locator('.playground-feature .playground-scene').count(),1);assert.match(await p.locator('.playground-feature').innerText(),/꽃밭 산책/);
  for(const [width,height] of [[320,640],[390,844],[800,1180],[1280,800]]){await p.setViewportSize({width,height});await fit()}
  await p.setViewportSize({width:390,height:844});await p.locator('#playground-feature-start').click();assert.match(await p.locator('#mini-game-board h2').innerText(),/꽃밭 산책/);
  const beforeTap=await p.evaluate(()=>JSON.stringify(state.miniGameSessions));await p.evaluate(()=>mazeTap83(15));assert.equal(await p.evaluate(()=>JSON.stringify(state.miniGameSessions)),beforeTap);
@@ -34,6 +34,6 @@ const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://l
  assert.equal(await p.locator('.preschool-playgrid83 .playground-scene').count(),6);
  await p.getByRole('button',{name:'숫자 그림 놀이 시작',exact:true}).click();const session=await p.evaluate(()=>JSON.stringify(preschoolSession));await p.getByRole('button',{name:'쉬기',exact:true}).click();await p.getByRole('button',{name:'숫자 그림 놀이 이어하기',exact:true}).click();assert.equal(await p.evaluate(()=>JSON.stringify(preschoolSession)),session);assert.equal(await p.evaluate(()=>state.stars),0);
  await p.locator('.profile-card[data-profile="primary"]').click();await p.locator('.profile-card[data-profile="primary"][aria-pressed="true"]').waitFor({state:'visible'});assert.equal(await p.evaluate(()=>JSON.stringify(state)),primary);
- assert.deepEqual(errors,[]);console.log('v83 Actual Chrome: 5 unique station scenes + recommendation resume, maze tap/keyboard/invalid move and single reward, pair/detective stages and speech control, 4 layouts, preschool 6 scene cards and exact resume, unchanged academic/sibling.');await c.close()
+ assert.deepEqual(errors,[]);console.log('v83 Actual Chrome: 6 unique station scenes (existing 5 + word puzzle) + recommendation resume, maze tap/keyboard/invalid move and single reward, pair/detective stages and speech control, 4 layouts, preschool 6 scene cards and exact resume, unchanged academic/sibling.');await c.close()
  }finally{await b.close();await new Promise(r=>server.close(r))}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1})
