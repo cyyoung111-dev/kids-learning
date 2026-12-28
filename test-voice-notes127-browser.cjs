@@ -45,7 +45,7 @@ try{for(const target of [baseline,fresh]){root=target;const candidate=target===f
   await p.screenshot({path:path.join(out,'family-'+width+'.png')});
  }else assert.equal(await p.locator('.family-screen91 button[onclick^="dictateNote127"]').count(),0);
  const beforeStars=await p.evaluate(()=>state.stars);await p.getByRole('button',{name:'가족 대화 저장',exact:true}).click();assert.equal(await p.evaluate(()=>state.stars),beforeStars);assert.equal(await p.evaluate(()=>familyTalk91Saved(state,today()).child),candidate?'그림을 그렸어요. 다른 방법도 생각했어요.':'그림을 그렸어요.');
- const first=await p.evaluate(()=>localStorage.getItem('learning-v1'));await p.locator('.profile-card[data-profile="secondary"]').click();
+ const first=await p.evaluate(()=>localStorage.getItem('learning-v1'));await p.locator('.profile-card[data-profile="secondary"]').click();await p.locator('.profile-card[data-profile="secondary"][aria-pressed="true"]').waitFor({state:"visible"});await p.waitForFunction(()=>typeof familyTalk91Saved==="function"&&activeProfile==="secondary");
  assert.equal(await p.evaluate(()=>familyTalk91Saved(state,today())),null);assert.equal(await p.evaluate(()=>localStorage.getItem('learning-v1')),first);const w2=await wallet();if(candidate){assert(w2.visible&&w2.below&&w2.old===0&&w2.overflow<=1);await p.screenshot({path:path.join(out,'second-home-'+width+'.png')})}else assert.equal(w2.old,1);
  if(candidate){
   await p.getByRole('button',{name:'그림 놀이 시작',exact:true}).click();await p.locator('#pre-choice-'+await p.evaluate(()=>preschoolCurrent().answer)).click();await p.getByRole('button',{name:'다음 놀이',exact:true}).click();for(let i=1;i<5;i++)await p.getByRole('button',{name:'건너뛰기',exact:true}).click();await p.getByRole('button',{name:'놀이 홈',exact:true}).click();
