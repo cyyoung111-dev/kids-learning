@@ -15,7 +15,7 @@ const $=id=>document.getElementById(id), today=()=>{let d=new Date();return `${d
 function chooseLevel(s='수학',before=date){return levelDecision(s,before).level}
 function buildLearningPlan(day){
  let dow=new Date(day+'T12:00:00').getDay(),n=state.config.days?.[dow]??(dow===0?(state.config.sunday??15):dow===5?(state.config.friday??15):dow===6?(state.config.weekend??20):(state.config.weekday??25));
- const g=grade(day),levels=Object.fromEntries(subjects.map(s=>[s,chooseLevel(s,day)])),p={version:28,readingExtension109:true,grade:g,level:levels['수학'],levels,targets:allocate(n,readingPool93(g,levels['문해력']).length,english90Pool(g).length),answers:{},questions:{}};
+ const g=grade(day),levels=Object.fromEntries(subjects.map(s=>[s,chooseLevel(s,day)])),p={version:28,readingExtension109:true,readingExtension111:true,grade:g,level:levels['수학'],levels,targets:allocate(n,readingPool93(g,levels['문해력']).length,english90Pool(g).length),answers:{},questions:{}};
  const reading=readingSchedule93(state,g,levels['문해력'],day);p.readingOrder=reading.order;p.readingFocus=reading.focus;p.englishFocus=englishFocus82(state,g,day);const e=english90Schedule(state,g,day);p.englishOrder=e.order;p.englishFrame90=e.frame;p.mathFocus=mathFocus82(state,g,day,false,levels['수학'])?.skill||null;
  return assignLearningRotation78(state,p,day)
 }
