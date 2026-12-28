@@ -1380,3 +1380,71 @@ main:has(#app>section.daily-overview,#app>section.home-pre125) #profile-wallet12
 @media(max-width:349px){.calendar-strip88,.calendar-view88{padding-inline:4px!important}.calendar-week88,.calendar-grid88{gap:1px}.calendar-week88 button,.calendar-grid88 button{min-height:52px}}
 
 #kids-cloud-card .cloud-guide130{margin:8px 0;padding:10px;font-size:15px}#kids-cloud-card #kids-cloud-auth label{margin:7px 0 3px}#kids-cloud-card #kids-cloud-auth input{margin-top:3px}#kids-cloud-card .cloud-back130{margin-top:10px}
+
+/* v131: restrained parent dashboard, identical local/server chart vocabulary. */
+.report-header131{display:grid;gap:10px;margin:0 0 12px;padding:0;background:transparent;color:#31483e;text-align:left}
+.report-header131 h2{margin:0;font-size:clamp(20px,4vw,27px)}
+.report-source131{font-size:13px;color:#48685c;font-weight:650}
+.report-actions131,.report-period131{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.report-actions131 button,.report-period131 button{min-width:0;min-height:44px;margin:0;padding:8px 5px;font-size:14px;line-height:1.35;border-radius:9px;box-shadow:none;white-space:normal}
+.report-period131 button{background:#f7f5ed;color:#34483f;border:1px solid #c5d0c3}
+.report-period131 button[aria-pressed=true]{background:#285446;color:#fff;border-color:#285446;font-weight:750}
+.report-header131 .cloud-report-open{width:100%;margin:0}
+.report-kpis131{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 10px}
+.report-kpis131 article{display:flex;flex-direction:column;gap:4px;min-width:0;padding:12px;background:#fffdf7;border:1px solid #dadfd2;border-radius:12px}
+.report-kpis131 article>span{font-size:13px;color:#52665a;font-weight:650}
+.report-kpis131 article>strong{font-size:clamp(23px,5vw,34px);line-height:1.1;color:#254e40;font-variant-numeric:tabular-nums}
+.report-kpis131 article small{font-size:13px;color:#53665b;font-weight:500}
+.report-kpis131 article>strong small{margin-left:3px}
+.report-chart131{padding:14px;border:1px solid #dce1d5;background:#fffdf7;border-radius:13px;margin:10px 0;min-width:0}
+.report-chart131 h3{font-size:18px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 6px;color:#254e40}
+.report-chart131 h3 span{font-size:20px;white-space:nowrap}
+.report-chart131 p.muted{font-size:13px;line-height:1.55;margin:5px 0 10px}
+.report-trend131{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;align-items:end;margin-top:10px}
+.report-column131{display:grid;grid-template-rows:22px 92px minmax(34px,auto);gap:4px;text-align:center;min-width:0;font-variant-numeric:tabular-nums}
+.report-column131 strong{font-size:15px;color:#284c40}
+.report-column-track131{height:92px;display:flex;align-items:flex-end;justify-content:center;background:#edf0e7;border-radius:5px;overflow:hidden}
+.report-column-track131 i{display:block;width:65%;background:#477c65;border-radius:4px 4px 0 0}
+.report-column131 small{font-size:10px;color:#53665b;line-height:1.3;overflow-wrap:anywhere}
+.report-subject131{margin:12px 0;border-top:1px solid #e2e5db;padding-top:10px}
+.report-subject131:first-of-type{border-top:0;padding-top:0}
+.report-subject131 h4{margin:0 0 6px;font-size:16px;color:#34483f}
+.report-bar131{margin:6px 0 10px}
+.report-bar131>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:5px;font-size:13px;color:#53665b}
+.report-bar131 strong{font-size:17px;color:#315b4c;font-variant-numeric:tabular-nums}
+.report-track131{height:10px;border-radius:20px;background:#edf0e7;overflow:hidden;margin:4px 0}
+.report-track131 i{height:100%;display:block;background:#477c65;border-radius:20px}
+.report-bar131.accuracy .report-track131 i{background:#477292}
+.report-bar131.accuracy strong{color:#365c77}
+.report-bar131 small{font-size:12px;color:#52665a}
+.report-pending131,.report-empty131{color:#52665a;background:#eef2e8;padding:9px;border-radius:7px;font-size:13px;line-height:1.5}
+.report-group131{background:#fffdf7;border:1px solid #dce1d5;border-radius:10px;margin:8px 0;padding:0 12px;overflow-wrap:anywhere}
+.report-group131>summary{min-height:46px;cursor:pointer;padding:13px 0;font-size:15px;font-weight:750;color:#345448;line-height:1.4}
+.report-group131[open]>summary{border-bottom:1px solid #dce1d5}
+.report-group131>div{padding:10px 0;min-width:0}
+.cloud-steps131{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0;gap:5px;list-style:none;margin:8px 0}
+.cloud-steps131 li{display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:700;min-height:36px;border-radius:6px;background:#eeeee8;color:#5a635d}
+.cloud-steps131 li.current{background:#285446;color:#fff}
+.cloud-secondary131{font-size:14px;color:#52665a;border-top:1px solid #dce1d5;padding-top:10px}
+@media(min-width:760px){.report-kpis131{grid-template-columns:repeat(4,minmax(0,1fr))}.report-column131 small{font-size:12px}.report-chart131{padding:18px}}
+/* Parent mode is a management dashboard, not the child's decorative home.
+   Compact the persistent chrome so key figures enter the first phone screen. */
+main:has(#parent-nav:not([hidden]))>header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 8px;min-height:0;padding:10px 12px;border-radius:13px;box-shadow:none;background:#294f43}
+main:has(#parent-nav:not([hidden]))>header::before{display:none}
+main:has(#parent-nav:not([hidden]))>header .home-edition97{display:none}
+main:has(#parent-nav:not([hidden]))>header h1{font-size:clamp(17px,3vw,22px);line-height:1.25;grid-column:1;margin:0;letter-spacing:-.025em}
+main:has(#parent-nav:not([hidden]))>header #grade{grid-column:1;font-size:12px;margin:0}
+main:has(#parent-nav:not([hidden]))>header #install-app:not([hidden]){grid-column:2;grid-row:1/span 2;margin:0;min-height:44px;padding:6px 9px;font-size:12px;box-shadow:none;border-radius:8px}
+main:has(#parent-nav:not([hidden]))>header #update-notice,main:has(#parent-nav:not([hidden]))>header #apply-update,main:has(#parent-nav:not([hidden]))>header #install-status{grid-column:1/-1;margin:4px 0}
+main:has(#parent-nav:not([hidden]))>.role-bar{margin:7px 0;padding:4px 9px;min-height:44px}
+main:has(#parent-nav:not([hidden]))>.role-bar strong{font-size:14px}
+#parent-nav:not([hidden]){grid-template-columns:repeat(4,minmax(0,1fr));margin:6px 0;padding:5px;gap:5px}
+#parent-nav button{min-height:54px;gap:2px;padding:5px 2px;font-size:12px;box-shadow:none;border-radius:9px}
+#parent-nav .menu-icon svg{width:24px;height:24px}
+.parent-report93{padding:12px!important}
+.parent-report93>h2{margin:3px 0 9px;font-size:21px}
+.report-header131{gap:6px;margin-bottom:8px}
+.report-header131>p{margin:3px 0;font-size:12px}
+.report-source131{font-size:12px}
+.report-summary131{padding:8px!important;margin:0!important}
+@media(max-width:339px){#parent-nav:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -57,13 +57,13 @@ const server=http.createServer((req,res)=>{try{const f=path.resolve(root,'.'+(ne
   await p.locator('#child-allowance').click();await p.locator('#allowance-amount').fill('3000');await p.getByRole('button',{name:'기록 추가',exact:true}).click();report('allowance',{summary:await p.locator('#allowance-summary').innerText()});
   // From child to a genuinely new parent PIN, then discover sync.
   await p.locator('#open-parent').click();await p.locator('#pin-new').fill('482619');await p.locator('#pin-repeat').fill('482619');await p.getByRole('button',{name:'PIN 설정',exact:true}).click();await p.getByRole('button',{name:'코드를 보관했어요 · 부모 모드 열기'}).click();await settle(p);
-  await p.getByRole('button',{name:'학습 설정',exact:true}).click();await settle(p);
+  await p.getByRole('button',{name:'부모 설정',exact:true}).click();await settle(p);
   const settingsHeading=await pos(p,p.getByRole('heading',{name:'부모 설정',exact:true}));assert(await p.locator('#kids-cloud-card').isHidden());
   const settingsData={heading:settingsHeading,syncHidden:true,layout:await layout(p)};report('parent-settings-from-report',settingsData);assert(settingsHeading.fullyVisible,'parent settings must open at its heading');
   const shortcut=p.getByRole('button',{name:'☁️ 가족 기기 연결 바로가기',exact:true});
   assert((await pos(p,shortcut)).fullyVisible,'parent sync shortcut must be visible');
-  await shortcut.click();await settle(p);assert((await pos(p,p.getByRole('heading',{name:'☁️ 가족 기기 동기화'}))).fullyVisible);assert((await pos(p,p.locator('#kids-cloud-email'))).fullyVisible);assert((await pos(p,p.locator('#kids-cloud-login'))).fullyVisible,'login must be visible on mobile after choosing family settings');report('sync-shortcut',{heading:await pos(p,p.getByRole('heading',{name:'☁️ 가족 기기 동기화'}))});
-  await p.locator('#kids-cloud-card').getByRole('button',{name:'설정 바로가기로',exact:true}).click();await settle(p);assert((await pos(p,p.getByRole('heading',{name:'부모 설정',exact:true}))).fullyVisible);
+  await shortcut.click();await settle(p);assert((await pos(p,p.getByRole('heading',{name:'가족 기기 연결',exact:true}))).fullyVisible);assert((await pos(p,p.locator('#kids-cloud-email'))).fullyVisible);assert((await pos(p,p.locator('#kids-cloud-login'))).fullyVisible,'login must be visible on mobile after choosing family settings');report('sync-shortcut',{heading:await pos(p,p.getByRole('heading',{name:'가족 기기 연결',exact:true}))});
+  await p.locator('[data-settings-tab130=learning]').click();await settle(p);assert((await pos(p,p.getByRole('heading',{name:'부모 설정',exact:true}))).fullyVisible);
   await p.getByRole('button',{name:'📦 백업·복원 바로가기',exact:true}).click();await settle(p);assert((await pos(p,p.getByRole('heading',{name:'백업 및 복원',exact:true}))).fullyVisible);
   await p.locator('#family-backup-tools').getByRole('button',{name:'설정 바로가기로',exact:true}).click();await settle(p);assert((await pos(p,p.getByRole('heading',{name:'부모 설정',exact:true}))).fullyVisible);
   await p.getByRole('button',{name:'💾 저장 상태 바로가기',exact:true}).click();await settle(p);assert((await pos(p,p.getByRole('heading',{name:'학습 기록 보관 상태',exact:true}))).fullyVisible);
