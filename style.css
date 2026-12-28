@@ -1276,7 +1276,7 @@ main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#min
 .home-support125 button{margin:0;min-height:44px;width:100%;font-size:14px;background:#ece9da;color:#25483e;border:1px solid #d4d7ca;box-shadow:none}
 .home-reflect125 small{display:block;margin-top:4px;font-size:11px;color:#52675a;text-align:center}
 main:has(.home-pre125) #child-nav{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px}
-main:has(.home-pre125) #child-nav #child-home{grid-column:auto!important}
+main:has(.home-pre125) #child-nav #child-home,main:has(.home-pre125) #child-nav #child-game{grid-column:auto!important}
 main:has(.home-pre125) #child-nav button{min-height:44px!important}
 main:has(.home-pre125) #child-nav .menu-icon{width:28px!important;height:26px!important}
 .home-pre125 .pre-placement-card{padding:4px 0!important;margin:2px 0!important;background:transparent!important;border:0!important;box-shadow:none!important}
