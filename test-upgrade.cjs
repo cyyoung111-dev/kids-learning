@@ -60,7 +60,7 @@ const server=http.createServer((req,res)=>{try{const url=new URL(req.url,'http:/
   await p.getByRole('button',{name:'그림 놀이 이어하기'}).click();
   assert.deepEqual(await p.evaluate(()=>preschoolSession.ids),oldPre);assert.equal(await p.evaluate(()=>preschoolSession.index),1);
   await p.getByRole('button',{name:await p.evaluate(()=>preschoolCurrent().opts[preschoolCurrent().answer]),exact:true}).click();
-  for(let i=1;i<5;i++)await p.getByRole('button',{name:'건너뛰기'}).click();
+  assert.equal(await p.getByRole('button',{name:'건너뛰기'}).isVisible(),false);await p.getByRole('button',{name:'다음 놀이',exact:true}).click();for(let i=2;i<5;i++)await p.getByRole('button',{name:'건너뛰기'}).click();
   assert.deepEqual(await p.evaluate(()=>state.preschoolParticipation[today()].daily),['number','korean']);
   assert.equal(await p.evaluate(()=>state.preschoolDays.length),1);
   console.log('Actual v0.128 -> v0.129 button upgrade: competing tab blocked; one click; new cache, original plan, two profiles, draft, history, allowance and v128 uncompleted Hanja exact preservation verified.');

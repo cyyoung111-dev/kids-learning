@@ -461,7 +461,7 @@ const server=http.createServer((req,res)=>{
   await go('길찾기 로봇');await mission('꽃밭 산책');await fit();
   await step('← 왼쪽');assert.match(await mp.locator('#mini-status').innerText(),/벽이나 지도 바깥/);
   await step('→ 오른쪽');assert.deepEqual(await mp.evaluate(()=>state.miniGameSessions.maze['m1-1'].path),[0,1]);
-  await step('← 미션 목록');await mission('다리 건너기');await step('← 미션 목록');await mission('꽃밭 산책');
+  await step('잠시 쉬기');await mission('다리 건너기');await step('잠시 쉬기');await mission('꽃밭 산책');
   assert.deepEqual(await mp.evaluate(()=>state.miniGameSessions.maze['m1-1'].path),[0,1]);
   await mp.reload();await go('길찾기 로봇');await mission('꽃밭 산책');
   assert.deepEqual(await mp.evaluate(()=>state.miniGameSessions.maze['m1-1'].path),[0,1]);
