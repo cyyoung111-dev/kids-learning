@@ -39,6 +39,7 @@ jobs:
           node test-reading113.cjs
           node test-reading115.cjs
           node test-reading117.cjs
+          node test-study-word118.cjs
           node test-english87.cjs
           node test-calendar88.cjs
           node test-variants89.cjs
@@ -105,11 +106,11 @@ jobs:
           path: baseline-v103
       - uses: actions/checkout@v4
         with:
-          ref: 31a49adfec6b8fde1d1c563779bb9c384b508fdd
-          path: baseline-v116
+          ref: c98490738e2496115c94852679a0c744c01a28ea
+          path: baseline-v117
       - name: Previous release public verification
         if: github.event_name == 'pull_request'
-        run: node test-public-release.cjs baseline-v116
+        run: node test-public-release.cjs baseline-v117
       - name: Korean screenshot font
         continue-on-error: true
         run: |
@@ -131,6 +132,7 @@ jobs:
           if CHROME_BIN="$CHROME_BIN" node test-reading113-browser.cjs; then echo "BROWSER_SUITE_PASS test-reading113-browser.cjs"; else echo "BROWSER_SUITE_FAIL test-reading113-browser.cjs"; exit 1; fi
           if CHROME_BIN="$CHROME_BIN" node test-reading115-browser.cjs; then echo "BROWSER_SUITE_PASS test-reading115-browser.cjs"; else echo "BROWSER_SUITE_FAIL test-reading115-browser.cjs"; exit 1; fi
           if CHROME_BIN="$CHROME_BIN" node test-reading117-browser.cjs; then echo "BROWSER_SUITE_PASS test-reading117-browser.cjs"; else echo "BROWSER_SUITE_FAIL test-reading117-browser.cjs"; exit 1; fi
+          if CHROME_BIN="$CHROME_BIN" node test-study-word118-browser.cjs; then echo "BROWSER_SUITE_PASS test-study-word118-browser.cjs"; else echo "BROWSER_SUITE_FAIL test-study-word118-browser.cjs"; exit 1; fi
           if CHROME_BIN="$CHROME_BIN" node test-pronunciation108-browser.cjs; then echo "BROWSER_SUITE_PASS test-pronunciation108-browser.cjs"; else echo "BROWSER_SUITE_FAIL test-pronunciation108-browser.cjs"; exit 1; fi
           if CHROME_BIN="$CHROME_BIN" node test-learning107-browser.cjs; then echo "BROWSER_SUITE_PASS test-learning107-browser.cjs"; else echo "BROWSER_SUITE_FAIL test-learning107-browser.cjs"; exit 1; fi
           if CHROME_BIN="$CHROME_BIN" node test-learning106-browser.cjs; then echo "BROWSER_SUITE_PASS test-learning106-browser.cjs"; else echo "BROWSER_SUITE_FAIL test-learning106-browser.cjs"; exit 1; fi
@@ -146,7 +148,7 @@ jobs:
             if CHROME_BIN="$CHROME_BIN" node "$suite"; then echo "BROWSER_SUITE_PASS $suite"; else echo "BROWSER_SUITE_FAIL $suite"; status=1; fi
           done
           if CHROME_BIN="$CHROME_BIN" node test-shop98-browser.cjs baseline-v97; then echo "BROWSER_SUITE_PASS test-shop98-browser.cjs"; else echo "BROWSER_SUITE_FAIL test-shop98-browser.cjs"; status=1; fi
-          if CHROME_BIN="$CHROME_BIN" node test-upgrade.cjs baseline-v116; then echo "BROWSER_SUITE_PASS test-upgrade.cjs"; else echo "BROWSER_SUITE_FAIL test-upgrade.cjs"; status=1; fi
+          if CHROME_BIN="$CHROME_BIN" node test-upgrade.cjs baseline-v117; then echo "BROWSER_SUITE_PASS test-upgrade.cjs"; else echo "BROWSER_SUITE_FAIL test-upgrade.cjs"; status=1; fi
           exit "$status"
       - uses: actions/upload-artifact@v4
         if: always() && github.event_name == 'pull_request'
@@ -173,5 +175,6 @@ jobs:
             reading113-shots/
             reading115-shots/
             reading117-shots/
+            study-word118-shots/
           if-no-files-found: warn
           retention-days: 2
