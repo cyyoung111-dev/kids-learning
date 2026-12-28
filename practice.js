@@ -92,7 +92,7 @@ function renderPractice(){
  (current.opts||[]).forEach((v,i)=>$('practice-choice-'+i).textContent=v);
  draftBind({key:'practice:'+p.id+':'+current.id+':'+hash(current.q)+(p.phase==='retry'?':retry:'+p.sessionId:''),ids:mathWorkEligible(current)?['answer','listening-mode','work-note','math-concept-draft']:['answer','listening-mode']});if(typeof restoreListeningMode==='function')restoreListeningMode(current);renderMathConcept(p.answered,p.answered?practiceAttempts(p).get(p.i):null);
  if(p.answered){const submitted=(practiceHintCompletion(p,p.i)||practiceAttempts(p).get(p.i))?.answerDetail?.input;if(typeof submitted==='string'&&$('answer')){$('answer').value=submitted;const dg=draftGroups[0];if(dg){dg.baseline=JSON.stringify(draftValues(dg));dg.cleared=true}}if(mathWorkEligible(current)&&$('work-note')){const entry=practiceAttempts(p).get(p.i);$('work-note').value=entry?.workNote||'';$('work-note').readOnly=true}studyFeedback((p.lastOk?'정답! ':'다시 확인해 보세요. ')+learningSolution(current)+' · 저장된 풀이');$('next').disabled=false;answerToolState()}
- renderHanja72Source(p.answered);syncStudyLayout(current,units.find(u=>u.id===p.id).subject);syncStudyChoice();if(p.hintPending)showStudyHint(units.find(u=>u.id===p.id).subject)
+ renderHanja72Source(p.answered);syncStudyLayout(current,units.find(u=>u.id===p.id).subject);syncStudyChoice();renderPronunciationPractice108();if(p.hintPending)showStudyHint(units.find(u=>u.id===p.id).subject)
 }
 function practiceAnswer(a,skip=false){
  const p=practiceSession;if(parentMode||!p||p.phase==='result'||p.answered||!current||!a.trim()||holdLearning()||skip&&!p.hintPending)return;
