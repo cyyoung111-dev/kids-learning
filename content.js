@@ -754,3 +754,42 @@ function makeReading93(g,day,i,level,order,focus){
  const q=makeReading12(g,day,i,level,order,focus,readingPool93(g,level),16,6),r=newReading16.find(x=>x.id===q.contentId);
  return reviseReadingChoices93(r?{...q,thinkPrompt90:r.think}:{...q,readingBank:15})
 }
+
+// v0.109: two-paragraph reading for new elementary assignments only.
+// Each additional paragraph applies the already-reviewed source facts
+// to a concrete situation; it does not replace or re-key a stored question.
+// No invented historical events, new numerical claims or external AI calls.
+const readingExtensions109=Object.freeze({
+ water:'차가운 물을 담은 컵을 탁자 위에 올려놓고 겉을 닦았다고 생각해 봅시다. 컵에 금이 가지 않았는데도 잠시 뒤 겉이 다시 젖는다면, 물이 생긴 자리를 살펴볼 필요가 있습니다. 컵 안과 밖의 상황을 구별하면 눈에 잘 보이지 않는 공기 속 물도 생각할 수 있습니다.',
+ hwaseong:'성벽을 직접 보러 간다고 생각해 봅시다. 돌로 쌓은 모습을 보면 성의 모양을 알 수 있지만, 언제 어떤 순서로 지었는지는 모습만으로 알아내기 어렵습니다. 옛 기록과 지금 남아 있는 건축물을 함께 살펴보면 서로 다른 종류의 역사 자료가 어떤 일을 하는지 알 수 있습니다.',
+ kimjang:'한 가족이 혼자 음식을 준비할 때와 여러 이웃이 함께 준비할 때를 비교해 봅시다. 재료를 손질하는 사람, 양념을 준비하는 사람처럼 일을 나누면 서로 배우고 도울 수 있습니다. 완성한 음식을 맛보는 것뿐 아니라 만드는 과정을 함께 경험하는 것도 소중합니다.',
+ reuse:'아직 쓸 수 있는 가방을 새 가방으로 바꾸지 않고 계속 쓴다고 생각해 봅시다. 물건 자체를 다시 쓰는 것과 버린 재료를 모아 다른 제품으로 만드는 것은 서로 다른 방법입니다. 우리 집에서 어떤 물건을 더 오래 사용할 수 있는지 찾아보면 생활 속에서 선택할 수 있는 일이 보입니다.',
+ budget:'공책을 사려고 모아 둔 돈이 있는데, 가게에서 할인하는 장난감도 발견했다고 생각해 봅시다. 둘을 사고 싶은 마음이 들 수 있지만 가진 돈에는 한계가 있습니다. 먼저 필요한 물건이 무엇인지 생각하고, 남은 돈으로 할 수 있는 일을 비교해 보는 것이 계획을 세우는 방법입니다.',
+ seasons:'계절마다 바깥에서 보내는 시간이나 해가 지는 때를 기록해 봅시다. 같은 장소에서도 한 해 동안 낮과 밤의 길이가 달라지는 모습을 관찰할 수 있습니다. 지구를 공처럼 생각하고 손전등을 태양이라고 놓아 보면 빛이 비추는 방향이 달라지는 까닭을 상상하기 쉽습니다.',
+ bees:'꽃을 찾아다니는 벌은 자기에게 필요한 먹이를 얻으려고 움직입니다. 그런데 그 과정에서 식물에게도 도움이 되는 일이 일어납니다. 정원에서 꽃을 발견하면 꽃만 바라보지 말고 어떤 동물이 다가오는지 안전한 거리에서 관찰해 봅시다.',
+ magnets:'자석 두 개를 책상 위에 놓고 한 개만 돌려 본다고 생각해 봅시다. 자석의 종류는 그대로인데 마주 보는 끝이 달라집니다. 어떤 끝끼리 마주 보았는지 기록한 뒤 관찰 결과를 비교하면 단순히 자석이 붙거나 떨어진다고 외우는 것보다 힘의 관계를 이해하기 쉽습니다.',
+ 'ice-density':'같은 크기의 두 물체를 비교할 때 무겁고 가벼운 정도는 서로 다를 수 있습니다. 그 차이를 살피지 않고 물체가 단단하다는 이유만으로 물에 가라앉을 것이라고 생각하면 틀릴 수 있습니다. 얼음이 든 컵을 관찰하면 물과 얼음이 같은 물질의 다른 상태라는 사실도 떠올릴 수 있습니다.',
+ braille:'건물 안에서 가고 싶은 곳을 찾는 상황을 생각해 봅시다. 같은 안내라도 큰 글씨, 볼록한 점, 소리처럼 여러 방식으로 전달할 수 있습니다. 사람마다 정보를 얻는 방법이 다르다는 점을 생각하면 우리가 쓰는 책이나 안내판을 더 편리하게 만들 방법도 떠올릴 수 있습니다.',
+ 'seed-travel':'산책하면서 여러 가지 씨앗을 찾아 생김새를 비교한다고 생각해 봅시다. 날개나 털이 있는 씨앗을 발견하면 그 모양이 이동에 어떤 도움을 줄지 짐작해 볼 수 있습니다. 모양만 보고 모든 씨앗이 같은 거리까지 간다고 단정하지 말고 어떤 특징이 서로 다른지 살펴보세요.',
+ 'map-scale':'지도에서 두 곳 사이의 길이를 재는 것은 실제로 걸어서 잰 거리와 다릅니다. 지도의 축척을 먼저 확인해야 지도에 표시된 길이가 실제로 어느 정도인지 알아낼 수 있습니다. 목적지가 가까워 보인다고 바로 판단하지 말고, 지도마다 줄인 정도가 같은지를 비교해 보세요.'
+});
+const verifyBefore109=isVerifiedReadingSource,evidenceBefore109=readingEvidenceFor;
+function originalReading109(q){
+ if(q?.readingLong109!==1||![1,2].includes(q.readingTier))return null;
+ const row=readingBank16.find(r=>r.id===q.contentId),extra=readingExtensions109[q.contentId];
+ if(!row||!extra||typeof q.q!=='string')return null;
+ const prefix=row.passages[q.readingTier]+'\n\n'+extra+'\n';
+ if(!q.q.startsWith(prefix))return null;
+ const prompt=q.q.slice(prefix.length);if(!prompt||prompt.includes('\n'))return null;
+ const {readingLong109,...old}=q;
+ old.q=row.passages[q.readingTier]+'\n'+prompt;
+ return verifyBefore109(old)?old:null
+}
+function extendReading109(q,grade){
+ if(q?.readingLong109===1||grade<2||grade>6||![1,2].includes(q?.readingTier)||!verifyBefore109(q))return q;
+ const extra=readingExtensions109[q.contentId];if(!extra)return q;
+ const split=q.q.lastIndexOf('\n');if(split<0)return q;
+ return {...q,q:q.q.slice(0,split)+'\n\n'+extra+q.q.slice(split),readingLong109:1}
+}
+isVerifiedReadingSource=function(q){return q?.readingLong109===1?!!originalReading109(q):verifyBefore109(q)};
+readingEvidenceFor=function(q){if(q?.readingLong109!==1)return evidenceBefore109(q);const old=originalReading109(q);return old?evidenceBefore109(old):''};

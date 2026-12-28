@@ -1191,3 +1191,7 @@ main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#min
 .study-source108[hidden]{display:none!important}
 .study-source108 summary{font-weight:600;color:#53685c;cursor:pointer;min-height:30px;padding-top:5px}
 .study-source108 p{margin:3px 0;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+
+/* Separate paragraphs without adding another card or instructional label. */
+.long-reading109 p+p{margin-top:.85em}
+.long-reading109 p{line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
