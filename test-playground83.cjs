@@ -10,4 +10,4 @@ const result=vm.runInContext(`(()=>{
  const arts=[...gameCatalog.filter(x=>!x.grouped).map(x=>x.id),...Object.keys(preschoolCategories)].map(playgroundScene83);if(arts.length!==13||arts.some(x=>!x.startsWith('<svg')||x.includes('http')||x.includes('<script'))||new Set(arts).size!==13)throw Error('vector art');
  state=p;parentMode=false;miniScreen={id:'maze',mission:m.mission,profile:activeProfile};const beforeTap=JSON.stringify(state);mazeTap83(15);if(JSON.stringify(state)!==beforeTap)throw Error('invalid tap jumped');
  return {art:arts.length,gradeDenominator:true,pendingResume:true,readOnly:true,pairProgress:true,detectiveProgress:true,invalidTapBlocked:true}
-})()`,ctx);console.log('v83 playground model:',JSON.stringify(result));assert.equal(result.art,12)
+})()`,ctx);console.log('v83 playground model:',JSON.stringify(result));assert.equal(result.art,13)
