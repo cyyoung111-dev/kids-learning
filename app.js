@@ -435,10 +435,15 @@ function groupStudyControls(panel,q){
 }
 function syncStudyLayout(q,s){
  const panel=activeStudyPanel(),main=typeof document.querySelector==='function'&&document.querySelector('main');if(!panel||!main||parentMode)return;
- groupStudyControls(panel,q);if(q?.englishBank===20&&$('answer-audio'))$('answer-audio').textContent=dialogueListening93(q)?'영어 상황·질문 듣기':'상대방 말 듣기';decorateStudyAudio(panel);const focus=studyFocusPreference();applyStudyFocusClass(main,panel,focus);
+ groupStudyControls(panel,q);
+ // Reading starts with the passage and question, not a large illustration. Keep
+ // the original art, accessible description, and source immediately afterward.
+ const reading=panel.querySelector('#q:has(.reading-passage)'),art=panel.querySelector('#question-art');
+ if(reading&&art&&art.parentElement===reading.parentElement){panel.classList.add('reading-first103');reading.after(art);const listening=panel.querySelector('.study-listen-group');if(listening?.parentElement===reading.parentElement)reading.before(listening)}
+ if(q?.englishBank===20&&$('answer-audio'))$('answer-audio').textContent=dialogueListening93(q)?'영어 상황·질문 듣기':'상대방 말 듣기';decorateStudyAudio(panel);const focus=studyFocusPreference();applyStudyFocusClass(main,panel,focus);
  applyStudyInputHints(q,s);renderGraph23();lockStudySubmission93();
  // Scroll only at a new question/render, not while editing a field or opening a hint.
- if(typeof window!=='undefined'&&typeof requestAnimationFrame==='function'&&(focus||window.innerWidth<=1100))requestAnimationFrame(()=>{if(activeStudyPanel()===panel&&$('study-toolbar'))$('study-toolbar').scrollIntoView({block:'start',behavior:'auto'})})
+ if(typeof window!=='undefined'&&typeof requestAnimationFrame==='function')requestAnimationFrame(()=>{if(activeStudyPanel()===panel&&$('study-toolbar'))$('study-toolbar').scrollIntoView({block:'start',behavior:'auto'})})
 }
 function applyStudyFocusClass(main,panel,focus){
  main.classList.toggle('study-focus-on',focus);const btn=$('study-focus-toggle');if(btn){btn.textContent=focus?'메뉴 보기':'문제만 보기';btn.setAttribute('aria-pressed',String(focus))}if($('study-context'))$('study-context').textContent=studyContextLabel(panel)
