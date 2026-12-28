@@ -12,15 +12,17 @@ const result=vm.runInContext(`(()=>{
   if(row.category==='읽을 글')counts.reading++;
  }
  ck(glossaryFind110(' 차 이 ')[0].word==='차이','whitespace');
+ ck(glossaryFind110('금속활자')[0].word==='금속 활자'&&glossaryFind110('저축 목 표')[0].word==='저축 목표','compound word whitespace');
  ck(glossaryFind110('水').length>=2,'root search');
  ck(glossaryFind110('이상','수학 문장')[0].hanja==='以上','math sense');
  ck(!glossaryFind110('<script>alert(1)</script>').length,'unmatched unsafe query');
  ck(!glossaryFind110('알수없는말').length,'invented fallback');
+ for(const w of ['지하수','화석','위상','만조','간조','달팽이관','금속 활자','저축 목표'])ck(glossaryFind110(w,'읽을 글').some(r=>r.word===w),'new sourced word missing '+w);
  ck(glossaryFind110('','한자 어휘').length===24,'category');
  ck(glossaryFind110('이상')[0].meaning.includes('기준이 되는 수와'),'inclusive boundary');
  ck(glossaryFind110('초과')[0].meaning.includes('같은 수는 들어가지 않아요'),'exclusive boundary');
  return counts
-})()`,ctx);assert.deepEqual(JSON.parse(JSON.stringify(result)),{total:45,roots:24,math:9,reading:12});console.log('GLOSSARY110',JSON.stringify(result));
+})()`,ctx);assert.deepEqual(JSON.parse(JSON.stringify(result)),{total:53,roots:24,math:9,reading:20});console.log('GLOSSARY110',JSON.stringify(result));
 // The source bank is independent of the app; load the whole model to
 // exercise the existing validated story metadata and after-answer explanation.
 const disk=new Map(),nodes={},model=vm.createContext({document:{getElementById:k=>nodes[k]??={}},localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,String(v)),removeItem:k=>disk.delete(k)},location:{protocol:'file:'},navigator:{},console,alert:()=>{}});

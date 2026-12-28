@@ -833,8 +833,9 @@ function glossaryEntries110(){
  return [...math,...reading,...base]
 }
 function glossaryFind110(query='',category='전체'){
- const key=String(query).normalize('NFKC').trim().replace(/\s+/g,'').slice(0,40);
- return glossaryEntries110().filter(r=>(category==='전체'||r.category===category)&&(!key||[r.word,r.hanja].some(v=>v&&v.includes(key)))).sort((a,b)=>Number(b.word===key||b.hanja===key)-Number(a.word===key||a.hanja===key))
+ const normalize=v=>String(v||'').normalize('NFKC').trim().replace(/\s+/g,'');
+ const key=normalize(query).slice(0,40),exact=r=>[r.word,r.hanja].some(v=>v&&normalize(v)===key);
+ return glossaryEntries110().filter(r=>(category==='전체'||r.category===category)&&(!key||[r.word,r.hanja].some(v=>v&&normalize(v).includes(key)))).sort((a,b)=>Number(exact(b))-Number(exact(a)))
 }
 
 // v0.111 draft: source-grounded additional explanatory paragraphs.
@@ -905,3 +906,46 @@ function extendGuided112(q,grade,day){
 }
 isVerifiedReadingSource=function(q){return q?.readingGuided112===1?!!guidedDefinition112(q):verifyBefore112(q)};
 readingEvidenceFor=function(q){if(q?.readingGuided112!==1)return evidenceBefore112(q);const v=guidedDefinition112(q);return v?v.r.passages[0]+' '+v.g[0]:''};
+
+// v0.113 draft: longer texts need questions that actually use both parts.
+// Only newly assigned, already verified v111 reasoning tasks are replaced;
+// existing instances, literal questions, basic guided tasks and keys stay.
+const readingDeep113=Object.freeze({
+ 'moon-phases':['달의 모양이 어떻게 되풀이되는지 알아보고 싶어요. 어떤 관찰 기록이 가장 도움이 될까요?',['한 달 동안 여러 날의 날짜와 달 모양을 함께 기록해요.','보름달 사진 한 장을 크게 인쇄해서 기록해요.','같은 날 한 시간 동안 달의 위치만 기록해요.'],0,'글은 달이 반사하는 빛의 보이는 부분이 달라지고 약 29일 반마다 순서가 되풀이된다고 설명해요. 여러 날의 날짜와 모양을 함께 기록해야 변화를 비교할 수 있어요.','달의 위상은 약 29일 반마다 같은 순서로 되풀이됩니다.'],
+ tides:['다른 지역 바닷가에서 갯벌을 보려는 가족이 있어요. 어떤 정보부터 확인하는 것이 좋을까요?',['지난주에 방문했던 바닷가의 파도 높이','이번에 가려는 장소의 만조·간조 시각과 안전 안내','하루 중 달이 보이는 시각만 기록한 표'],1,'바닷물 높이는 오르내리고 장소에 따라 시각이 달라요. 방문 장소의 물때와 안전 안내를 확인해야 해요.','장소마다 만조와 간조 시각이 다릅니다.'],
+ groundwater:['어제 비가 왔고 오늘은 비가 오지 않는데 시냇물이 계속 흐르고 있어요. 글을 바탕으로 설명하면?',['전에 내린 비가 지표로만 흘렀고 땅속 물은 관련이 없어요.','시냇물의 물이 증발하는 과정에서 새로운 시냇물이 생겨요.','전에 땅으로 스며든 물이 천천히 시냇물로 나올 수 있어요.'],2,'강으로 바로 흘러가는 물도 있고 땅에 스며드는 물도 있어요. 전에 스며든 물이 천천히 다시 나오면 비가 그친 날에도 시냇물이 흐를 수 있어요.','이전에 땅에 스며든 물이 천천히 시냇물로 흘러나오는 경우가 있기 때문입니다.'],
+ jikji:['친구가 오래된 책에 금속 활자 인쇄 기록이 있으니 직지가 가장 오래된 사례라는 설명이 틀렸다고 해요. 어떻게 설명하면 좋을까요?',['기록으로 알려진 인쇄와 지금 실제로 남아 있는 인쇄물을 구별해야 해요.','기록에 적힌 인쇄물도 현재 원본이 확인된 것으로 보아야 해요.','오래된 기록이 발견되면 직지가 인쇄된 해도 바뀌어요.'],0,'이 글은 더 오래된 인쇄 기록이 있다는 사실과 직지가 현재 직접 확인할 수 있는 가장 오래된 사례라는 사실을 구별하고 있어요.','더 오래된 금속 활자 인쇄에 관한 기록도 있지만, 지금 직접 확인할 수 있는 인쇄물 가운데 직지가 가장 오래되었습니다.'],
+ jeju:['제주 여행 사진 중 한라산 정상, 성산일출봉, 용암동굴을 나란히 살펴보려고 해요. 글에 비추어 알 수 있는 것은?',['세 장소의 지형은 같은 모양이며 사진의 차이는 찍은 방향에 따른 것이에요.','화산 활동이 남긴 지형도 장소마다 다른 모습일 수 있어요.','세 장소의 모양만으로 만들어진 정확한 해를 알 수 있어요.'],1,'글에는 한라산 정상의 호수, 바다 위로 솟은 성산일출봉, 용암동굴 등 서로 다른 지형이 소개돼요. 화산 활동의 결과가 여러 모습으로 남을 수 있다는 뜻이에요.','제주도의 화산 지형은 장소에 따라 생김새가 다릅니다.'],
+ hearing:['아이가 낮은 소리와 높은 소리를 듣는 까닭을 설명하려고 해요. 글에서 어떤 내용을 함께 살펴야 할까요?',['귀의 겉모양이 높은 소리와 낮은 소리를 나누는 방법','고막의 떨림이 크면 높은 소리, 작으면 낮은 소리가 된다는 방법','소리의 떨림이 전달되고 달팽이관의 여러 부분이 서로 다른 높이의 소리에 관여하는 과정'],2,'고막의 떨림은 귀 안쪽으로 전달되고 달팽이관의 서로 다른 부분이 높고 낮은 소리를 알아차리는 데 관여해요.','높은 소리와 낮은 소리를 알아차리는 데에는 달팽이관의 서로 다른 부분이 관여합니다.'],
+ 'save-goal':['매주 2천 원씩 6천 원을 모으려고 했는데 두 번째 주에 모아 둔 돈 중 2천 원을 사용했어요. 계획을 어떻게 다시 생각하면 좋을까요?',['목표 금액까지 남은 돈을 계산하고 더 모을 기간을 정해요.','돈을 일부 썼더라도 처음 정한 세 주가 지나면 6천 원이 생겨요.','목표 금액을 더 높게 정하고 저축 기간은 그대로 두어요.'],0,'세 주 동안 2천 원씩 모으면 6천 원이지만 중간에 2천 원을 쓰면 목표까지 더 모아야 해요. 남은 액수를 다시 계산하는 것이 저축 계획의 핵심이에요.','다만 중간에 일부를 쓰면 더 오래 걸립니다.'],
+ 'fossil-traces':['어떤 곳에서 딱딱한 조개껍데기 화석은 많이 발견되었는데 부드러운 몸을 가진 생물의 화석은 거의 없어요. 가장 알맞은 해석은?',['부드러운 생물은 그곳에서 살 수 없었다고 결론 내릴 수 있어요.','딱딱한 부분이 더 잘 보존될 수 있으므로 발견된 화석만으로 모든 생물을 알 수 없어요.','조개껍데기가 많이 발견된 만큼 부드러운 생물도 꼭 같은 수로 살았다고 판단할 수 있어요.'],1,'화석으로 남기 쉬운 생물과 그렇지 않은 생물이 있어요. 발견된 화석은 중요한 증거지만, 화석이 없다고 생물이 존재하지 않았다고 단정할 수는 없어요.','지금 발견되는 화석은 당시 살았던 모든 생물을 그대로 보여 주지는 않습니다.']
+});
+const verifyBefore113=isVerifiedReadingSource,evidenceBefore113=readingEvidenceFor;
+function deepDefinition113(q){
+ if(q?.readingDeep113!==1||q.readingLong111!==1||q.readingLong109===1||q.readingGuided112===1||q.readingChoices93===1||![1,2].includes(q.readingTier)||![15,16].includes(q.readingBank)||q.readingSkill!=='이유·관계 생각하기'||!Array.isArray(q.opts)||(q.grade!==undefined&&(q.grade<3||q.grade>6)))return null;
+ const r=readingBank16.find(x=>x.id===q.contentId),d=readingDeep113[q.contentId],extra=readingExtensions111[q.contentId];
+ if(!r||!d||!extra||q.src!==r.source||q.sourceVerified!==true||q.q!==r.passages[q.readingTier]+'\n\n'+extra+'\n'+d[0]||q.answer!==d[1][d[2]]||q.ex!==d[3]||
+ JSON.stringify(q.opts.slice().sort())!==JSON.stringify(d[1].slice().sort())||!(r.passages[q.readingTier]+' '+extra).includes(d[4]))return null;
+ return {r,d}
+}
+function extendDeep113(q,grade,day){
+ if(grade<3||grade>6||q?.readingLong111!==1||q.readingDeep113===1||q.readingSkill!=='이유·관계 생각하기'||!Array.isArray(q.opts)||!verifyBefore113(q))return q;
+ const r=readingBank16.find(x=>x.id===q.contentId),d=readingDeep113[q.contentId],extra=readingExtensions111[q.contentId];if(!r||!d||!extra)return q;
+ const {readingChoices93,...same}=q;
+ const k=hash(day+r.id+d[0])%d[1].length,opts=d[1].slice(k).concat(d[1].slice(0,k));
+ return {...same,q:r.passages[q.readingTier]+'\n\n'+extra+'\n'+d[0],answer:d[1][d[2]],opts,ex:d[3],readingDeep113:1}
+}
+isVerifiedReadingSource=function(q){return q?.readingDeep113===1?!!deepDefinition113(q):verifyBefore113(q)};
+readingEvidenceFor=function(q){if(q?.readingDeep113!==1)return evidenceBefore113(q);const v=deepDefinition113(q);return v?v.d[4]:''};
+
+// More words come directly from the new reading facts, not an open API.
+wordReading110.push(
+ ['지하수','','땅속의 흙과 암석 사이에 있는 물.','비가 흙에 스며들어 지하수가 될 수 있어요.',null,'groundwater'],
+ ['화석','','오래전 생물의 몸이나 활동이 돌 등에 남긴 흔적.','돌에 남은 발자국 화석으로 옛 생물을 알아봐요.',null,'fossil-traces'],
+ ['위상','','달의 밝은 부분이 우리 눈에 어떤 모양으로 보이는지 나타내는 말.','달의 위상을 날짜와 함께 기록해요.',null,'moon-phases'],
+ ['만조','','바닷물의 높이가 높은 때.','만조 시각에 바닷가 물높이를 확인해요.',null,'tides'],
+ ['간조','','바닷물의 높이가 낮은 때.','간조 시각에는 바닷물이 해안에서 물러나 있을 수 있어요.',null,'tides'],
+ ['달팽이관','','귀 안에 있는 달팽이 모양의 기관. 소리의 떨림을 신경 신호로 바꾸는 데 관여해요.','달팽이관에는 소리를 감지하는 작은 세포가 있어요.',null,'hearing'],
+ ['금속 활자','','금속으로 만들어 글자 모양을 찍을 수 있게 한 인쇄 도구.','직지는 금속 활자로 인쇄한 책이에요.',null,'jikji'],
+ ['저축 목표','','어떤 일이나 물건을 위해 모으기로 정한 돈의 액수.','책을 사려고 6천 원을 저축 목표로 정해요.',null,'save-goal']
+);
