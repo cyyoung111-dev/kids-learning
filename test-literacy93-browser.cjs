@@ -30,12 +30,12 @@ const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://l
  await p.getByRole('button',{name:'학습 시작 / 이어 풀기',exact:true}).first().click();
  assert.equal(await p.evaluate(()=>current.contentId),'jikji');
  assert.deepEqual((await p.locator('.answer-choices .choice-label').allTextContents()).sort(),['금속 활자','나무 목판','나무 활자'].sort());
- assert.match(await p.locator('#question-source').innerText(),/출처 사실 대조 완료/);
+ assert.match(await p.locator('#question-source').innerText(),/출처 사실 대조 완료/);assert(await p.locator('#source-detail108').isHidden());
  const q1=await p.evaluate(()=>current); await p.locator('#choice-'+q1.opts.indexOf(q1.answer)).click();await p.getByRole('button',{name:'확인',exact:true}).click();assert.match(await p.locator('#feedback').innerText(),/정답!/);await p.locator('#next').click();
  const q2=await p.evaluate(()=>current);
  assert.equal(q2.contentId,'fossil-traces');assert.match(q2.answer,/절대/);
  assert.equal(q2.opts.filter(x=>x.includes('반드시')).length,1);
- assert.match(await p.locator('#question-source').innerText(),/출처 사실 대조 완료/);
+ assert.match(await p.locator('#question-source').innerText(),/출처 사실 대조 완료/);assert(await p.locator('#source-detail108').isHidden());
  await p.locator('#choice-'+q2.opts.indexOf(q2.answer)).click();await p.getByRole('button',{name:'확인',exact:true}).click();assert.match(await p.locator('#feedback').innerText(),/정답![\s\S]*글 속 단서:/);
  assert.equal(await p.evaluate(()=>Object.keys(plan().answers).length),2);
  assert(await p.evaluate(()=>JSON.stringify(state.records['2026-12-26'])===window.prior93&&validFamily(familyBackupLatest())));

@@ -1176,3 +1176,18 @@ main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#min
 .study-photo106 img{object-fit:contain;width:100%;max-height:230px}
 .study-screen #feedback[data-learning-explanation="true"]{font-size:clamp(15px,2.1vw,18px);font-weight:550;line-height:1.65}
 @media(max-height:700px){.study-illustration106 .study-scene106{width:96px}.study-photo106 img{max-height:154px}}
+
+/* Private after-answer voice practice */
+.pronunciation-practice108{margin:10px 0;padding:12px;border:1px solid #b5d3cc;border-radius:13px;background:#f3faf8;color:#274b45}
+.pronunciation-practice108 summary{font-size:17px;font-weight:700;cursor:pointer}
+.pronunciation-practice108 summary small{font-size:12px;font-weight:550;color:#54736c;margin-left:8px}
+#pronunciation-target108{font-size:19px;line-height:1.5;font-weight:650;overflow-wrap:anywhere}
+.pronunciation-buttons108{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.pronunciation-buttons108 button{min-height:42px;margin:0;white-space:normal;font-size:14px}
+#pronunciation-status108{margin:8px 0 0;line-height:1.5}
+
+/* Show primary learning information, keep verification detail available after grading. */
+.study-source108{margin:10px 0 3px;padding:5px 8px;border-top:1px solid #dedbd0;color:#66746b;font-size:12px;line-height:1.5;max-width:100%;overflow-wrap:anywhere}
+.study-source108[hidden]{display:none!important}
+.study-source108 summary{font-weight:600;color:#53685c;cursor:pointer;min-height:30px;padding-top:5px}
+.study-source108 p{margin:3px 0;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
