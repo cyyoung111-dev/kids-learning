@@ -1,0 +1,22 @@
+const assert=require('node:assert/strict'),http=require('node:http'),path=require('node:path'),fs=require('node:fs'),{chromium}=require('playwright');
+const root=__dirname,mime={'.html':'text/html;charset=utf-8','.js':'application/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'};
+const server=http.createServer((req,res)=>{try{const f=path.resolve(root,'.'+(new URL(req.url,'http://localhost').pathname==='/'?'/index.html':new URL(req.url,'http://localhost').pathname));if(!f.startsWith(root+path.sep)||!fs.statSync(f).isFile())throw Error();res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream','Cache-Control':'no-store'});res.end(fs.readFileSync(f))}catch{res.writeHead(404);res.end()}});
+(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port+'/',browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN||'/usr/bin/chromium',args:['--no-sandbox']});const results=[];
+try{for(const [width,height] of [[360,640],[800,1024]]){
+ const c=await browser.newContext({viewport:{width,height},locale:'ko-KR',timezoneId:'Asia/Seoul',serviceWorkers:'block'});
+ await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+ await c.addInitScript(()=>{if(localStorage.getItem('learning-v1'))return;const cfg={entryYear:2025,weekday:35,weekend:35,difficulty:'auto'};localStorage.setItem('learning-v1',JSON.stringify({records:{},config:cfg,stars:0}));localStorage.setItem('learning-v1-secondary',JSON.stringify({records:{},config:{...cfg,entryYear:2028},stars:0}));localStorage.setItem('learning-active-profile','secondary')});
+ const p=await c.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));await p.clock.setFixedTime(new Date('2026-12-29T09:00:00+09:00'));await p.goto(url);await p.getByRole('button',{name:'숫자·영어·한글 수준 확인 시작'}).click();
+ assert.equal(await p.locator('#pre85-choices button').count(),4);
+ const before=await p.locator('#pre85-q').innerText();await p.reload();await p.getByRole('button',{name:'수준 확인 이어하기'}).click();assert.equal(await p.locator('#pre85-q').innerText(),before);
+ const seed=await p.evaluate(()=>{const primary=localStorage.getItem('learning-v1');placementRun85={version:3,answers:placementBank93(3).map(q=>q.skill==='number'||q.skill==='korean'&&q.tier<4||q.skill==='english'&&q.tier===0?true:q.skill==='english'?null:false)};placementFinish85();return {primary,score:placementScore85(state.preschoolPlacement85)}});
+ assert.deepEqual([seed.score.number.level,seed.score.korean.level,seed.score.english.level],[4,3,0]);
+ await p.getByRole('button',{name:'놀이 홈',exact:true}).click();await p.getByRole('button',{name:'맞춤 놀이 시작',exact:true}).click();
+ assert.equal(await p.locator('.pre-choices button').count(),4);assert.equal(await p.evaluate(()=>preschoolCurrent().tier),4);
+ const id=await p.evaluate(()=>preschoolCurrent().id),answer=await p.evaluate(()=>preschoolCurrent().answer);
+ assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+ await p.locator('#pre-choice-'+answer).click();assert.match(await p.locator('#pre-feedback').innerText(),/잘했어요/);
+ await p.reload();await p.getByRole('button',{name:'맞춤 놀이 이어하기',exact:true}).click();assert.equal(await p.evaluate(()=>preschoolCurrent().id),id);assert.equal(await p.evaluate(()=>preschoolSession.answered),true);assert.equal(await p.evaluate(()=>localStorage.getItem('learning-v1')),seed.primary);
+ await p.locator('#pre-next').click();assert.equal(await p.evaluate(()=>preschoolCurrent().tier),3);assert.equal(await p.locator('.pre-choices button').count(),4);
+ assert.deepEqual(errs,[]);results.push({width,height,placement:45,mathTier:4,koreanTier:3,fourChoices:true,draftRestored:true,legacyOtherChild:true});await c.close();
+}console.log('ADAPTIVE120_BROWSER',JSON.stringify(results));}finally{await browser.close();await new Promise(r=>server.close(r))}})().catch(e=>{console.error(e);server.close();process.exitCode=1});

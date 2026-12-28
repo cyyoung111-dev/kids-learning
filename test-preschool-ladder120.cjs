@@ -1,0 +1,30 @@
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict'),disk=new Map(),nodes={},ctx=vm.createContext({document:{getElementById:k=>nodes[k]??={}},localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,String(v)),removeItem:k=>disk.delete(k)},location:{protocol:'file:'},navigator:{},console,alert:()=>{}});
+vm.runInContext(['question-art.js','drafts.js','content.js','engine.js','history.js','allowance.js','parent-lock.js','voice.js','preschool.js','diagnostic.js','storage.js','longterm.js','questions.js','games.js','parent.js','practice.js','reflection.js','app.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n'),ctx);
+const result=vm.runInContext(`(()=>{
+ const check=(v,m)=>{if(!v)throw Error(m)};
+ const day='2026-12-29',bank=placementBank93(3);
+ check(bank.length===45,'placement length');check(placementBank93(1).length===18&&placementBank93(2).length===27,'legacy banks retained');
+ check(new Set(preschoolLadder120.map(q=>q.id)).size===preschoolLadder120.length,'unique bank ids');
+ for(const q of preschoolLadder120)check(q.opts.length===4&&new Set(q.opts).size===4&&q.answer>=0&&q.answer<4,'four choices '+q.id);
+ const p=freshProfile();p.config={entryYear:2028,weekday:10,weekend:10,difficulty:'auto'};
+ const answers=bank.map(q=>q.skill==='number'?true:q.skill==='korean'?q.tier<4:q.tier===0?true:null);
+ p.preschoolPlacement85={version:3,day:'2026-12-20',answers};
+ check(validPreschoolPlacement85(p.preschoolPlacement85),'new placement valid');
+ const score=placementScore85(p.preschoolPlacement85);
+ check(score.number.level===4&&score.korean.level===3&&score.english.level===0,'independent level ladder');
+ const a=preschoolMatchedRotation85(day,'secondary','matched-daily',p,[]);
+ check(a.ids.length===5&&a.ids.every(id=>preschoolLookup89(id).opts.length===4),'daily four choices');
+ check(!a.ids.some(id=>bank.some(q=>q.id===id)),'placement repeated');
+ const qs=a.ids.map(preschoolLookup89);
+ check(qs.find(q=>q.category==='number').tier===4&&qs.find(q=>q.category==='english').tier===0&&qs.find(q=>q.category==='korean').tier===3,'matched tier');
+ const s={version:2,day,mode:'matched-daily',...a,index:0,answered:false,interacted:false,tried:[],first86:{}};
+ check(validPreschoolSession(s,day,'matched-daily'),'session valid');
+ check(validProfile(p,'secondary'),'profile shape');
+ const before=JSON.stringify(p);preschoolMatchedRotation85(day,'secondary','matched-daily',p,[]);check(JSON.stringify(p)===before,'selection mutates original');
+ const e=qs.find(q=>q.category==='english');
+ check(preFirst86({...s,cue86:[e.id],heard86:[e.id]},e,true)[e.id]===null,'text cue must not score');
+ for(let i=0;i<4;i++){const date='2026-12-'+(21+i),q=ladderGroups120('korean',3).slice(3)[i];const ev={...s,day:date,ids:[q.id],reviewIds:[],first86:{[q.id]:true}};p.preschoolAdaptive86=preEvidence86(p,ev)}
+ check(preLevel86(p,'korean','2026-12-25')===4&&validPreAdaptive86(p.preschoolAdaptive86),'promotion and anchor');
+ const legacy={version:2,day:'2026-12-20',answers:placementBank93(2).map(()=>true)};check(placementScore85(legacy).korean.level===2,'legacy score');
+ return {bank:preschoolLadder120.length,placement:bank.length,levels:[score.number.level,score.korean.level,score.english.level],matched:qs.map(q=>[q.category,q.tier,q.opts.length]),promoted:preLevel86(p,'korean','2026-12-25'),legacy:true};
+})()`,ctx);console.log('PRESCHOOL_LADDER120',JSON.stringify(result));
