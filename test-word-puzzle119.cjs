@@ -1,0 +1,37 @@
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict'),path=require('path');
+const dirs=[__dirname,...['kids-v118-word-help','kids-v117-short-reading','kids-v116-reading-glossary','kids-v114-reading-voice','kids-v110-glossary'].map(d=>path.resolve(__dirname,'../'+d))];
+const load=old=>{const disk=new Map(),nodes={},ctx=vm.createContext({document:{getElementById:k=>nodes[k]??={}},localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,String(v)),removeItem:k=>disk.delete(k)},location:{protocol:'file:'},navigator:{},console,alert:()=>{}});
+const read=f=>fs.readFileSync(old&&f==='games.js'?path.resolve(__dirname,'../kids-v110-glossary/games.js'):dirs.map(d=>path.join(d,f)).find(p=>fs.existsSync(p)),'utf8');
+vm.runInContext(['question-art.js','drafts.js','content.js','engine.js','history.js','allowance.js','parent-lock.js','voice.js','preschool.js','diagnostic.js','storage.js','longterm.js','questions.js','games.js','parent.js','practice.js','reflection.js','app.js'].map(read).join('\n'),ctx);return ctx};
+const ctx=load(false);const result=vm.runInContext(`(()=>{
+ const ck=(a,b)=>{if(!a)throw Error(b)},bands={},seen=new Set();let completed=0;
+ state=freshProfile();activeProfile='primary';
+ for(const c of wordPuzzleBank119){
+  ck(!seen.has(c.id),'duplicate ID');seen.add(c.id);if(c.band)bands[c.band]=(bands[c.band]||0)+1;
+  const r=wordPuzzleEntry119(c),clue=wordPuzzleClue119(c),tiles=wordPuzzleTiles119(c),letters=wordPuzzleLetters119(c);
+  ck(r&&r.sourceUrl?.startsWith('https://'),'source');ck(!clue.meaning.includes(c.word)&&!clue.context.includes(c.word),'answer leaked');
+  ck(tiles.length===letters.length+2&&c.decoys.every(x=>!letters.includes(x)),'tile duplication '+c.word);ck(tiles.slice(0,letters.length).join('')!==letters.join(''),'unshuffled');
+  const used=new Set(),correct=letters.map(x=>{const i=tiles.findIndex((t,i)=>t===x&&!used.has(i));used.add(i);return i});ck(wordPuzzleValid119(c,correct)&&wordPuzzleAnswer119(c,correct),'correct order');
+  const wrong=[tiles.findIndex(x=>c.decoys.includes(x)),...correct.slice(1)];ck(!wordPuzzleAnswer119(c,wrong),'wrong order');ck(!wordPuzzleValid119(c,[correct[0],correct[0]]),'tile repeat');
+  const before=JSON.stringify(state),key=wordPuzzleKey119(c);
+  ck(writeDraft('primary',key,{selected:JSON.stringify(correct.slice(0,1)),solved:'0'}),'draft');
+  ck(wordPuzzleDraft119(c).selected.length===1&&JSON.stringify(state)===before,'draft changed grade');
+  ck(readDraft('secondary',key)===null,'profile leak');
+  ck(awardMission(state,'words',c.id)&&!awardMission(state,'words',c.id),'reward duplicate');completed++;
+ }
+ for(let g=1;g<=6;g++)ck(wordPuzzleCases119(g).length===6,'grade group');
+ ck(state.stars===wordPuzzleBank119.length&&Object.keys(state.records).length===0&&!state.history&&!state.miniGameSessions,'learning stats or incompatible schema touched');
+ ck(validProfile(state,'primary'),'new profile invalid');
+ const learnedProfile=freshProfile(),day='2026-12-27',g=3,pool=readingPool93(g,1),q=makeQuestion({date:day,subject:'문해력',plan:{version:28,grade:g,levels:{문해력:1},readingExtension115:true,readingOrder:['ice-density',...pool.filter(x=>x.id!=='ice-density').map(x=>x.id)],readingFocus:'이유·관계 생각하기'}},0);
+ learnedProfile.records[day]={targets:[1,0,0],answers:{'문해력:0':{first:false,last:false}},questions:{'문해력:0':q}};
+ let learned=wordPuzzleLearned119(learnedProfile,day);ck(learned.length>0&&learned.every(c=>c.learned&&c.wrong&&c.subject==='문해력'),'learned wrong priority');ck(learned.some(c=>['밀도','질량','부피'].includes(c.word)),'actual passage term omitted');
+ learnedProfile.records[day].answers['문해력:0'].hintPending='daily';ck(!wordPuzzleLearned119(learnedProfile,day).length,'unsubmitted hint incorrectly eligible');
+ learnedProfile.records[day].answers['문해력:0'].hintPending=undefined;
+ learnedProfile.history=[{mode:'practice',subject:'수학',day,ok:true,practiceSession:'fixture',practiceIndex:0,answerDetail:{prompt:'수량의 합계를 구하세요.',expected:'10'}}];
+ ck(wordPuzzleLearned119(learnedProfile,day).some(c=>c.word==='합계'&&c.subject==='수학'),'actual practice term omitted');
+ ck(!wordPuzzleLearned119(learnedProfile,'2026-12-26').length,'future record leak');ck(wordPuzzleLearned119(freshProfile(),day).length===0,'invented learning record');
+ const c=wordPuzzleBank119[0],k=draftStorageKey('primary',wordPuzzleKey119(c)),aux=[k,localStorage.getItem(k)];ck(validAuxEntry(aux),'draft schema invalid');
+ return {completed,bands,profile:JSON.stringify(state),aux}
+})()`,ctx);assert.equal(result.completed,70);
+if(fs.existsSync(path.resolve(__dirname,'../kids-v110-glossary/games.js'))){const old=load(true);old.saved=JSON.parse(result.profile);old.savedAux=result.aux;assert(vm.runInContext("validProfile(saved,'primary')&&validAuxEntry(savedAux)",old),'old version rejects data')}
+console.log('WORD_PUZZLE119',JSON.stringify({completed:result.completed,bands:result.bands,stableRewards:true,profileDraft:true}));
