@@ -17,7 +17,7 @@ if(live&&![emailA,emailB,pwA,pwB].every(Boolean))throw Error('synthetic-only cre
  return no()};
  const contexts=[];
  try{
- const page=async(width,initialStars,useClock=false)=>{const c=await b.newContext({viewport:{width,height:900}});contexts.push(c);if(!live)await c.route('https://qrsutzjipwadytsfvaaa.supabase.co/**',mock);if(initialStars!==undefined)await c.addInitScript(stars=>{if(!localStorage.getItem('learning-v1'))localStorage.setItem('learning-v1',JSON.stringify({records:{},config:{weekday:25,weekend:20},stars}));},initialStars);const p=await c.newPage();p.on('dialog',d=>d.accept());if(useClock)await p.clock.install({time:new Date()});await p.goto(url);await p.locator('#open-parent').click();if(await p.locator('#pin-new').count()){await p.locator('#pin-new').fill('482619');await p.locator('#pin-repeat').fill('482619');await p.getByRole('button',{name:'PIN 설정',exact:true}).click();await p.getByRole('button',{name:'코드를 보관했어요 · 부모 모드 열기'}).click()}else{await p.locator('#pin-login').fill('482619');await p.getByRole('button',{name:'잠금 해제',exact:true}).click()}await p.getByRole('button',{name:'부모 설정',exact:true}).click();return p};
+ const page=async(width,initialStars,useClock=false)=>{const c=await b.newContext({viewport:{width,height:900}});contexts.push(c);if(!live)await c.route('https://qrsutzjipwadytsfvaaa.supabase.co/**',mock);if(initialStars!==undefined)await c.addInitScript(stars=>{if(!localStorage.getItem('learning-v1'))localStorage.setItem('learning-v1',JSON.stringify({records:{},config:{weekday:25,weekend:20},stars}));},initialStars);const p=await c.newPage();p.on('dialog',d=>d.accept());if(useClock)await p.clock.install({time:new Date()});await p.goto(url);await p.locator('#open-parent').click();if(await p.locator('#pin-new').count()){await p.locator('#pin-new').fill('482619');await p.locator('#pin-repeat').fill('482619');await p.getByRole('button',{name:'PIN 설정',exact:true}).click();await p.getByRole('button',{name:'코드를 보관했어요 · 부모 모드 열기'}).click()}else{await p.locator('#pin-login').fill('482619');await p.getByRole('button',{name:'잠금 해제',exact:true}).click()}await p.getByRole('button',{name:'부모 설정',exact:true}).click();await p.locator('[data-settings-tab130=sync]').click();return p};
  const login=async(p,email,password)=>{await p.locator('#kids-cloud-email').fill(email);await p.locator('#kids-cloud-password').fill(password);await p.locator('#kids-cloud-login').click();await p.locator('#kids-cloud-sync').waitFor({state:'visible',timeout:25000});assert.equal(await p.locator('#kids-cloud-password').inputValue(),'')};
  const status=async(p,re)=>{await p.waitForFunction(re=>new RegExp(re).test(document.getElementById('kids-cloud-status')?.textContent||''),re,{timeout:40000})};
 
@@ -28,7 +28,7 @@ if(live&&![emailA,emailB,pwA,pwB].every(Boolean))throw Error('synthetic-only cre
  const A2=await page(390,1);await login(A2,emailA,pwA);
  await Promise.all([A2.waitForNavigation({waitUntil:'domcontentloaded'}),A2.locator('#kids-cloud-restore').click()]);
  await A2.waitForFunction(()=>JSON.parse(localStorage.getItem('learning-v1')).stars===9);
- await A2.locator('#open-parent').click();await A2.locator('#pin-login').fill('482619');await A2.getByRole('button',{name:'잠금 해제',exact:true}).click();await A2.getByRole('button',{name:'부모 설정',exact:true}).click();await login(A2,emailA,pwA);
+ await A2.locator('#open-parent').click();await A2.locator('#pin-login').fill('482619');await A2.getByRole('button',{name:'잠금 해제',exact:true}).click();await A2.getByRole('button',{name:'부모 설정',exact:true}).click();await A2.locator('[data-settings-tab130=sync]').click();await login(A2,emailA,pwA);
  await A2.locator('#kids-cloud-auto').click();await A2.waitForFunction(()=>!!localStorage.getItem('learning-cloud-device-v1'));
  await A2.locator('#exit-parent').click();await A2.waitForFunction(()=>!!document.getElementById('kids-cloud-idle-home'));await A2.evaluate(()=>kidsAutoCancelTimer());
  await A.evaluate(async()=>{state.stars=11;save();clearTimeout(kidsAutoTimer);await kidsAutoTick()});
@@ -63,7 +63,7 @@ if(live&&![emailA,emailB,pwA,pwB].every(Boolean))throw Error('synthetic-only cre
  // Reopen same device: pause survives and a parent can log in again.
  await A.reload();await A.waitForFunction(()=>kidsAutoAuthPaused());beforeHeads=headCalls;
  await A.evaluate(async()=>{await kidsAutoTick();kidsAutoSchedule(0);await new Promise(r=>setTimeout(r,200))});assert.equal(headCalls,beforeHeads);
- await A.locator('#open-parent').click();await A.locator('#pin-login').fill('482619');await A.getByRole('button',{name:'잠금 해제',exact:true}).click();await A.getByRole('button',{name:'부모 설정',exact:true}).click();
+ await A.locator('#open-parent').click();await A.locator('#pin-login').fill('482619');await A.getByRole('button',{name:'잠금 해제',exact:true}).click();await A.getByRole('button',{name:'부모 설정',exact:true}).click();await A.locator('[data-settings-tab130=sync]').click();
  await login(A,emailA,pwA);await A.waitForFunction(()=>kidsAutoReady()&&!kidsAutoBusy);await A.evaluate(()=>clearTimeout(kidsAutoTimer));
  assert.deepEqual(await A.evaluate(()=>({family:JSON.stringify(partitionFamily(familyBackupLatest())),base:JSON.stringify(kidsCloudReadBaseline(kidsAutoDevice().session.id))})),beforeAuth);
  // Invalid refresh uses the same stop path; no repeated refresh after reload.
@@ -75,12 +75,11 @@ if(live&&![emailA,emailB,pwA,pwB].every(Boolean))throw Error('synthetic-only cre
 
  // Different siblings playing on different devices: merge entire profiles
  // (including each child's drafts) instead of combining arbitrary fields.
- const C=await page(800,1);await login(C,emailB,pwB);await C.locator('#kids-cloud-sync').click();await status(C,'저장·재조회 검증 완료');
- await C.locator('#kids-cloud-auto').click();await C.waitForFunction(()=>!!kidsAutoDevice());
- const D=await page(390,2);await login(D,emailB,pwB);
- await Promise.all([D.waitForNavigation({waitUntil:'domcontentloaded'}),D.locator('#kids-cloud-restore').click()]);
- await D.locator('#open-parent').click();await D.locator('#pin-login').fill('482619');await D.getByRole('button',{name:'잠금 해제',exact:true}).click();await D.getByRole('button',{name:'부모 설정',exact:true}).click();await login(D,emailB,pwB);
- await D.locator('#kids-cloud-auto').click();await D.waitForFunction(()=>!!kidsAutoDevice());
+ const C=await page(800,1);await login(C,emailB,pwB);assert.match(await C.locator('#kids-cloud-guide130').innerText(),/기록 비교/);await C.locator('#kids-cloud-auto-opt130').check();await C.locator('#kids-cloud-sync').click();await status(C,'저장·재조회 검증 완료');await C.waitForFunction(()=>!!kidsAutoDevice()&&!kidsCloudBusy);assert.match(await C.locator('#kids-cloud-guide130').innerText(),/자동 동기화 연결됨/);
+ const D=await page(390,2);await login(D,emailB,pwB);const pinD=await D.evaluate(()=>localStorage.getItem(parentLockKey));await D.locator('#kids-cloud-auto-opt130').check();await D.locator('#kids-cloud-sync').click();await status(D,'자동 덮어쓰지 않습니다');assert.equal(await D.evaluate(()=>state.stars),2);await D.waitForFunction(()=>kidsAutoPresence);
+ await Promise.all([D.waitForNavigation({waitUntil:'domcontentloaded'}),D.locator('#kids-cloud-choose-server').click()]);await D.waitForFunction(()=>!!kidsAutoDevice()&&!kidsAutoBusy);assert.equal(await D.evaluate(()=>localStorage.getItem(parentLockKey)),pinD);assert.equal(await D.evaluate(()=>state.stars),1);
+ await D.locator('#open-parent').click();await D.locator('#pin-login').fill('482619');await D.getByRole('button',{name:'잠금 해제',exact:true}).click();await D.getByRole('button',{name:'부모 설정',exact:true}).click();await D.locator('[data-settings-tab130=sync]').click();assert(await D.locator('#kids-cloud-auth').isHidden());assert.match(await D.locator('#kids-cloud-guide130').innerText(),/자동 동기화 연결됨/);
+ console.log('SYNC130 guided first device upload and second device explicit conflict resolution, retained consented connection after reload, PIN unchanged, no second login.');
  await D.locator('#exit-parent').click();await D.waitForFunction(()=>!!document.getElementById('kids-cloud-idle-home'));await D.evaluate(()=>kidsAutoCancelTimer());
  await D.evaluate(()=>{const sibling=loadProfile('secondary');sibling.stars=17;sibling.preschoolDays=['2026-12-26'];persistProfile('secondary',sibling);writeDraft('secondary','merge-fixture',{answer:'saved draft'});clearTimeout(kidsAutoTimer)});
  await C.evaluate(async()=>{state.stars=21;state.records['2026-12-26']={targets:[1,0,0],answers:{'문해력:0':{first:true,last:true}}};save();clearTimeout(kidsAutoTimer);await kidsAutoTick()});

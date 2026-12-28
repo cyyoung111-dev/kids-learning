@@ -11,7 +11,7 @@ const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://l
    const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.clock.setFixedTime(new Date('2026-12-27T12:00:00+09:00'));await p.goto(url);
    await p.locator('.profile-card[data-profile="secondary"]').click();await p.getByRole('button',{name:'내 캐릭터 꾸미기',exact:true}).click();
    const raw=await p.evaluate(()=>JSON.stringify(state)),sibling=await p.evaluate(()=>localStorage.getItem('learning-v1'));
-   const last=p.locator('.shop-tile95').last(),button=last.locator('.shop-preview95');await button.scrollIntoViewIfNeeded();const from=await p.evaluate(()=>scrollY);await button.click();const to=await p.evaluate(()=>scrollY);
+   if(dir===fresh)await p.locator('[data-shop-tab130=background]').click();const last=p.locator('.shop-tile95').last(),button=last.locator('.shop-preview95');await button.scrollIntoViewIfNeeded();const from=await p.evaluate(()=>scrollY);await button.click();const to=await p.evaluate(()=>scrollY);
    assert.equal(await p.evaluate(()=>JSON.stringify(state)),raw);assert.equal(await p.locator('.shop-tile95').count(),56);
    if(dir===baseline){assert(from-to>1000);assert.equal(await p.locator('#explorer-preview-return98').count(),0);results.push({baselineJump:from-to,return:false,apply:false});await c.close();continue}
    const back=p.getByRole('button',{name:'목록으로 돌아가기'}),action=p.locator('#explorer-preview-apply98');

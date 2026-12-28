@@ -22,13 +22,13 @@ const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://l
  await p.getByRole('button',{name:'내 캐릭터 꾸미기',exact:true}).click();const locked=await p.evaluate(()=>Object.fromEntries(['character','accessory','background'].map(k=>[k,[...document.querySelectorAll('[data-shop-item^="'+k+':"]')].filter(e=>!e.disabled).length])));assert.deepEqual(locked,{character:4,accessory:1,background:1});
  assert.equal(await p.locator('[data-shop-item]').count(),56);const before=await p.evaluate(()=>JSON.stringify(state));
  for(const [kind,index] of [['character',14],['accessory',10],['background',8]])assert.equal(await p.evaluate(([kind,index])=>changeExplorer(kind,index,true),[kind,index]),false);
- for(const name of ['레서판다 미리보기','항해 모자 미리보기','한옥 꽃마당 미리보기'])await p.getByRole('button',{name,exact:true}).click();
+ for(const [i,name] of ['레서판다 미리보기','항해 모자 미리보기','한옥 꽃마당 미리보기'].entries()){await p.locator('[data-shop-tab130='+['character','accessory','background'][i]+']').click();await p.getByRole('button',{name,exact:true}).click()}
  assert.deepEqual(await p.evaluate(()=>[explorerPreview95.character,explorerPreview95.accessory,explorerPreview95.background]),[14,10,8]);assert.equal(await p.evaluate(()=>JSON.stringify(state)),before);
  await p.setViewportSize({width:800,height:1024});await p.locator('.character-preview').scrollIntoViewIfNeeded();await shot('collection-preview');
  // Level 3 fixture earns each first new collection item; no extra debit.
  await p.evaluate(()=>{state.preschoolDays=['2026-12-14','2026-12-15','2026-12-16','2026-12-17','2026-12-18','2026-12-19','2026-12-20','2026-12-21'];if(!save())throw Error('fixture');characterScreen()});
  const wallet=await p.evaluate(()=>explorerRewardSummary(state));assert.equal(wallet.level,3);
- for(const name of ['레서판다','항해 모자','한옥 꽃마당'])await p.getByRole('button',{name,exact:true}).click();
+ for(const [i,name] of ['레서판다','항해 모자','한옥 꽃마당'].entries()){await p.locator('[data-shop-tab130='+['character','accessory','background'][i]+']').click();await p.getByRole('button',{name,exact:true}).click()}
  assert.deepEqual(await p.evaluate(()=>[profileCharacter(activeProfile),profileAccessory(activeProfile),profileBackground(activeProfile)]),[14,10,8]);assert.equal(await p.evaluate(()=>explorerRewardSummary(state).coins),wallet.coins);
  assert(await p.evaluate(()=>validFamily(familyBackupLatest())&&state.explorerStyle.owned.length===0&&state.explorerStyle.extra97.earned.length===3));
  await p.reload();assert.deepEqual(await p.evaluate(()=>[profileCharacter(activeProfile),profileAccessory(activeProfile),profileBackground(activeProfile)]),[14,10,8]);
