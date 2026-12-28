@@ -847,7 +847,7 @@ const englishCue106=[
 ];
 function englishGuide106(q){
  if(Object.hasOwn(englishFrames106,q?.contextFrame90))return englishFrames106[q.contextFrame90];
- const cue=String(q?.dialogueCue||'');return englishCue106.find(([r])=>r.test(cue))?.[1]||null;
+ const cue=String(q?.dialogueCue||'');return englishCue106.find(([r])=>r.test(cue))?.[1]||englishLegacyGuide107(q);
 }
 function englishRetryHint106(q){
  // First attempt: never reveal the target expression or translation.
@@ -856,18 +856,21 @@ function englishRetryHint106(q){
 }
 function englishTeaching106(q){
  const g=englishGuide106(q),skill=q.englishSkill||'',cue=q.dialogueCue?'상대가 무슨 정보를 묻는지 확인해요.':skill==='듣기 이해'?'소리를 듣고 단어 전체의 뜻을 연결해요.':skill==='읽기 이해'?'문장의 단어와 전체 뜻을 연결해요.':'필요한 우리말 뜻에 어울리는 영어 표현을 만들어 봐요.';
- return '\n① '+(g?.[0]||'문제에서 묻는 것')+'\n'+(g?.[1]||cue)+'\n\n② 표현과 뜻 확인\n'+q.ex+'\n\n③ 다른 상황에 적용\n'+(g?.[2]||'표현을 소리 내어 읽고, 어떤 상황에서 쓸 수 있는지 부모님에게 이야기해 보세요.');
+ const played=dialogueListening93(q)?listeningAudio93(q):'',clue=played&&q.audio&&played.endsWith(q.audio)?played.slice(0,played.length-q.audio.length).trim():'';
+ const originalSituation=clue&&/^상황:/.test(q.q)?q.q.split('\n')[0].replace(/^상황:\s*/,''):'';
+ return '\n① '+(g?.[0]||'문제에서 묻는 것')+'\n'+(g?.[1]||cue)+'\n\n② 표현과 뜻 확인\n'+(clue?'영어 듣기에서 주어진 단서: '+clue+'\n'+(originalSituation?'한국어 상황 확인: '+originalSituation+'\n':'')+'질문의 형태가 같아도 이 단서가 알려 준 내용에 맞춰 답해야 해요.\n':'')+q.ex+'\n\n③ 다른 상황에 적용\n'+(g?.[2]||'표현을 소리 내어 읽고, 어떤 상황에서 쓸 수 있는지 부모님에게 이야기해 보세요.');
 }
 
 function readingHint106(q){
  const map={'글 속 단서 찾기':'질문에 나온 대상이나 행동을 글에서 찾아보세요.','핵심 내용 짧게 답하기':'질문에 맞는 낱말이나 표현을 글에서 찾아보세요.','이유·관계 생각하기':'글의 두 사건이나 사실을 연결해 보세요. 무엇이 원인이고 결과인가요?'};
- const answer=String(q?.answer||'').replace(/\s+/g,'').toLowerCase(),choices=[map[q.readingSkill]||'글에서 알맞은 근거를 찾아보세요.','다시 한번 차근차근 생각해 보세요.','알맞은 곳을 찾아 보세요.'];
+ const answer=String(q?.answer||'').replace(/\s+/g,'').toLowerCase(),concept=readingConceptName107(q),choices=[concept?concept.hint:map[q.readingSkill]||'글에서 알맞은 근거를 찾아보세요.','다시 한번 차근차근 생각해 보세요.','알맞은 곳을 찾아 보세요.'];
  return choices.find(x=>!answer||!x.replace(/\s+/g,'').toLowerCase().includes(answer))||'';
 }
 function readingTeaching106(q,evidence){
  const guides={'글 속 단서 찾기':['질문에 맞는 사실을 찾아요.','글 속 어떤 문장이 답을 알려 줬나요?'],'핵심 내용 짧게 답하기':['질문이 요구하는 낱말이나 핵심 내용을 찾고 짧게 정리해요.','찾은 낱말의 뜻을 다른 말로 설명해 보세요.'],'이유·관계 생각하기':['글에 있는 사실을 연결하여 까닭을 생각해요.','글 속 사실과 자신의 생각을 구분해서 왜 그런지 설명해 보세요.']};
  const guide=guides[q.readingSkill]||['글에서 근거를 찾고 질문과 연결해요.','왜 그런지 자신의 말로 생각해 보세요.'];
- return '\n① 질문의 뜻\n'+guide[0]+'\n\n② 글 속 단서: '+evidence+'\n'+q.ex+'\n\n③ 내 말로 설명해 보기\n'+guide[1]
+ const concept=readingConceptName107(q);
+ return '\n① 질문의 뜻\n'+(concept?'글의 설명으로 개념을 알아내는 문제예요. 정확한 이름이 글에 직접 나오지 않을 수도 있어요.':guide[0])+'\n\n② 글 속 단서: '+evidence+'\n'+(concept?'개념 연결: ':'')+q.ex+'\n\n③ 내 말로 설명해 보기\n'+(concept?concept.prompt:guide[1])
 }
 function renderStudyPhotoAfter106(q,feedback,text){
  if(!feedback?.parentElement||typeof feedback.after!=='function')return;
@@ -897,4 +900,189 @@ function studyWrongContrast106(q){
   return '\n\n다른 보기와 비교: 선택했던 표현은 '+wrong+'이에요. 위에 표시한 질문과 올바른 대답이 의미상 어떻게 연결되는지 확인해요.';
  }
  return '\n\n다른 보기와 비교: 선택했던 답은 '+wrong+'이에요. 위에서 찾은 글 속 단서와 질문이 요구하는 답 '+q.answer+'를 대조해 보세요.';
+}
+
+function readingConceptName107(q){
+ if(q?.readingSkill!=='핵심 내용 짧게 답하기'||!isVerifiedReadingSource(q))return null;
+ const map={
+  seasons:{hint:'지구가 어떤 축을 중심으로 돌고 있는지 설명을 찾아보세요. 이름이 글에 직접 나오지 않을 수도 있어요.',prompt:'지구가 어떤 축을 중심으로 회전하는지 설명해 보세요.'},
+  risk:{hint:'투자한 돈을 잃을 수 있다는 설명이 가리키는 개념을 떠올려 보세요.',prompt:'돈을 잃을 가능성을 왜 살펴야 하는지 이야기해 보세요.'},
+  diversify:{hint:'어느 한 자산의 가격이 내려갈 때 전체에 미치는 영향이 줄어드는 까닭을 생각해 보세요.',prompt:'한 곳에만 의존할 때와 나누어 보유할 때의 차이는 무엇인가요?'},
+  'ice-density':{hint:'같은 부피의 물과 얼음에 담긴 질량이 어떻게 다른지 글을 살펴보세요.',prompt:'같은 부피인데 질량이 다르다는 말을 자기 말로 설명해 보세요.'},
+  'solar-electricity':{hint:'여러 태양전지를 연결하면 무엇을 만드는지 글에서 짧게 불리는 이름을 찾으세요.',prompt:'여러 작은 전지를 연결하는 까닭은 무엇인가요?'}
+ };
+ const row=map[q.contentId];if(!row)return null;
+ if(q.contentId==='ice-density'||q.contentId==='solar-electricity')return q.readingTier===2?row:null;
+ return row;
+}
+
+// v107: contextual teaching for the original static vocabulary/phrase bank.
+// These are authored examples and language patterns, not new scored questions.
+const legacyWordTypes107={
+ count:['하나씩 셀 수 있는 이름','한 개를 말할 때 a/an을 붙일 수 있고, 여러 개를 말할 때는 보통 복수형을 써요.','주변에서 하나와 여러 개를 찾아 영어로 말해 보세요.','사람, 물건, 동물처럼 셀 수 있는 대상의 이름을 떠올려요.'],
+ mass:['한 개씩 세지 않는 말','이 뜻에서는 보통 a/an을 붙이지 않고, 양이나 종류가 필요할 때 다른 말을 덧붙여요.','생활에서 양 또는 상태를 나타낼 때 쓰는 표현을 생각해 보세요.','한 개씩 세는 대상인지 양이나 상태를 나타내는지 구별해요.'],
+ meal:['식사를 나타내는 말','하루 중 먹는 식사의 종류를 뜻해요. eat 또는 have와 함께 식사를 한다고 말할 수 있어요.','오늘 먹은 식사에 대해 이야기해 보세요.','하루 중 어떤 식사를 뜻하는지 떠올려 보세요.'],
+ activity:['활동의 이름을 나타내요','운동이나 놀이의 이름은 행동을 나타내는 말과 함께 쓸 수 있어요.','좋아하는 놀이 또는 운동을 영어로 말해 보세요.','어떤 놀이 또는 운동을 가리키는지 생각해 보세요.'],
+ unique:['특정한 자연의 대상','우리가 함께 알고 있는 특정한 대상을 말할 때 the를 쓰는 경우가 많아요.','하늘이나 주변 자연에서 볼 수 있는 다른 대상을 말해 보세요.','자연에서 볼 수 있는 대상인지 생각해 보세요.'],
+ color:['색을 설명하는 말','색 이름은 물건 앞에 붙여 어떤 색의 물건인지 설명할 수 있어요.','방 안의 물건에 색을 붙여 영어로 말해 보세요.','무엇을 가리키는 색인지 생각해 보세요.'],
+ adj:['상태나 특징을 나타내는 말','사람이나 물건의 상태·특징을 나타내며, 명사 앞이나 be 동사 뒤에 쓸 수 있어요.','자신 또는 주변 물건의 상태를 다른 표현으로 말해 보세요.','대상의 이름인지, 상태나 특징을 나타내는 말인지 구별해요.'],
+ num:['수량을 나타내는 말','숫자 다음에 물건의 이름을 붙여 수량을 나타낼 수 있어요.','주변 물건을 세고 개수를 영어로 말해 보세요.','수량을 나타내는 표현을 떠올려요.'],
+ time:['시간이나 날을 나타내는 말','언제인지 알려 주는 표현은 하루 일과나 약속을 말할 때 사용해요.','오늘과 다른 날에 할 일을 한 문장으로 말해 보세요.','시간이나 시점을 가리키는 말인지 생각해 보세요.'],
+ verb:['행동을 나타내는 말','누가 무엇을 하는지 말할 때 동작을 나타내는 표현을 써요.','자신이 할 수 있거나 해 본 행동을 한 가지 말해 보세요.','어떤 동작을 가리키는지 생각해 보세요.'],
+ adv:['언제 얼마나 자주 하는지 나타내요','행동이 얼마나 자주 일어나는지를 나타내는 말이에요.','매일 또는 가끔 하는 일을 각각 말해 보세요.','행동을 얼마나 자주 하는지 알려 주는 말인지 생각해 보세요.'],
+ prep:['위치나 관계를 나타내요','다른 대상과 어떤 위치 관계인지 함께 말하며, 뒤에 기준이 되는 대상을 붙여요.','두 물건의 위치를 바꿔 영어로 설명해 보세요.','어느 물건을 기준으로 어디에 있는지 떠올려요.'],
+ abstract:['생각이나 계획을 나타내는 이름','눈에 보이는 물건뿐 아니라 개념도 이름으로 나타낼 수 있어요.','이 개념이 쓰이는 생활 속 예를 하나 말해 보세요.','구체적인 물건인지 생각·계획에 관한 말인지 구별해요.'],
+ conj:['이유를 이어 주는 말','어떤 일이 일어난 까닭을 이어서 설명할 때 쓰는 말이에요.','오늘 한 일의 이유를 생각해 두 문장을 연결해 보세요.','까닭을 설명하기 위한 연결 표현인지 생각해 보세요.']
+};
+const legacyWordExamples107={
+ cat:['count','a cat','고양이 한 마리'],dog:['count','two dogs','개 두 마리'],apple:['count','an apple','사과 한 개'],book:['count','a book','책 한 권'],red:['color','a red bag','빨간 가방'],milk:['mass','a glass of milk','우유 한 잔'],two:['num','two books','책 두 권'],moon:['unique','the moon','달'],sun:['unique','the sun','해'],fish:['count','a fish','물고기 한 마리'],ball:['count','a ball','공 한 개'],yellow:['color','a yellow hat','노란 모자'],bus:['count','a bus','버스 한 대'],shoe:['count','a shoe / two shoes','신발 한 짝 / 두 짝'],egg:['count','an egg','달걀 한 개'],bird:['count','two birds','새 두 마리'],door:['count','a door','문 하나'],white:['color','a white shirt','흰 셔츠'],tree:['count','a tree','나무 한 그루'],three:['num','three pencils','연필 세 자루'],
+ pencil:['count','a pencil','연필 한 자루'],window:['count','a window','창문 하나'],bread:['mass','a slice of bread','빵 한 조각'],green:['color','a green leaf','초록 잎'],happy:['adj','I am happy.','기분이 좋아요.'],rain:['mass','heavy rain','많은 비'],chair:['count','two chairs','의자 두 개'],elephant:['count','an elephant','코끼리 한 마리'],family:['count','my family','우리 가족'],flower:['count','a flower','꽃 한 송이'],school:['count','a school','학교 한 곳'],cold:['adj','cold water','차가운 물'],umbrella:['count','an umbrella','우산 한 개'],bag:['count','a bag','가방 한 개'],rice:['mass','a bag of rice','쌀 한 봉지'],orange:['count','an orange','오렌지 한 개'],teacher:['count','a teacher','선생님 한 분'],rabbit:['count','a rabbit','토끼 한 마리'],morning:['time','in the morning','아침에'],friend:['count','my friend','내 친구'],
+ library:['count','a library','도서관 한 곳'],swim:['verb','I can swim.','수영할 수 있어요.'],breakfast:['meal','eat breakfast','아침 식사를 하다'],purple:['color','a purple flower','보라색 꽃'],cloudy:['adj','a cloudy day','흐린 날'],clock:['count','a clock','시계 하나'],behind:['prep','behind the door','문 뒤에'],neighbor:['count','my neighbor','내 이웃'],Monday:['time','on Monday','월요일에'],kitchen:['count','a kitchen','부엌 한 곳'],soccer:['activity','play soccer','축구를 하다'],twelve:['num','twelve eggs','달걀 열두 개'],playground:['count','a playground','놀이터 한 곳'],sandwich:['count','a sandwich','샌드위치 하나'],bathroom:['count','a bathroom','화장실 한 곳'],pocket:['count','a pocket','주머니 하나'],autumn:['time','in autumn','가을에'],thirsty:['adj','I am thirsty.','목이 말라요.'],street:['count','a street','거리 하나'],
+ museum:['count','a museum','박물관 한 곳'],usually:['adv','I usually read after dinner.','나는 보통 저녁 식사 후 읽어요.'],healthy:['adj','healthy food','건강에 좋은 음식'],between:['prep','between two trees','두 나무 사이에'],sometimes:['adv','I sometimes walk to school.','나는 가끔 학교에 걸어가요.'],weekend:['time','on the weekend','주말에'],recycle:['verb','recycle paper','종이를 재활용하다'],bicycle:['count','a bicycle','자전거 한 대'],travel:['verb','travel by train','기차로 여행하다'],quiet:['adj','a quiet room','조용한 방'],market:['count','a market','시장 한 곳'],tomorrow:['time','see you tomorrow','내일 만나요'],station:['count','a station','역 한 곳'],across:['prep','across the street','길 건너편에'],vegetable:['count','a vegetable','채소 한 종류'],invite:['verb','invite a friend','친구를 초대하다'],birthday:['count','my birthday','내 생일'],message:['count','a message','메시지 하나'],temperature:['abstract','check the temperature','온도를 확인하다'],notebook:['count','a notebook','공책 한 권'],
+ weather:['mass','the weather','날씨'],borrow:['verb','borrow a book','책을 빌리다'],favorite:['adj','my favorite food','내가 가장 좋아하는 음식'],different:['adj','different colors','서로 다른 색'],practice:['verb','practice English','영어를 연습하다'],mountain:['count','a mountain','산 하나'],ticket:['count','a ticket','표 한 장'],future:['time','in the future','미래에'],delicious:['adj','delicious food','맛있는 음식'],direction:['abstract','the right direction','올바른 방향'],exercise:['mass','get some exercise','운동을 하다'],promise:['count','keep a promise','약속을 지키다'],schedule:['count','a schedule','일정표 하나'],spend:['verb','spend time','시간을 쓰다'],save:['verb','save money','돈을 저축하다'],entrance:['count','the entrance','입구'],reusable:['adj','a reusable bag','다시 쓸 수 있는 가방'],comfortable:['adj','a comfortable chair','편안한 의자'],explain:['verb','explain the rule','규칙을 설명하다'],
+ environment:['abstract','protect the environment','환경을 보호하다'],prepare:['verb','prepare for a trip','여행을 준비하다'],expensive:['adj','an expensive bag','비싼 가방'],compare:['verb','compare two prices','두 가격을 비교하다'],protect:['verb','protect the forest','숲을 보호하다'],journey:['count','a long journey','긴 여행'],because:['conj','I stay home because it is cold.','추워서 집에 있어요.'],improve:['verb','improve my English','영어 실력을 개선하다'],choice:['abstract','make a choice','선택하다'],budget:['count','make a budget','예산을 세우다'],resource:['count','natural resources','천연자원'],community:['count','our community','우리 공동체'],receipt:['count','a receipt','영수증 한 장'],discount:['count','a discount','할인'],ingredient:['count','an ingredient','재료 하나'],passport:['count','a passport','여권 하나'],suggest:['verb','suggest an idea','아이디어를 제안하다'],electricity:['mass','save electricity','전기를 아끼다'],information:['mass','some information','정보 조금']
+};
+const legacyPhraseTypes107={
+ greeting:['만날 때 인사해요','만나는 시간이나 상황에 어울리는 인사를 해요. 아침과 오후에 쓰는 표현이 다를 수 있어요.','시간대를 바꿔 두 사람이 서로 인사해 보세요.','서로 만나는 상황인지 헤어지는 상황인지 생각해 보세요.'],
+ farewell:['헤어질 때 인사해요','헤어질 때 지금 잘 가라는 표현이나 다음에 만날 때를 알려 주는 표현을 사용해요.','내일 다시 만날 친구에게 인사해 보세요.','헤어지는 때인지, 다음에 언제 만날지 생각해 보세요.'],
+ bedtime:['잠들기 전 인사해요','잠자리에 들기 전 건네는 인사는 저녁에 만날 때의 인사와 쓰임이 달라요.','가족에게 잠들기 전 인사해 보세요.','어떤 시간과 상황에서 인사하는지 떠올려요.'],
+ gratitude:['감사와 답례를 주고받아요','도움을 받았을 때는 감사를, 감사 인사를 받은 사람은 이에 어울리는 답례를 해요.','가족에게 도움을 받고 감사와 답례를 번갈아 해 보세요.','누가 도움을 받았고 누가 답례하는지 생각해 보세요.'],
+ accept:['권유에 응답해요','무언가를 권하거나 제안받았을 때 받아들이거나 정중하게 거절하는 말을 골라요.','음식을 권하고 각각 수락과 거절을 말해 보세요.','상대의 권유를 받아들이는지 거절하는지 구별해요.'],
+ feel:['기분이나 몸 상태를 나타내요','I am 뒤에는 배고픔·기쁨·피곤함 같은 상태를 나타내는 말을 놓을 수 있어요.','지금 자신이 느끼는 다른 상태를 한 문장으로 말해 보세요.','질문이 사람의 현재 상태를 묻는지 생각해 보세요.'],
+ like:['좋아하는 것을 이야기해요','like 뒤에 좋아하는 대상이나 활동을 말해요. do not을 쓰면 좋아하지 않는다는 뜻이 돼요.','좋아하는 음식과 좋아하지 않는 음식을 말해 보세요.','좋아하는 대상인지, 그렇지 않은지 구별해요.'],
+ instruction:['행동을 부탁하거나 안내해요','동작을 나타내는 말로 문장을 시작하면 행동을 안내할 수 있고, please를 붙이면 더 정중해요.','책상에서 필요한 행동을 친구에게 정중하게 부탁해 보세요.','상대에게 하라고 요청하는 행동을 찾아보세요.'],
+ identify:['물건이 무엇인지 알려 줘요','What is this?처럼 묻는 말은 대상의 이름을 알아보는 것이고, 답에는 물건의 이름이 와요.','주변 물건을 가리키고 무엇인지 묻고 답해 보세요.','대상의 이름을 묻는지 다른 특징을 묻는지 생각해 보세요.'],
+ ability:englishFrames106.ability,
+ handover:['물건을 건네줄 때 쓰는 말이에요','Here you are는 물건을 건네며 여기 있다는 뜻으로 쓰이는 표현이에요.','연필을 빌리는 역할 놀이에서 건네고 고마움을 표현해 보세요.','상대가 필요한 물건을 주고받는 상황을 떠올려요.'],
+ possession:['가지고 있는 것을 말해요','have 뒤에 가지고 있는 물건이나 가족 관계를 나타내요. 개수도 함께 말할 수 있어요.','가지고 있는 학용품이나 책 개수를 말해 보세요.','무엇을 가지고 있는지 묻고 답하는 상황인지 생각해 보세요.'],
+ color:englishFrames106.color,
+ apology:['실수했을 때 사과해요','미안한 상황에서 사용하는 표현은 감사하거나 인사하는 표현과 목적이 달라요.','친구에게 작은 실수를 했을 때 어떻게 말할지 연습해 보세요.','실수해서 사과해야 하는 상황인지 생각해 보세요.'],
+ offer:['도움을 제안해요','Can I help you?는 상대에게 도움을 줄 수 있는지 먼저 물어보는 표현이에요.','도움을 필요한 친구에게 먼저 물어보세요.','누가 누구를 도와주려고 하는지 생각해 보세요.'],
+ request:englishFrames106.request,
+ location:englishFrames106.location,
+ celebrate:['좋은 일을 축하해요','생일처럼 축하할 상황에서 상대에게 축하의 마음을 전하는 표현을 사용해요.','가족의 생일에 축하하는 말을 영어로 해 보세요.','축하하는 상황인지 다른 인사인지 생각해 보세요.'],
+ seeing:['보이는 것을 나타내요','see 뒤에는 눈으로 보이는 대상의 이름을 말해요. What do you see?는 무엇이 보이는지 물어요.','창밖에서 보이는 물건을 한 가지 영어로 말해 보세요.','무엇을 보고 있는지 묻는지 확인해요.'],
+ weather:['날씨의 상태를 설명해요','날씨를 말할 때 it을 주어로 써요. 현재 상태와 앞으로 일어날 날씨를 구별할 수 있어요.','오늘과 내일의 날씨를 각각 생각해 말해 보세요.','지금 날씨인지 앞으로 예상하는 날씨인지 생각해요.'],
+ yesdo:['좋아하는지 묻는 질문에 답해요','Do로 시작하는 질문에는 Yes, I do 또는 No, I do not처럼 질문에 쓰인 말에 맞춰 답할 수 있어요.','친구에게 좋아하는 음식이 있는지 묻고 답해 보세요.','상대가 좋아하는지 물었는지 확인해 보세요.'],
+ age:['나이를 묻고 답해요','How old는 나이를 묻는 표현이에요. 시각이나 개수를 묻는 질문과 구별해요.','인형의 나이를 정해서 서로 묻고 답해 보세요.','어떤 정보를 묻는지 먼저 생각해 보세요.'],
+ routine:englishFrames106.routine,
+ borrow:englishFrames106.borrow,
+ colorquestion:['색깔을 묻고 답해요','What color는 색깔을 묻는 표현이에요. 물건의 이름이나 개수가 아니라 색을 알려 줘야 해요.','물건 하나를 가리키고 어떤 색인지 묻고 답해 보세요.','물건의 어떤 특징을 묻는지 생각해 보세요.'],
+ permission:['허락을 구해요','May I 또는 Can I 뒤에 원하는 행동을 말하면 해도 되는지 정중하게 물을 수 있어요.','교실에 들어가거나 물건을 사용할 때 허락을 구해 보세요.','무엇을 하려고 허락을 구하는지 생각해 보세요.'],
+ propose:['함께할 일을 제안해요','Let us 뒤에 동작을 나타내는 말의 기본형을 써서 함께할 일을 제안할 수 있어요.','친구와 함께 할 다른 놀이를 제안해 보세요.','혼자 하는 일인지 함께 하자는 제안인지 생각해 보세요.'],
+ direction:['가는 길과 방향을 알려 줘요','Where 또는 How can I get to는 장소나 가는 방법을 물어요. Turn left 같은 말은 길을 안내해요.','집에서 가까운 장소로 가는 길을 설명해 보세요.','장소를 묻는지 방향을 안내하는지 생각해 보세요.'],
+ progress:['지금 하는 행동을 이야기해요','be 동사와 동작의 -ing 형태를 함께 써서 지금 하는 일을 나타낼 수 있어요.','지금 하고 있는 다른 행동을 한 문장으로 말해 보세요.','이미 끝난 일인지 지금 하고 있는 행동인지 구별해요.'],
+ howmany:['개수를 묻고 답해요','How many 뒤에는 셀 수 있는 대상의 복수형을 써서 개수를 물어요.','학용품을 세고 친구와 개수를 묻고 답해 보세요.','가격이나 시간 대신 무엇의 개수를 세는지 확인해 보세요.'],
+ invite:['함께 놀거나 참여하고 싶은지 물어요','Do you want to 뒤에 함께하고 싶은 행동을 넣어 상대방의 의사를 물을 수 있어요.','친구와 하고 싶은 활동을 서로 물어보세요.','함께할 의사가 있는지 묻는 상황인지 생각해 보세요.'],
+ need:['필요한 것을 나타내요','need 뒤에 필요한 물건이나 to와 필요한 행동을 말해요. 원하는 것과 꼭 필요한 것을 구별할 수 있어요.','내일 학교에서 필요한 물건을 말해 보세요.','원하는 것인지 꼭 필요한 것인지 생각해 보세요.'],
+ price:englishFrames106.price,
+ transport:['이동 방법을 나타내요','How do you get to는 가는 방법을 묻는 표현이에요. 걸어가거나 버스 등 이동 방법으로 답해요.','학교나 도서관에 어떻게 가는지 말해 보세요.','어디에 가는지와 어떻게 가는지를 구별해 보세요.'],
+ repeat:['다시 말해 달라고 부탁해요','잘 듣지 못했을 때 다시 또는 천천히 말해 달라고 정중히 요청할 수 있어요.','친구의 영어가 잘 안 들릴 때 다시 말해 달라고 부탁해 보세요.','상대의 말을 잘 못 들은 상황을 떠올려요.'],
+ before:['사건의 앞뒤 순서를 나타내요','before는 어떤 일보다 앞에, after는 어떤 일보다 뒤에 일어난다는 뜻이에요.','저녁 식사 앞뒤에 할 일을 순서대로 말해 보세요.','두 일이 어떤 순서인지 생각해 보세요.'],
+ past:['이미 있었던 일을 이야기해요','어제나 지난 주말처럼 끝난 일은 과거형으로 나타내요. went나 had처럼 모양이 달라지는 동사도 있어요.','어제 한 일을 한 문장으로 말해 보세요.','이미 일어난 일인지 앞으로 할 일인지 생각해 보세요.'],
+ pastquestion:['이미 있었던 일을 물어요','What did ...?는 과거에 무엇을 했는지 묻고 How was ...?는 과거의 상태나 경험을 물어요.','지난 주말에 무엇을 했는지 서로 물어보세요.','언제 일어난 일에 관한 질문인지 확인해요.'],
+ timeDistance:['거리 또는 소요 시간을 말해요','얼마나 시간이 걸리는지 말할 때 minutes 같은 시간 단위를 써요. 걸리는 시간과 시계의 시각은 달라요.','집에서 학교까지 걸리는 시간을 말해 보세요.','시계의 시각인지 걸리는 시간인지 구별해요.'],
+ offerfood:['음식이나 음료를 권해요','Would you like ...?는 상대가 무엇을 먹거나 마시고 싶은지 정중하게 권할 때 쓰여요.','다른 음식을 가족에게 권해 보세요.','원하는 것을 부탁하는 건지 상대에게 권하는 건지 생각해요.'],
+ future:['앞으로 할 일이나 예정된 일을 말해요','will이나 be going to를 써서 앞으로 할 일이나 예상을 나타낼 수 있어요.','내일 하고 싶은 일을 한 문장으로 말해 보세요.','이미 한 일인지 앞으로 할 일인지 생각해 보세요.'],
+ compare:['두 대상을 비교해요','형용사에 -er를 붙이거나 more를 쓰고 than 뒤에 비교할 대상을 나타내요.','두 물건의 길이나 크기를 비교해 보세요.','어떤 두 대상을 무엇으로 비교하는지 생각해 보세요.'],
+ advice:['좋은 방법을 조언해요','should는 해야 한다고 권하거나 좋겠다고 조언할 때 사용할 수 있어요.','목이 마른 친구나 기분이 좋지 않은 친구에게 조언해 보세요.','상대에게 어떤 행동을 권하는지 생각해 보세요.'],
+ reason:englishFrames106.reason,
+ wantlearn:['하고 싶은 일이나 배우고 싶은 방법을 말해요','want to 뒤에 하고 싶은 행동을 넣고 how to 뒤에는 방법을 알고 싶은 행동을 넣어요.','배우고 싶은 다른 활동을 이야기해 보세요.','무엇을 하고 싶은지 또는 어떤 방법을 배우고 싶은지 생각해요.'],
+ tell:['내용이나 방법을 알려 달라고 부탁해요','tell me about는 어떤 내용에 관해 말해 달라는 부탁이고, show me how to는 방법을 보여 달라는 부탁이에요.','취미나 알고 싶은 방법을 서로 설명해 보세요.','내용을 묻는지 방법을 묻는지 생각해 보세요.'],
+ prefer:['두 선택지 중 더 좋아하는 것을 말해요','Which do you prefer는 어느 것을 더 좋아하는지 물어요. would rather A than B도 B보다 A를 더 원하는 표현이에요.','두 가지 음식이나 이동 방법 중 어느 것을 선호하는지 말해 보세요.','두 선택지 중 어느 것이 더 좋은지 생각해 보세요.'],
+ necessary:['필요한 행동을 설명해요','need to 뒤에는 필요한 행동을 나타내는 말의 기본형이 와요.','환경을 보호하기 위해 필요한 행동을 하나 정해 보세요.','꼭 해야 하는 행동인지 생각해 보세요.'],
+ purpose:['목적을 나타내요','for 뒤에는 돈이나 물건을 모으는 목적을 나타낼 수 있어요. 계획을 말할 때는 어떤 목표를 위해 하는지 덧붙여요.','용돈을 모으는 다른 목표를 이야기해 보세요.','무엇을 하기 위해 준비하거나 모으는지 생각해 보세요.'],
+ method:['목적을 이루는 방법을 설명해요','by 뒤에 -ing 형태를 쓰면 무엇을 해서 방법이나 효과를 이루는지 설명할 수 있어요.','쓰레기를 줄일 수 있는 다른 방법을 말해 보세요.','무엇을 해서 어떤 결과가 생기는지 구별해요.'],
+ condition:['조건에 따른 결과를 설명해요','If로 시작하는 부분은 조건이고, 나머지 부분은 그 조건에서 일어날 일을 나타내요.','날씨가 달라지면 무엇을 할지 조건과 결과를 만들어 보세요.','어떤 조건에서 어떤 일이 일어나는지 생각해 보세요.'],
+ opinion:['의견과 이유를 설명해요','I think 뒤에 자신의 생각을 말할 수 있어요. agree with는 다른 사람의 의견에 동의한다는 뜻이에요.','가족에게 자신의 생각과 까닭을 이야기해 보세요.','누구의 의견인지와 그 까닭을 생각해 보세요.'],
+ superlative:['여러 대상 가운데 가장 뛰어난 것을 말해요','the most 뒤에 특징을 나타내는 말이 나오면 여러 대상 가운데 가장 그렇다는 뜻을 표현할 수 있어요.','여러 책이나 게임 중 가장 좋아하는 것을 말해 보세요.','두 대상 비교인지 여러 대상 중 가장인지 확인해요.'],
+ plan:['계획이나 목표를 말해요','plan to 뒤에는 계획하고 있는 행동을 말할 수 있어요.','이번 주에 하고 싶은 계획을 한 가지 말해 보세요.','계획하고 있는 일과 이미 한 일을 구별해 보세요.'],
+ indirect:['정중하게 정보를 물어요','Could you tell me 뒤에 알고 싶은 내용을 이어서 정중하게 물을 수 있어요.','이동 시간이나 다른 궁금한 내용을 정중하게 물어보세요.','상대에게 어떤 정보를 알려 달라고 하는지 생각해요.'],
+ experience:['지금까지의 경험을 이야기해요','have never와 과거분사 형태를 함께 쓰면 지금까지 한 번도 경험하지 않았음을 나타낼 수 있어요.','아직 해 본 적 없는 활동을 한 가지 떠올려 보세요.','지금까지 해 본 경험인지 한 번도 하지 않았는지 구별해요.'],
+ couldnot:['과거에 하지 못한 일을 설명해요','could not 뒤에는 동작을 나타내는 말의 기본형을 놓아 과거에 할 수 없었던 일을 말해요.','어제 끝내지 못한 일이 있는지 말해 보세요.','과거에 할 수 있었는지 하지 못했는지 생각해 보세요.']
+};
+const legacyPhraseGroups107={
+ greeting:'Hello!|Good morning.|Good morning!|Good afternoon.',
+ farewell:'Goodbye!|See you later.|See you tomorrow.',
+ bedtime:'Good night.|Good night!',
+ gratitude:'Thank you.|You are welcome.',
+ accept:'Yes, please.|No, thank you.|Sure!',
+ feel:'I am happy.|I am tired.|I am thirsty.|I am hungry.|I am cold.|I have a fever.',
+ like:'I like cats.|I like blue.|I like apples.|I do not like carrots.|I like spring.',
+ instruction:'Sit down.|Stand up.|Come here, please.|Look at me.|Open the door.|Close the window.|Please wait.|Put your book away.|Please turn off the light.',
+ identify:'It is a dog.|It is a bird.|What is this?',
+ ability:'I can jump.|I can swim.|Yes, I can.',
+ handover:'Here you are.',
+ possession:'I have a pencil.|I have two sisters.',
+ color:'It is red.',
+ apology:'I am sorry.',
+ offer:'Can I help you?|Can you help me?',
+ request:'Water, please.|I want a sandwich.|Can I have some juice?|Could I have the menu, please?|I would like a glass of water.|I would like to order a salad.|Could I get a receipt, please?',
+ location:'Where is the bathroom?|Where is my book?|It is under the table.|The library is next to the park.|Where is the restroom?',
+ celebrate:'Happy birthday!',
+ seeing:'I see a bird.',
+ weather:'It is raining.|It is sunny.|It is raining outside.|It will rain.',
+ yesdo:'Yes, I do.',
+ age:'How old are you?',
+ routine:'I go to school at eight.|I brush my teeth every morning.|I usually eat breakfast at seven.|What time do you get up?|The train leaves at nine.',
+ borrow:'Can I borrow your pencil?',
+ colorquestion:'What color is it?',
+ permission:'May I come in?|Can I try this on?',
+ propose:'Let us play soccer.|Let us ride our bikes.|Let us meet after school.|Let us compare the prices before we buy it.',
+ direction:'Turn left at the corner.|Excuse me, where is the bus stop?|How can I get to the station?|Could you show me the way to the museum?',
+ progress:'I am wearing a blue hat.|I am drawing a picture.|I am looking for my shoes.|What are you doing?|I am reading a book.|I am waiting for the bus.',
+ howmany:'How many books do you have?',
+ invite:'Do you want to play with me?',
+ need:'I need a notebook.',
+ price:'How much is this?|How much is this bag?',
+ transport:'I walk to school.',
+ repeat:'Could you say that again, please?|Could you speak a little more slowly, please?|Would you mind repeating that?',
+ before:'Before dinner.',
+ past:'I went to the museum yesterday.|I forgot my homework.|I had a great time at the museum.',
+ pastquestion:'What did you do last weekend?|How was your trip?',
+ timeDistance:'It is ten minutes away.|It takes twenty minutes to get there.',
+ offerfood:'Would you like some fruit?',
+ future:'I am going to visit my grandparents.|I will finish my homework before dinner.',
+ compare:'This book is longer than that one.',
+ advice:'You should drink some water.|What should we bring to the picnic?|We should make a budget before spending money.|We should check the unit price.',
+ reason:'I like spring because it is warm.',
+ wantlearn:'I want to learn how to cook.',
+ tell:'Please tell me about your hobby.|Please show me how to use it.',
+ prefer:'Which do you prefer, tea or milk?|I would rather walk than take the bus.',
+ necessary:'We need to protect the forest.|I need to check the timetable.',
+ purpose:'I saved some money for a book.|I am saving money for a trip.',
+ method:'We can save energy by turning off the lights.|We can reduce waste by reusing bags.',
+ condition:'If it rains, we will stay at home.',
+ opinion:'I agree with you because that is a good idea.|I think this plan will help our community.|I think we should ask for help.',
+ superlative:'This is the most interesting book I have read.',
+ plan:'I have a plan to save my pocket money.',
+ indirect:'Could you tell me when the next bus leaves?',
+ experience:'I have never tried this food before.',
+ couldnot:'I could not finish it yesterday.'
+};
+// A few superficially similar expressions need their own explanation.
+const legacyPhraseExact107={
+ 'How are you?':['기분이나 몸 상태를 묻는 인사','How are you?는 상대가 어떻게 지내는지 물어요. 답에는 기분이나 상태가 자연스러워요.','서로 오늘 기분을 묻고 답해 보세요.','지금 무엇에 관해 묻는 인사인지 생각해 보세요.'],
+ 'Can you help me?':['상대에게 도움을 부탁해요','Can you help me?는 상대가 나를 도와줄 수 있는지 묻는 표현이에요. 내가 도움을 주겠다고 제안하는 말과는 반대 방향이에요.','무엇을 도와 달라고 부탁할지 하나 더 생각해 보세요.','도움을 부탁하는 사람과 도움을 주는 사람을 구별해요.'],
+ 'I have a fever.':['몸이 어떤 상태인지 말해요','have a fever는 열이 있다는 뜻이에요. I am hot처럼 덥다는 말과 구별해요.','몸이 좋지 않은 다른 상태를 말해 보세요.','몸이 좋지 않은 상태를 나타내는지 생각해 보세요.'],
+ 'It is red.':['색깔을 설명해요','It is 뒤에 색 이름이 오면 대상의 색을 알려 주는 말이에요.','다른 색을 가리키며 같은 방식으로 말해 보세요.','대상의 어떤 특징을 말하는지 생각해 보세요.'],
+ 'I want a sandwich.':['원하는 물건을 이야기해요','I want 뒤에 원하는 물건을 말해요. 주문할 때는 please나 정중한 부탁을 덧붙일 수 있어요.','다른 먹고 싶은 음식을 말해 보세요.','어떤 것을 원하는 상황인지 생각해 보세요.'],
+ 'Yes, I can.':['할 수 있는지 묻는 질문에 답해요','Can으로 시작하는 질문에는 Yes, I can처럼 질문에 쓰인 말에 맞춰 답해요. 좋아하는지를 묻는 Do 질문의 답과 달라요.','친구와 할 수 있는 활동을 묻고 답해 보세요.','상대가 좋아하는지, 할 수 있는지를 구별해 보세요.']
+};
+let legacyRows107=null;
+function englishLegacyGuide107(q){
+ if(!q?.englishId||![16,19,20].includes(q.englishBank))return null;
+ if(!legacyRows107){legacyRows107=new Map();for(let g=1;g<=6;g++)for(const row of english90Pool(g))legacyRows107.set(row.id,row)}
+ const row=legacyRows107.get(q.englishId);if(!row)return null;
+ const dialogue=q.englishBank===20,expected=dialogue||q.englishSkill==='표현 연습'?row.phrase:row.meaning;
+ if(q.answer!==expected||q.audio!==(dialogue?row.cue:row.phrase))return null;
+ const word=legacyWordExamples107[row.phrase];
+ if(word&&/-w\d+$/.test(row.id)){
+  const [kind,example,meaning]=word,guide=legacyWordTypes107[kind];
+  return [guide[0],guide[1]+' 예를 들어 '+example+'은(는) ‘'+meaning+'’이라는 뜻이에요.',guide[2],guide[3]];
+ }
+ const exact=legacyPhraseExact107[row.phrase];if(exact)return exact;
+ const key=englishKey77(row.phrase);
+ for(const [kind,phrases] of Object.entries(legacyPhraseGroups107))if(phrases.split('|').some(p=>englishKey77(p)===key))return legacyPhraseTypes107[kind]||null;
+ return null;
 }
