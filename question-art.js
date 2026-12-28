@@ -240,7 +240,7 @@ const story17Hints={
 };
 function learningHintControls(q,s){
  const hint=s==='수학'&&validPlace20(q.place20)?(q.place20.op==='+'?'일의 자리끼리 먼저 더해요. 10이 되거나 넘으면 십의 자리로 한 묶음을 옮길 수 있어요.':'일의 자리끼리 먼저 빼요. 모자라면 십의 자리에서 한 묶음을 가져와 일의 자리 10개로 바꿔요.'):s==='수학'&&validStory17(q.story17)?story17Hints[q.story17.type]:s==='문해력'&&q.readingSkill?({'글 속 단서 찾기':'질문에 나온 낱말을 먼저 찾고, 비슷한 뜻을 가진 문장이 글에 있는지 확인해 보세요.','핵심 내용 짧게 답하기':'글에서 가장 중요한 대상이나 내용을 찾아 짧게 표현해 보세요.','이유·관계 생각하기':'글에 직접 나온 사실과 그 사실로부터 알 수 있는 이유를 구분해 보세요.'}[q.readingSkill]||'질문을 먼저 읽고 글의 근거를 찾아보세요.'):null;
- return hint?'<details class="learning-hint"><summary>💡 생각할 힌트</summary>'+(s==='수학'&&validStory17(q.story17)?'<p class="math-read-guide110">① 어떤 일이 일어났나요?<br>② 숫자마다 무엇을 나타내나요? 단위도 확인해요.<br>③ 마지막 문장이 무엇을 묻나요?</p>':'')+'<p>'+learningEscape(hint)+'</p></details>':''
+ return hint?'<details class="learning-hint"><summary>💡 생각할 힌트</summary><p>'+(s==='수학'&&validStory17(q.story17)?'① 어떤 일이 일어났나요?<br>② 숫자마다 무엇을 나타내나요? 단위도 확인해요.<br>③ 마지막 문장이 무엇을 묻나요?<br><br>':'')+learningEscape(hint)+'</p></details>':''
 }
 function renderLearningText(q,s){
  const el=document.getElementById('q');if(!el)return;q={...q,q:listeningPrompt93(q)};
