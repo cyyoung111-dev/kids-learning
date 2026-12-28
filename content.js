@@ -870,3 +870,38 @@ function extendReading111(q,grade){
 }
 isVerifiedReadingSource=function(q){return q?.readingLong111===1?!!originalReading111(q):verifyBefore111(q)};
 readingEvidenceFor=function(q){if(q?.readingLong111!==1)return evidenceBefore111(q);const old=originalReading111(q);return old?evidenceBefore111(old):''};
+
+// v0.112 draft: basic-level guided reasoning. These short, two-part
+// explanations use existing reviewed sources and familiar situations.
+// Old plans retain their literal-only questions; no level change or bonus.
+const readingGuided112=Object.freeze({
+ water:['차가운 컵 겉을 닦아도 주위에는 공기가 남아 있어요. 컵 겉에서 다시 작은 물방울이 맺힐 수 있어요.','컵 겉을 닦은 뒤 물방울이 다시 생긴 까닭은 무엇일까요?',['공기 속 수증기가 차가운 컵에서 물방울이 되었어요.','컵 안의 물이 컵 벽을 뚫고 나왔어요.','컵 겉의 물방울이 모두 수증기가 되었어요.'],0,'컵 겉의 물방울은 컵 주변 공기 속 수증기가 바뀌어 생긴 것이에요.'],
+ hwaseong:['성벽을 보면 돌로 쌓은 모양을 알 수 있어요. 그러나 성을 어떻게 지었는지 알고 싶다면 당시 공사에 관한 기록도 살펴보아야 해요.','수원 화성을 어떻게 지었는지 알아볼 때 무엇이 도움이 될까요?',['화성을 찾아가는 오늘날의 지도','당시 공사 과정을 기록한 책','화성 근처의 오늘 날씨'],1,'공사 기록에는 성을 지은 때와 방법이 남아 있을 수 있어요. 지금의 지도와 날씨는 그때의 공사를 알려 주지 않아요.'],
+ kimjang:['재료를 다듬는 사람과 양념하는 사람이 일을 나눌 수 있어요. 김치를 잘 담그는 방법을 서로 배우고, 완성한 김치도 나눌 수 있어요.','이웃과 함께 김장하면 어떤 점이 좋을까요?',['김치를 담글 때 필요한 재료의 종류가 없어져요.','서로 김치의 가격을 같게 정할 수 있어요.','김치를 만드는 방법과 김치를 서로 나눌 수 있어요.'],2,'김장은 음식을 만드는 방법도 배우고 완성된 음식도 나누는 전통이에요.'],
+ reuse:['다 쓴 물통을 깨끗이 씻어서 다시 쓸 수 있어요. 물통을 잘게 부수어 재료로 쓰고 다른 제품을 만드는 것과는 방법이 달라요.','물통을 씻어서 다시 쓰는 것은 어떤 방법일까요?',['재사용','재활용하여 새 물통 만들기','새 물통 구입하기'],0,'물통의 재료를 바꾸거나 새 물통을 사지 않고 같은 물통을 다시 쓰는 재사용이에요.'],
+ budget:['학교에 필요한 공책과 사고 싶은 장난감이 있어요. 두 가지를 모두 살 돈이 없다면 먼저 꼭 필요한 것이 무엇인지 생각해요.','두 가지를 모두 살 수 없다면 무엇을 먼저 사는 것이 좋을까요?',['할인한 장난감','필요한 공책','두 가지 중 가격이 더 낮은 물건'],1,'학습에 필요한 공책을 먼저 사고 남은 돈으로 다른 선택을 생각하면 돈이 부족할 때 도움이 돼요.'],
+ seasons:['햇빛이 더 오래, 더 직접 비추는 때에는 땅이 더 많은 빛 에너지를 받아요. 받는 빛의 양이 달라지면 따뜻한 정도도 달라져요.','햇빛을 더 오래 받고 빛이 더 직접 닿는 때에는 보통 어떻게 될까요?',['같은 정도로 차갑게 유지돼요.','더 차가워져요.','더 따뜻해져요.'],2,'땅이 받는 태양 에너지가 늘어나므로 더 따뜻해지는 데 도움이 돼요. 날마다의 날씨는 다를 수 있어요.'],
+ bees:['벌의 몸에는 꽃가루가 묻을 수 있어요. 벌이 다른 꽃에 가면 꽃가루도 함께 옮겨질 수 있어요.','벌이 꽃을 찾아다니는 것이 식물에게 도움이 되는 까닭은 무엇일까요?',['꽃가루를 다른 꽃으로 옮길 수 있기 때문','꽃에 물을 주기 때문','꽃의 뿌리를 자라게 할 흙을 나르기 때문'],0,'꽃가루가 다른 꽃으로 옮겨지는 일은 식물이 열매와 씨앗을 만드는 데 도움이 돼요.'],
+ magnets:['두 자석의 N극을 가까이 가져가면 서로 밀어요. 한 자석을 반대로 돌려 N극과 S극이 마주 보게 해 보세요.','한 자석만 돌려 N극과 S극이 만나면 어떻게 될까요?',['서로 밀어내요.','서로 끌어당겨요.','극이 사라져 힘이 없어요.'],1,'서로 다른 극이 마주 보게 되었으므로 두 자석은 서로 끌어당겨요.'],
+ 'ice-density':['같은 크기의 물과 얼음을 하나씩 비교해요. 두 물체의 크기가 같더라도 무게는 다를 수 있어요.','같은 크기의 물과 얼음을 비교한 설명으로 알맞은 것은 무엇인가요?',['물이 더 가벼워요.','얼음과 물의 무게가 같아요.','얼음이 더 가벼워요.'],2,'같은 부피의 얼음은 물보다 질량이 작아요. 그래서 물에 뜰 수 있어요.'],
+ braille:['건물의 안내판에 큰 글씨만 적혀 있다면 그 글을 보기 어려운 사람도 있어요. 볼록한 점자로 안내를 함께 적으면 손끝으로도 읽을 수 있어요.','안내판에 점자를 함께 적으면 누구에게 도움이 될까요?',['인쇄된 글씨를 보기 어려운 사람','안내판의 색을 구별하려는 사람','글씨를 더 멀리서 읽으려는 사람'],0,'점자는 손끝으로 읽을 수 있으므로 눈으로 글자를 읽기 어려운 사람도 안내를 알아볼 수 있어요.'],
+ 'seed-travel':['날개를 가진 씨앗은 바람을 타고 갈 수 있어요. 다른 모양의 씨앗은 물이나 동물의 도움으로 옮겨질 수도 있어요.','모양이 서로 다른 씨앗은 어떻게 퍼질 수 있을까요?',['크기가 달라도 꼭 같은 길로만 가요.','모양에 따라 퍼지는 방법이 다를 수 있어요.','날개를 가진 씨앗은 물에서만 퍼져요.'],1,'씨앗의 모양과 특성에 따라 바람, 물, 동물 등으로 퍼지는 방법이 달라질 수 있어요.'],
+ 'map-scale':['A 지도에서 1cm는 실제 100m이고 B 지도에서 1cm는 실제 200m라고 해요. 지도에서 잰 길이가 같아도 실제 거리는 다를 수 있어요.','두 지도에서 1cm씩 잰다면 실제 거리가 더 긴 쪽은 어느 지도일까요?',['A 지도','두 지도는 실제 거리가 같아요.','B 지도'],2,'A 지도는 실제 100m, B 지도는 실제 200m이므로 200m인 B 지도가 더 긴 거리를 나타내요.']
+});
+const verifyBefore112=isVerifiedReadingSource,evidenceBefore112=readingEvidenceFor;
+function guidedDefinition112(q){
+ if(q?.readingGuided112!==1||q.readingLong109===1||q.readingLong111===1||q.readingChoices93===1||q.readingTier!==0||![15,16].includes(q.readingBank)||q.readingSkill!=='이유·관계 생각하기'||!Array.isArray(q.opts)||(q.grade!==undefined&&(q.grade<3||q.grade>6)))return null;
+ const r=readingBank16.find(x=>x.id===q.contentId),g=readingGuided112[q.contentId];
+ if(!r||!g||q.src!==r.source||q.sourceVerified!==true||q.q!==r.passages[0]+'\n\n'+g[0]+'\n'+g[1]||q.answer!==g[2][g[3]]||q.ex!==g[4]||
+ JSON.stringify(q.opts.slice().sort())!==JSON.stringify(g[2].slice().sort()))return null;
+ return {r,g}
+}
+function extendGuided112(q,grade,day){
+ if(grade<3||grade>6||q?.readingTier!==0||q.readingGuided112===1||!verifyBefore112(q))return q;
+ const r=readingBank16.find(x=>x.id===q.contentId),g=readingGuided112[q.contentId];if(!r||!g)return q;
+ const {readingChoices93,...same}=q;
+ const k=hash(day+r.id+g[1])%g[2].length,opts=g[2].slice(k).concat(g[2].slice(0,k));
+ return {...same,q:r.passages[0]+'\n\n'+g[0]+'\n'+g[1],answer:g[2][g[3]],opts,ex:g[4],readingSkill:'이유·관계 생각하기',readingGuided112:1}
+}
+isVerifiedReadingSource=function(q){return q?.readingGuided112===1?!!guidedDefinition112(q):verifyBefore112(q)};
+readingEvidenceFor=function(q){if(q?.readingGuided112!==1)return evidenceBefore112(q);const v=guidedDefinition112(q);return v?v.r.passages[0]+' '+v.g[0]:''};
