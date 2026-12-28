@@ -36,7 +36,7 @@ const server=http.createServer((req,res)=>{
    const p=await c.newPage(),errors=[];
    p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
    await p.goto(url);await p.getByRole('heading',{name:'우리들의 배움탐험'}).waitFor();
-   assert(await p.getByRole('heading',{name:'학습 달력'}).isVisible());assert.equal(await p.locator('#child-nav .menu-icon[aria-hidden=true]').count(),5);assert(await p.getByRole('button',{name:'오늘의 학습',exact:true}).isVisible());passed++;
+   assert(await p.getByRole('button',{name:'📅 일자별 학습 달력'}).isVisible());assert.equal(await p.locator('#child-nav .menu-icon[aria-hidden=true]').count(),5);assert(await p.getByRole('button',{name:'오늘의 학습',exact:true}).isVisible());passed++;
    assert(await p.locator('#parent-nav').isHidden());assert.equal(await p.getByRole('button',{name:'마트 게임',exact:true}).count(),0);assert.equal(await p.getByRole('button',{name:'부모 설정',exact:true}).count(),0);passed++;
    // Select the first actual daily math question and answer through the UI.
    await p.getByRole('button',{name:'학습 시작 / 이어 풀기'}).nth(1).click();
@@ -53,7 +53,7 @@ const server=http.createServer((req,res)=>{
    assert.deepEqual(await p.evaluate(()=>({a:plan().answers['수학:0'].attempts,h:state.history.length})),once);
    const before=await p.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')));
    assert(before.history.some(e=>e.subject==='수학'&&e.ok));passed++;
-   await p.reload();await p.getByRole('heading',{name:'학습 달력'}).waitFor();
+   await p.reload();await p.getByRole('button',{name:'📅 일자별 학습 달력'}).waitFor();
    assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).history.length),before.history.length);passed++;
    await parentSettings(p);assert(await p.locator('#child-nav').isHidden());assert(await p.locator('#parent-nav').isVisible());passed++;
    await p.locator('#entryYear').fill('2024');await p.getByRole('button',{name:'학습 리포트',exact:true}).click();await p.getByRole('button',{name:'부모 설정',exact:true}).click();

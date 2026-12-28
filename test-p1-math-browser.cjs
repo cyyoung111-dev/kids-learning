@@ -27,7 +27,7 @@ const server=http.createServer((req,res)=>{
      localStorage.setItem('learning-v1',JSON.stringify(profile));
     });
     const p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
-    await p.goto(url);await p.getByRole('heading',{name:'학습 달력'}).waitFor();
+    await p.goto(url);await p.getByRole('button',{name:'📅 일자별 학습 달력'}).waitFor();
     // Seed a precise reproduction in the frozen current-day plan and open
     // the actual study screen. All subsequent submission/retry is via UI.
     const meta=await p.evaluate(kind=>{
