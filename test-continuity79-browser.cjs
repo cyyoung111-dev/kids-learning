@@ -30,7 +30,7 @@ const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://l
  assert.equal(await p.evaluate(()=>JSON.stringify({records:state.records,history:state.history,stars:state.stars})),old);
  assert.equal(await p.evaluate(()=>readDraft(activeProfile,'daily:2026-12-27:문해력:0').answer),'미제출 두번째 <b>답</b>');
  await p.locator('#day-rollover').click();assert.equal(await p.evaluate(()=>date),'2026-12-28');assert.equal(await p.evaluate(()=>state.history.length),1);
- await p.locator("button[onclick=\"choose('2026-12-27')\"]").click();await p.getByText('문해력 1번 · 최초 오답',{exact:true}).click();await p.getByText('문해력 1번 · 미제출 임시 입력',{exact:true}).click();
+ await p.locator('.calendar-open88').click();await p.locator('[data-date88="2026-12-27"]').click();await p.getByText('문해력 1번 · 최초 오답',{exact:true}).click();await p.getByText('문해력 1번 · 미제출 임시 입력',{exact:true}).click();
  const content=await p.locator('#app').innerText();assert.match(content,/힌트 단계/);assert.match(content,/미제출 두번째 <b>답<\/b>/);assert(!content.includes('특별한 숨은 정답'));assert.equal(await p.locator('#app details b').count(),0);assert.equal(await p.locator('#app button[onclick^="start("]').count(),0);
  assert.equal(await p.evaluate(()=>JSON.stringify(state.records['2026-12-27'])),JSON.stringify(JSON.parse(old).records['2026-12-27']));
  assert.equal(await p.evaluate(()=>state.stars),0);assert.deepEqual(errors,[]);

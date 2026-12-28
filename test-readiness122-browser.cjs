@@ -13,7 +13,7 @@ try{for(const [width,height] of [[360,640],[800,1024]]){
  await p.getByRole('button',{name:'놀이 홈',exact:true}).click();await p.getByRole('button',{name:'맞춤 놀이 시작',exact:true}).click();
  assert.equal(await p.locator('#curiosity122').count(),0);const answer=await p.evaluate(()=>preschoolCurrent().answer);await p.locator('#pre-choice-'+answer).click();const stars=await p.evaluate(()=>state.stars);await p.locator('#curiosity122').click();assert(await p.locator('#curiosity122').isDisabled());assert.equal(await p.evaluate(()=>state.stars),stars);assert.equal(await p.evaluate(()=>Object.keys(state.curiosity122).length),1);
  await p.reload();await p.getByRole('button',{name:'맞춤 놀이 이어하기'}).click();assert(await p.locator('#curiosity122').isDisabled());assert.equal(await p.evaluate(()=>Object.keys(state.curiosity122).length),1);
- await p.getByRole('button',{name:'쉬기',exact:true}).click();await p.getByRole('button',{name:'🎮 놀이터 바로 가기'}).click();
+ await p.getByRole('button',{name:'쉬기',exact:true}).click();await p.locator('#child-game').click();
  await p.getByRole('button',{name:'영어 낱말 퍼즐 시작',exact:true}).click();await p.locator('.word-puzzle-menu-grid119 button').first().click();
  const f=await p.evaluate(()=>{const c=englishPuzzleCase121(englishPuzzleRun121.id),tiles=wordPuzzleTiles119(c),selected=[];for(const ch of c.word){const i=tiles.findIndex((t,j)=>t===ch&&!selected.includes(j));selected.push(i)}return {id:c.id,selected}});
  for(const i of f.selected)await p.locator('[data-english-tile121="'+i+'"]').click();await p.getByRole('button',{name:'단어 확인',exact:true}).click();assert.match(await p.locator('#english-puzzle-feedback121').innerText(),/단어 완성/);assert.equal(await p.evaluate(()=>gameProgress(state,'englishwords').length),1);
