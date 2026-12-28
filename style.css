@@ -1427,3 +1427,24 @@ main:has(#app>section.daily-overview,#app>section.home-pre125) #profile-wallet12
 .cloud-steps131 li.current{background:#285446;color:#fff}
 .cloud-secondary131{font-size:14px;color:#52665a;border-top:1px solid #dce1d5;padding-top:10px}
 @media(min-width:760px){.report-kpis131{grid-template-columns:repeat(4,minmax(0,1fr))}.report-column131 small{font-size:12px}.report-chart131{padding:18px}}
+/* Parent mode is a management dashboard, not the child's decorative home.
+   Compact the persistent chrome so key figures enter the first phone screen. */
+main:has(#parent-nav:not([hidden]))>header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 8px;min-height:0;padding:10px 12px;border-radius:13px;box-shadow:none;background:#294f43}
+main:has(#parent-nav:not([hidden]))>header::before{display:none}
+main:has(#parent-nav:not([hidden]))>header .home-edition97{display:none}
+main:has(#parent-nav:not([hidden]))>header h1{font-size:clamp(17px,3vw,22px);line-height:1.25;grid-column:1;margin:0;letter-spacing:-.025em}
+main:has(#parent-nav:not([hidden]))>header #grade{grid-column:1;font-size:12px;margin:0}
+main:has(#parent-nav:not([hidden]))>header #install-app:not([hidden]){grid-column:2;grid-row:1/span 2;margin:0;min-height:44px;padding:6px 9px;font-size:12px;box-shadow:none;border-radius:8px}
+main:has(#parent-nav:not([hidden]))>header #update-notice,main:has(#parent-nav:not([hidden]))>header #apply-update,main:has(#parent-nav:not([hidden]))>header #install-status{grid-column:1/-1;margin:4px 0}
+main:has(#parent-nav:not([hidden]))>.role-bar{margin:7px 0;padding:4px 9px;min-height:44px}
+main:has(#parent-nav:not([hidden]))>.role-bar strong{font-size:14px}
+#parent-nav:not([hidden]){grid-template-columns:repeat(4,minmax(0,1fr));margin:6px 0;padding:5px;gap:5px}
+#parent-nav button{min-height:54px;gap:2px;padding:5px 2px;font-size:12px;box-shadow:none;border-radius:9px}
+#parent-nav .menu-icon svg{width:24px;height:24px}
+.parent-report93{padding:12px!important}
+.parent-report93>h2{margin:3px 0 9px;font-size:21px}
+.report-header131{gap:6px;margin-bottom:8px}
+.report-header131>p{margin:3px 0;font-size:12px}
+.report-source131{font-size:12px}
+.report-summary131{padding:8px!important;margin:0!important}
+@media(max-width:339px){#parent-nav:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}}
