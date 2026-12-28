@@ -433,9 +433,29 @@ function groupStudyControls(panel,q){
  }
  studyChoiceNumbers(panel.querySelector('.concept-options'));
 }
+// The short-phone dock sits next to the answer, not over the question.
+function placeStudyActions104(){
+ const panel=activeStudyPanel();if(!panel||typeof window==='undefined'||typeof window.matchMedia!=='function')return;
+ const dock=panel.querySelector('.study-action-dock93');if(!dock)return;
+ const short=window.matchMedia('(max-width:600px) and (max-height:760px) and (orientation:portrait)').matches;
+ if(!short){if(dock.parentElement!==panel)panel.append(dock);return}
+ const choices=panel.querySelector('.answer-choices,.pre-choices');
+ const feedback=panel.querySelector('#feedback,#pre-feedback');
+ if(panel.dataset.studyKind==='preschool'&&feedback){if(dock.previousElementSibling!==feedback)feedback.after(dock)}
+ else if(choices?.querySelector('button')){if(dock.previousElementSibling!==choices)choices.after(dock)}
+ else if(feedback){if(dock.nextElementSibling!==feedback)feedback.before(dock)}
+}
+if(typeof window!=='undefined'&&typeof window.addEventListener==='function')window.addEventListener('resize',placeStudyActions104);
 function syncStudyLayout(q,s){
  const panel=activeStudyPanel(),main=typeof document.querySelector==='function'&&document.querySelector('main');if(!panel||!main||parentMode)return;
  groupStudyControls(panel,q);
+ // Keep the original back and heading controls together on short phones.
+ const head=Array.from(panel.children).find(n=>n.tagName==='H2'),back=Array.from(panel.children).find(n=>n.tagName==='BUTTON'&&n.textContent.trim().startsWith('←'));
+ if(head&&back){const row=document.createElement('div');row.className='study-heading104';head.before(row);row.append(back,head)}
+ // Only genuinely short picture-play choices use the compact three-column row.
+ const preChoices=panel.querySelector('.pre-choices');
+ if(preChoices){const buttons=Array.from(preChoices.querySelectorAll('button'));preChoices.classList.toggle('pre-short104',buttons.length===3&&buttons.every(b=>Array.from((b.querySelector('.choice-label')?.textContent||b.textContent).trim()).length<=4))}
+ placeStudyActions104();
  // Reading starts with the passage and question, not a large illustration. Keep
  // the original art, accessible description, and source immediately afterward.
  const reading=panel.querySelector('#q:has(.reading-passage)'),art=panel.querySelector('#question-art');
