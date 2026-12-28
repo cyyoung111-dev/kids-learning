@@ -1326,3 +1326,9 @@ main:has(#app>section.daily-overview,#app>section.home-pre125) #profile-wallet12
 .profile-level127 small{font-size:11px}
 .profile-coins127{color:#725320;white-space:nowrap}
 @media(max-width:360px){main:has(#app>section.daily-overview,#app>section.home-pre125) #profile-wallet127:not([hidden]){gap:3px;padding:3px 5px;font-size:11px}.profile-level127 progress{width:28px}.profile-level127 small{font-size:10px}}
+/* v128 shared progression: keep next steps optional, no greyed-out wall of games. */
+.playground-levels128,.playground-foundation128{margin:12px 0;padding:10px 12px;border:1px solid #cbd4bf;border-radius:8px;background:#f8f6ec;color:#304e40}
+.playground-levels128 summary,.playground-foundation128 summary{font-weight:750;cursor:pointer;min-height:44px;padding:8px 2px}
+.playground-levels128 ul{padding-left:21px;margin:8px 0;line-height:1.6}
+.playground-levels128 small{display:block;color:#586c5c}
+.playground-foundation128 .game-hub-grid{margin-top:8px}
