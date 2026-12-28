@@ -1016,3 +1016,31 @@ wordReading110.push(
  ["분해","分解","물질이 더 작거나 단순한 물질로 나뉘는 과정.","곰팡이류가 죽은 나무를 분해해요.","60269","forest-fungi"],
  ["영양분","營養分","생물이 살아가고 자라는 데 필요한 물질.","낙엽이 분해되면 영양분이 흙으로 돌아갈 수 있어요.","68413","forest-fungi"]
 );
+
+// v0.117: six shortest/foundation topics, new assignments only.
+const readingExtensions117=Object.freeze({"hands":["손은 겉으로 깨끗해 보여도 눈에 보이지 않는 세균 등이 남아 있을 수 있습니다. 화장실에 다녀오거나 여러 사람이 쓰는 물건을 만진 뒤 음식에 손을 대면 그런 물질이 옮겨 갈 수 있습니다. 손을 씻을 때에는 비누를 묻히고 손톱 아래까지 약 20초 이상 문지른 뒤 깨끗한 흐르는 물로 헹굽니다. 물기를 닦아 내는 것까지 손 씻기의 한 과정입니다.","여러 사람이 만진 장난감을 정리한 뒤 간식을 먹으려 합니다. 손에 눈에 띄는 먼지가 없을 때 어떻게 하는 것이 좋을까요?",["먼지가 없으므로 손가락 끝만 물로 헹굽니다.","눈에 보이지 않아도 세균 등이 있을 수 있으므로 비누로 손 전체를 씻습니다.","간식을 먹고 나서 손을 씻으면 먹기 전에 씻는 것과 같은 효과가 있습니다."],1,"눈에 보이는 먼지가 없어도 세균 등이 남을 수 있고, 간식을 만질 때 옮겨 갈 수 있으므로 먼저 손을 씻는 것이 좋습니다.","손은 겉으로 깨끗해 보여도 눈에 보이지 않는 세균 등이 남아 있을 수 있습니다."],"legacy-fact-0":["달의 표면은 생각보다 많은 빛을 흡수하며, 닿은 태양빛의 약 10분의 1만 다시 내보냅니다. 달은 지구와 비교적 가까워 그 정도의 빛으로도 밤하늘에서 매우 밝게 보일 수 있습니다. 달 사진을 자세히 보면 밝은 부분과 어두운 부분을 찾을 수 있는데, 표면을 이루는 암석마다 빛을 반사하는 정도가 다르기 때문입니다. 달의 겉모습은 달을 이루는 물질을 알아보는 하나의 단서가 됩니다.","달의 밝은 부분과 어두운 부분이 찍힌 사진으로 과학자들이 살펴볼 수 있는 것은 무엇일까요?",["표면 암석마다 빛을 반사하는 정도가 달라지는 모습","달의 밝은 부분에서 태양빛이 새로 만들어지는 과정","달 전체에서 빛이 같은 양만큼 반사된다는 사실"],0,"달의 표면은 빛을 반사하는 정도가 서로 다른 암석으로 되어 있습니다. 사진 속 밝기의 차이는 그 물질을 조사할 단서가 됩니다.","표면을 이루는 암석마다 빛을 반사하는 정도가 다르기 때문입니다."],"legacy-fact-1":["우리가 쓰는 달력은 보통 한 해를 365일로 셉니다. 하지만 지구가 태양 주위를 도는 데 걸리는 시간은 약 365일과 6시간입니다. 이 차이가 몇 해 동안 쌓이면 실제 공전과 달력의 날짜가 조금씩 어긋납니다. 그래서 대부분 4년에 한 번 2월에 하루를 더하는 윤년을 두어 차이를 줄입니다. 자연의 움직임을 관찰하고 계산한 결과가 우리 생활 속 달력에 반영된 예입니다.","한 해마다 달력에 포함되지 않는 시간이 약 6시간이라면 4년 동안 얼마나 쌓일까요?",["약 6시간으로, 매해 차이는 다음 해에 사라집니다.","약 12시간으로, 2년 동안의 차이만 쌓입니다.","약 24시간으로, 하루만큼의 차이가 생깁니다."],2,"한 해의 약 6시간이 4번 쌓이면 6×4=24시간, 곧 약 하루입니다. 윤년은 공전과 달력의 차이를 줄이기 위한 방법입니다.","하지만 지구가 태양 주위를 도는 데 걸리는 시간은 약 365일과 6시간입니다."],"legacy-fact-2":["1446년의 훈민정음 해례본은 글자 스물여덟 자를 세상에 알릴 때 만든 책입니다. 세종이 새 글자를 만든 까닭을 설명한 글과 자음자·모음자의 소리, 글자를 사용하는 방법을 풀이한 부분이 있습니다. 오늘날 우리는 이 책을 통해 옛날 사람들이 어떤 글자를 썼는지만이 아니라 글자가 어떻게 사용되도록 만들어졌는지도 연구할 수 있습니다. 집에 있는 책에서 낯선 글자를 읽는 방법을 설명한 부분이 있는지 찾아보세요.","옛날 한글의 글자 모양만 그린 종이보다 훈민정음 해례본이 연구에 더 도움이 될 수 있는 까닭은?",["옛날 글자의 종류를 현대 글자의 개수와 같게 정해 주기 때문입니다.","글자를 만든 뜻과 소리, 사용 방법도 함께 설명되어 있기 때문입니다.","글자의 모양을 봐도 당시 소리와 쓰임은 모두 알 수 있기 때문입니다."],1,"훈민정음 해례본은 글자 모양 외에도 새 글자를 만든 뜻과 소리, 사용 방법에 관한 설명을 담고 있습니다.","세종이 새 글자를 만든 까닭을 설명한 글과 자음자·모음자의 소리, 글자를 사용하는 방법을 풀이한 부분이 있습니다."],"rainbow":["무지개를 찾을 때에는 비가 왔다는 사실만 확인하기보다 햇빛이 어느 쪽에 있는지도 살펴야 합니다. 공기 중에 작은 물방울이 있고 햇빛이 그 물방울을 통과하면 여러 색이 보일 수 있습니다. 무지개는 태양과 반대쪽 하늘에서 관찰됩니다. 그래서 햇빛을 등진 방향의 하늘을 안전하게 바라보면 무지개를 찾는 데 도움이 될 수 있습니다. 태양은 맨눈으로 직접 바라보지 마세요.","비가 그친 뒤 햇빛이 등 뒤에서 비치고 있습니다. 글을 바탕으로 무지개를 찾으려면 어디를 바라보는 것이 좋을까요?",["등 뒤의 태양 쪽이 아니라 앞쪽의 하늘","태양이 있는 방향만 계속 살피기","물방울이 어디에 있는지는 상관없이 땅만 바라보기"],0,"무지개는 관찰자가 태양을 등졌을 때 반대 방향의 하늘에서 보일 수 있습니다. 햇빛과 물방울의 위치를 함께 생각해야 합니다.","무지개는 태양과 반대쪽 하늘에서 관찰됩니다."],"exercise":["몸을 움직이는 활동은 운동 경기에서 누구보다 잘해야만 하는 일이 아닙니다. 어린이가 즐겁게 움직이면 근육과 뼈, 심장과 폐의 건강에 도움이 될 수 있으며, 집중하거나 기억하는 능력에도 좋은 영향을 줄 수 있습니다. 가족과 걷기, 공원에서 놀이하기처럼 생활 속에 활동을 넣는 방법을 찾아보세요. 자신이 좋아하는 움직임을 찾아 꾸준히 실천하는 것이 생활 속 신체활동을 늘리는 한 방법입니다.","달리기 경기에서 꼭 이겨야 운동 효과가 있다고 생각하는 친구에게 어떤 설명이 글의 내용과 가장 잘 맞을까요?",["좋아하는 활동은 재미는 있어도 집중력과 관련이 없습니다.","운동 결과뿐 아니라 꾸준히 즐겁게 몸을 움직이는 활동도 도움이 됩니다.","운동의 효과는 경기 순위로만 비교할 수 있습니다."],1,"신체활동은 경기 순위만 의미하는 것이 아니며, 생활 속에서 꾸준히 움직이는 것도 건강과 집중에 도움이 될 수 있습니다.","가족과 걷기, 공원에서 놀이하기처럼 생활 속에 활동을 넣는 방법을 찾아보세요."]});
+const verifyBefore117=isVerifiedReadingSource,evidenceBefore117=readingEvidenceFor;
+function originalReading117(q){
+ if(q?.readingLong117!==1||q.readingLong109===1||q.readingLong111===1||q.readingLong115===1||![1,2].includes(q.readingTier))return null;
+ const row=readingBank16.find(r=>r.id===q.contentId),d=readingExtensions117[q.contentId];if(!row||!d||typeof q.q!=='string')return null;
+ const prefix=row.passages[q.readingTier]+'\n\n'+d[0]+'\n';if(!q.q.startsWith(prefix))return null;
+ if(q.readingDeep117===1){
+  if(q.readingSkill!=='이유·관계 생각하기'||q.readingChoices93===1||q.src!==row.source||q.sourceVerified!==true||![15,16].includes(q.readingBank)||q.q!==prefix+d[1]||q.answer!==d[2][d[3]]||q.ex!==d[4]||!Array.isArray(q.opts)||JSON.stringify(q.opts.slice().sort())!==JSON.stringify(d[2].slice().sort())||!d[0].includes(d[5]))return null;
+  return {deep:true,evidence:d[5]}
+ }
+ const prompt=q.q.slice(prefix.length);if(!prompt||prompt.includes('\n'))return null;
+ const {readingLong117,...old}=q;old.q=row.passages[q.readingTier]+'\n'+prompt;
+ return verifyBefore117(old)?{old}:null
+}
+function extendReading117(q,grade,day){
+ if(q?.readingLong117===1||q?.readingLong109===1||q?.readingLong111===1||q?.readingLong115===1||grade<2||grade>6||![1,2].includes(q?.readingTier)||!verifyBefore117(q))return q;
+ const d=readingExtensions117[q.contentId];if(!d)return q;
+ const split=q.q.lastIndexOf('\n');if(split<0)return q;
+ if(q.readingSkill==='이유·관계 생각하기'&&Array.isArray(q.opts)){
+  const {readingChoices93,...same}=q,k=hash(day+q.contentId+d[1])%d[2].length,opts=d[2].slice(k).concat(d[2].slice(0,k));
+  return {...same,q:q.q.slice(0,split)+'\n\n'+d[0]+'\n'+d[1],opts,answer:d[2][d[3]],ex:d[4],readingLong117:1,readingDeep117:1}
+ }
+ return {...q,q:q.q.slice(0,split)+'\n\n'+d[0]+q.q.slice(split),readingLong117:1}
+}
+isVerifiedReadingSource=function(q){return q?.readingLong117===1?!!originalReading117(q):verifyBefore117(q)};
+readingEvidenceFor=function(q){if(q?.readingLong117!==1)return evidenceBefore117(q);const v=originalReading117(q);return v?(v.deep?v.evidence:evidenceBefore117(v.old)):''};
