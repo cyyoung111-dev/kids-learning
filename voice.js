@@ -164,7 +164,7 @@ function configurePronunciationPanel108(section,ctx,feedback){
  const target=$('pronunciation-target108');target.lang=ctx.lang;target.textContent=ctx.target;target.tabIndex=reading?0:-1;if(reading)target.setAttribute('aria-label','읽을 지문');else target.removeAttribute('aria-label');
  $('pronunciation-sample108').textContent=reading?'🔊 지문 듣기':'🔊 예시 발음 듣기';
  if(ctx.kind==='preschool'){const screen=feedback.closest?.('.study-screen');if(screen?.append)screen.append(section);else feedback.after(section)}
- else if(reading&&!ctx.graded){const passage=$('q');if(passage?.before)passage.before(section);else feedback.after(section)}
+ else if(reading&&!ctx.graded){const passage=$('q');if(passage?.after)passage.after(section);else feedback.after(section)}
  else feedback.after(section);
  if(section.open)section.open=false;
  pronunciationStatus108(pronunciationSupported108()?'녹음 버튼을 누르면 마이크 사용을 요청합니다.':'이 기기는 녹음 기능을 지원하지 않아요. 예시를 듣고 직접 소리 내어 말해 보세요.');pronunciationSync108();
