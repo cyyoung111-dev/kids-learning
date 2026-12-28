@@ -1290,3 +1290,28 @@ main:has(#apply-update:not([hidden])) #update-detail{display:none}
 @media(max-width:380px) and (max-height:700px){main:has(.home-pre125)>header{min-height:112px!important;padding:7px 10px!important}main:has(.home-pre125) #child-nav{padding:1px 0!important;margin:1px 0!important}.home-pre125{padding:8px!important}.home-pre125 .preschool-heading100{margin:0 0 4px}}
 
 .home-hero-title125{display:block;margin:0;font-size:clamp(18px,4vw,24px);line-height:1.15;font-weight:800;color:inherit}
+
+/* Reading mode is a focused reader, not a new learning attempt. The passage
+   scrolls inside the reader while record, playback and close remain visible. */
+body:has(.pronunciation-practice108[open]:is([data-practice-mode="read"],[data-practice-mode="explain"])){overflow:hidden}
+.pronunciation-practice108[open]:is([data-practice-mode="read"],[data-practice-mode="explain"]){position:fixed!important;inset:0!important;z-index:11000!important;box-sizing:border-box;width:100%!important;max-width:none!important;margin:0!important;border:0!important;border-radius:0!important;padding:10px max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:#f8f6ed;color:#173c31;overflow:hidden}
+.pronunciation-practice108[open]:is([data-practice-mode="read"],[data-practice-mode="explain"]) summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;max-width:900px;margin:auto;gap:8px;border-bottom:1px solid #d8dfd0;font-size:clamp(16px,3vw,22px)}
+.pronunciation-practice108[open]:is([data-practice-mode="read"],[data-practice-mode="explain"]) #pronunciation-optional126{display:none}
+#pronunciation-close126:not([hidden]){font-size:14px;color:#31594b;white-space:nowrap;padding:8px}
+.pronunciation-practice108[open]:is([data-practice-mode="read"],[data-practice-mode="explain"]) .pronunciation-body126{display:flex;flex-direction:column;min-height:0;height:calc(100vh - 68px);height:calc(100dvh - 68px);max-width:900px;margin:0 auto;gap:7px}
+.pronunciation-practice108[open]:is([data-practice-mode="read"],[data-practice-mode="explain"]) #pronunciation-help108{margin:0;font-size:13px;line-height:1.4}
+.pronunciation-practice108[open]:is([data-practice-mode="read"],[data-practice-mode="explain"]) #pronunciation-target108{flex:1 1 auto;min-height:50px;overflow:auto;overscroll-behavior:contain;white-space:pre-wrap;font-size:clamp(18px,3vw,24px);font-weight:550;line-height:1.75;background:#fffdf8;border:1px solid #d4ded2;border-radius:10px;padding:12px;margin:0}
+.pronunciation-practice108[open]:is([data-practice-mode="read"],[data-practice-mode="explain"]) .pronunciation-buttons108{flex:0 0 auto;gap:5px}
+.pronunciation-practice108[open]:is([data-practice-mode="read"],[data-practice-mode="explain"]) .pronunciation-buttons108 button{min-height:44px}
+.pronunciation-practice108[open]:is([data-practice-mode="read"],[data-practice-mode="explain"]) #pronunciation-record108{background:#275d47;color:#fff;grid-column:1/-1}
+.pronunciation-practice108[open]:is([data-practice-mode="read"],[data-practice-mode="explain"]) #pronunciation-status108{flex:0 0 auto;margin:0;font-size:13px;line-height:1.4;min-height:18px}
+@media(min-width:710px){.pronunciation-practice108[open]:is([data-practice-mode="read"],[data-practice-mode="explain"]) .pronunciation-buttons108{grid-template-columns:repeat(5,minmax(0,1fr))}.pronunciation-practice108[open]:is([data-practice-mode="read"],[data-practice-mode="explain"]) #pronunciation-record108{grid-column:auto}}
+
+.pre-input126{padding:8px 10px;border:1px solid #dfd3b7;border-radius:9px;background:#fffaf0;margin:6px 0;min-width:0}
+.pre-input126 summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:#315748;cursor:pointer}
+.pre-input126 label{display:block;font-size:12px;line-height:1.4;margin:4px 0}
+.pre-input126 input{width:100%;margin:4px 0;min-height:44px;box-sizing:border-box}
+.pre-input-actions126{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pre-input-actions126 button{min-height:44px;margin:0;font-size:14px}
+#pre-input-status126:empty{display:none}
+#pre-input-status126{font-size:13px;margin:6px 0;color:#34574a}
