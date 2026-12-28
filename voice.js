@@ -104,11 +104,14 @@ function pronunciationTarget108(q){
 function pronunciationSupported108(){
  return typeof window!=='undefined'&&typeof window.MediaRecorder==='function'&&typeof navigator!=='undefined'&&typeof navigator.mediaDevices?.getUserMedia==='function'&&typeof URL!=='undefined'&&typeof URL.createObjectURL==='function';
 }
+// Short phrases retain their original time. Read-aloud practice allows
+// a slower pace for longer passages without storing or uploading audio.
+function readingRecordSeconds114(passage){const n=Array.from(String(passage||'').replace(/\s/g,'')).length;return n<=100?45:n<=190?90:120}
 function pronunciationContext108(){
  if(typeof parentMode!=='undefined'&&parentMode)return null;
  const target=pronunciationTarget108(current);if(target)return {identity:current,target,kind:'study',lang:'en-US',seconds:15};
  if(current?.readingSkill&&typeof current.q==='string'&&current.q.includes('\n')&&typeof isVerifiedReadingSource==='function'&&isVerifiedReadingSource(current)){
-  const passage=current.q.slice(0,current.q.lastIndexOf('\n'));if(passage&&passage.length<=1200)return {identity:current,target:passage,kind:'reading',lang:'ko-KR',seconds:45,graded:!!current.attemptSaved};
+  const passage=current.q.slice(0,current.q.lastIndexOf('\n'));if(passage&&passage.length<=1200)return {identity:current,target:passage,kind:'reading',lang:'ko-KR',seconds:readingRecordSeconds114(passage),graded:!!current.attemptSaved};
  }
  if(typeof preschoolSession!=='undefined'&&preschoolSession?.answered&&typeof preschoolCurrent==='function'){
   const q=preschoolCurrent();if(q?.category==='english'&&q.audioLang93!=='ko-KR'&&typeof q.audio==='string'&&q.audio.length<=300&&/[A-Za-z]/.test(q.audio))return {identity:preschoolSession,target:q.audio,kind:'preschool',lang:'en-US',seconds:15};
@@ -157,7 +160,7 @@ function configurePronunciationPanel108(section,ctx,feedback){
  if(section.dataset)section.dataset.practiceMode=mode;
  const title=reading?(ctx.graded?'📖 내 말로 설명하고 들어보기':'📖 지문 읽고 내 목소리 듣기'):'🎧 발음 비교 연습';
  $('pronunciation-title108').textContent=title;section.setAttribute('aria-label',title);
- $('pronunciation-help108').textContent=(reading?(ctx.graded?'글에서 알아낸 내용을 내 말로 설명하고 녹음을 들어 보세요.':'지문을 천천히 소리 내어 읽고 내 목소리를 들어 보세요. 낭독은 답 제출과 별개예요.'):'예시를 듣고 따라 말한 다음 내 목소리와 비교해 보세요. 처음·끝 소리와 문장의 리듬도 들어 보세요.')+' 녹음은 지금 화면에만 남고, 문제를 채점하거나 나가면 삭제됩니다. 서버와 부모 리포트로 보내지 않아요.';
+ $('pronunciation-help108').textContent=(reading?(ctx.graded?'글에서 알아낸 내용을 내 말로 설명하고 녹음을 들어 보세요.':'지문을 천천히 소리 내어 읽고 내 목소리를 들어 보세요. 낭독은 답 제출과 별개예요.'):'예시를 듣고 따라 말한 다음 내 목소리와 비교해 보세요. 처음·끝 소리와 문장의 리듬도 들어 보세요.')+(reading?' 최대 '+ctx.seconds+'초까지 녹음할 수 있어요.':'')+' 녹음은 지금 화면에만 남고, 문제를 채점하거나 나가면 삭제됩니다. 서버와 부모 리포트로 보내지 않아요.';
  const target=$('pronunciation-target108');target.lang=ctx.lang;target.textContent=reading?'지문은 위에서 읽어요.':ctx.target;
  $('pronunciation-sample108').textContent=reading?'🔊 지문 듣기':'🔊 예시 발음 듣기';
  if(ctx.kind==='preschool'){const screen=feedback.closest?.('.study-screen');if(screen?.append)screen.append(section);else feedback.after(section)}
@@ -191,15 +194,30 @@ async function togglePronunciationRecording108(){
  try{
   const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
   if(!valid()){pronunciationStopTracks108(stream);return false}
-  s.stream=stream;s.recorder=new window.MediaRecorder(stream);
+  s.stream=stream;
+  // Prefer a bounded speech bitrate for longer readings, while retaining a
+  // compatible default on engines that reject this optional setting.
+  if(ctx.kind==='reading'&&ctx.seconds>45){
+   try{s.recorder=new window.MediaRecorder(stream,{audioBitsPerSecond:64000})}
+   catch(e){if(!['TypeError','NotSupportedError'].includes(e?.name))throw e;s.recorder=new window.MediaRecorder(stream)}
+  }else s.recorder=new window.MediaRecorder(stream);
   const r=s.recorder;
-  r.ondataavailable=e=>{if(!valid()||!e.data?.size)return;s.bytes+=e.data.size;if(s.bytes>2*1024*1024){stopPronunciationPractice108();pronunciationStatus108('녹음 크기가 너무 커져 삭제했어요. 짧게 다시 시도해 주세요.');return}s.chunks.push(e.data)};
+  r.ondataavailable=e=>{
+   if(!valid()||!e.data?.size)return;
+   // Finish before the hard cap, leaving headroom for the recorder's final
+   // chunk. Never retain a malformed prefix or data in excess of the cap.
+   if(s.bytes+e.data.size>2*1024*1024){stopPronunciationPractice108();pronunciationStatus108('녹음 크기가 너무 커졌어요. 짧게 다시 시도해 주세요.');return}
+   s.bytes+=e.data.size;s.chunks.push(e.data);
+   if(s.kind==='reading'&&s.seconds>45&&s.phase==='recording'&&s.bytes>=1792*1024){
+    s.limited=true;finishPronunciationRecording108(s)
+   }
+  };
   r.onerror=()=>{if(valid()){stopPronunciationPractice108();pronunciationStatus108('녹음을 완료하지 못했어요. 마이크를 확인하고 다시 시도해 주세요.')}};
   r.onstop=()=>{
    pronunciationStopTracks108(stream);if(s.timer)clearTimeout(s.timer);s.timer=null;
    if(!valid())return;
    if(!s.chunks.length){stopPronunciationPractice108();pronunciationStatus108('녹음된 소리가 없어요. 다시 말해 보세요.');return}
-   try{const blob=new Blob(s.chunks,{type:r.mimeType||s.chunks[0].type||'audio/webm'});s.chunks=[];s.url=URL.createObjectURL(blob);s.phase='ready';const audio=$('pronunciation-audio108');audio.src=s.url;audio.onended=()=>{if(pronunciation108===s){s.playing=false;pronunciationSync108()}};audio.onerror=()=>{if(pronunciation108===s){pronunciationStopPlayback108();pronunciationStatus108('이 기기에서 녹음을 재생할 수 없어요. 다시 시도해 보세요.')}};pronunciationStatus108(s.kind==='reading'?'녹음했어요. 내 목소리를 듣고 내용이 잘 전달되는지 확인해 보세요.':'녹음했어요. 예시 발음과 내 목소리를 번갈아 들어 보세요.');pronunciationSync108()}
+   try{const blob=new Blob(s.chunks,{type:r.mimeType||s.chunks[0].type||'audio/webm'});s.chunks=[];s.url=URL.createObjectURL(blob);s.phase='ready';const audio=$('pronunciation-audio108');audio.src=s.url;audio.onended=()=>{if(pronunciation108===s){s.playing=false;pronunciationSync108()}};audio.onerror=()=>{if(pronunciation108===s){pronunciationStopPlayback108();pronunciationStatus108('이 기기에서 녹음을 재생할 수 없어요. 다시 시도해 보세요.')}};pronunciationStatus108(s.limited?'용량 제한에 가까워 여기까지 녹음을 마쳤어요. 내 목소리를 들어 보세요.':s.kind==='reading'?'녹음했어요. 내 목소리를 듣고 내용이 잘 전달되는지 확인해 보세요.':'녹음했어요. 예시 발음과 내 목소리를 번갈아 들어 보세요.');pronunciationSync108()}
    catch{stopPronunciationPractice108();pronunciationStatus108('녹음 파일을 만들지 못했어요. 다시 시도해 주세요.')}
   };
   r.start(500);s.phase='recording';s.timer=setTimeout(()=>{if(valid()&&s.phase==='recording')finishPronunciationRecording108(s)},s.seconds*1000);
