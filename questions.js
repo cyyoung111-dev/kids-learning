@@ -901,6 +901,7 @@ function rotationMarked78(q,key,last,day){
  if(key)last.set(key,day);return result
 }
 function reviewBadge78(q){
+ if(q?.languageMaintenance123===true)return '<p class="muted rotation-review-label">🌱 지금 수준 연습 · 배운 원리를 새 자료에 적용해요.</p>';
  if(q?.languageProbe121===true)return '<p class="muted rotation-review-label">🌱 새로운 수준 도전 · 충분히 생각해 봐요.</p>';
  if(q?.skillProbe120===true)return '<p class="muted rotation-review-label">🌱 개념 도전 · 배운 원리를 새로운 상황에 적용해요.</p>';
  return ['오늘 다시 복습','최근 학습 복습'].includes(q?.rotationReview)?'<p class="muted rotation-review-label">🌱 '+q.rotationReview+' · 이전에 만난 문제나 표현이에요.</p>':q?.generationLabel90?'<p class="muted rotation-review-label">✨ '+q.generationLabel90+'</p>':q?.readingBank===16?'<p class="muted rotation-review-label">✨ 새 자료 · 글의 근거를 찾아요.</p>':''
@@ -941,6 +942,7 @@ function assignLearningRotation78(profile,p,day){
 }
 function rotationQuestionForSlot78(ctx,slot){
  const p=ctx.plan,index=p.rotation78?.indices?.[ctx.subject]?.[slot];
+ if(p.languageMaintenance123?.[ctx.subject]?.[slot])return languageMaintenanceQuestion123(p,ctx.date,p.languageMaintenance123[ctx.subject][slot]);
  if(p.languageProbes121?.[ctx.subject]?.slot===slot)return languageProbeQuestion121(p,ctx.date,p.languageProbes121[ctx.subject]);
  if(ctx.subject==='수학'&&p.skillProbe120?.slot===slot)return mathProbeQuestion120(p,ctx.date,p.skillProbe120);
  if(!Number.isInteger(index)||index<0)return makeQuestion(ctx,slot);
@@ -1229,3 +1231,32 @@ function addLanguageProbes121(profile,p,day){
  return p;
 }
 function languageReview121(profile,g,day){if(!Number.isInteger(g)||g<1||g>6)return [];return Object.entries(languageSkills121).flatMap(([s,skills])=>skills.map(k=>languageDecision121(profile,day,g,s,k))).filter(r=>r.base.n>0)}
+
+// v123: successful higher-level evidence should not leave the learner with
+// only their enrollment-level bank after the last available challenge.
+function languageMaintenanceQuestion123(p,day,spec){
+ return {...languageProbeQuestion121(p,day,spec),languageMaintenance123:true};
+}
+function addLanguageMaintenance123(profile,p,day){
+ if((profile.config?.difficulty||'auto')!=='auto'||p.grade<1||p.grade>=6)return p;
+ const enrolled=p.grade,all={};
+ for(const s of Object.keys(languageSkills121)){
+  const target=p.targets[subjects.indexOf(s)]||0;if(target<3)continue;
+  const decisions=new Map(languageSkills121[s].map(skill=>[skill,languageDecision121(profile,day,enrolled,s,skill)]));
+  const slots=Object.entries(p.questions).filter(([k,q])=>k.startsWith(s+':')&&!q.rotationReview&&!q.languageProbe121&&decisions.get(languageSkill121(q,s))?.verifiedGrade>enrolled);
+  const seen=new Set([...Object.values(profile.records||{}).flatMap(r=>Object.entries(r.questions||{}).filter(([k])=>k.startsWith(s+':'))).map(([,q])=>questionRotationKey78(q,s,q.grade)),...Object.entries(p.questions).filter(([k])=>k.startsWith(s+':')).map(([,q])=>questionRotationKey78(q,s,q.grade))]);
+  const max=Math.min(2,Math.floor(target/3)),selected={};
+  for(const [key,old] of slots){
+   const skill=languageSkill121(old,s),n=decisions.get(skill).verifiedGrade,slot=Number(key.split(':')[1]),level=2;
+   const prior=s==='문해력'?languageReadingPool121(n-1,2):english90Pool(n-1),current=s==='문해력'?languageReadingPool121(n,level):english90Pool(n),lower=new Set(prior.map(r=>s==='문해력'?r.id:rotationEnglishKey78(r.phrase)));
+   const candidates=current.filter(r=>!lower.has(s==='문해력'?r.id:rotationEnglishKey78(r.phrase))).sort((a,b)=>hash(day+':maintain:'+skill+a.id)-hash(day+':maintain:'+skill+b.id));
+   for(const r of candidates){const spec={subject:s,slot,skill,grade:n,level,rowId:r.id};let q;try{q=languageMaintenanceQuestion123(p,day,spec)}catch(_){continue}const k=questionRotationKey78(q,s,n);if(!k||seen.has(k))continue;
+    selected[slot]=spec;p.questions[key]=q;p.rotation78.reviews[s][slot]=null;seen.add(k);break;
+   }
+   if(Object.keys(selected).length>=max)break;
+  }
+  if(Object.keys(selected).length)all[s]=selected;
+ }
+ if(Object.keys(all).length)p.languageMaintenance123=all;
+ return p;
+}
