@@ -1378,3 +1378,5 @@ main:has(#app>section.daily-overview,#app>section.home-pre125) #profile-wallet12
  .explorer-shop .character-grid,.explorer-shop .accessory-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.explorer-shop .shop-tile95 [data-shop-item]{min-height:116px;padding:5px}.explorer-shop .shop-tile95 strong{font-size:13px}.explorer-shop .shop-tile95 small{font-size:11px}.explorer-shop .shop-tile95 .shop-preview95{min-height:44px;margin:0;font-size:13px}
 }
 @media(max-width:349px){.calendar-strip88,.calendar-view88{padding-inline:4px!important}.calendar-week88,.calendar-grid88{gap:1px}.calendar-week88 button,.calendar-grid88 button{min-height:52px}}
+
+#kids-cloud-card .cloud-guide130{margin:8px 0;padding:10px;font-size:15px}#kids-cloud-card #kids-cloud-auth label{margin:7px 0 3px}#kids-cloud-card #kids-cloud-auth input{margin-top:3px}#kids-cloud-card .cloud-back130{margin-top:10px}
