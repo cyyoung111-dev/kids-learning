@@ -74,3 +74,46 @@ function saveReflectionReview(choice){
  const previous=last.review;last.review={choice,feedback,day:today()};if(!save(true)){last.review=previous;$('feedback').textContent=studySaveRetrySafe()?'확인 저장 실패 · 초안을 유지했어요. 다시 시도해 주세요.':'저장 상태가 달라졌어요. 초안을 보존하고 백업을 확인해 주세요.';return false}
  draftClear();parentReflectionReview(parentReflectionDay);$('feedback').textContent='부모님 의견을 저장했어요.';return true
 }
+
+// A child/parent-entered curiosity bookmark, not a score or an aptitude label.
+// Only the question topic and day are saved; no personal recording or message.
+function validCuriosity122(x){
+ return x===undefined||!!x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length<=3000&&JSON.stringify(x).length<=250000&&Object.entries(x).every(([k,v])=>v&&validReflectionDay(v.day)&&typeof v.topic==='string'&&v.topic.trim().length>0&&v.topic.length<=80&&['문해력','수학','영어','입학 전'].includes(v.subject)&&typeof v.key==='string'&&v.key.length>0&&v.key.length<=200&&k===v.day+'|'+v.subject+'|'+v.key);
+}
+function curiosityCurrent122(){
+ if(parentMode)return null;
+ const day=today();
+ if(typeof preschoolSession!=='undefined'&&preschoolSession?.answered){
+  const q=preschoolCurrent();if(!q||preschoolSession.day!==day)return null;
+  return {day,subject:'입학 전',key:q.id,topic:preschoolCategories[q.category]?.[1]||'놀이'};
+ }
+ const q=current;if(!q?.attemptSaved||q.hintPending)return null;
+ const s=practiceSession?units.find(u=>u.id===practiceSession.id)?.subject:typeof subject==='string'?subject:null;
+ if(!['문해력','수학','영어'].includes(s))return null;
+ const name=q.topic||units.find(u=>u.id===q.unit)?.name||s;
+ const key=q.contentId||q.englishId||q.id||questionRotationKey78(q,s,q.grade);
+ if(typeof key!=='string'||!key||key.length>200||typeof name!=='string'||!name.trim()||name.length>80)return null;
+ return {day,subject:s,key,topic:name};
+}
+function curiosityKey122(row){return row.day+'|'+row.subject+'|'+row.key}
+function curiosityMark122(){
+ if(holdLearning())return false;const row=curiosityCurrent122(),el=$('curiosity122');if(!row||!el)return false;
+ const k=curiosityKey122(row),old=state.curiosity122;if(old?.[k])return true;
+ const next={...(old||{}),[k]:row};if(!validCuriosity122(next)){el.textContent='관심 기록이 많아요. 부모님과 확인해요.';return false}
+ state.curiosity122=next;if(!save(true)){if(old===undefined)delete state.curiosity122;else state.curiosity122=old;el.textContent='저장하지 못했어요. 다시 눌러 주세요.';return false}
+ el.textContent='✓ 더 알아보고 싶은 주제로 저장했어요';el.disabled=true;return true;
+}
+function renderCuriosity122(){
+ const prev=$('curiosity122'),row=curiosityCurrent122();if(!row){prev?.remove?.();return}
+ const f=$('feedback')||$('pre-feedback');if(!f?.parentElement||typeof document.createElement!=='function')return;
+ const b=prev||document.createElement('button');b.id='curiosity122';b.type='button';b.className='curiosity-mark122';b.onclick=curiosityMark122;const marked=!!state.curiosity122?.[curiosityKey122(row)];
+ b.textContent=marked?'✓ 더 알아보고 싶은 주제로 저장했어요':'💡 이 주제 더 궁금해요';b.disabled=marked;
+ if(!prev){const anchor=$('pre-next')||f;anchor.after(b)}
+}
+function curiosityReport122(profile,from,end){
+ const marks=Object.values(profile.curiosity122||{}).filter(r=>r.day>=from&&r.day<=end),groups=new Map();
+ for(const m of marks){const k=m.subject+'|'+m.topic;let g=groups.get(k)||{topic:m.topic,subject:m.subject,days:new Set(),n:0,last:m.day};g.n++;g.days.add(m.day);if(m.day>g.last)g.last=m.day;groups.set(k,g)}
+ const rows=[...groups.values()].sort((a,b)=>b.days.size-a.days.size||b.last.localeCompare(a.last)||a.topic.localeCompare(b.topic,'ko'));
+ if(!rows.length)return '<details class="curiosity-report122"><summary>더 궁금해요 · 관심 주제</summary><p>아이 또는 함께한 보호자가 ‘더 궁금해요’를 눌러 저장한 주제가 이곳에 표시됩니다. 아직 표시된 주제는 없어요. 관심을 보이지 않았다는 판단을 뜻하지 않습니다.</p></details>';
+ return '<details class="curiosity-report122"><summary>더 궁금해요 · 관심 주제 '+rows.length+'개</summary><p>아이와 함께 체크한 소재의 기록입니다. 정답률이나 적성 판정이 아닙니다. 학습 상황에서 무엇이 궁금했는지 함께 이야기해 보세요.</p>'+rows.map(r=>'<p><strong>'+learningEscape(r.topic)+'</strong> · '+learningEscape(r.subject)+' · '+r.days.size+'일 · '+r.n+'번 · 최근 '+r.last+'</p>').join('')+'<p>가족 질문: 이 주제에 대해 책이나 도서관에서 무엇을 더 찾아보고 싶나요?</p></details>';
+}

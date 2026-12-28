@@ -593,10 +593,12 @@ const englishWordPuzzleBank121=[
 gameCatalog.push({id:'englishwords',name:'영어 낱말 퍼즐',description:'발음·그림·문장으로 영어 철자를 생각해요.',missions:englishWordPuzzleBank121.map(c=>c.id),open:'englishWordPuzzleMenu121()',grouped:true});
 const englishPuzzleCase121=id=>englishWordPuzzleBank121.find(x=>x.id===id),englishPuzzleKey121=c=>'english-puzzle121:'+c.id;
 function englishPuzzleLearned121(p,day){
- const rows=[],note=(text,date,wrong)=>{const words=String(text||'').toLowerCase().match(/[a-z]+/g)||[];for(const w of words){const c=englishWordPuzzleBank121.find(x=>x.word===w);if(c)rows.push({id:c.id,day:date,wrong})}};
- for(const [d,r] of Object.entries(p.records||{})){if(d>day)continue;for(const [k,a] of Object.entries(r.answers||{})){if(!k.startsWith('영어:')||typeof a.first!=='boolean'||a.hintPending)continue;const q=r.questions?.[k];if(!q)continue;const bank=english90Pool(q.grade||r.grade),item=bank.find(x=>x.id===q.englishId);note(item?.phrase||q.audio||q.answer,d,a.first===false)}}
+ const out=new Map(),words=new Map(englishWordPuzzleBank121.map(c=>[c.word,c.id])),pools=new Map();
+ const note=(text,date,wrong)=>{for(const w of String(text||'').toLowerCase().match(/[a-z]+/g)||[]){const id=words.get(w),prior=out.get(id);if(id&&(!prior||prior.day<date||prior.day===date&&wrong&&!prior.wrong))out.set(id,{id,day:date,wrong})}};
+ for(const [d,r] of Object.entries(p.records||{})){if(d>day)continue;for(const [k,a] of Object.entries(r.answers||{})){if(!k.startsWith('영어:')||typeof a.first!=='boolean'||a.hintPending)continue;const q=r.questions?.[k];if(!q)continue;const grade=diagnosticGrade(q.grade||r.grade);if(!pools.has(grade))pools.set(grade,new Map(english90Pool(grade).map(x=>[x.id,x.phrase])));note(pools.get(grade).get(q.englishId)||q.audio||q.answer,d,a.first===false)}}
  for(const e of p.preschoolAdaptive86?.evidence||[]){if(e.day<=day&&e.category==='english'){const q=preschoolLookup89(e.id);if(q?.audio)note(q.audio,e.day,!e.ok)}}
- const out=new Map();for(const row of rows.sort((a,b)=>b.day.localeCompare(a.day)))if(!out.has(row.id))out.set(row.id,row);return [...out.values()];
+ for(const e of p.history||[]){if(e.mode!=='practice'||e.subject!=='영어'||e.day>day||e.practiceHintPending&&!e.practiceHintRetry||!e.answerDetail)continue;note(e.answerDetail.expected+' '+e.answerDetail.prompt,e.day,!e.ok)}
+ return [...out.values()].sort((a,b)=>b.day.localeCompare(a.day));
 }
 function englishPuzzleLevel121(p,g,day){const done=gameProgress(p,'englishwords').length,known=englishPuzzleLearned121(p,day),diagnostic=g<1?preLevel86(p,'english',day):null;
  // No age ceiling: prior exposure, known skill and voluntary play can unlock
