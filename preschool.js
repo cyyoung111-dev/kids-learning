@@ -268,7 +268,7 @@ function preschoolDayBoundary80(){
 function preschoolAnswer(i){
  if(!preschoolActive()||parentMode||!preschoolSession||preschoolDayBoundary80()||preschoolAnswered||holdLearning())return;const q=preschoolCurrent();if(!q.opts[i])return;
  const next={...preschoolSession,interacted:true,answered:i===q.answer,first86:preFirst86(preschoolSession,q,i===q.answer),lastChoice87:i,tried:[...new Set([...(preschoolSession.tried||[]),q.id])]};if(!savePreschoolSession(next)){$('pre-feedback').textContent='임시 저장을 확인해 주세요.';return}preschoolSession=next;
- if(next.answered){preschoolAnswered=true;preFeedback87('success','잘했어요! '+q.opts[q.answer]+(q.explain?' · '+q.explain:'')+(q.skill89?' · 어떻게 알았는지 부모와 이야기해요.':''));preschoolMarkCorrect(q);$('pre-next').disabled=false}else{preFeedback87('retry','괜찮아요. '+(q.hint||preschoolCategories[q.category][2]));preWrong87(i)}
+ if(next.answered){preschoolAnswered=true;preFeedback87('success','잘했어요! '+q.opts[q.answer]+(q.explain?' · '+q.explain:'')+(q.skill89?' · 어떻게 알았는지 부모와 이야기해요.':''));preschoolMarkCorrect(q);$('pre-next').disabled=false;revealPreschoolNext104()}else{preFeedback87('retry','괜찮아요. '+(q.hint||preschoolCategories[q.category][2]));preWrong87(i)}
 }
 function preschoolNext(skip=false){
  if(!preschoolActive()||parentMode||!preschoolSession||preschoolDayBoundary80()||(!skip&&!preschoolAnswered)||holdLearning())return;const s=preschoolSession;
@@ -397,7 +397,16 @@ function familyTalk86(g,day=today()){const choices=familyTalkChoices91(g,day);if
 
 function familyReason86(q){if(!q)return '';const cat=q.category||q.subject;return ({number:'그 답을 어떻게 세었는지 아빠·엄마에게 손가락이나 물건으로 보여 주세요.',shape:'모양의 어떤 특징을 보고 골랐는지 말해요.',pattern:'무슨 규칙이 반복되는지 설명하고 다음 규칙도 만들어 봐요.',korean:'문장이나 그림에서 어떤 단서를 찾았는지 이야기해요.',english:'그 영어 말이 어떤 상황에서 쓰이는지 부모와 말해 봐요.',life:'다른 선택을 했다면 어떤 일이 생길지 이야기해요.'}[cat]||'어떻게 생각했는지 다른 방법도 함께 말해 봐요.')}
 
-function preFeedback87(kind,text){const el=$('pre-feedback');if(!el)return;el.textContent=text;el.setAttribute?.('data-feedback-kind',kind);if(typeof window!=='undefined'&&typeof el.getBoundingClientRect==='function'){const r=el.getBoundingClientRect(),dock=activeStudyPanel()?.querySelector?.('.study-action-dock93'),edge=dock&&typeof getComputedStyle==='function'&&getComputedStyle(dock).position==='fixed'?dock.getBoundingClientRect().top:innerHeight;if(r.bottom>edge||r.top<0)el.scrollIntoView?.({block:'nearest',behavior:'auto'});if(kind==='success'&&dock&&typeof getComputedStyle==='function'&&getComputedStyle(dock).position==='static'&&dock.getBoundingClientRect().bottom>innerHeight)dock.scrollIntoView?.({block:'nearest',behavior:'auto'})}}
+function preFeedback87(kind,text){const el=$('pre-feedback');if(!el)return;el.textContent=text;el.setAttribute?.('data-feedback-kind',kind);if(typeof window!=='undefined'&&typeof el.getBoundingClientRect==='function'){const r=el.getBoundingClientRect(),dock=activeStudyPanel()?.querySelector?.('.study-action-dock93'),edge=dock&&typeof getComputedStyle==='function'&&getComputedStyle(dock).position==='fixed'?dock.getBoundingClientRect().top:innerHeight;if(r.bottom>edge||r.top<0)el.scrollIntoView?.({block:'nearest',behavior:'auto'})}}
+// After marking the choice and enabling Next, its final height can grow
+// on 320px screens. Reveal the final action, not the pre-mark geometry.
+function revealPreschoolNext104(){
+ if(typeof window==='undefined'||typeof getComputedStyle!=='function')return;
+ const panel=activeStudyPanel(),dock=panel?.querySelector?.('.study-action-dock93');
+ if(!dock||getComputedStyle(dock).position!=='static')return;
+ const reveal=()=>{if(activeStudyPanel()===panel&&getComputedStyle(dock).position==='static'&&dock.getBoundingClientRect().bottom>innerHeight-10)dock.scrollIntoView?.({block:'end',behavior:'auto'})};
+ reveal();if(typeof requestAnimationFrame==='function')requestAnimationFrame(reveal)
+}
 function preWrong87(i){for(const [j,b] of Array.from(document.querySelectorAll?.('#app .pre-choices button')||[]).entries())b.classList.toggle('pre-wrong',j===i)}
 
 // Daily preschool plans are frozen once first completed; legacy participation is never reconstructed.
