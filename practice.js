@@ -16,7 +16,7 @@ function unitQuestionsRotated78(id,day,g,level){
   // merely to move an unseen context before its root; label repeats.
   return unitQuestions(id,day,g,level).map(q=>rotationMarked78(q,questionRotationKey78(q,u.subject,g),last,day))
  }else{
-  const p={version:28,grade:g,levels:{[u.subject]:level},englishFocus:englishFocus82(state,g,day),englishOrder:english90Schedule(state,g,day).order,mathFocus:mathFocus82(state,g,day,true,level)?.skill||null};if(u.subject==='문해력'){const reading=readingSchedule93(state,g,level,day);p.readingOrder=reading.order;p.readingFocus=reading.focus}
+  const p={version:28,readingExtension109:true,grade:g,levels:{[u.subject]:level},englishFocus:englishFocus82(state,g,day),englishOrder:english90Schedule(state,g,day).order,mathFocus:mathFocus82(state,g,day,true,level)?.skill||null};if(u.subject==='문해력'){const reading=readingSchedule93(state,g,level,day);p.readingOrder=reading.order;p.readingFocus=reading.focus}
   if(u.subject==='수학'&&!math21PracticeUnits(g,term,level).includes(id))return [];
   // Rotate phrase identities before rendering, not finished question objects.
   // This preserves the learner's listening/reading/expression skill cycle.
