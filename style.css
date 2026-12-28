@@ -1195,3 +1195,17 @@ main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#min
 /* Separate paragraphs without adding another card or instructional label. */
 .long-reading109 p+p{margin-top:.85em}
 .long-reading109 p{line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+
+/* Compact standalone word lookup with no extra study-screen controls. */
+.word-guide-entry110{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #c9d9c9;border-radius:12px;padding:12px;margin:10px 0;background:#eff5e9}
+.word-guide-entry110 strong,.word-guide-entry110 small{display:block}.word-guide-entry110 small{color:#456056;margin-top:4px}
+.word-guide-entry110 button{flex:0 0 auto;min-height:44px}
+.word-guide110 label{display:block;font-weight:700;margin:12px 0 4px}
+.word-guide110 input{width:100%;box-sizing:border-box;min-height:48px;font-size:18px}
+.word-tabs110{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.word-tabs110 button{min-height:44px;flex:1 1 auto;padding:8px 10px}
+.word-tabs110 button[aria-pressed=true]{background:#285a48;color:white;border-color:#285a48}
+.word-results110{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.word-entry110{border:1px solid #cbd8cb;background:#fafcf7;border-radius:12px;padding:13px;min-width:0;overflow-wrap:anywhere}
+.word-head110{display:flex;flex-wrap:wrap;align-items:baseline;gap:7px}.word-head110 h3{margin:0;font-size:1.25rem;color:#234c3e}.word-head110 span{font-weight:600}.word-head110 small{margin-left:auto;color:#52695b}
+.word-meaning110{font-size:1.05rem;line-height:1.55;margin:8px 0}.word-example110{padding:9px;background:#f0f5e7;border-radius:8px;margin:10px 0 5px}.word-root110,.word-source110{font-size:.85rem;color:#456056}
+.word-empty110{padding:16px;background:#f3f6ec;border-radius:10px}
