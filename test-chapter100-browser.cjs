@@ -15,8 +15,8 @@ for(const [w,h] of [[360,640],[390,844],[800,1024],[1280,800]]){
  const vals=await p.locator('.chapter-progress100 progress').evaluateAll(es=>es.map(e=>[e.value,e.max]));assert.deepEqual(vals,Object.values(counts).map(x=>[x.done,Math.max(1,x.target)]));boxes.push({width:w,art:art.map(a=>a.position),values:vals});}
  if(w===390||w===800)await p.screenshot({path:path.join(out,(candidate?'after':'before')+'-daily-'+w+'.png')});
 }
-await p.getByRole('button',{name:'단원별 연습',exact:true}).click();const names=await p.locator('button[onclick^="startUnit("]').allTextContents();assert(names.length>3);
-if(candidate){assert.deepEqual(names.sort(),oldNames.sort());assert.equal(await p.locator('.unit-chapter100').count(),3);assert.equal(await p.locator('.unit-row100 button').count(),names.length);assert(await p.locator('.unit-row100').evaluateAll(es=>es.every(e=>e.querySelector('p')&&e.querySelector('button'))));}
+await p.getByRole('button',{name:'단원별 연습',exact:true}).click();const names=await p.locator('button[onclick^="startUnit("]').evaluateAll(es=>es.map(e=>e.getAttribute('aria-label')||e.textContent));assert(names.length>3);
+if(candidate){assert.deepEqual(names.sort(),oldNames.sort());assert.equal(await p.locator('.unit-chapter100').count(),3);assert.equal(await p.locator('.unit-row100 button').count(),names.length);assert(await p.locator('.unit-row100').evaluateAll(es=>es.every(e=>e.querySelector('.unit-name129 strong')&&e.querySelector('.unit-name129 small')&&e.querySelector('button'))));}
 else oldNames=names.slice();
 for(const [w,h] of [[360,640],[800,1024]]){await p.setViewportSize({width:w,height:h});await p.locator('#app h2').scrollIntoViewIfNeeded();assert(await fit());if(candidate){assert(await p.locator('.unit-row100 button').evaluateAll(es=>es.every(e=>e.getBoundingClientRect().height>=44)));}await p.screenshot({path:path.join(out,(candidate?'after':'before')+'-unit-'+w+'.png')});}
 assert.equal(await p.evaluate(()=>localStorage.getItem('learning-v1')),raw);
