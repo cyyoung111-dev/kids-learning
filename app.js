@@ -462,7 +462,7 @@ function syncStudyLayout(q,s){
  const reading=panel.querySelector('#q:has(.reading-passage)'),art=panel.querySelector('#question-art');
  if(reading&&art&&art.parentElement===reading.parentElement){panel.classList.add('reading-first103');reading.after(art);const listening=panel.querySelector('.study-listen-group');if(listening?.parentElement===reading.parentElement)reading.before(listening)}
  if(q?.englishBank===20&&$('answer-audio'))$('answer-audio').textContent=dialogueListening93(q)?'영어 상황·질문 듣기':'상대방 말 듣기';decorateStudyAudio(panel);const focus=studyFocusPreference();applyStudyFocusClass(main,panel,focus);
- applyStudyInputHints(q,s);renderGraph23();lockStudySubmission93();
+ applyStudyInputHints(q,s);renderGraph23();lockStudySubmission93();renderStudyGlossary118(panel,q,s);
  // Scroll only at a new question/render, not while editing a field or opening a hint.
  if(typeof window!=='undefined'&&typeof requestAnimationFrame==='function')requestAnimationFrame(()=>{if(activeStudyPanel()===panel&&$('study-toolbar'))$('study-toolbar').scrollIntoView({block:'start',behavior:'auto'})})
 }
@@ -611,4 +611,61 @@ function wordGlossaryResults110(){
  const category=$('app').querySelector('.word-tabs110 button[aria-pressed="true"]')?.textContent||'전체',all=glossaryFind110(query.value,category),isEmpty=!query.value.trim()&&category==='전체',rows=isEmpty?all.slice(0,9):all;
  count.textContent=isEmpty?'추천 낱말 '+rows.length+'개 · 전체 '+all.length+'개':all.length+'개 낱말';
  results.innerHTML=rows.length?rows.map(r=>'<article class="word-entry110"><div class="word-head110"><h3>'+learningEscape(r.word)+'</h3>'+(r.hanja?'<span lang="ko">'+learningEscape(r.hanja)+'</span>':'')+'<small>'+learningEscape(r.category)+'</small></div><p class="word-meaning110">'+learningEscape(r.meaning)+'</p>'+(r.root?'<p class="word-root110">한자 뜻 · '+learningEscape(r.root)+'</p>':'')+'<p class="word-example110"><strong>예문</strong> '+learningEscape(r.example)+'</p>'+(r.sourceUrl?'<details class="word-source110"><summary>자료 확인</summary><a href="'+learningEscape(r.sourceUrl)+'" target="_blank" rel="noopener noreferrer">'+learningEscape(r.sourceLabel)+'</a></details>':'')+'</article>').join(''):'<p class="word-empty110">아직 사전에 없는 낱말이에요. 다른 말로 검색하거나 부모님과 함께 알아봐요.</p>';
+}
+
+// Contextual, read-only help. Never navigate or submit. Restrict the
+// pre-grade reading dictionary to passage terms not in the prompt/options.
+function mathStudyWordEligible118(q){
+ return !!q&&typeof q.unit==='string'&&q.unit.startsWith('math-')&&/[가-힣]{2}/.test(String(q.q))&&/^[0-9,.]+(?:\/[0-9]+)?(?:\s*[가-힣a-zA-Z%]+)?$/.test(String(q.answer));
+}
+function studyGlossaryRows118(q,s,query='',graded=false){
+ if(!q||!['문해력','수학'].includes(s)||q.hanja72||q.hanja73)return [];
+ const normalize=v=>String(v??'').normalize('NFKC').replace(/\s+/g,'');
+ const source=String(q.q||''),at=source.lastIndexOf('\n');
+ const reading=s==='문해력'&&at>0,math=s==='수학'&&mathStudyWordEligible118(q);
+ if(!reading&&!math)return [];
+ const answer=normalize(q.answer),tested=normalize([source.slice(at+1),...(q.opts||[])].join(' '));
+ const text=normalize(reading?source.slice(0,at):source);
+ const mathAliases=math?[
+  ['합계','모두',/모두|합계|총\s/.test(source)],
+  ['나머지','남은',/남은|나머지|남나요|남았|남겨/.test(source)],
+  ['차이','더',(q.story17?.type==='comparison'||/몇.{1,12}더\s*(많|적|길|짧|읽)/.test(source))&&/더|차이/.test(source)],
+  ['각각','씩',/씩|각각/.test(source)]
+ ].filter(x=>x[2]):[];
+ const lookup=mathAliases.find(x=>normalize(query)===x[1]);
+ return glossaryFind110(lookup?lookup[0]:query).filter(r=>{
+   if(graded)return true;
+   const term=normalize(r.word);
+   if(math)return r.category==='수학 문장'&&(term.length>=2&&text.includes(term)||mathAliases.some(x=>x[0]===r.word));
+   if(term.length<2||!text.includes(term))return false;
+   if(tested.includes(term)||answer.includes(term)||term.includes(answer))return false;
+   if(answer.length>=2&&normalize(r.meaning+' '+r.example).includes(answer))return false;
+   return true;
+ });
+}
+function renderStudyGlossary118(panel,q,s){
+ if(!panel||!q||!['daily','review','practice'].includes(panel.dataset.studyKind)||panel.querySelector('#study-word118')||q.hanja72||q.hanja73)return;
+ if(!((s==='문해력'&&String(q.q||'').lastIndexOf('\n')>0)||(s==='수학'&&mathStudyWordEligible118(q)&&studyGlossaryRows118(q,s).length>0)))return;
+ const group=panel.querySelector('.study-listen-group');if(!group)return;
+ const btn=document.createElement('button');btn.type='button';btn.id='study-word118';btn.className='study-word118';btn.textContent='🔎 낱말 뜻';btn.setAttribute('aria-haspopup','dialog');
+ const dlg=document.createElement('dialog');dlg.id='study-word-dialog118';dlg.className='study-word-dialog118';dlg.setAttribute('aria-labelledby','study-word-title118');
+ dlg.innerHTML='<div class="study-word-head118"><div id="study-word-title118" role="heading" aria-level="2">낱말 뜻 찾기</div><button type="button" id="study-word-close118" autofocus>문제로 돌아가기</button></div><p id="study-word-note118"></p><label for="study-word-query118">모르는 낱말</label><input id="study-word-query118" type="search" maxlength="40" autocomplete="off" placeholder="낱말을 입력해요"><p id="study-word-count118" role="status"></p><div id="study-word-results118"></div>';
+ const query=dlg.querySelector('input'),note=dlg.querySelector('#study-word-note118'),count=dlg.querySelector('#study-word-count118'),results=dlg.querySelector('#study-word-results118'),close=dlg.querySelector('#study-word-close118');
+ const paint=()=>{
+   const graded=!!current?.attemptSaved,term=query.value.trim();
+   note.textContent=graded?'채점이 끝났어요. 사전의 낱말을 자유롭게 찾아봐요.':'풀던 문제의 낱말을 찾아봐요. 정답에 직접 관련된 낱말은 풀이 뒤 확인해요.';
+   const rows=term?studyGlossaryRows118(q,s,term,graded):[];
+   count.textContent=term?rows.length+'개 낱말':'찾을 낱말을 입력하세요.';
+   results.innerHTML=rows.map(r=>'<article class="word-entry110"><div class="word-head110"><h3>'+learningEscape(r.word)+'</h3>'+(r.hanja?'<span>'+learningEscape(r.hanja)+'</span>':'')+'</div><p class="word-meaning110">'+learningEscape(r.meaning)+'</p>'+(r.root?'<p class="word-root110">한자 뜻 · '+learningEscape(r.root)+'</p>':'')+(graded?'<p class="word-example110"><strong>예문</strong> '+learningEscape(r.example)+'</p>':'')+'</article>').join('')||(term?'<p class="word-empty110">지금 확인할 수 없는 낱말이에요. 풀이 뒤 다시 찾아보거나 부모님과 알아봐요.</p>':'');
+ };
+ btn.addEventListener('click',()=>{
+   if(activeStudyPanel()!==panel||parentMode||current!==q||typeof dlg.showModal!=='function')return;
+   if(typeof pronunciation108!=='undefined'&&['pending','recording','stopping'].includes(pronunciation108?.phase)){pronunciationStatus108('녹음을 먼저 끝낸 뒤 낱말 뜻을 찾아봐요.');return}
+   stopRecognition();stopSpeechPlayback();if(typeof pronunciationStopPlayback108==='function')pronunciationStopPlayback108();
+   query.value='';paint();dlg.showModal();close.focus({preventScroll:true});
+ });
+ close.addEventListener('click',()=>dlg.close());query.addEventListener('input',paint);
+ dlg.addEventListener('keydown',e=>{if(e.key==='Escape'&&dlg.open){e.preventDefault();dlg.close()}});
+ dlg.addEventListener('close',()=>{if(btn.isConnected)btn.focus({preventScroll:true})});
+ group.append(btn);panel.append(dlg);
 }

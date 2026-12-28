@@ -1223,3 +1223,17 @@ main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#min
  .word-guide110 h2{margin:12px 0 6px}
  .word-guide110>p{margin:8px 0}
 }
+
+/* Native modal keeps the same problem, selected answer and draft. */
+#app .study-word118{background:#e8f2e3;color:#284f3c;border-color:#a8c4a5}
+.study-word-dialog118{position:fixed;inset:0;margin:auto;width:min(480px,calc(100% - 24px));max-height:min(82dvh,680px);box-sizing:border-box;overflow:auto;border:1px solid #b9cfb6;border-radius:18px;background:#fffdf6;color:#253e35;padding:16px;box-shadow:0 16px 55px #182e2a44}
+.study-word-dialog118::backdrop{background:#192c2880}
+.study-word-head118{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:-16px;background:#fffdf6;padding:8px 0;z-index:1}
+.study-word-head118 #study-word-title118{font-weight:750;font-size:1.24rem;margin:0}
+.study-word-head118 button{min-height:44px;font-size:.9rem;padding:8px 12px;white-space:nowrap}
+.study-word-dialog118 label{display:block;font-weight:700;margin:10px 0 5px}
+.study-word-dialog118 input{box-sizing:border-box;width:100%;min-height:46px;font-size:18px}
+.study-word-dialog118 #study-word-note118{font-size:.95rem;line-height:1.55}
+.study-word-dialog118 #study-word-results118{display:grid;gap:9px}
+
+.study-word-dialog118{overscroll-behavior:contain}
