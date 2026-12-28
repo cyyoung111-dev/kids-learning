@@ -957,61 +957,61 @@ main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) .preschool-i
 }
 
 /* v0.101: a compact playground entrance, not a second full home screen.
-   Scope to the actual hub, so quiz, piano, parent and home layouts are unchanged. */
-main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board)>header {
+   Scope to active hub, games and study screens; piano, parent and home layouts stay unchanged. */
+main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board,#app>.study-screen)>header {
  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center;
  gap:2px 10px; padding:10px 14px; min-height:0; border-radius:8px; box-shadow:none;
 }
-main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board)>header h1 {
+main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board,#app>.study-screen)>header h1 {
  grid-column:1; margin:0; font-size:clamp(20px,3vw,28px); line-height:1.2;
 }
-main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board)>header #grade {
+main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board,#app>.study-screen)>header #grade {
  grid-column:1; font-size:13px; line-height:1.3;
 }
-main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board)>header #install-app:not([hidden]) {
+main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board,#app>.study-screen)>header #install-app:not([hidden]) {
  grid-column:2; grid-row:1/span 2; min-height:44px; margin:0; padding:6px 10px; font-size:13px;
 }
-main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board)>header #apply-update:not([hidden]),
-main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board)>header #update-notice:not([hidden]),
-main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board)>header #install-status:not([hidden]) {
+main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board,#app>.study-screen)>header #apply-update:not([hidden]),
+main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board,#app>.study-screen)>header #update-notice:not([hidden]),
+main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board,#app>.study-screen)>header #install-status:not([hidden]) {
  grid-column:1/-1; margin:3px 0;
 }
-main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board)>.role-bar {
+main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board,#app>.study-screen)>.role-bar {
  margin:4px 0; padding:0 4px; background:transparent; border-radius:0; gap:4px;
 }
-main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board)>.role-bar #role-label {font-size:13px;color:#365144}
-main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board)>.role-bar button {min-height:44px;font-size:13px;background:#fcfaf3;border-color:#d4d7c6;color:#294f43}
-main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board) #profile-picker:not([hidden]) {
+main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board,#app>.study-screen)>.role-bar #role-label {font-size:13px;color:#365144}
+main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board,#app>.study-screen)>.role-bar button {min-height:44px;font-size:13px;background:#fcfaf3;border-color:#d4d7c6;color:#294f43}
+main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board,#app>.study-screen) #profile-picker:not([hidden]) {
  grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:4px 0;
 }
-main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board) #profile-picker .profile-card {
+main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board,#app>.study-screen) #profile-picker .profile-card {
  display:grid;grid-template-columns:40px minmax(0,1fr);grid-template-areas:"portrait name" "portrait role";
  gap:0 6px; min-height:54px; margin:0; padding:5px 6px;text-align:left;border-radius:7px;box-shadow:none;
 }
-main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board) #profile-picker .profile-card .explorer-portrait {
+main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board,#app>.study-screen) #profile-picker .profile-card .explorer-portrait {
  grid-area:portrait;width:38px;height:38px;border-radius:50%;margin:0;
 }
-main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board) #profile-picker .profile-card strong {grid-area:name;align-self:end;font-size:15px;line-height:1.2}
-main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board) #profile-picker .profile-card small {grid-area:role;align-self:start;font-size:11px;line-height:1.2}
-main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board) #profile-picker>.character-customize {
+main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board,#app>.study-screen) #profile-picker .profile-card strong {grid-area:name;align-self:end;font-size:15px;line-height:1.2}
+main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board,#app>.study-screen) #profile-picker .profile-card small {grid-area:role;align-self:start;font-size:11px;line-height:1.2}
+main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board,#app>.study-screen) #profile-picker>.character-customize {
  grid-column:auto;min-height:54px;margin:0;border-radius:7px;box-shadow:none;padding:5px 4px;font-size:14px;color:#345144;background:#eee7d5;word-break:keep-all;
 }
-main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board) #child-nav {
+main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board,#app>.study-screen) #child-nav {
  display:grid; grid-template-columns:repeat(auto-fit,minmax(55px,1fr)); gap:2px; margin:7px 0 9px;
  padding:3px;background:#fcfaf3;border-radius:6px;
 }
-main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board) #child-nav button:not([hidden]) {
+main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board,#app>.study-screen) #child-nav button:not([hidden]) {
  display:flex; flex-direction:row;justify-content:center;align-items:center;gap:5px;
  min-height:48px;border:0!important;border-radius:4px;background:transparent!important;box-shadow:none!important;outline:0;
  padding:3px 4px;
 }
-main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board) #child-nav button[aria-current="page"] {
+main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board,#app>.study-screen) #child-nav button[aria-current="page"] {
  background:#e5ecdf!important;box-shadow:inset 0 -3px #527d65!important;
 }
-main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board) #child-nav button:focus-visible {outline:3px solid #ad7832;outline-offset:-3px}
-main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board) #child-nav .menu-icon {width:25px;height:25px;line-height:1;flex:none}
-main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board) #child-nav .menu-icon svg {width:100%;height:100%}
-main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board) #child-nav .menu-label {font-size:13px;color:#294f43;word-break:keep-all}
+main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board,#app>.study-screen) #child-nav button:focus-visible {outline:3px solid #ad7832;outline-offset:-3px}
+main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board,#app>.study-screen) #child-nav .menu-icon {width:25px;height:25px;line-height:1;flex:none}
+main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board,#app>.study-screen) #child-nav .menu-icon svg {width:100%;height:100%}
+main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board,#app>.study-screen) #child-nav .menu-label {font-size:13px;color:#294f43;word-break:keep-all}
 #app>section:has(>.game-hub-grid) {padding:12px;margin:9px 0;background:#fcfaf3;border:0;border-radius:7px;box-shadow:none}
 #app>section:has(>.game-hub-grid)>h2 {font-size:clamp(22px,3.4vw,28px);margin:0 0 8px;color:#24483e;letter-spacing:-.04em}
 #app>section:has(>.game-hub-grid) .preschool-playguide83 {grid-template-columns:44px minmax(0,1fr);gap:8px;padding:6px 9px;border-radius:5px}
@@ -1039,16 +1039,16 @@ main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#min
 #app>section:has(>.game-hub-grid) .game-card>button {background:#294f43;color:#fffbed;border:0;border-radius:5px;min-height:44px;padding:6px;font-size:14px;font-weight:750}
 #app>section:has(>.game-hub-grid) .game-card>.pre-challenge84 {background:#f3ce83!important;color:#173c37!important;border:0!important;margin-top:5px;min-height:44px}
 @media(max-width:600px){
- main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board)>header {padding:7px 8px}
- main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board)>header h1 {font-size:20px}
- main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board) #profile-picker .profile-card {grid-template-columns:32px minmax(0,1fr);gap:0 4px;padding:3px 4px}
- main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board) #profile-picker .profile-card .explorer-portrait {width:30px;height:30px}
- main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board) #profile-picker .profile-card strong {font-size:13px}
- main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board) #profile-picker .profile-card small {font-size:10px}
- main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board) #profile-picker>.character-customize {font-size:12px}
- main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board) #child-nav button:not([hidden]) {flex-direction:column;gap:2px;min-height:52px;padding:3px 1px}
- main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board) #child-nav .menu-icon {width:22px;height:22px}
- main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board) #child-nav .menu-label {font-size:11px;text-align:center}
+ main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board,#app>.study-screen)>header {padding:7px 8px}
+ main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board,#app>.study-screen)>header h1 {font-size:20px}
+ main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board,#app>.study-screen) #profile-picker .profile-card {grid-template-columns:32px minmax(0,1fr);gap:0 4px;padding:3px 4px}
+ main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board,#app>.study-screen) #profile-picker .profile-card .explorer-portrait {width:30px;height:30px}
+ main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board,#app>.study-screen) #profile-picker .profile-card strong {font-size:13px}
+ main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board,#app>.study-screen) #profile-picker .profile-card small {font-size:10px}
+ main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board,#app>.study-screen) #profile-picker>.character-customize {font-size:12px}
+ main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board,#app>.study-screen) #child-nav button:not([hidden]) {flex-direction:column;gap:2px;min-height:52px;padding:3px 1px}
+ main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board,#app>.study-screen) #child-nav .menu-icon {width:22px;height:22px}
+ main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#mini-game-board,#app>.study-screen) #child-nav .menu-label {font-size:11px;text-align:center}
  #app>section:has(>.game-hub-grid) {padding:8px}
  #app>section:has(>.game-hub-grid) .game-card .art95-cover {max-height:95px}
  #app>section:has(>.game-hub-grid) .game-card h3 {font-size:15px;line-height:1.25}
@@ -1120,4 +1120,14 @@ main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#min
  #mini-game-board .pair-grid button{padding:5px;font-size:16px;line-height:1.25}
  #mini-game-board .clue-grid button,#mini-game-board .answer-choices button{padding:9px 10px;font-size:16px}
  #mini-game-board #mini-reading-art .question-art{max-height:108px}
+}
+
+
+/* v0.103 — read first, then look; the art remains a usable, credited reference. */
+.reading-first103 #question-art img {max-height:180px;width:auto;max-width:100%;object-fit:contain}
+.reading-first103 #question-art figure {margin:8px 0}
+.reading-first103 #q .reading-passage {margin-top:4px}
+.reading-first103 #question-source {overflow-wrap:anywhere}
+@media(max-width:600px){
+ .reading-first103 #question-art img{max-height:150px}
 }
