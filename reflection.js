@@ -104,7 +104,7 @@ function curiosityMark122(){
  el.textContent='✓ 더 알아보고 싶은 주제로 저장했어요';el.disabled=true;return true;
 }
 function renderCuriosity122(){
- const prev=$('curiosity122'),row=curiosityCurrent122();if(!row){prev?.remove();return}
+ const prev=$('curiosity122'),row=curiosityCurrent122();if(!row){prev?.remove?.();return}
  const f=$('feedback')||$('pre-feedback');if(!f?.parentElement||typeof document.createElement!=='function')return;
  const b=prev||document.createElement('button');b.id='curiosity122';b.type='button';b.className='curiosity-mark122';b.onclick=curiosityMark122;const marked=!!state.curiosity122?.[curiosityKey122(row)];
  b.textContent=marked?'✓ 더 알아보고 싶은 주제로 저장했어요':'💡 이 주제 더 궁금해요';b.disabled=marked;
