@@ -86,11 +86,11 @@ function show(i){stopVoice();const base=question(i);if(!base)return;const stored
 function studyHintText(q,s,input){
  const expression=typeof answerExpressionIssue==='function'?answerExpressionIssue(q,input):null;
  if(expression)return '다시 생각해 보세요. '+expression+' 답을 다시 써 보거나 모르겠어요를 선택하세요.';
- const hint=s==='문해력'?'질문이 무엇을 묻는지 살펴 글에서 근거를 찾아보세요.':s==='수학'?(mathRetryHint105(q)||'문제의 수와 단위를 다시 읽고 원리나 풀이 메모를 확인하세요.'):'상황과 문장의 뜻을 다시 떠올려 보세요.';
+ const hint=s==='문해력'?readingHint106(q):s==='수학'?(mathRetryHint105(q)||'문제의 수와 단위를 다시 읽고 원리나 풀이 메모를 확인하세요.'):englishRetryHint106(q);
  return '다시 생각해 보세요. '+hint+' 한 번 더 답해 보거나 모르겠어요를 선택하세요.'
 }
 function studyFeedback(text){
- const el=$('feedback');if(!el)return;el.textContent=text;const kind=text.startsWith('정답!')?'success':text.startsWith('다시 생각해 보세요.')||text.startsWith('다시 확인해 보세요.')?(current?.hintPending?'hint':'retry'):'info';el.setAttribute?.('data-feedback-kind',kind);renderMathWorked105(current,el,text);markStudyOutcome87(kind);
+ const el=$('feedback');if(!el)return;el.textContent=text;const kind=text.startsWith('정답!')?'success':text.startsWith('다시 생각해 보세요.')||text.startsWith('다시 확인해 보세요.')?(current?.hintPending?'hint':'retry'):'info';el.setAttribute?.('data-feedback-kind',kind);el.setAttribute?.('data-learning-explanation',String(!!current?.attemptSaved&&(text.includes('② 글 속 단서:')||text.includes('② 표현과 뜻 확인'))));renderMathWorked105(current,el,text);renderStudyPhotoAfter106(current,el,text);markStudyOutcome87(kind);
  if(typeof el.getBoundingClientRect==='function'&&typeof window!=='undefined'&&typeof el.scrollIntoView==='function'){const r=el.getBoundingClientRect(),dock=activeStudyPanel()?.querySelector?.('.study-action-dock93'),edge=dock&&typeof getComputedStyle==='function'&&getComputedStyle(dock).position==='fixed'?dock.getBoundingClientRect().top:window.innerHeight;if(r.bottom>edge||r.top<0)el.scrollIntoView({block:'nearest',behavior:'auto'})}
 }
 function markStudyOutcome87(kind){if(typeof document.querySelectorAll!=='function')return;const panel=activeStudyPanel(),q=current,answer=$('answer')?.value;if(!panel||!['daily','review','practice'].includes(panel.dataset.studyKind)||!q?.opts||!['success','retry'].includes(kind))return;for(const [i,b] of Array.from(panel.querySelectorAll('.answer-choices button')).entries()){const v=q.opts[i],out=v===q.answer?'correct':v===answer&&kind==='retry'?'incorrect':'';if(out)b.setAttribute('data-choice-result',out);else b.removeAttribute('data-choice-result')}}
@@ -121,7 +121,7 @@ function submit(a,skip=false){
   state.stars=oldStars;if(historyBefore){historyBefore.length=historyLength;state.history=historyBefore}else delete state.history;
   studyFeedback(studySaveRetrySafe()?'저장 실패: 기존 기록을 유지했어요. 같은 화면에서 다시 시도해 주세요.':'저장 상태가 달라졌어요. 기존 기록을 확인하고 새로고침해 주세요.');$('next').disabled=true;return
  }
- current.hintPending=needHint;current.attemptSaved=!needHint;current.lastSubmit=submitted;
+ current.hintPending=needHint;current.attemptSaved=!needHint;current.lastSubmit=submitted;if(!ok&&!skip&&current.opts?.includes(a))current.teachingWrong106=a;
  if(needHint){clearStudyAnswerForHint();showStudyHint(subject,a);return}
  if($('hint-skip'))$('hint-skip').hidden=true;
  answerToolState();renderMathConcept(true);if((ok||inReview)&&mathWorkEligible(current)&&$('work-note'))$('work-note').readOnly=true;draftClear();studyFeedback((ok?'정답! ':'다시 생각해 보세요. ')+learningSolution(current));

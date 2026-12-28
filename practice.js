@@ -108,7 +108,7 @@ function practiceAnswer(a,skip=false){
   Object.assign(p,old);if(historyBefore){historyBefore.length=historyLength;state.history=historyBefore}else delete state.history;
   studyFeedback(studySaveRetrySafe()?'저장 실패: 기존 기록을 유지했어요. 같은 화면에서 다시 시도해 주세요.':'저장 상태가 달라졌어요. 기존 기록을 확인하고 새로고침해 주세요.');$('next').disabled=true;return
  }
- current.hintPending=needHint;current.attemptSaved=!needHint;
+ current.hintPending=needHint;current.attemptSaved=!needHint;if(!ok&&!skip&&current.opts?.includes(a))current.teachingWrong106=a;
  if(needHint){clearStudyAnswerForHint();storePracticeSnapshot(p);showStudyHint(s,a);return}
  if($('hint-skip'))$('hint-skip').hidden=true;
  answerToolState();renderHanja72Source(true);renderMathConcept(true);if(mathWorkEligible(current)&&$('work-note'))$('work-note').readOnly=true;draftClear();const kept=storePracticeSnapshot(p);
