@@ -365,7 +365,87 @@ function mathSolution(q){
  }
  return original
 }
-function learningSolution(q){const evidence=readingEvidenceFor(q),solution=evidence?q.ex+' 글 속 단서: '+evidence:mathSolution(q);return q.thinkPrompt90?solution+' · 부모와 생각: '+q.thinkPrompt90:solution}
+// v0.105: the first incorrect answer asks about the concept without showing
+// the scored answer. Full worked reasoning is only called after final grading.
+const mathStoryHints105={
+ join:'두 종류의 양은 서로 겹치지 않아요. 전체를 구하려면 어떤 양을 어떻게 모아야 할까요?',
+ increase:'처음 가진 양과 더 받은 양을 그림에서 찾아 보세요. 전체는 어떻게 달라질까요?',
+ remaining:'처음 양과 이미 사용한 양을 표시해 보세요. 남아 있는 부분만 어떻게 찾을까요?',
+ comparison:'큰 양과 작은 양을 나란히 놓고 같은 부분을 맞춰 보세요. 남는 차이는 어떻게 찾을까요?',
+ 'missing-start':'받은 뒤의 전체와 새로 받은 양을 알아요. 처음의 양을 되찾으려면 어떤 연산을 거꾸로 해야 할까요?',
+ 'two-step':'처음 양부터 시작해서 늘어난 일과 줄어든 일을 순서대로 표시해 보세요.',
+ groups:'한 묶음의 양과 같은 묶음의 개수를 따로 표시해 보세요. 모든 묶음은 어떻게 모을까요?',
+ share:'전체를 같은 크기로 나누어 각 사람에게 똑같이 주려면 어떻게 하면 될까요?',
+ budget:'처음 가진 돈에서 이미 쓴 돈은 어느 부분인가요? 남은 돈을 그림으로 생각해 보세요.',
+ purchase:'한 개의 가격과 구입하는 개수를 구별해 보세요. 같은 가격을 몇 번 모을까요?',
+ ribbons:'겹치지 않게 이어 붙인 두 길이를 같은 단위에서 어떻게 합칠까요?'
+};
+function mathRetryHint105(q){
+ if(!mathWorkEligible(q))return '';
+ const m=q.place20,g=q.grade3;let hint='';
+ if(validStory17(q.story17))hint=mathStoryHints105[q.story17.type];
+ else if(validPlace20(m)||validGrade3Place(q)){
+  const add=m?m.op==='+':g.skill==='add';
+  hint=add?'같은 자리의 낱개부터 모아요. 낱개가 십 묶음으로 바뀔 만큼 모였는지 생각해 보세요.':'같은 자리에서 뺄 수 있는 낱개가 충분한지 먼저 보세요. 부족하면 윗자리 묶음을 풀어도 전체 양은 같을까요?';
+ }else{const guide=mathPrinciples[mathPrincipleKey(q)]||mathPrinciples.other;hint=guide[2]+' '+guide[5]}
+ // Do not accidentally quote a short-answer/option as a hint on definition items.
+ const comparable=x=>String(x??'').replace(/\s+/g,'').toLowerCase();
+ const answer=comparable(q.answer);
+ if(!hint||answer&&comparable(hint).includes(answer))return '주어진 수와 단위를 그림이나 표에서 찾아 보세요. 어떤 관계를 구하는지 먼저 말해 보고, 원리 카드에 나온 방법을 적용해 보세요.';
+ return hint
+}
+function mathPlaceWorked105(a,b,op,answer){
+ if(!validPlace20({a,b,op})||(op==='+'?a+b:a-b)!==Number(answer))return null;
+ const at=a-a%10,bt=b-b%10,ao=a%10,bo=b%10,r=Number(answer);
+ if(op==='+'){
+  const one=ao+bo,carry=one>=10?10:0,tens=at+bt+carry,rest=one-carry;
+  return '먼저 '+a+' = '+at+' + '+ao+', '+b+' = '+bt+' + '+bo+'로 나누어요. 십 묶음끼리, 낱개끼리 모으면 낱개 '+ao+' + '+bo+' = '+one+'개예요. '+(carry?'낱개 열 개를 십 묶음 하나로 바꾸면 낱개 '+rest+'개가 남아요. 전체 양은 바뀌지 않아요. ':'낱개가 열 개보다 적어 새 십 묶음을 만들 필요가 없어요. ')+
+   '십 묶음의 값은 '+at+' + '+bt+(carry?' + 10':'')+' = '+tens+', 그래서 '+tens+' + '+rest+' = '+r+'.\n확인: '+r+' − '+b+' = '+a+'.';
+ }
+ const borrow=ao<bo,ones=ao+(borrow?10:0),tens=at-(borrow?10:0),remainOne=ones-bo,remainTen=tens-bt;
+ return '처음 수는 '+a+' = '+at+' + '+ao+', 빼는 수는 '+b+' = '+bt+' + '+bo+'로 나타내요. '+(borrow?'낱개 '+ao+'개로 '+bo+'개를 뺄 수 없어요. 십 묶음 하나를 풀면 '+a+' = '+tens+' + '+ones+'예요. 묶는 방법만 바꿨으므로 전체는 같아요. ':'낱개가 충분하므로 십 묶음을 풀 필요가 없어요. ')+
+  '\n낱개 '+ones+' − '+bo+' = '+remainOne+', 십 묶음의 값 '+tens+' − '+bt+' = '+remainTen+'. 남은 두 부분을 합쳐 '+remainTen+' + '+remainOne+' = '+r+'.\n확인: '+r+' + '+b+' = '+a+'.';
+}
+function mathStoryWorked105(q){
+ const m=q.story17;if(!validStory17(m))return null;const [a,b,c]=m.nums,r=Number(q.answer),t=m.type;
+ if(!Number.isSafeInteger(r))return null;
+ const add=['join','increase','ribbons'].includes(t),sub=['remaining','comparison','missing-start','budget'].includes(t);
+ const expected=add?a+b:sub?a-b:t==='groups'||t==='purchase'?a*b:t==='share'&&a%b===0?a/b:t==='two-step'?a+b-c:NaN;
+ if(r!==expected)return null;
+ const base=q.ex||'',worked=add||sub?mathPlaceWorked105(a,b,add?'+':'-',r):null;
+ const check=add?r+' − '+b+' = '+a:sub?r+' + '+b+' = '+a:t==='share'?b+' × '+r+' = '+a:t==='groups'||t==='purchase'?r+' ÷ '+b+' = '+a:t==='two-step'?r+' + '+c+' = '+(a+b)+'로 빌려 주기 전 전체와 같아요.':'';
+ return base+(worked?' '+worked:check?' 확인: '+check+'.':'');
+}
+function mathTeachingSolution105(q){
+ const guide=mathPrinciples[mathPrincipleKey(q)]||mathPrinciples.other;
+ const m=q.place20,worked=validPlace20(m)?mathPlaceWorked105(m.a,m.b,m.op,q.answer):mathStoryWorked105(q);
+ const explanation=worked||mathSolution(q);
+ return '\n① 원리 · '+guide[0]+'\n'+guide[1]+'\n\n② 풀이\n'+guide[2]+'\n'+explanation+'\n\n③ 내 말로 설명해 보기\n'+guide[5];
+}
+// A numeric diagram only for independently verified two-digit arithmetic.
+function mathWorkedPlaceMeta105(q){
+ let m=q?.place20;
+ if(!validPlace20(m)&&validStory17(q?.story17)){const t=q.story17.type,[a,b]=q.story17.nums;if(['join','increase','ribbons','remaining','comparison','missing-start','budget'].includes(t))m={a,b,op:['join','increase','ribbons'].includes(t)?'+':'-'}}
+ return validPlace20(m)&&(m.op==='+'?m.a+m.b:m.a-m.b)===Number(q.answer)?m:null
+}
+function mathWorkedArt105(q){
+ const m=mathWorkedPlaceMeta105(q);if(!m)return '';
+ const r=Number(q.answer),aT=Math.floor(m.a/10),bT=Math.floor(m.b/10),a1=m.a%10,b1=m.b%10,add=m.op==='+',borrow=!add&&a1<b1,t=add?aT+bT:aT-(borrow?1:0),ones=add?a1+b1:a1+(borrow?10:0);
+ const finalT=Math.floor(r/10),finalO=r%10;
+ const label=add?'낱개를 먼저 합쳐요':borrow?'십 묶음 하나를 풀어도 같은 수':'묶음을 풀지 않아도 빼기 가능';
+ const last=add&&ones>=10?'열 낱개를 십 묶음 하나로 바꿔요':add?'같은 자리의 양을 모아요':m.b+'만큼 빼고 남은 양';
+ const row=(ten,one,y,title)=>'<text x="12" y="'+(y+12)+'" font-size="13" font-weight="700" fill="#254f42">'+title+'</text><text x="14" y="'+(y+33)+'" font-size="12" fill="#345a51">십 묶음 '+ten+'개</text><text x="171" y="'+(y+33)+'" font-size="12" fill="#735627">낱개 '+one+'개</text>'+Array.from({length:ten},(_,i)=>'<rect x="'+(14+i*14)+'" y="'+(y+41)+'" width="10" height="29" rx="2" fill="#8ab4d9" stroke="#426d99"/>').join('')+Array.from({length:one},(_,i)=>'<rect x="'+(171+(i%10)*13)+'" y="'+(y+41+Math.floor(i/10)*15)+'" width="10" height="11" rx="2" fill="#f6d58b" stroke="#b18a3d"/>').join('');
+ const aria=label+', 십 묶음 '+t+'개 낱개 '+ones+'개. '+last+', 십 묶음 '+finalT+'개 낱개 '+finalO+'개. '+m.a+' '+m.op+' '+m.b+' = '+r;
+ return '<figure class="math-worked105" data-math-worked105="true"><svg viewBox="0 0 320 197" role="img" aria-label="'+learningEscape(aria)+'"><rect width="320" height="197" rx="12" fill="#f6f8ee"/>'+row(t,ones,8,label)+'<path d="M12 87 H308" stroke="#c7d1bb" stroke-dasharray="5 4"/>'+row(finalT,finalO,95,last)+'<text x="160" y="184" font-size="16" text-anchor="middle" font-weight="700" fill="#254f42">'+m.a+' '+(add?'+':'−')+' '+m.b+' = '+r+'</text></svg><figcaption>숫자를 묶음 그림으로 확인해요.</figcaption></figure>'
+}
+function renderMathWorked105(q,feedback,text){
+ if(!feedback||typeof feedback.after!=='function'||!feedback.parentElement)return;
+ const show=!!q?.attemptSaved&&text.includes('① 원리 ·')&&mathWorkEligible(q);
+ feedback.setAttribute('data-math-explanation',String(show));const existing=feedback.parentElement.querySelector?.('[data-math-worked105]');
+ if(existing)existing.remove();
+ if(show){const markup=mathWorkedArt105(q);if(markup){const box=document.createElement('div');box.innerHTML=markup;feedback.after(box.firstElementChild)}}
+}
+function learningSolution(q){const evidence=readingEvidenceFor(q),solution=evidence?q.ex+' 글 속 단서: '+evidence:mathWorkEligible(q)?mathTeachingSolution105(q):mathSolution(q);return q.thinkPrompt90?solution+' · 부모와 생각: '+q.thinkPrompt90:solution}
 function readMathPrinciple(){
  if(!mathWorkEligible(current))return false;const [title,understand,apply]=mathPrinciples[mathPrincipleKey(current)];
  // Read the displayed teaching instructions, not the problem solution.

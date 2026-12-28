@@ -86,11 +86,11 @@ function show(i){stopVoice();const base=question(i);if(!base)return;const stored
 function studyHintText(q,s,input){
  const expression=typeof answerExpressionIssue==='function'?answerExpressionIssue(q,input):null;
  if(expression)return '다시 생각해 보세요. '+expression+' 답을 다시 써 보거나 모르겠어요를 선택하세요.';
- const hint=s==='문해력'?'질문이 무엇을 묻는지 살펴 글에서 근거를 찾아보세요.':s==='수학'?'문제의 수와 단위를 다시 읽고 원리나 풀이 메모를 확인하세요.':'상황과 문장의 뜻을 다시 떠올려 보세요.';
+ const hint=s==='문해력'?'질문이 무엇을 묻는지 살펴 글에서 근거를 찾아보세요.':s==='수학'?(mathRetryHint105(q)||'문제의 수와 단위를 다시 읽고 원리나 풀이 메모를 확인하세요.'):'상황과 문장의 뜻을 다시 떠올려 보세요.';
  return '다시 생각해 보세요. '+hint+' 한 번 더 답해 보거나 모르겠어요를 선택하세요.'
 }
 function studyFeedback(text){
- const el=$('feedback');if(!el)return;el.textContent=text;const kind=text.startsWith('정답!')?'success':text.startsWith('다시 생각해 보세요.')||text.startsWith('다시 확인해 보세요.')?(current?.hintPending?'hint':'retry'):'info';el.setAttribute?.('data-feedback-kind',kind);markStudyOutcome87(kind);
+ const el=$('feedback');if(!el)return;el.textContent=text;const kind=text.startsWith('정답!')?'success':text.startsWith('다시 생각해 보세요.')||text.startsWith('다시 확인해 보세요.')?(current?.hintPending?'hint':'retry'):'info';el.setAttribute?.('data-feedback-kind',kind);renderMathWorked105(current,el,text);markStudyOutcome87(kind);
  if(typeof el.getBoundingClientRect==='function'&&typeof window!=='undefined'&&typeof el.scrollIntoView==='function'){const r=el.getBoundingClientRect(),dock=activeStudyPanel()?.querySelector?.('.study-action-dock93'),edge=dock&&typeof getComputedStyle==='function'&&getComputedStyle(dock).position==='fixed'?dock.getBoundingClientRect().top:window.innerHeight;if(r.bottom>edge||r.top<0)el.scrollIntoView({block:'nearest',behavior:'auto'})}
 }
 function markStudyOutcome87(kind){if(typeof document.querySelectorAll!=='function')return;const panel=activeStudyPanel(),q=current,answer=$('answer')?.value;if(!panel||!['daily','review','practice'].includes(panel.dataset.studyKind)||!q?.opts||!['success','retry'].includes(kind))return;for(const [i,b] of Array.from(panel.querySelectorAll('.answer-choices button')).entries()){const v=q.opts[i],out=v===q.answer?'correct':v===answer&&kind==='retry'?'incorrect':'';if(out)b.setAttribute('data-choice-result',out);else b.removeAttribute('data-choice-result')}}
@@ -437,7 +437,7 @@ function groupStudyControls(panel,q){
 function placeStudyActions104(){
  const panel=activeStudyPanel();if(!panel||typeof window==='undefined'||typeof window.matchMedia!=='function')return;
  const dock=panel.querySelector('.study-action-dock93');if(!dock)return;
- const short=panel.dataset.studyKind!=='diagnostic'&&window.matchMedia('(max-width:600px) and (max-height:760px) and (orientation:portrait)').matches;
+ const short=panel.dataset.studyKind!=='diagnostic'&&window.matchMedia('(max-width:600px) and (max-height:700px) and (orientation:portrait)').matches;
  if(!short){if(dock.parentElement!==panel)panel.append(dock);return}
  const choices=panel.querySelector('.answer-choices,.pre-choices');
  const feedback=panel.querySelector('#feedback,#pre-feedback');
