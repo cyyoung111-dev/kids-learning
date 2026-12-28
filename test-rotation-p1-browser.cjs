@@ -38,7 +38,9 @@ const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://l
      await p.getByRole('button',{name:'쉬기',exact:true}).click();await p.reload();await p.locator('#child-game').click();await p.getByRole('button',{name:'숫자 그림 놀이 이어하기',exact:true}).click();
      assert.deepEqual(await p.evaluate(()=>({ids:preschoolSession.ids.slice(),reviews:preschoolSession.reviewIds.slice()})),pending);
     }
-    const answer=await p.evaluate(()=>preschoolCurrent().answer);await p.locator('#pre-choice-'+answer).click();await p.getByRole('button',{name:'다음 놀이',exact:true}).click();
+    const answer=await p.evaluate(()=>preschoolCurrent().answer);await p.locator('#pre-choice-'+answer).click();assert(await p.locator('#pre-next').isEnabled(),JSON.stringify(await p.evaluate(()=>({feedback:document.querySelector('#pre-feedback')?.textContent,session:preschoolSession}))));
+    if(session===8&&j===2){const saved=await p.evaluate(()=>{const x=readDraft(activeProfile,preschoolProgressKey(today(),'number'));return {raw:x.progress,valid:validFamily(familyBackup(activeProfile,state))}});assert(saved.raw.length>500);assert(saved.valid);await p.getByRole('button',{name:'쉬기',exact:true}).click();await p.reload();await p.locator('#child-game').click();await p.getByRole('button',{name:'숫자 그림 놀이 이어하기',exact:true}).click();assert.equal(await p.evaluate(()=>JSON.stringify(preschoolSession)),saved.raw);assert(await p.locator('#pre-next').isEnabled());console.log('LONG_PRESCHOOL_DRAFT129',saved.raw.length,'family backup and reload exact')}
+    await p.getByRole('button',{name:'다음 놀이',exact:true}).click();
    }
    await p.getByRole('button',{name:'놀이 홈',exact:true}).click();
   }

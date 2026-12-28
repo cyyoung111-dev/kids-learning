@@ -46,7 +46,7 @@ function journalKey(k){return typeof k==='string'&&(familyIds.some(id=>profileKe
 function auxiliaryKeys(){const keys=[];if(typeof localStorage.key!=='function')return keys;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(auxKey(k))keys.push(k)}return [...new Set(keys)].sort()}
 function validAuxEntry(pair){
  if(!Array.isArray(pair)||pair.length!==2||!auxKey(pair[0])||typeof pair[1]!=='string'||pair[1].length>30000)return false;
- try{const value=JSON.parse(pair[1]);if(pair[0].startsWith('learning-draft-v1:'))return objectRecord(value)&&Object.keys(value).length<=32&&Object.entries(value).every(([k,v])=>/^[a-zA-Z0-9_-]{1,60}$/.test(k)&&typeof v==='string'&&v.length<=500);
+ try{const value=JSON.parse(pair[1]);if(pair[0].startsWith('learning-draft-v1:'))return objectRecord(value)&&Object.keys(value).length<=32&&Object.entries(value).every(([k,v])=>/^[a-zA-Z0-9_-]{1,60}$/.test(k)&&draftFieldValid(decodeURIComponent(pair[0].split(':').slice(2).join(':')),k,v));
  const id=pair[0].split(':').at(-1);return units.some(u=>u.id===id)&&validPracticeSnapshot(value,id)
  }catch{return false}
 }

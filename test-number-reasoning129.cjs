@@ -17,5 +17,9 @@ const out=vm.runInContext(`(()=>{
  state=freshProfile();state.config.entryYear=2028;const oldSession={version:2,day,mode:'number',ids:old,index:0,answered:false,interacted:false};ok(validPreschoolSession(oldSession,day,'number'),'legacy snapshot');
  const raw={ids:old,reviewIds:[]},before=JSON.stringify(state),r=numberRotation129(raw,state,day,'number',[]);ok(JSON.stringify(state)===before&&JSON.stringify(raw.ids)===JSON.stringify(old),'read only old plan');
  const legacySides=preVariants89.filter(q=>q.category==='number'&&/왼쪽|오른쪽/.test(q.q+q.picture)).length;
- return {bank:preschoolNumber129.length,choices,simulated:cases,perLevel:hist,legacySideVariants:legacySides,newSideVariants:0,legacy:true}
+ const progress=[];for(const mode of ['number','daily']){
+  const count=mode==='daily'?5:3,ids=preschoolNumber129.filter(q=>q.tier===0).slice(0,count).map(q=>q.id),x={version:2,day,mode,ids,reviewIds:ids,index:count-1,answered:true,interacted:true,tried:ids,first86:Object.fromEntries(ids.map(id=>[id,null])),lastChoice87:1,done88:Array(count-1).fill('c')},raw=JSON.stringify(x),key=preschoolProgressKey(day,mode),abs=draftStorageKey('secondary',key);
+  ok(raw.length>500&&raw.length<=2048,'reproduced checkpoint size');activeProfile='secondary';ok(savePreschoolSession(x),'validated long progress saved');ok(JSON.stringify(readPreschoolSession(day,mode))===raw,'exact reload');ok(validAuxiliary([[abs,JSON.stringify({progress:raw})]]),'family backup accepts exact long progress');ok(!validAuxEntry([abs,JSON.stringify({progress:JSON.stringify({...x,index:99})})]),'invalid progress rejected');ok(!validAuxEntry([draftStorageKey('secondary','some-other-field'),JSON.stringify({progress:raw})]),'other draft field not loosened');ok(!writeDraft('secondary','ordinary-input',{answer:'x'.repeat(501)}),'ordinary input still capped');progress.push({mode,length:raw.length,valid:true})
+ }
+ return {bank:preschoolNumber129.length,choices,simulated:cases,perLevel:hist,legacySideVariants:legacySides,newSideVariants:0,legacy:true,progress}
 })()`,ctx);console.log('NUMBER_REASONING129',JSON.stringify(out))
