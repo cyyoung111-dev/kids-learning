@@ -10,8 +10,8 @@ const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://l
  await c.addInitScript(()=>{if(localStorage.getItem('learning-v1'))return;const day='2026-12-27',config={weekday:8,weekend:8,entryYear:2025,difficulty:'auto'},diagnostic={version:1,grade:2,day,scores:Object.fromEntries(['문해력','수학','영어'].map(s=>[s,{total:5,correct:3,skipped:0,level:1}]))};localStorage.setItem('learning-v1',JSON.stringify({records:{},config,stars:0,diagnostic}));localStorage.setItem('learning-v1-secondary',JSON.stringify({records:{},config:{...config,entryYear:2028},stars:0}))});
  const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());await p.clock.setFixedTime(new Date('2026-12-27T12:00:00+09:00'));await p.goto(url);
  await p.locator('.profile-card[data-profile="secondary"]').click();await p.locator('.profile-card[data-profile="secondary"][aria-pressed="true"]').waitFor({state:'visible'});const primary=await p.evaluate(()=>localStorage.getItem('learning-v1'));
- // New v93 placement: first 18 remain unchanged, the new last 9 measure Korean.
- await p.getByRole('button',{name:'숫자·영어·한글 수준 확인 시작',exact:true}).click();
+ // Resume an existing v2 diagnostic; v3 is exercised in test-adaptive120-browser.cjs.
+ await p.evaluate(()=>{if(!writeDraft(activeProfile,placementKey85,{progress:JSON.stringify({version:2,answers:[]})}))throw Error('v2 draft fixture');preschoolHome()});await p.getByRole('button',{name:'수준 확인 이어하기',exact:true}).click();
  assert.equal(await p.evaluate(()=>placementRun85.version),2);
  await p.evaluate(()=>{window.h93Sounds=[];speak=(text,lang='ko-KR')=>{window.h93Sounds.push([text,lang]);return true}});
  for(let i=0;i<27;i++){

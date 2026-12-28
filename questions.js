@@ -32,7 +32,7 @@ function math10Units(g,term,level){
  return term===1?base:base.concat(['math-mass','math-data']);
 }
 function generateMath10(context,i,forcedUnit){
- const p=context.plan,g=diagnosticGrade(p.grade),level=p.levels?.['수학']??1,term=Number(context.date.slice(5,7))>=3&&Number(context.date.slice(5,7))<=8?1:2;
+ const p=context.plan,g=diagnosticGrade(p.grade),level=p.levels?.['수학']??1,term=mathContentTerm120(context);
  const pool=math10Units(g,term,level),unit=forcedUnit||pool[(hash(context.date+"units-v10")+i)%pool.length],h=hash(context.date+'math-v10:'+unit+':'+i),a=2+h%8,b=2+Math.floor(h/17)%8;
  const pack=(q,answer,ex,extra={})=>({q,answer:String(answer),ex,unit,...extra});
  const big=g>=3&&level>0,small=g<=1||level===0, x=small?a:big?100+h%400:10+h%40,y=small?b:big?100+Math.floor(h/13)%400:10+Math.floor(h/13)%40;
@@ -110,7 +110,7 @@ function generateEnglish10(context,i,forcedDialogue=false){
 function generateMath14(context,i,forcedUnit){
  const base=generateMath10(context,i,forcedUnit),p=context.plan,g=diagnosticGrade(p.grade),level=p.levels?.['수학']??1;
  if(g<3||level===0)return base;
- const unit=base.unit,term=Number(context.date.slice(5,7))>=3&&Number(context.date.slice(5,7))<=8?1:2,h=hash(context.date+'math-v14:'+unit+':'+i),a=2+h%8,b=2+Math.floor(h/13)%8;
+ const unit=base.unit,term=mathContentTerm120(context),h=hash(context.date+'math-v14:'+unit+':'+i),a=2+h%8,b=2+Math.floor(h/13)%8;
  if(h%3===0)return base;
  const pack=(q,answer,ex,extra={})=>({q,answer:String(answer),ex,unit,...extra});
  const mixed=items=>items.slice().sort((x,y)=>hash(x+String(h))-hash(y+String(h)));
@@ -154,7 +154,7 @@ function integerGcd(a,b){for(;b!==0;){const t=b;b=a%b;a=t}return a}
 function simplifiedFraction(n,d){const f=integerGcd(n,d);n/=f;d/=f;return d===1?String(n):n+'/'+d}
 function scaledDecimal(n,places){const str=String(n).padStart(places+1,'0');return (str.slice(0,-places)+'.'+str.slice(-places)).replace(/0+$/,'').replace(/\.$/,'')}
 function generateMath15(context,i,forcedUnit){
- const p=context.plan,g=diagnosticGrade(p.grade),level=p.levels?.['수학']??1,term=Number(context.date.slice(5,7))>=3&&Number(context.date.slice(5,7))<=8?1:2;
+ const p=context.plan,g=diagnosticGrade(p.grade),level=p.levels?.['수학']??1,term=mathContentTerm120(context);
  if(g<=3)return generateMath14(context,i,forcedUnit);
  const pool=math15Units(g,term,level),unit=forcedUnit||pool[(hash(context.date+'units-v15')+i)%pool.length],h=hash(context.date+'math-v15:'+g+':'+unit+':'+i),a=2+h%7,b=2+Math.floor(h/17)%7,c=2+Math.floor(h/53)%7;
  const selector=(forcedUnit?i:Math.floor(i/pool.length))+hash(context.date+':'+unit+':variants');
@@ -311,7 +311,7 @@ function generateMath17(context,i,forcedUnit){
  if(g>3||base.mathStyle||!['math-add','math-sub','math-mul','math-div','math-money','math-length'].includes(base.unit))return base;
  // Lower grades use modeled situations for eligible units. Grade 3 retains a
  // mix of ordinary and new situations as well as all specialized styles.
- const term=Number(context.date.slice(5,7))>=3&&Number(context.date.slice(5,7))<=8?1:2;
+ const term=mathContentTerm120(context);
  const h=hash(context.date+'story-v17:'+base.unit+':'+i),sel=hash(context.date+':story-mode:'+base.unit)+(forcedUnit?i:Math.floor(i/math15Units(g,term,level).length));
  if(g===3&&sel%2!==0)return base;
  const a=2+h%8,b=2+Math.floor(h/17)%8,c=2+Math.floor(h/97)%8;
@@ -484,7 +484,7 @@ function makePlace20(day,i,unit,level,regroup){
 function generateMath20(context,i,forcedUnit){
  const p=context.plan,g=diagnosticGrade(p.grade),level=p.levels?.['수학']??1,base=generateMath17(context,i,forcedUnit),unit=base.unit;
  if(g!==2||!['math-add','math-sub'].includes(unit))return base;
- const term=Number(context.date.slice(5,7))>=3&&Number(context.date.slice(5,7))<=8?1:2,story=unit==='math-add'?'story-add':'story-sub',easy=unit==='math-add'?'add-no-carry':'sub-no-borrow',hard=unit==='math-add'?'add-carry':'sub-borrow',focus=math20Unit(p.mathFocus)===unit?p.mathFocus:null;
+ const term=mathContentTerm120(context),story=unit==='math-add'?'story-add':'story-sub',easy=unit==='math-add'?'add-no-carry':'sub-no-borrow',hard=unit==='math-add'?'add-carry':'sub-borrow',focus=math20Unit(p.mathFocus)===unit?p.mathFocus:null;
  const cycle=focus===story?[story,easy,story,hard,story]:focus===easy?[story,easy,hard,easy,easy]:focus===hard?[story,hard,easy,hard,hard]:[story,easy,hard,story,hard];
  const idx=forcedUnit?i:Math.floor(i/math15Units(g,term,level).length)+hash(context.date+':math20:'+unit)%cycle.length,skill=cycle[idx%cycle.length];
  return skill===story?base:makePlace20(context.date,i,unit,level,skill===hard)
@@ -500,7 +500,7 @@ function math21PracticeUnits(g,term,level){
  return g===3?[...math21Units(g,term,level),'math-money',...(term===2?['math-decimal']:[])]:math21Units(g,term,level)
 }
 function generateMath21(context,i,forcedUnit){
- const p=context.plan,g=diagnosticGrade(p.grade),level=p.levels?.['수학']??1,term=Number(context.date.slice(5,7))>=3&&Number(context.date.slice(5,7))<=8?1:2;
+ const p=context.plan,g=diagnosticGrade(p.grade),level=p.levels?.['수학']??1,term=mathContentTerm120(context);
  if(g!==3||forcedUnit)return generateMath21Raw(context,i,forcedUnit);
  const pool=math21Units(g,term,level),seen=new Set();let q;
  // Replay only this unit's earlier positions to choose a stable, unique daily
@@ -511,7 +511,7 @@ function generateMath21(context,i,forcedUnit){
  return q
 }
 function generateMath21Raw(context,i,forcedUnit,attempt=0){
- const p=context.plan,g=diagnosticGrade(p.grade),level=p.levels?.['수학']??1,term=Number(context.date.slice(5,7))>=3&&Number(context.date.slice(5,7))<=8?1:2;
+ const p=context.plan,g=diagnosticGrade(p.grade),level=p.levels?.['수학']??1,term=mathContentTerm120(context);
  if(g!==3)return generateMath20(context,i,forcedUnit);
  const pool=math21Units(g,term,level),unit=forcedUnit||pool[(hash(context.date+':grade3-units')+i)%pool.length];
  if(unit==='math-money')return generateMath20(context,i,unit);
@@ -637,7 +637,7 @@ function generateEnglish20(context,i,unit){
 
 // v24 plans: strengthen grade 3 gaps whilst retaining v21–23 generators.
 function generateMath22(context,i,forcedUnit){
- const g=diagnosticGrade(context.plan.grade),level=context.plan.levels?.['수학']??1,term=Number(context.date.slice(5,7))>=3&&Number(context.date.slice(5,7))<=8?1:2;
+ const g=diagnosticGrade(context.plan.grade),level=context.plan.levels?.['수학']??1,term=mathContentTerm120(context);
  if(g!==3)return generateMath21(context,i,forcedUnit);
  if(forcedUnit)return generateMath22Raw(context,i,forcedUnit,0);
  const pool=math21Units(g,term,level),seen=new Set();let q;
@@ -647,7 +647,7 @@ function generateMath22(context,i,forcedUnit){
  return q
 }
 function generateMath22Raw(ctx,i,forcedUnit,retry=0){
- const p=ctx.plan,level=p.levels?.['수학']??1,term=Number(ctx.date.slice(5,7))>=3&&Number(ctx.date.slice(5,7))<=8?1:2,pool=math21Units(3,term,level),unit=forcedUnit||pool[(hash(ctx.date+':grade3-units')+i)%pool.length];
+ const p=ctx.plan,level=p.levels?.['수학']??1,term=mathContentTerm120(ctx),pool=math21Units(3,term,level),unit=forcedUnit||pool[(hash(ctx.date+':grade3-units')+i)%pool.length];
  const slot=(forcedUnit?i:Math.floor(i/pool.length))+retry,seed=hash(ctx.date+':math22:'+unit),h=hash(ctx.date+':math22:'+unit+':'+i+':'+level+':'+retry),n=(a,b,d=1)=>a+Math.floor(h/d)%(b-a+1),variant=Math.floor(slot/2)+seed;
  const prior=()=>generateMath21Raw(ctx,i,forcedUnit,retry);
  // Alternate established calculation types with new reasoning tasks.
@@ -721,7 +721,7 @@ function validGraph23(q){
  return m.kind==='build'?q.grade3.skill==='graph-build'&&q.answer===String(m.values[m.row])&&!q.opts:q.grade3.skill==='graph-scale'&&q.answer===String(m.scale)&&Array.isArray(q.opts)&&q.opts.length===3&&new Set(q.opts).size===3&&q.opts.every(x=>['1','2','5'].includes(x))
 }
 function generateMath23(ctx,i,forcedUnit){
- const p=ctx.plan,g=diagnosticGrade(p.grade),level=p.levels?.['수학']??1,term=Number(ctx.date.slice(5,7))>=3&&Number(ctx.date.slice(5,7))<=8?1:2;
+ const p=ctx.plan,g=diagnosticGrade(p.grade),level=p.levels?.['수학']??1,term=mathContentTerm120(ctx);
  if(g!==3||term!==2)return generateMath22(ctx,i,forcedUnit);
  const pool=math21Units(g,term,level),unit=forcedUnit||pool[(hash(ctx.date+':grade3-units')+i)%pool.length];
  if(unit!=='math-data')return generateMath22(ctx,i,forcedUnit);
@@ -901,6 +901,7 @@ function rotationMarked78(q,key,last,day){
  if(key)last.set(key,day);return result
 }
 function reviewBadge78(q){
+ if(q?.skillProbe120===true)return '<p class="muted rotation-review-label">🌱 개념 도전 · 배운 원리를 새로운 상황에 적용해요.</p>';
  return ['오늘 다시 복습','최근 학습 복습'].includes(q?.rotationReview)?'<p class="muted rotation-review-label">🌱 '+q.rotationReview+' · 이전에 만난 문제나 표현이에요.</p>':q?.generationLabel90?'<p class="muted rotation-review-label">✨ '+q.generationLabel90+'</p>':q?.readingBank===16?'<p class="muted rotation-review-label">✨ 새 자료 · 글의 근거를 찾아요.</p>':''
 }
 function rotationPick78(candidates,wanted,last,day,subject,g,preferred=[]){
@@ -939,6 +940,7 @@ function assignLearningRotation78(profile,p,day){
 }
 function rotationQuestionForSlot78(ctx,slot){
  const p=ctx.plan,index=p.rotation78?.indices?.[ctx.subject]?.[slot];
+ if(ctx.subject==='수학'&&p.skillProbe120?.slot===slot)return mathProbeQuestion120(p,ctx.date,p.skillProbe120);
  if(!Number.isInteger(index)||index<0)return makeQuestion(ctx,slot);
  const q=makeQuestion(ctx,index),review=p.rotation78?.reviews?.[ctx.subject]?.[slot];
  return {...q,id:ctx.date+':'+ctx.subject+':'+slot,...(['오늘 다시 복습','최근 학습 복습'].includes(review)?{rotationReview:review}:{})}
@@ -948,7 +950,7 @@ function rotationQuestionForSlot78(ctx,slot){
 // The recommendation uses independent first daily attempts only. Existing
 // daily records and all score/reward reports remain unchanged.
 function adaptiveEligible82(q,a,subject){
- return typeof a?.first==='boolean'&&!['오늘 다시 복습','최근 학습 복습'].includes(q?.rotationReview)&&!(subject==='영어'&&(a.firstEnglishMode==='text'||a.firstListeningRequested94===false))
+ return typeof a?.first==='boolean'&&!(subject==='수학'&&q?.skillProbe120===true)&&!['오늘 다시 복습','최근 학습 복습'].includes(q?.rotationReview)&&!(subject==='영어'&&(a.firstEnglishMode==='text'||a.firstListeningRequested94===false))
 }
 function adaptiveProfile82(profile){
  const records={};for(const [day,p] of Object.entries(profile.records||{})){
@@ -1082,4 +1084,74 @@ function listeningAudio93(q){
   if(row&&row[2]===q.audio&&row[3]===q.answer)clue=listeningContext93[g]?.[i]
  }else clue=generatedListeningContext93(q);
  return clue?clue+' '+q.audio:q.audio
+}
+
+
+// v0.120 isolated pilot: evidence-based adjacent-grade math challenge by unit.
+// Prototype; not connected to production plans. The actual enrollment grade is never changed.
+const mathSkillUnits120 = new Set(['math-add','math-sub','math-mul','math-div','math-shape','math-data','math-fraction','math-decimal','math-length','math-time','math-mass','math-angle','math-polygon','math-pattern']);
+function mathProbeForm120(q){return q.grade3?.skill||q.upperStyle||q.mathStyle||q.story17?.type||q.art?.kind||String(q.q||'').replace(/[0-9,]+/g,'#')}
+function mathEvidence120(profile,before,enrolled,unit,keyOf){
+ const byGrade=new Map(), unique=new Set(), min=new Date(Date.parse(before+'T00:00:00Z')-90*86400000).toISOString().slice(0,10);
+ for(const [assigned,p] of Object.entries(profile.records||{}).sort(([a],[b])=>a.localeCompare(b))){
+  if(assigned<min||assigned>=before)continue;
+  for(const [k,a] of Object.entries(p.answers||{}).sort(([a],[b])=>Number(a.split(':')[1])-Number(b.split(':')[1]))){
+   const q=p.questions?.[k],actual=assigned,g=q?.grade;
+   if(!k.startsWith('수학:')||!q||q.unit!==unit||!mathSkillUnits120.has(unit)||!Number.isInteger(g)||g<enrolled||g>6||typeof a.first!=='boolean'||a.hintPending||a.skipped||q.rotationReview||actual<min||actual>=before||![1,2].includes(q.level))continue;
+   const key=keyOf(q,'수학',g);if(!key||unique.has(key))continue;unique.add(key);
+   const rows=byGrade.get(g)||[];rows.push({day:actual,key,ok:a.first,probe:q.skillProbe120===true&&q.enrolledGrade120===enrolled,advanced:q.level===2,form:mathProbeForm120(q)});byGrade.set(g,rows);
+  }
+ }
+ return byGrade;
+}
+function mathEvidenceStats120(rows){
+ const recent=rows.slice(-20),n=recent.length,correct=recent.filter(x=>x.ok).length,days=new Set(recent.map(x=>x.day)).size,advanced=recent.filter(x=>x.advanced&&x.ok).length;
+ return {n,correct,days,advanced,forms:new Set(recent.filter(x=>x.ok).map(x=>x.form)).size,rate:n?correct/n:0};
+}
+function mathSkillDecision120(profile,before,enrolled,unit,keyOf){
+ const evidence=mathEvidence120(profile,before,enrolled,unit,keyOf),base=mathEvidenceStats120(evidence.get(enrolled)||[]),result={unit,enrolled,verifiedGrade:enrolled,challengeGrade:null,base,probe:null,reason:'insufficient'};
+ // No single diagnostic, basic-only success or repeated exposure may promote.
+ if(base.n<8||base.days<3||base.rate<0.85||base.advanced<2)return result;
+ result.reason='ready';
+ for(let g=enrolled+1;g<=6;g++){
+  const rows=(evidence.get(g)||[]).filter(x=>x.probe),s=mathEvidenceStats120(rows);result.probe=s;
+  if(s.n>=6&&s.days>=3&&s.rate>=0.83&&s.advanced>=2&&s.forms>=2){result.verifiedGrade=g;result.reason='verified';continue;}
+  // A weak recent challenge sample stops further challenge until later base practice.
+  if(s.n>=3&&s.rate<0.6){const last=rows.at(-1)?.day,remedial=(evidence.get(g-1)||[]).filter(x=>x.day>last&&x.ok);if(!last||Date.parse(before)-Date.parse(last)<7*86400000||remedial.length<4||new Set(remedial.map(x=>x.day)).size<2){result.reason='review';return result;}result.reason='retry_after_review';}
+  result.challengeGrade=g;return result;
+ }
+ return result;
+}
+
+
+function mathContentTerm120(ctx){return [1,2].includes(ctx?.skillTerm120)?ctx.skillTerm120:mathTerm82(ctx.date)}
+function mathProbeQuestion120(p,day,spec){
+ const plan={...p,grade:spec.grade,levels:{...p.levels,'수학':spec.level},mathFocus:null};
+ const raw=generateMath24({date:day,subject:'수학',plan,skillTerm120:spec.term},spec.index,spec.unit);
+ if(!validQuestion(raw)||raw.unit!==spec.unit)throw Error('Invalid math challenge');
+ return {...raw,schema:1,id:day+':수학:'+spec.slot,grade:spec.grade,level:spec.level,term:spec.term,verified:false,skillProbe120:true,enrolledGrade120:p.grade};
+}
+function addMathProbe120(profile,p,day){
+ if((profile.config?.difficulty||'auto')!=='auto'||p.targets[1]<3||!Number.isInteger(p.grade)||p.grade<1||p.grade>=6)return p;
+ const g=p.grade,term=mathTerm82(day),seen=rotationSeen78(profile,day,g,true,true);
+ const slots=Object.entries(p.questions).filter(([k,q])=>k.startsWith('수학:')&&mathSkillUnits120.has(q.unit)&&!q.rotationReview);
+ const eligible=slots.map(([k,q])=>({slot:Number(k.split(':')[1]),unit:q.unit,d:mathSkillDecision120(profile,day,g,q.unit,questionRotationKey78)})).filter(x=>x.d.challengeGrade).map(x=>({...x,term:[term,3-term].find(t=>math21Units(x.d.challengeGrade,t,1).includes(x.unit))})).filter(x=>x.term);
+ // Prefer a repeated current unit, but a single same-unit challenge is allowed even for smaller study targets.
+ const counts={};for(const [,q] of slots)counts[q.unit]=(counts[q.unit]||0)+1;
+ const choices=eligible.sort((a,b)=>(a.d.probe?.n||0)-(b.d.probe?.n||0)||Number(counts[b.unit]>=2)-Number(counts[a.unit]>=2)||a.slot-b.slot);
+ for(const row of choices){
+  const level=(row.d.probe?.n||0)%3===2?2:1,used=new Set(Object.values(p.questions).map(q=>questionRotationKey78(q,'수학',q.grade??g)));
+  const forms=new Map();for(const e of mathEvidence120(profile,day,g,row.unit,questionRotationKey78).get(row.d.challengeGrade)||[])if(e.probe)forms.set(e.form,(forms.get(e.form)||0)+1);let best=null;
+  for(let i=0;i<32;i++){
+   const spec={slot:row.slot,unit:row.unit,grade:row.d.challengeGrade,term:row.term,level,index:128+hash(day+':math-probe:'+row.unit)%128+i};
+   let q;try{q=mathProbeQuestion120(p,day,spec)}catch(_){continue}const key=questionRotationKey78(q,'수학',q.grade);if(seen.has(key)||used.has(key))continue;
+   const seenForm=forms.get(mathProbeForm120(q))||0;if(!best||seenForm<best.seenForm)best={spec,q,seenForm};if(seenForm===0)break;
+  }
+  if(best){p.skillProbe120=best.spec;p.questions['수학:'+row.slot]=best.q;p.rotation78.reviews['수학'][row.slot]=null;return p;}
+ }
+ return p;
+}
+function mathSkillReview120(profile,g,day){
+ if(!Number.isInteger(g)||g<1||g>6)return [];
+ return [...mathSkillUnits120].map(u=>mathSkillDecision120(profile,day,g,u,questionRotationKey78)).filter(r=>r.base.n>0).sort((a,b)=>b.base.n-a.base.n);
 }
