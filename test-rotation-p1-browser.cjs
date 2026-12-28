@@ -23,27 +23,29 @@ const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://l
   const frozen=await p.evaluate(()=>JSON.stringify(practiceSession.qs));await p.getByRole('button',{name:'학습 나가기',exact:true}).click();await p.getByRole('button',{name:'생활 영어 회화 이어 하기',exact:true}).click();assert.equal(await p.evaluate(()=>JSON.stringify(practiceSession.qs)),frozen);
   await p.getByRole('button',{name:'학습 나가기',exact:true}).click();
   // Separate preschool child only, new same-category sessions rotate until the
-  // 12-item pool is used, and then explicitly mark the next three as reviews.
+  // 24-item level-specific number pool is used, and then explicitly mark the next three as reviews.
   const secondary=p.locator('.profile-card[data-profile="secondary"]');await secondary.click();await p.locator('.profile-card[data-profile="secondary"][aria-pressed="true"]').waitFor({state:'visible'});await p.locator('#child-game').click();
-  const seen=new Set();let reviews=0;for(let session=0;session<5;session++){
+  const seen=new Set();let reviews=0;for(let session=0;session<9;session++){
    await p.getByRole('button',{name:'숫자 그림 놀이 시작',exact:true}).click();
    const pending=await p.evaluate(()=>({ids:preschoolSession.ids.slice(),reviews:preschoolSession.reviewIds.slice()}));
-   assert.equal(new Set(pending.ids).size,3);
+   assert.equal(new Set(pending.ids).size,3);assert.equal(await p.evaluate(()=>new Set(preschoolSession.ids.map(id=>preschoolLookup89(id).skill89)).size),3);
    for(const id of pending.ids){assert.equal(pending.reviews.includes(id),seen.has(id));seen.add(id)}
-   if(session<4)assert.equal(pending.reviews.length,0);else assert.equal(pending.reviews.length,3);
+   if(session<8)assert.equal(pending.reviews.length,0);else assert.equal(pending.reviews.length,3);
    reviews+=pending.reviews.length;
    for(let j=0;j<3;j++){
     if(pending.reviews.includes(pending.ids[j]))assert.match(await p.locator('.rotation-review-label').innerText(),/복습 놀이/);
-    if(session===4&&j===0){
+    if(session===8&&j===0){
      await p.getByRole('button',{name:'쉬기',exact:true}).click();await p.reload();await p.locator('#child-game').click();await p.getByRole('button',{name:'숫자 그림 놀이 이어하기',exact:true}).click();
      assert.deepEqual(await p.evaluate(()=>({ids:preschoolSession.ids.slice(),reviews:preschoolSession.reviewIds.slice()})),pending);
     }
-    const answer=await p.evaluate(()=>preschoolCurrent().answer);await p.locator('#pre-choice-'+answer).click();await p.getByRole('button',{name:'다음 놀이',exact:true}).click();
+    const answer=await p.evaluate(()=>preschoolCurrent().answer);await p.locator('#pre-choice-'+answer).click();assert(await p.locator('#pre-next').isEnabled(),JSON.stringify(await p.evaluate(()=>({feedback:document.querySelector('#pre-feedback')?.textContent,session:preschoolSession}))));
+    if(session===8&&j===2){const saved=await p.evaluate(()=>{const x=readDraft(activeProfile,preschoolProgressKey(today(),'number'));return {raw:x.progress,valid:validFamily(familyBackup(activeProfile,state))}});assert(saved.raw.length>500);assert(saved.valid);await p.getByRole('button',{name:'쉬기',exact:true}).click();await p.reload();await p.locator('#child-game').click();await p.getByRole('button',{name:'숫자 그림 놀이 이어하기',exact:true}).click();assert.equal(await p.evaluate(()=>JSON.stringify(preschoolSession)),saved.raw);assert(await p.locator('#pre-next').isEnabled());console.log('LONG_PRESCHOOL_DRAFT129',saved.raw.length,'family backup and reload exact')}
+    await p.getByRole('button',{name:'다음 놀이',exact:true}).click();
    }
    await p.getByRole('button',{name:'놀이 홈',exact:true}).click();
   }
-  assert.equal(seen.size,12);assert.equal(reviews,3);assert.equal(await p.evaluate(()=>state.preschoolDays?.length||0),0);assert.equal(await p.evaluate(()=>state.stars),0);
+  assert.equal(seen.size,24);assert.equal(reviews,3);assert.equal(await p.evaluate(()=>state.preschoolDays?.length||0),0);assert.equal(await p.evaluate(()=>state.stars),0);
   assert.equal(await p.evaluate(()=>validPreschoolExposure78(state.preschoolExposure78)),true);assert.deepEqual(errors,[]);
-  console.log('Actual Chrome P1-5: 25 daily assigned, diagnostic/English practice repeat labels verified; separate preschool 5×3 sessions, 12 unique, 3 intentional reviews, resume exact, no daily reward.');
+  console.log('Actual Chrome P1-5: 25 daily assigned, diagnostic/English practice repeat labels verified; separate preschool 9×3 sessions, 24 unique, 3 intentional reviews, resume exact, no daily reward.');
  }finally{await browser.close();server.close()}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1})

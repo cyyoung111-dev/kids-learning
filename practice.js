@@ -46,6 +46,12 @@ function unitQuestionsRotated78(id,day,g,level){
  const keys=new Set(),unique=candidates.filter(x=>{const key=questionRotationKey78(x.q,u.subject,g);if(keys.has(key))return false;keys.add(key);return true});
  return rotationPick78(unique,Math.min(5,unique.length),last,day,u.subject,g).map(x=>x.q)
 }
+// Menu-only eligibility uses the same current pools as the actual practice generator.
+ // Do not generate and validate every possible five-question session just to draw a menu.
+function practiceUnitAvailability129(g,levels,day){
+ const term=Number(day.slice(5,7))>=3&&Number(day.slice(5,7))<=8?1:2,m=new Set(math21PracticeUnits(g,term,levels['수학'])),reading=readingPool93(g,levels['문해력']);
+ return new Set(units.filter(u=>u.subject==='수학'?m.has(u.id):u.subject==='영어'?english90Pool(g,u.id).length>0:u.id==='reading-hanja'?!!hanja73Question(day,g,levels['문해력'],0):reading.some(r=>(r.topic.startsWith('경제')?'reading-economy':'reading-facts')===u.id)).map(u=>u.id))
+}
 function practiceStorageKey(profile,id){return 'learning-practice-v1:'+profile+':'+id}
 function newPracticeId(){try{return window.crypto.randomUUID()}catch{return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)}}
 function validPracticeSnapshot(p,id){

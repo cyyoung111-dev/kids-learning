@@ -108,7 +108,7 @@ function renderCuriosity122(){
  const f=$('feedback')||$('pre-feedback');if(!f?.parentElement||typeof document.createElement!=='function')return;
  const b=prev||document.createElement('button');b.id='curiosity122';b.type='button';b.className='curiosity-mark122';b.onclick=curiosityMark122;const marked=!!state.curiosity122?.[curiosityKey122(row)];
  b.textContent=marked?'✓ 더 알아보고 싶은 주제로 저장했어요':'💡 이 주제 더 궁금해요';b.disabled=marked;
- if(!prev){const anchor=$('pre-next')||f;anchor.after(b)}
+ if(!prev){const next=$('pre-next'),dock=next?.closest?.('.study-action-dock93'),anchor=dock||next||f;anchor.after(b)}
 }
 function curiosityReport122(profile,from,end){
  const marks=Object.values(profile.curiosity122||{}).filter(r=>r.day>=from&&r.day<=end),groups=new Map();

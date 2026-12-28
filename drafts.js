@@ -18,8 +18,16 @@ function readDraft(profile,key){
 }
 function draftWarn(message='임시 입력을 저장할 수 없어요. 현재 화면에서 내용을 확인해 주세요.'){const el=document.getElementById('draft-warning');if(el){el.hidden=false;el.textContent=message}}
 function auxWarning(e){draftWarn(e?.message==='aux-conflict'?'다른 탭에서 임시 기록이 변경됐어요. 이 화면 내용을 복사해 두고 새로고침해 주세요. 다른 탭의 기록은 그대로 유지됩니다.':e?.message==='draft-length'?'임시 입력의 최대 길이는 500자입니다. 내용을 줄여 다시 입력해 주세요.':'임시 입력을 저장할 수 없어요. 현재 화면에서 내용을 확인해 주세요.')}
+// The 500-character limit is for free-form input, not a validated game
+// checkpoint. Review IDs and answer metadata can exceed it without extra text.
+function draftFieldValid(key,id,v){
+ if(typeof v!=='string')return false;if(v.length<=500)return true;
+ if(id!=='progress'||v.length>2048)return false;
+ const m=/^preschool-play-v2:(\d{4}-\d{2}-\d{2}):([a-z-]+)$/.exec(key);if(!m)return false;
+ try{return typeof validPreschoolSession==='function'&&validPreschoolSession(JSON.parse(v),m[1],m[2])}catch{return false}
+}
 function writeDraft(profile,key,values){
- try{const out={};for(const [id,v] of Object.entries(values))if(typeof v==='string'){if(v.length>500)throw Error('draft-length');out[id]=v}
+ try{const out={};for(const [id,v] of Object.entries(values))if(typeof v==='string'){if(!draftFieldValid(key,id,v))throw Error('draft-length');out[id]=v}
   writeAuxRaw(draftStorageKey(profile,key),JSON.stringify(out));return true
  }catch(e){auxWarning(e);return false}
 }
