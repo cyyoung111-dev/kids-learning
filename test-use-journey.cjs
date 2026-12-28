@@ -73,7 +73,7 @@ const server=http.createServer((req,res)=>{try{const f=path.resolve(root,'.'+(ne
   await p.locator('#exit-parent').click();await p.locator('.profile-card[data-profile="secondary"]').click();await p.waitForFunction(()=>document.querySelector('#grade').textContent.includes('둘째'));
   const playButton=p.getByRole('button',{name:'그림 놀이 시작',exact:true});report('preschool-home',{start:await pos(p,playButton),layout:await layout(p)});
   await playButton.click();await settle(p);await p.locator('#pre-choice-0').click();await p.getByRole('button',{name:'쉬기',exact:true}).click();await p.getByRole('button',{name:'그림 놀이 이어하기',exact:true}).click();report('preschool-resume',{heading:await pos(p,p.locator('.study-screen h2'))});
-  for(let i=0;i<5;i++)await p.getByRole('button',{name:'건너뛰기',exact:true}).click();
+  for(let i=0;i<5;i++){const next=p.getByRole('button',{name:'다음 놀이',exact:true}),skip=p.getByRole('button',{name:'건너뛰기',exact:true});if(await next.isEnabled()){assert(!await skip.isVisible());await next.click()}else await skip.click()}await p.getByRole('heading',{name:'오늘의 놀이 끝! 🌟'}).waitFor();
   report('preschool-end',{errors});assert.deepEqual(errors,[]);
   await c.close()
  }

@@ -684,9 +684,9 @@ const server=http.createServer((req,res)=>{
   for(const [width,height] of [[320,640],[390,844],[768,1024],[1024,768]]){await ep44.setViewportSize({width,height});const o=await ep44.evaluate(()=>({w:document.documentElement.scrollWidth,v:innerWidth}));assert(o.w<=o.v+1)}
   assert.deepEqual(err44,[]);await ec44.close();console.log('Actual Chrome v44: new grade-two listening, reading and situation expression, answer audio gated, contraction accepted, non-scored echo playback, four screen sizes.');
   // v45: targeted grade-two place-value practice retains first scores and resumes draft.
-  const mc45=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
+  const mc45=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,timezoneId:'Asia/Seoul'});
   await mc45.addInitScript(()=>{const d=new Date(),year=d.getFullYear()-(d.getMonth()<2?1:0)-1,day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(!localStorage.getItem('learning-v1'))localStorage.setItem('learning-v1',JSON.stringify({records:{},config:{weekday:12,weekend:12,entryYear:year,difficulty:'auto'},stars:0,diagnostic:{version:1,grade:2,day,scores:Object.fromEntries(['문해력','수학','영어'].map(s=>[s,{total:5,correct:3,skipped:0,level:1}]))}}))});
-  const mp45=await mc45.newPage(),err45=[];mp45.on('pageerror',e=>err45.push(e.message));await mp45.goto(url);
+  const mp45=await mc45.newPage(),err45=[];mp45.on('pageerror',e=>err45.push(e.message));await mp45.clock.setFixedTime(new Date('2026-12-28T12:00:00+09:00'));await mp45.goto(url);
   await mp45.evaluate(()=>{const d=periodStart(today(),2),p={version:20,grade:2,targets:[0,3,0],answers:{},questions:{}};for(let i=0;i<3;i++){const k='수학:'+i;p.questions[k]=makePlace20(d,i,'math-sub',1,true);p.answers[k]={first:i===2,last:true,stage:1,due:today()}}state.records[d]=p;save();home()});
   const original45=await mp45.evaluate(()=>JSON.stringify(state.records));await mp45.getByRole('button',{name:'단원별 연습',exact:true}).click();
   assert.match(await mp45.locator('.math-focus-card').innerText(),/받아내림 있는 뺄셈.*3문항 중 1문항 정답/);await mp45.getByRole('button',{name:'추천 수학 연습 시작',exact:true}).click();assert(await mp45.locator('.story-model').isVisible());
