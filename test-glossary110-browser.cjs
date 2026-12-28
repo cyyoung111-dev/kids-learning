@@ -13,8 +13,9 @@ try{for(const [w,h] of [[360,640],[800,1024]]){
  await query.fill('水');assert.equal(await p.locator('.word-entry110').count(),2);assert.match(await p.locator('.word-results110').innerText(),/수도/);assert.match(await p.locator('.word-results110').innerText(),/수분/);
  await p.getByRole('button',{name:'수학 문장',exact:true}).click();assert.equal(await p.locator('.word-entry110').count(),0);assert.match(await p.locator('#word-results110').innerText(),/아직 사전에 없는/);
  await query.fill('');assert.equal(await p.locator('.word-entry110').count(),9);await query.fill('미만');assert.match(await p.locator('.word-meaning110').innerText(),/같은 수는 들어가지 않아요/);
+ if(w===360){const pos=await p.locator('.word-meaning110').boundingBox();assert(pos&&pos.y>=0&&pos.y+pos.height<=h,'lookup definition must be visible without scrolling');assert.equal(await p.locator('#child-nav').isVisible(),false)}
  await p.locator('h2').scrollIntoViewIfNeeded();await p.screenshot({path:path.join(out,'word-search-'+w+'.png')});
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);assert.equal(await p.evaluate(()=>JSON.stringify({state:state,primary:localStorage.getItem('learning-v1'),secondary:localStorage.getItem('learning-v1-secondary')})),before);assert.deepEqual(errs,[]);
- await p.getByRole('button',{name:'← 단원별 연습'}).click();assert(await p.getByRole('button',{name:'🔎 뜻 찾기'}).isVisible());assert.equal(external.filter(u=>u.includes('krdict')).length,0);
+ await p.getByRole('button',{name:'← 단원별 연습'}).click();assert(await p.getByRole('button',{name:'🔎 뜻 찾기'}).isVisible());assert(await p.locator('#child-nav').isVisible());assert.equal(external.filter(u=>u.includes('krdict')).length,0);
  results.push({w,h,wordSearch:true,hanja:true,category:true,missing:true,recordsUnchanged:true});await c.close();
 }console.log('GLOSSARY110_BROWSER',JSON.stringify(results))}finally{await b.close();await new Promise(r=>server.close(r))}})().catch(e=>{console.error(e);server.close();process.exitCode=1});

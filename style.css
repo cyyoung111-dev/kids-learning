@@ -1209,3 +1209,17 @@ main:has(#app>section>.game-hub-grid,#app>section.mini-mission-menu102,#app>#min
 .word-head110{display:flex;flex-wrap:wrap;align-items:baseline;gap:7px}.word-head110 h3{margin:0;font-size:1.25rem;color:#234c3e}.word-head110 span{font-weight:600}.word-head110 small{margin-left:auto;color:#52695b}
 .word-meaning110{font-size:1.05rem;line-height:1.55;margin:8px 0}.word-example110{padding:9px;background:#f0f5e7;border-radius:8px;margin:10px 0 5px}.word-root110,.word-source110{font-size:.85rem;color:#456056}
 .word-empty110{padding:16px;background:#f3f6ec;border-radius:10px}
+
+/* The phone dictionary is a focused lookup, not another dashboard. The
+   explicit back control restores the normal menu without changing profiles. */
+@media (max-width:480px) {
+ main:has(#app>.word-guide110)>header,
+ main:has(#app>.word-guide110)>.role-bar,
+ main:has(#app>.word-guide110)>#profile-picker,
+ main:has(#app>.word-guide110)>#home-quick,
+ main:has(#app>.word-guide110)>#child-nav {display:none!important}
+ .word-guide110 .word-tabs110{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .word-guide110 .word-tabs110 button{min-width:0}
+ .word-guide110 h2{margin:12px 0 6px}
+ .word-guide110>p{margin:8px 0}
+}
