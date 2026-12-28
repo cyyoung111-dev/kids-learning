@@ -836,3 +836,37 @@ function glossaryFind110(query='',category='전체'){
  const key=String(query).normalize('NFKC').trim().replace(/\s+/g,'').slice(0,40);
  return glossaryEntries110().filter(r=>(category==='전체'||r.category===category)&&(!key||[r.word,r.hanja].some(v=>v&&v.includes(key)))).sort((a,b)=>Number(b.word===key||b.hanja===key)-Number(a.word===key||a.hanja===key))
 }
+
+// v0.111 draft: source-grounded additional explanatory paragraphs.
+// A separate plan flag prevents any earlier plan from silently changing.
+// Sources are the existing verified source URLs in readingBank16 (rechecked
+// 2026-12-28); all Korean passages are original age-appropriate summaries.
+const readingExtensions111=Object.freeze({
+ 'moon-phases':'보름달처럼 밝은 부분이 거의 둥글게 보이는 날도 있고, 초승달처럼 가늘게 보이는 날도 있습니다. 달의 위상은 약 29일 반마다 같은 순서로 되풀이됩니다. 달이 보이는 날에는 그 모양과 관찰한 날짜를 그림으로 남겨 보세요. 여러 날의 기록을 모으면 달이 어떻게 변해 보이는지 알아낼 수 있습니다.',
+ tides:'우리나라 바닷가에서도 서로 다른 시간에 물이 들어오고 나가는 모습을 볼 수 있습니다. 많은 바다에서는 하루에 두 번씩 만조와 간조가 나타나지만 모든 바다가 그렇지는 않습니다. 배가 다니거나 바닷가에서 활동할 때 물높이와 시각을 미리 알아보는 까닭입니다. 갯벌에 갈 때에는 반드시 어른과 함께 현지의 안전 안내를 확인해야 합니다.',
+ groundwater:'비가 그쳤는데도 시냇물이 흐르는 모습을 본 적이 있나요? 이전에 땅에 스며든 물이 천천히 시냇물로 흘러나오는 경우가 있기 때문입니다. 흙의 종류에 따라 물이 스며드는 속도도 다릅니다. 같은 양의 물을 모래와 찰흙에 부어 보는 실험을 한다면 어떤 차이를 관찰하게 될지 생각해 보세요.',
+ jikji:'직지에는 고려 말의 백운 스님이 모은 불교 가르침이 담겨 있습니다. 더 오래된 금속 활자 인쇄에 관한 기록도 있지만, 지금 직접 확인할 수 있는 인쇄물 가운데 직지가 가장 오래되었습니다. 기록에 남은 사실과 실제로 남아 있는 유물을 구별하면 역사 연구에서 증거가 왜 중요한지 이해할 수 있습니다. 직지는 2001년 유네스코 세계기록유산에 등재되었습니다.',
+ jeju:'제주도의 화산 지형은 장소에 따라 생김새가 다릅니다. 한라산 정상에는 화산 분화구에 물이 고인 호수가 있고, 성산일출봉에서는 바다 위로 솟은 화산 지형을 볼 수 있습니다. 용암동굴의 어두운 벽과 천장에 생긴 다양한 무늬도 자연의 오랜 변화를 보여 줍니다. 여행 사진을 비교하며 같은 화산 활동이 남긴 서로 다른 모습에 주목해 보세요.',
+ hearing:'소리의 떨림은 귀 안쪽에 있는 달팽이관에도 도달합니다. 달팽이관 속 액체가 움직이면 아주 작은 감각 세포가 그 움직임을 신경 신호로 바꿉니다. 높은 소리와 낮은 소리를 알아차리는 데에는 달팽이관의 서로 다른 부분이 관여합니다. 그래서 우리가 들은 소리를 설명하려면 귀의 겉모습뿐 아니라 안쪽에서 일어나는 과정도 함께 알아야 합니다.',
+ 'save-goal':'책을 사기 위해 6천 원을 모으기로 했다면 매주 2천 원씩 저축하여 세 주 뒤에 목표 금액에 이를 수 있습니다. 다만 중간에 일부를 쓰면 더 오래 걸립니다. 같은 목표라도 자신의 용돈과 필요한 지출에 맞춰 작은 계획으로 나누는 편이 좋습니다. 가족과 함께 목표를 표로 만들어 지금 얼마를 모았는지, 얼마가 더 필요한지 살펴보세요.',
+ 'fossil-traces':'딱딱한 부분이 있는 생물은 부드러운 부분만 있는 생물보다 그 흔적이 남기 쉬운 편입니다. 죽은 생물이 흙이나 모래에 빠르게 덮이면 화석으로 남을 가능성이 커질 수 있습니다. 그래서 지금 발견되는 화석은 당시 살았던 모든 생물을 그대로 보여 주지는 않습니다. 발견한 화석은 중요한 증거이지만, 찾지 못했다는 사실이 곧 그 생물이 살지 않았다는 뜻은 아닙니다.'
+});
+const verifyBefore111=isVerifiedReadingSource,evidenceBefore111=readingEvidenceFor;
+function originalReading111(q){
+ if(q?.readingLong111!==1||q.readingLong109===1||![1,2].includes(q.readingTier))return null;
+ const row=readingBank16.find(r=>r.id===q.contentId),extra=readingExtensions111[q.contentId];
+ if(!row||!extra||typeof q.q!=='string')return null;
+ const prefix=row.passages[q.readingTier]+'\n\n'+extra+'\n';
+ if(!q.q.startsWith(prefix))return null;
+ const prompt=q.q.slice(prefix.length);if(!prompt||prompt.includes('\n'))return null;
+ const {readingLong111,...old}=q;old.q=row.passages[q.readingTier]+'\n'+prompt;
+ return verifyBefore111(old)?old:null
+}
+function extendReading111(q,grade){
+ if(q?.readingLong109===1||q?.readingLong111===1||grade<2||grade>6||![1,2].includes(q?.readingTier)||!verifyBefore111(q))return q;
+ const extra=readingExtensions111[q.contentId];if(!extra)return q;
+ const split=q.q.lastIndexOf('\n');if(split<0)return q;
+ return {...q,q:q.q.slice(0,split)+'\n\n'+extra+q.q.slice(split),readingLong111:1}
+}
+isVerifiedReadingSource=function(q){return q?.readingLong111===1?!!originalReading111(q):verifyBefore111(q)};
+readingEvidenceFor=function(q){if(q?.readingLong111!==1)return evidenceBefore111(q);const old=originalReading111(q);return old?evidenceBefore111(old):''};
