@@ -151,7 +151,7 @@ const server=http.createServer((req,res)=>{
   await uc.close();
   // 2021-born pre-school path: no school diagnostic or daily 25-question plan, only play participation.
   const pc=await browser.newContext({timezoneId:'Asia/Seoul'});await pc.addInitScript(()=>{localStorage.setItem('learning-active-profile','secondary')});
-  const pp=await pc.newPage();await pp.clock.setFixedTime(new Date('2026-12-27T12:00:00+09:00'));pp.on('dialog',d=>d.accept());await pp.goto(url);await pp.getByRole('heading',{name:'입학 전 놀이 학습 🌱'}).waitFor();
+  const pp=await pc.newPage();await pp.clock.setFixedTime(new Date('2026-12-27T12:00:00+09:00'));pp.on('dialog',d=>d.accept());await pp.goto(url);await pp.getByRole('heading',{name:'오늘의 놀이 학습'}).waitFor();
   assert.equal(await pp.getByRole('button',{name:'기초 진단 시작'}).count(),0);
   await pp.getByRole('button',{name:'그림 놀이 시작'}).click();const firstPre=await pp.evaluate(()=>preschoolSession.ids.slice());
   await pp.getByRole('button',{name:await pp.evaluate(()=>preschoolCurrent().opts[preschoolCurrent().answer]),exact:true}).click();await pp.getByRole('button',{name:'다음 놀이'}).click();
