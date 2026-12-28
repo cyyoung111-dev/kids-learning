@@ -1,7 +1,7 @@
 // Real Chrome transition from deployed v0.105: no restart or cache clearing is allowed.
 const assert=require('node:assert/strict'),http=require('node:http'),path=require('node:path'),fs=require('node:fs'),os=require('node:os');
 const {chromium}=require('playwright');const old=path.resolve(process.argv[2]||'baseline-v105'),fresh=__dirname;
-assert(fs.readFileSync(path.join(old,'sw.js'),'utf8').includes("+'v104'"));
+const releaseVersion=dir=>Number(fs.readFileSync(path.join(dir,'index.html'),'utf8').match(/name="learning-build" content="v0\.(\d+)"/)?.[1]);const previousVersion=releaseVersion(old),candidateVersion=releaseVersion(fresh);assert.equal(previousVersion,105);assert.equal(candidateVersion,106);assert.equal(candidateVersion,previousVersion+1);assert(fs.readFileSync(path.join(old,'sw.js'),'utf8').includes("+'v"+previousVersion+"'"));assert(fs.readFileSync(path.join(fresh,'sw.js'),'utf8').includes("+'v"+candidateVersion+"'"));
 let root=old, mixed=false,mixedHits=0;
 const types={'.js':'text/javascript','.html':'text/html','.css':'text/css','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'};
 const server=http.createServer((req,res)=>{try{const url=new URL(req.url,'http://localhost'),file=path.resolve(root,'.'+(url.pathname==='/'?'/index.html':url.pathname));if(!file.startsWith(root+path.sep)||!fs.statSync(file).isFile())throw Error();res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream','Cache-Control':url.pathname.endsWith('/sw.js')?'no-store':'public, max-age=600'});if(mixed&&root===fresh&&url.pathname==='/app.js'){mixedHits++;res.end(fs.readFileSync(path.join(old,'app.js')))}else res.end(fs.readFileSync(file))}catch{res.writeHead(404);res.end()}});
