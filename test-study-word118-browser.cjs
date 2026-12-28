@@ -8,8 +8,8 @@ try{for(const [w,h] of [[360,640],[800,1024]]){
  const p=await c.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));await p.clock.setFixedTime(new Date('2027-03-02T09:00:00+09:00'));await p.goto(url);
  const fixture=await p.evaluate(()=>{const x=plan(),day=today(),g=x.grade,pool=readingPool93(g,1);let rq,mq;
  for(const row of pool){const q=makeQuestion({date:day,subject:'문해력',plan:{...x,levels:{문해력:1},readingFocus:'이유·관계 생각하기',readingOrder:[row.id,...pool.filter(r=>r.id!==row.id).map(r=>r.id)]}},0);if(q.opts&&studyGlossaryRows118(q,'문해력').length){rq=q;break}}
- for(let i=0;i<250;i++){const q=makeQuestion({date:day,subject:'수학',plan:{...x,mathFocus:'story'}},i);if(validStory17(q.story17)&&studyGlossaryRows118(q,'수학').length){mq={...q,id:day+':수학:0'};break}}
- if(!rq||!mq)throw Error('fixture missing');x.targets=[1,1,0];x.answers={};x.questions={'문해력:0':rq,'수학:0':mq};save();home();return {word:studyGlossaryRows118(rq,'문해력')[0].word,math:studyGlossaryRows118(mq,'수학')[0].word,wrong:rq.opts.findIndex(o=>!matchesQuestion(o,rq)),answer:rq.answer,unit:mq.unit}});
+ for(let i=0;i<250;i++){const q=makeQuestion({date:day,subject:'수학',plan:{...x,mathFocus:'story'}},i);if(mathStudyWordEligible118(q)&&studyGlossaryRows118(q,'수학').length){mq={...q,id:day+':수학:0'};break}}
+ if(!rq||!mq)throw Error('fixture missing reading='+!!rq+' math='+!!mq);x.targets=[1,1,0];x.answers={};x.questions={'문해력:0':rq,'수학:0':mq};save();home();return {word:studyGlossaryRows118(rq,'문해력')[0].word,math:studyGlossaryRows118(mq,'수학')[0].word,wrong:rq.opts.findIndex(o=>!matchesQuestion(o,rq)),answer:rq.answer,unit:mq.unit}});
  const snap=()=>p.evaluate(()=>JSON.stringify({state,primary:localStorage.getItem('learning-v1'),secondary:localStorage.getItem('learning-v1-secondary'),answer:$('answer')?.value,feedback:$('feedback')?.textContent,current,practiceSession,reviewSession}));
  await p.getByRole('button',{name:'▶ 오늘 학습 바로 시작'}).click();
  await p.locator('#choice-'+fixture.wrong).click();const before=await snap();

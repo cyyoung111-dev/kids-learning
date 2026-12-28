@@ -615,19 +615,22 @@ function wordGlossaryResults110(){
 
 // Contextual, read-only help. Never navigate or submit. Restrict the
 // pre-grade reading dictionary to passage terms not in the prompt/options.
+function mathStudyWordEligible118(q){
+ return !!q&&typeof q.unit==='string'&&q.unit.startsWith('math-')&&/[가-힣]{2}/.test(String(q.q))&&/^[0-9,.]+(?:\/[0-9]+)?(?:\s*[가-힣a-zA-Z%]+)?$/.test(String(q.answer));
+}
 function studyGlossaryRows118(q,s,query='',graded=false){
  if(!q||!['문해력','수학'].includes(s)||q.hanja72||q.hanja73)return [];
  const normalize=v=>String(v??'').normalize('NFKC').replace(/\s+/g,'');
  const source=String(q.q||''),at=source.lastIndexOf('\n');
- const reading=s==='문해력'&&at>0,math=s==='수학'&&validStory17(q.story17)&&/^[0-9,.]+(?:\s*[가-힣a-zA-Z%]+)?$/.test(String(q.answer));
+ const reading=s==='문해력'&&at>0,math=s==='수학'&&mathStudyWordEligible118(q);
  if(!reading&&!math)return [];
  const answer=normalize(q.answer),tested=normalize([source.slice(at+1),...(q.opts||[])].join(' '));
  const text=normalize(reading?source.slice(0,at):source);
  const mathAliases=math?[
-  ['합계','모두',/모두|합계/.test(source)],
-  ['나머지','남은',/남은|나머지|남나요/.test(source)],
-  ['차이','더',q.story17.type==='comparison'&&/더|차이/.test(source)],
-  ['각각','씩',['groups','share'].includes(q.story17.type)&&/씩|각각/.test(source)]
+  ['합계','모두',/모두|합계|총\s/.test(source)],
+  ['나머지','남은',/남은|나머지|남나요|남았|남겨/.test(source)],
+  ['차이','더',(q.story17?.type==='comparison'||/몇.{1,12}더\s*(많|적|길|짧|읽)/.test(source))&&/더|차이/.test(source)],
+  ['각각','씩',/씩|각각/.test(source)]
  ].filter(x=>x[2]):[];
  const lookup=mathAliases.find(x=>normalize(query)===x[1]);
  return glossaryFind110(lookup?lookup[0]:query).filter(r=>{
@@ -642,7 +645,7 @@ function studyGlossaryRows118(q,s,query='',graded=false){
 }
 function renderStudyGlossary118(panel,q,s){
  if(!panel||!q||!['daily','review','practice'].includes(panel.dataset.studyKind)||panel.querySelector('#study-word118')||q.hanja72||q.hanja73)return;
- if(!((s==='문해력'&&String(q.q||'').lastIndexOf('\n')>0)||(s==='수학'&&validStory17(q.story17))))return;
+ if(!((s==='문해력'&&String(q.q||'').lastIndexOf('\n')>0)||(s==='수학'&&mathStudyWordEligible118(q)&&studyGlossaryRows118(q,s).length>0)))return;
  const group=panel.querySelector('.study-listen-group');if(!group)return;
  const btn=document.createElement('button');btn.type='button';btn.id='study-word118';btn.className='study-word118';btn.textContent='🔎 낱말 뜻';btn.setAttribute('aria-haspopup','dialog');
  const dlg=document.createElement('dialog');dlg.id='study-word-dialog118';dlg.className='study-word-dialog118';dlg.setAttribute('aria-labelledby','study-word-title118');
