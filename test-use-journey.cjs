@@ -58,8 +58,8 @@ const server=http.createServer((req,res)=>{try{const f=path.resolve(root,'.'+(ne
   // From child to a genuinely new parent PIN, then discover sync.
   await p.locator('#open-parent').click();await p.locator('#pin-new').fill('482619');await p.locator('#pin-repeat').fill('482619');await p.getByRole('button',{name:'PIN 설정',exact:true}).click();await p.getByRole('button',{name:'코드를 보관했어요 · 부모 모드 열기'}).click();await settle(p);
   await p.getByRole('button',{name:'학습 설정',exact:true}).click();await settle(p);
-  const settingsHeading=await pos(p,p.getByRole('heading',{name:'부모 설정',exact:true})),syncHeading=await pos(p,p.getByRole('heading',{name:'☁️ 가족 기기 동기화'}));
-  const settingsData={heading:settingsHeading,syncHeading,syncDistance:syncHeading.top+syncHeading.scrollY-(settingsHeading.top+settingsHeading.scrollY),layout:await layout(p)};report('parent-settings-from-report',settingsData);assert(settingsHeading.fullyVisible,'parent settings must open at its heading');
+  const settingsHeading=await pos(p,p.getByRole('heading',{name:'부모 설정',exact:true}));assert(await p.locator('#kids-cloud-card').isHidden());
+  const settingsData={heading:settingsHeading,syncHidden:true,layout:await layout(p)};report('parent-settings-from-report',settingsData);assert(settingsHeading.fullyVisible,'parent settings must open at its heading');
   const shortcut=p.getByRole('button',{name:'☁️ 가족 기기 연결 바로가기',exact:true});
   assert((await pos(p,shortcut)).fullyVisible,'parent sync shortcut must be visible');
   await shortcut.click();await settle(p);assert((await pos(p,p.getByRole('heading',{name:'☁️ 가족 기기 동기화'}))).fullyVisible);report('sync-shortcut',{heading:await pos(p,p.getByRole('heading',{name:'☁️ 가족 기기 동기화'}))});
@@ -68,8 +68,8 @@ const server=http.createServer((req,res)=>{try{const f=path.resolve(root,'.'+(ne
   await p.locator('#family-backup-tools').getByRole('button',{name:'설정 바로가기로',exact:true}).click();await settle(p);assert((await pos(p,p.getByRole('heading',{name:'부모 설정',exact:true}))).fullyVisible);
   await p.getByRole('button',{name:'💾 저장 상태 바로가기',exact:true}).click();await settle(p);assert((await pos(p,p.getByRole('heading',{name:'학습 기록 보관 상태',exact:true}))).fullyVisible);
 
-  await p.locator('#kids-cloud-email').fill('example@example.invalid');await p.getByRole('button',{name:'학습 리포트',exact:true}).click();await p.getByRole('button',{name:'부모 설정',exact:true}).click();
-  report('email-revisit',{emailRetained:await p.locator('#kids-cloud-email').inputValue()!==''}); // Do not persist passwords; email may be intentionally transient.
+  await p.locator('[data-settings-tab130=sync]').click();await p.locator('#kids-cloud-email').fill('example@example.invalid');await p.getByRole('button',{name:'학습 리포트',exact:true}).click();await p.getByRole('button',{name:'부모 설정',exact:true}).click();
+  await p.locator('[data-settings-tab130=sync]').click();report('email-revisit',{emailRetained:await p.locator('#kids-cloud-email').inputValue()!==''}); // Do not persist passwords; email may be intentionally transient.
   await p.locator('#exit-parent').click();await p.locator('.profile-card[data-profile="secondary"]').click();await p.waitForFunction(()=>document.querySelector('#grade').textContent.includes('둘째'));
   const playButton=p.getByRole('button',{name:'그림 놀이 시작',exact:true});report('preschool-home',{start:await pos(p,playButton),layout:await layout(p)});
   await playButton.click();await settle(p);await p.locator('#pre-choice-0').click();await p.getByRole('button',{name:'쉬기',exact:true}).click();await p.getByRole('button',{name:'그림 놀이 이어하기',exact:true}).click();report('preschool-resume',{heading:await pos(p,p.locator('.study-screen h2'))});

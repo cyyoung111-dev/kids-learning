@@ -225,14 +225,14 @@ const server=http.createServer((req,res)=>{
   await qp.getByRole('button',{name:'다음',exact:true}).click();await qp.locator('#answer').fill('백업 전 연습 입력');
   await qp.getByRole('button',{name:'용돈기입장'}).click();await qp.locator('#allowance-amount').fill('1200');await qp.getByRole('button',{name:'기록 추가'}).click();
   await qp.evaluate(()=>{writeDraft('secondary','market',{change:'둘째 임시'});});
-  await parentSettings(qp);
+  await parentSettings(qp);await qp.locator('[data-settings-tab130=storage]').click();
   assert.match(await qp.locator('.storage-health').filter({hasText:'학습 기록 보관 상태'}).innerText(),/전체 기록 추정 크기/);
   assert.match(await qp.locator('.storage-health').filter({hasText:'학습 기록 보관 상태'}).innerText(),/복원 전 원본 복구본/);
   const emergencyDownload=qp.waitForEvent('download');await qp.getByRole('button',{name:'원본 긴급 백업'}).click();
   const emergency=JSON.parse(fs.readFileSync(await (await emergencyDownload).path(),'utf8'));assert.equal(emergency.format,'kids-learning-emergency');
   assert(!emergency.records.some(([k])=>k==='learning-parent-lock-v1'));assert(!JSON.stringify(emergency).includes('pinHash'));
   assert.equal(emergency.records.find(([k])=>k==='learning-v1')[1],await qp.evaluate(()=>localStorage.getItem('learning-v1')));
-  const downloading=qp.waitForEvent('download');await qp.getByRole('button',{name:'전체 자녀 백업'}).click();const dl=await downloading;
+  await qp.locator('[data-settings-tab130=backup]').click();const downloading=qp.waitForEvent('download');await qp.getByRole('button',{name:'전체 자녀 백업'}).click();const dl=await downloading;
   const family=JSON.parse(fs.readFileSync(await dl.path(),'utf8'));
   assert.equal(family.version,2);assert(Number.isFinite(Date.parse(family.createdAt)));assert.equal(family.profiles.primary.allowance.entries[0].amount,1200);assert(!JSON.stringify(family).includes('pinHash'));
   assert(family.auxiliary.some(([k,v])=>k.startsWith('learning-practice-v1:primary:')&&v.includes(practiceFirst)));
@@ -240,7 +240,7 @@ const server=http.createServer((req,res)=>{
   assert(family.auxiliary.some(([k,v])=>k.startsWith('learning-draft-v1:secondary:')&&v.includes('둘째 임시')));
   await qp.getByRole('button',{name:'아이 화면으로'}).click();await qp.getByRole('button',{name:'용돈기입장'}).click();await qp.locator('#allowance-amount').fill('800');await qp.getByRole('button',{name:'기록 추가'}).click();
   await qp.evaluate(()=>{writeDraft('secondary','market',{change:'복원 직전 변경'});writeDraft('primary','new-draft',{answer:'복구용 임시 입력'})});
-  await parentSettings(qp);await qp.locator('input[onchange="restoreFamily(this.files[0])"]').setInputFiles({name:'isolated-family.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(family))});
+  await parentSettings(qp);await qp.locator('[data-settings-tab130=backup]').click();await qp.locator('input[onchange="restoreFamily(this.files[0])"]').setInputFiles({name:'isolated-family.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(family))});
   await qp.waitForFunction(()=>typeof parentMode!=='undefined'&&typeof state!=='undefined'&&!parentMode&&state.allowance?.entries.length===1);
   assert.equal(await qp.evaluate(()=>state.allowance.entries[0].amount),1200);assert.equal(await qp.evaluate(()=>readParentLock().status),'ok');
   assert.equal(await qp.evaluate(()=>readDraft('secondary','market').change),'둘째 임시');assert.equal(await qp.evaluate(()=>readDraft('primary','new-draft')),null);
@@ -248,12 +248,12 @@ const server=http.createServer((req,res)=>{
   // A separate browser storage context imports both profiles with its own PIN.
   const other=await browser.newContext();const op=await other.newPage();op.on('dialog',d=>d.accept());await op.goto(url);await parentSettings(op);
   const localPin=await op.evaluate(()=>localStorage.getItem(parentLockKey));
-  await op.locator('input[onchange="restoreFamily(this.files[0])"]').setInputFiles({name:'other-device-family.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(family))});
+  await op.locator('[data-settings-tab130=backup]').click();await op.locator('input[onchange="restoreFamily(this.files[0])"]').setInputFiles({name:'other-device-family.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(family))});
   await op.waitForFunction(()=>typeof parentMode!=='undefined'&&typeof state!=='undefined'&&!parentMode&&state.allowance?.entries.length===1);
   assert.equal(await op.evaluate(()=>localStorage.getItem(parentLockKey)),localPin);assert.equal(await op.evaluate(()=>readDraft('secondary','market').change),'둘째 임시');
   await op.getByRole('button',{name:'단원별 연습'}).click();await op.getByRole('button',{name:'덧셈 이어 하기'}).click();assert.equal(await op.locator('#answer').inputValue(),'백업 전 연습 입력');assert.equal(await op.evaluate(()=>practiceSession.sessionId),practiceFirst);
   await other.close();
-  await parentSettings(qp);await qp.getByRole('button',{name:'전체 복원 이전으로 되돌리기'}).click();await qp.waitForFunction(()=>typeof parentMode!=='undefined'&&typeof state!=='undefined'&&!parentMode&&state.allowance?.entries.length===2);
+  await parentSettings(qp);await qp.locator('[data-settings-tab130=backup]').click();await qp.getByRole('button',{name:'전체 복원 이전으로 되돌리기'}).click();await qp.waitForFunction(()=>typeof parentMode!=='undefined'&&typeof state!=='undefined'&&!parentMode&&state.allowance?.entries.length===2);
   assert.equal(await qp.evaluate(()=>readDraft('secondary','market').change),'복원 직전 변경');assert.equal(await qp.evaluate(()=>readDraft('primary','new-draft').answer),'복구용 임시 입력');
   await qc.close();console.log('Actual Chrome family v2: download/import to same and distinct storage, both profiles, pending practice and drafts restored, separate PIN untouched, full restore undo exact.');
   // A damaged committed profile cannot be silently exported as empty.
@@ -494,11 +494,11 @@ const server=http.createServer((req,res)=>{
   const viewFit=async()=>{const o=await wp.evaluate(()=>({w:document.documentElement.scrollWidth,v:innerWidth,small:[...document.querySelectorAll('button')].filter(b=>b.getClientRects().length&&b.getBoundingClientRect().height<43).map(b=>b.textContent)}));assert(o.w<=o.v+1&&o.small.length===0,JSON.stringify(o))};
   await wp.getByRole('button',{name:'내 캐릭터 꾸미기',exact:true}).click();await viewFit();
   assert.equal(await wp.locator('.character-grid:not(.background-grid) .explorer-portrait').count(),22);assert.equal(await wp.locator('.accessory-grid .explorer-portrait').count(),18);assert.equal(await wp.locator('.background-grid .explorer-portrait').count(),16);
-  await wp.getByRole('button',{name:'곰',exact:true}).click();await wp.getByRole('button',{name:'별 배지',exact:true}).click();
+  await wp.getByRole('button',{name:'곰',exact:true}).click();await wp.locator('[data-shop-tab130=accessory]').click();await wp.getByRole('button',{name:'별 배지',exact:true}).click();
   assert.equal(await wp.locator('.profile-card[data-profile="primary"] svg').getAttribute('data-explorer'),'5');assert.equal(await wp.locator('.profile-card[data-profile="primary"] svg').getAttribute('data-accessory'),'2');
   assert.equal(await wp.evaluate(()=>state.avatar),1);assert.equal(await wp.evaluate(()=>state.stars),15);
   await wp.locator('.profile-card[data-profile="secondary"]').click();await wp.locator('.profile-card[data-profile="secondary"][aria-pressed="true"]').waitFor({state:'visible'});
-  await wp.getByRole('button',{name:'내 캐릭터 꾸미기',exact:true}).click();await wp.getByRole('button',{name:'목도리',exact:true}).click();assert.equal(await wp.evaluate(()=>state.profileAccessory),3);
+  await wp.getByRole('button',{name:'내 캐릭터 꾸미기',exact:true}).click();await wp.locator('[data-shop-tab130=accessory]').click();await wp.getByRole('button',{name:'목도리',exact:true}).click();assert.equal(await wp.evaluate(()=>state.profileAccessory),3);
   await wp.locator('.profile-card[data-profile="primary"]').click();await wp.locator('.profile-card[data-profile="primary"][aria-pressed="true"]').waitFor({state:'visible'});
   assert.equal(await wp.evaluate(()=>state.profileAccessory),2);assert.equal(await wp.evaluate(()=>state.profileCharacter),5);
   await wp.getByRole('button',{name:'탐험 놀이터',exact:true}).click();
@@ -547,10 +547,10 @@ const server=http.createServer((req,res)=>{
   await ep.waitForFunction(()=>!document.querySelector('.character-preview svg').classList.contains('explorer-greeting'));
   await ep.emulateMedia({reducedMotion:'reduce'});assert.equal(await actor.evaluate(n=>getComputedStyle(n).animationName),'none');await greet.click();assert.equal(await actor.evaluate(n=>getComputedStyle(n).animationName),'none');assert.equal(await ep.evaluate(()=>JSON.stringify(state)),savedMotion);await ep.emulateMedia({reducedMotion:'no-preference'});
 
-  await ep.locator('[data-shop-item="character:10"]').click();assert.equal(await ep.evaluate(()=>explorerRewardSummary(state).coins),13);assert.equal(await ep.locator('.character-preview svg').getAttribute('data-explorer'),'10');
-  await ep.locator('[data-shop-item="accessory:4"]').click();assert.equal(await ep.evaluate(()=>explorerRewardSummary(state).coins),9);
-  await ep.locator('[data-shop-item="background:2"]').click();assert.equal(await ep.evaluate(()=>explorerRewardSummary(state).coins),4);assert.equal(await ep.locator('.character-preview svg').getAttribute('data-background'),'2');assert.equal(await ep.locator('.profile-card[data-profile="primary"] svg').getAttribute('data-background'),'2');
-  await ep.locator('[data-shop-item="character:10"]').click();assert.equal(await ep.evaluate(()=>explorerRewardSummary(state).coins),4);assert.equal(await ep.evaluate(()=>state.explorerStyle.owned.length),3);
+  await ep.locator('[data-shop-tab130=character]').click();await ep.locator('[data-shop-item="character:10"]').click();assert.equal(await ep.evaluate(()=>explorerRewardSummary(state).coins),13);assert.equal(await ep.locator('.character-preview svg').getAttribute('data-explorer'),'10');
+  await ep.locator('[data-shop-tab130=accessory]').click();await ep.locator('[data-shop-item="accessory:4"]').click();assert.equal(await ep.evaluate(()=>explorerRewardSummary(state).coins),9);
+  await ep.locator('[data-shop-tab130=background]').click();await ep.locator('[data-shop-item="background:2"]').click();assert.equal(await ep.evaluate(()=>explorerRewardSummary(state).coins),4);assert.equal(await ep.locator('.character-preview svg').getAttribute('data-background'),'2');assert.equal(await ep.locator('.profile-card[data-profile="primary"] svg').getAttribute('data-background'),'2');
+  await ep.locator('[data-shop-tab130=character]').click();await ep.locator('[data-shop-item="character:10"]').click();assert.equal(await ep.evaluate(()=>explorerRewardSummary(state).coins),4);assert.equal(await ep.evaluate(()=>state.explorerStyle.owned.length),3);
   assert(await ep.locator('[data-shop-item="character:12"]').isDisabled());assert(await ep.locator('[data-shop-item="background:6"]').isDisabled());assert.equal(await ep.evaluate(()=>unlockExplorer('character',12)),false);assert.equal(await ep.evaluate(()=>explorerRewardSummary(state).coins),4);
   assert.equal(await ep.evaluate(()=>JSON.stringify({records:state.records,stars:state.stars,history:state.history,diagnostic:state.diagnostic})),academic61);
   for(const width of [320,390,800,1280]){await ep.setViewportSize({width,height:844});assert(await ep.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));assert(await ep.locator('.character-preview svg').isVisible())}
@@ -718,7 +718,7 @@ const server=http.createServer((req,res)=>{
   await dc48.close();console.log('Actual Chrome v48: competing draft and submission blocked, reloaded newest draft, completed answer not recreated by sibling switch, recorded result preserved.');
   // v50 native IndexedDB stage 1, with actual browser persistence well above
   // localStorage's typical capacity. All data is synthetic in a separate origin context.
-  const lt50=await browser.newContext({viewport:{width:390,height:844}});const lp50=await lt50.newPage();lp50.on('dialog',d=>d.accept());await lp50.goto(url);await parentSettings(lp50);
+  const lt50=await browser.newContext({viewport:{width:390,height:844}});const lp50=await lt50.newPage();lp50.on('dialog',d=>d.accept());await lp50.goto(url);await parentSettings(lp50);await lp50.locator('[data-settings-tab130=storage]').click();
   await lp50.getByText('아직 검증 복사본이 없습니다.',{exact:true}).waitFor();
   await lp50.evaluate(()=>{writeDraft('primary','market',{change:'첫째 장기 보관'});writeDraft('secondary','market',{change:'둘째 장기 보관'})});
   const original50=await lp50.evaluate(()=>JSON.stringify(rawRecoveryKeys().map(k=>[k,localStorage.getItem(k)])));

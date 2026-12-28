@@ -1354,3 +1354,27 @@ main:has(#app>section.daily-overview,#app>section.home-pre125) #profile-wallet12
 @media(max-width:600px){.weekday-grid129{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 @media(max-width:600px) and (max-height:700px) and (orientation:portrait){#app>.study-screen .pre-choices.pre-short104:has(button:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}}
+
+/* v130: reduce long settings/shop pages without deleting any functions. */
+.settings-tabs130{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;position:sticky;top:0;z-index:8;padding:7px 0;background:#fcfaf0;border-bottom:1px solid #dedbcf}
+.settings-tabs130 button{min-width:0;min-height:48px;padding:6px 3px;font-size:clamp(12px,2.1vw,15px);line-height:1.25;background:#f4f0e6;color:#385746;border:1px solid #d2d9c8;border-radius:10px;box-shadow:none}
+.settings-tabs130 button[aria-pressed=true],.explorer-shop [data-shop-tab130][aria-pressed=true]{background:#214d40;border-color:#214d40;color:white;box-shadow:none}
+[data-settings-panel130][hidden],[data-shop-panel130][hidden],#kids-cloud-card [hidden]{display:none!important}
+[data-settings-panel130]>.storage-health{scroll-margin-top:78px}
+#kids-cloud-card{background:#f5f8ee;border:1px solid #c7d6c4;padding:12px}
+#kids-cloud-card h3{margin-top:0}.cloud-guide130{color:#24523f;background:#e0ebda;border-left:4px solid #477c50;border-radius:7px;padding:12px;font-weight:750;line-height:1.55}
+#kids-cloud-status,#kids-cloud-auto-status{font-size:14px;line-height:1.45;margin:8px 0 12px;overflow-wrap:anywhere}
+#kids-cloud-auth label{display:block;margin:12px 0 6px}#kids-cloud-auth input{display:block;width:100%;box-sizing:border-box;min-height:48px;margin:5px 0}
+#kids-cloud-login,.cloud-main130{background:#214d40!important;color:#fff!important;font-weight:750;min-height:48px;width:100%;margin:8px 0!important}
+#kids-cloud-signup,#kids-cloud-auto{min-height:48px;width:100%;margin:5px 0!important}
+#kids-cloud-card .cloud-opt130{display:flex;gap:8px;align-items:center;min-height:48px;padding:8px;background:#fffdf5;border:1px solid #d1d9c6;border-radius:9px;color:#214d40;font-weight:700;line-height:1.45}
+.cloud-opt130 input{width:22px;height:22px;flex:0 0 22px;margin:0}#kids-cloud-card .cloud-back130{margin:0 0 6px;min-height:44px;font-size:13px}
+#kids-cloud-card details{padding:8px 0;border-bottom:1px solid #dde4d5}#kids-cloud-card summary{padding:4px 0;min-height:38px;line-height:1.4}
+.explorer-shop .shop-jump98 button{min-height:46px}
+.explorer-shop [data-shop-panel130] h3{margin-top:12px}
+.calendar-month88 button{min-width:44px;min-height:48px}
+@media(min-width:350px) and (max-width:480px){
+ .calendar-strip88,.calendar-view88{padding-inline:6px!important}.calendar-week88,.calendar-grid88{gap:2px}.calendar-week88 button,.calendar-grid88 button{font-size:15px;min-height:52px}
+ .explorer-shop .character-grid,.explorer-shop .accessory-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.explorer-shop .shop-tile95 [data-shop-item]{min-height:116px;padding:5px}.explorer-shop .shop-tile95 strong{font-size:13px}.explorer-shop .shop-tile95 small{font-size:11px}.explorer-shop .shop-tile95 .shop-preview95{min-height:44px;margin:0;font-size:13px}
+}
+@media(max-width:349px){.calendar-strip88,.calendar-view88{padding-inline:4px!important}.calendar-week88,.calendar-grid88{gap:1px}.calendar-week88 button,.calendar-grid88 button{min-height:52px}}

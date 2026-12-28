@@ -7,7 +7,7 @@ const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://l
  await new Promise(r=>server.listen(0,r));const url='http://localhost:'+server.address().port+'/';
  const b=await chromium.launch({headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});const c=await b.newContext({viewport:{width:390,height:844}}),p=await c.newPage(),errors=[];
  p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());await p.goto(url);
- await p.getByRole('button',{name:'부모 모드',exact:true}).click();await p.locator('#pin-new').fill('482619');await p.locator('#pin-repeat').fill('482619');await p.getByRole('button',{name:'PIN 설정',exact:true}).click();await p.getByRole('button',{name:'코드를 보관했어요 · 부모 모드 열기'}).click();await p.getByRole('button',{name:'부모 설정',exact:true}).click();
+ await p.getByRole('button',{name:'부모 모드',exact:true}).click();await p.locator('#pin-new').fill('482619');await p.locator('#pin-repeat').fill('482619');await p.getByRole('button',{name:'PIN 설정',exact:true}).click();await p.getByRole('button',{name:'코드를 보관했어요 · 부모 모드 열기'}).click();await p.getByRole('button',{name:'부모 설정',exact:true}).click();await p.locator('[data-settings-tab130=storage]').click();
  await p.getByRole('button',{name:'자동 복사 시작',exact:true}).waitFor();
  assert.equal(await p.evaluate(()=>segmentedEnabled()),false);
  assert.equal(await p.evaluate(async()=>(await segmentedHeads()).latest),null);

@@ -30,7 +30,7 @@ const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://l
   await p.locator('#pin-new').fill('482619');await p.locator('#pin-repeat').fill('482619');
   await p.getByRole('button',{name:'PIN 설정',exact:true}).click();
   await p.getByRole('button',{name:'코드를 보관했어요 · 부모 모드 열기'}).click();
-  await p.getByRole('button',{name:'부모 설정',exact:true}).click();
+  await p.getByRole('button',{name:'부모 설정',exact:true}).click();await p.locator('[data-settings-tab130=storage]').click();
   const before=await fingerprint(p),pin=await p.evaluate(()=>localStorage.getItem('learning-parent-lock-v1'));
   await p.getByRole('button',{name:'이 자녀 장기 저장 사용',exact:true}).click();
   await p.waitForFunction(()=>archiveProfileEnabled('primary')&&!archiveManualBusy);
