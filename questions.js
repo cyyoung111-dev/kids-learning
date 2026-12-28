@@ -2,7 +2,7 @@
 const units=[{id:'reading-economy',subject:'문해력',name:'경제와 자산'},{id:'reading-facts',subject:'문해력',name:'사실과 근거'},{id:'reading-hanja',subject:'문해력',name:'한자 어휘'},{id:'math-add',subject:'수학',name:'덧셈'},{id:'math-sub',subject:'수학',name:'뺄셈'},{id:'math-money',subject:'수학',name:'생활 속 돈 계산'},{id:'math-mul',subject:'수학',name:'곱셈'},{id:'math-div',subject:'수학',name:'나눗셈'},{id:'math-time',subject:'수학',name:'시간 계산'},{id:'english-words',subject:'영어',name:'단어와 표현'},{id:'math-shape',subject:'수학',name:'도형'},{id:'math-length',subject:'수학',name:'길이'},{id:'math-fraction',subject:'수학',name:'분수'},{id:'math-decimal',subject:'수학',name:'소수'},{id:'math-mass',subject:'수학',name:'들이와 무게'},{id:'math-data',subject:'수학',name:'자료 읽기'},{id:'english-dialogue',subject:'영어',name:'생활 영어 회화'},{id:'math-big-number',subject:'수학',name:'큰 수와 자릿값'},{id:'math-angle',subject:'수학',name:'각도'},{id:'math-pattern',subject:'수학',name:'규칙과 대응'},{id:'math-transform',subject:'수학',name:'평면도형 이동'},{id:'math-polygon',subject:'수학',name:'다각형'},{id:'math-mixed',subject:'수학',name:'혼합 계산'},{id:'math-factors',subject:'수학',name:'약수와 배수'},{id:'math-equivalent',subject:'수학',name:'약분과 통분'},{id:'math-area',subject:'수학',name:'둘레와 넓이'},{id:'math-rounding',subject:'수학',name:'수의 범위와 어림'},{id:'math-solid',subject:'수학',name:'입체도형'},{id:'math-average',subject:'수학',name:'평균'},{id:'math-probability',subject:'수학',name:'가능성'},{id:'math-ratio',subject:'수학',name:'비와 비율'},{id:'math-volume',subject:'수학',name:'겉넓이와 부피'},{id:'math-proportion',subject:'수학',name:'비례 배분'},{id:'math-circle',subject:'수학',name:'원의 둘레와 넓이'}];
 function questionUnit(s,q){if(s==='문해력')return q.unit==='reading-economy'?'reading-economy':'reading-facts';if(s==='영어')return q.unit==='english-dialogue'?'english-dialogue':'english-words';if(units.some(u=>u.subject===s&&u.id===q.unit))return q.unit;return q.ex.includes('×')?'math-mul':q.q.includes('원')?'math-money':q.ex.includes(' - ')?'math-sub':'math-add'}
 function validQuestion(q){return !!q&&(q.mathDataBank==null||q.mathDataBank===26&&validMathData26(q))&&(q.graph23==null||validGraph23(q))&&(q.story17==null||validStory17(q.story17))&&(q.place20==null||validPlace20(q.place20)&&q.unit===math20Unit(place20Skill(q.place20))&&q.answer===String(q.place20.op==='+'?q.place20.a+q.place20.b:q.place20.a-q.place20.b))&&['q','answer','ex'].every(k=>typeof q[k]==='string'&&q[k].trim())&&(!q.opts||(Array.isArray(q.opts)&&q.opts.every(x=>typeof x==='string')&&q.opts.includes(q.answer)))&&(q.aliases==null||(Array.isArray(q.aliases)&&q.aliases.length<=12&&q.aliases.every(x=>typeof x==='string'&&!!x.trim()&&x.length<=100)))}
-function makeQuestion(context,index){const v=context.plan.version,level=context.plan.levels?.[context.subject]??1;let q=context.subject==='문해력'&&v>=28?makeReading93(context.plan.grade,context.date,index,level,context.plan.readingOrder,context.plan.readingFocus):context.subject==='문해력'&&v>=27?makeReading16(context.plan.grade,context.date,index,level,context.plan.readingOrder,context.plan.readingFocus):context.subject==='문해력'&&v>=22?makeReading15(context.plan.grade,context.date,index,level,context.plan.readingOrder,context.plan.readingFocus):context.subject==='문해력'&&v>=18?makeReading14(context.plan.grade,context.date,index,level,context.plan.readingOrder,context.plan.readingFocus):context.subject==='문해력'&&v>=13?makeReading13(context.plan.grade,context.date,index,level,context.plan.readingOrder,context.plan.readingFocus):context.subject==='문해력'&&v>=12?makeReading12(context.plan.grade,context.date,index,level,context.plan.readingOrder,context.plan.readingFocus):context.subject==='문해력'&&v>=11?makeReading11(readingGradeForLevel(context.plan.grade,level),context.date,index,level):context.subject==='문해력'&&v>=7?factualQuestion(v>=9?readingGradeForLevel(context.plan.grade,level):context.plan.grade,context.date,index):context.subject==='수학'&&v>=26?generateMath24(context,index):context.subject==='수학'&&v>=25?generateMath23(context,index):context.subject==='수학'&&v>=24?generateMath22(context,index):context.subject==='수학'&&v>=21?generateMath21(context,index):context.subject==='수학'&&v>=20?generateMath20(context,index):context.subject==='수학'&&v>=17?generateMath17(context,index):context.subject==='수학'&&v>=15?generateMath15(context,index):context.subject==='수학'&&v>=14?generateMath14(context,index):context.subject==='수학'&&v>=10?generateMath10(context,index):context.subject==='수학'&&v>=9?generateMath9(context,index):context.subject==='영어'&&v>=27?generateEnglish90(context,index):context.subject==='영어'&&v>=23?generateEnglish20(context,index):context.subject==='영어'&&v>=19?generateEnglish19(context,index):context.subject==='영어'&&v>=16?generateEnglish16(context,index):context.subject==='영어'&&v>=10?generateEnglish10(context,index):generateLegacy(context,index);if(context.subject==='문해력'&&v<11&&(v===8&&index%2===1||v>=9&&(level===1&&index%2===1||level===2&&index%4!==0)))q=toShortReading(q);if(context.subject==='문해력'&&context.plan.readingExtension109===true)q=extendReading109(q,context.plan.grade);if(context.subject==='문해력'&&context.plan.readingExtension111===true)q=extendReading111(q,context.plan.grade);if(context.subject==='문해력'&&context.plan.readingGuided112===true)q=extendGuided112(q,context.plan.grade,context.date);if(context.subject==='문해력'&&context.plan.readingDeep113===true)q=extendDeep113(q,context.plan.grade,context.date);if(context.subject==='문해력'&&context.plan.readingExtension115===true)q=extendReading115(q,context.plan.grade,context.date);if(context.subject==='문해력'&&context.plan.readingExtension117===true)q=extendReading117(q,context.plan.grade,context.date);if(!validQuestion(q))throw Error('Invalid question');const source=context.subject==='문해력'&&context.plan.version>=6?readingSources[reading.findIndex(r=>q.q===r[0]+'\n'+r[1])]:null;return {...q,schema:1,id:`${context.date}:${context.subject}:${index}`,unit:questionUnit(context.subject,q),grade:context.plan.grade,level:context.plan.levels?.[context.subject]??context.plan.level??1,term:Number(context.date.slice(5,7))>=3&&Number(context.date.slice(5,7))<=8?1:2,verified:false,...(source?{src:source.label+': '+source.url,sourceVerified:true,sourceReviewed:source.reviewed}:{})}}
+function makeQuestion(context,index){const v=context.plan.version,level=context.plan.levels?.[context.subject]??1;let q=context.subject==='문해력'&&v>=28?makeReading93(context.plan.grade,context.date,index,level,context.plan.readingOrder,context.plan.readingFocus):context.subject==='문해력'&&v>=27?makeReading16(context.plan.grade,context.date,index,level,context.plan.readingOrder,context.plan.readingFocus):context.subject==='문해력'&&v>=22?makeReading15(context.plan.grade,context.date,index,level,context.plan.readingOrder,context.plan.readingFocus):context.subject==='문해력'&&v>=18?makeReading14(context.plan.grade,context.date,index,level,context.plan.readingOrder,context.plan.readingFocus):context.subject==='문해력'&&v>=13?makeReading13(context.plan.grade,context.date,index,level,context.plan.readingOrder,context.plan.readingFocus):context.subject==='문해력'&&v>=12?makeReading12(context.plan.grade,context.date,index,level,context.plan.readingOrder,context.plan.readingFocus):context.subject==='문해력'&&v>=11?makeReading11(readingGradeForLevel(context.plan.grade,level),context.date,index,level):context.subject==='문해력'&&v>=7?factualQuestion(v>=9?readingGradeForLevel(context.plan.grade,level):context.plan.grade,context.date,index):context.subject==='수학'&&v>=26?generateMath24(context,index):context.subject==='수학'&&v>=25?generateMath23(context,index):context.subject==='수학'&&v>=24?generateMath22(context,index):context.subject==='수학'&&v>=21?generateMath21(context,index):context.subject==='수학'&&v>=20?generateMath20(context,index):context.subject==='수학'&&v>=17?generateMath17(context,index):context.subject==='수학'&&v>=15?generateMath15(context,index):context.subject==='수학'&&v>=14?generateMath14(context,index):context.subject==='수학'&&v>=10?generateMath10(context,index):context.subject==='수학'&&v>=9?generateMath9(context,index):context.subject==='영어'&&v>=27?generateEnglish90(context,index):context.subject==='영어'&&v>=23?generateEnglish20(context,index):context.subject==='영어'&&v>=19?generateEnglish19(context,index):context.subject==='영어'&&v>=16?generateEnglish16(context,index):context.subject==='영어'&&v>=10?generateEnglish10(context,index):generateLegacy(context,index);if(context.subject==='수학'&&context.plan.mathVariants124===true&&context.plan.grade>=4&&q?.unit){q=mathProbeVariant124(context.plan,context.date,{grade:context.plan.grade,term:mathContentTerm120(context),level,index,unit:q.unit,variant124:true})}if(context.subject==='문해력'&&v<11&&(v===8&&index%2===1||v>=9&&(level===1&&index%2===1||level===2&&index%4!==0)))q=toShortReading(q);if(context.subject==='문해력'&&context.plan.readingExtension109===true)q=extendReading109(q,context.plan.grade);if(context.subject==='문해력'&&context.plan.readingExtension111===true)q=extendReading111(q,context.plan.grade);if(context.subject==='문해력'&&context.plan.readingGuided112===true)q=extendGuided112(q,context.plan.grade,context.date);if(context.subject==='문해력'&&context.plan.readingDeep113===true)q=extendDeep113(q,context.plan.grade,context.date);if(context.subject==='문해력'&&context.plan.readingExtension115===true)q=extendReading115(q,context.plan.grade,context.date);if(context.subject==='문해력'&&context.plan.readingExtension117===true)q=extendReading117(q,context.plan.grade,context.date);if(!validQuestion(q))throw Error('Invalid question');const source=context.subject==='문해력'&&context.plan.version>=6?readingSources[reading.findIndex(r=>q.q===r[0]+'\n'+r[1])]:null;return {...q,schema:1,id:`${context.date}:${context.subject}:${index}`,unit:questionUnit(context.subject,q),grade:context.plan.grade,level:context.plan.levels?.[context.subject]??context.plan.level??1,term:Number(context.date.slice(5,7))>=3&&Number(context.date.slice(5,7))<=8?1:2,verified:false,...(source?{src:source.label+': '+source.url,sourceVerified:true,sourceReviewed:source.reviewed}:{})}}
 
 function generateLegacy(context,i){let {date,subject,plan:p}=context;let h=hash(date+subject),a=10+(h+i*7)%40,b=10+(h+i*13)%40;if(p.version>=5){let level=p.levels[subject];if(subject==='수학'){let x=level===0?1+a%9:level===2?20+a: a,y=level===0?1+b%9:b;if(p.grade>=3&&level===2&&i%4===0){let q=2+b%8;return {q:`연필 ${q}자루씩 ${x}묶음이 있어요. 모두 몇 자루인가요?`,answer:String(q*x),ex:`${q} × ${x} = ${q*x}`}}if(level>0&&i%4===0){let price=x*100;return {q:`${(x+y)*100}원 중 ${price}원을 썼어요. 얼마 남았나요?`,answer:String(y*100),ex:`${(x+y)*100} - ${price} = ${y*100}원`}}if(i%2)return {q:`사과 ${x+y}개 중 ${y}개를 팔았어요. 몇 개 남았나요?`,answer:String(x),ex:`${x+y} - ${y} = ${x}`};return {q:`사과 ${x}개와 배 ${y}개는 모두 몇 개일까요?`,answer:String(x+y),ex:`${x} + ${y} = ${x+y}`}}if(subject==='영어'){let bank=english.concat(englishExtra),[w,k]=bank[(h+i)%bank.length];if(level===2)return {q:`'${k}'을 영어로 말해 보세요.`,audio:w,lang:'en-US',answer:w,ex:`${w} = ${k}`};let opts=level===0?[k,bank[(h+i+1)%bank.length][1],bank[(h+i+2)%bank.length][1]]:null;if(opts&&h%2)opts.reverse();return {q:`${w}의 뜻은 무엇일까요?`,audio:w,opts,answer:k,ex:`${w} = ${k}`}}}if(subject==='수학'&&p.version>=4&&i%5===4){let price=100*(2+a%8),qty=2+b%4;return {q:`빵 한 개가 ${price}원이에요. ${qty}개를 사면 얼마인가요?`,answer:String(price*qty),ex:`${price} × ${qty} = ${price*qty}원`}}if(subject==='수학'&&p.version>=4&&i%5===0){let hour=1+a%10,mins=10+10*(b%4);return {q:`오후 ${hour}시부터 ${mins}분 동안 책을 읽었어요. 오후 ${hour}시 몇 분에 끝났나요?`,answer:String(mins),ex:`${hour}시 ${mins}분`}}if(subject==='수학' && p.version>=3 && i%4===3){return {q:`용돈 ${a+b}백 원 중 ${b}백 원을 썼어요. 남은 돈은 몇 원인가요?`,answer:String(a*100),ex:`${(a+b)*100} - ${b*100} = ${a*100}`}}if(subject==='수학' && p.level===2 && i%2===1)return {q:`마트에 사과 ${a+b}개가 있었는데 ${b}개를 팔았어요. 몇 개 남았나요?`,answer:String(a),ex:`${a+b} - ${b} = ${a}`};if(subject==='수학' && p.level===0){a=a%10;b=b%10}if(subject==='수학'&&p.version>=3&&i%4===2)return {q:`책 ${a+b}권 중 ${b}권을 읽었어요. 남은 책은 몇 권인가요?`,answer:String(a),ex:`${a+b} - ${b} = ${a}`};if(subject==='수학')return {q:`마트에서 사과 ${a}개와 배 ${b}개를 진열했어요. 모두 몇 개일까요?`,answer:String(a+b),ex:`${a} + ${b} = ${a+b}`};if(subject==='영어'){let bank=p.version>=4?english.concat(englishExtra):english;let [w,k]=bank[(h+i)%bank.length];return {q:`${w}의 뜻은 무엇일까요?`,audio:w,answer:k,ex:`${w} = ${k}`}}let [pass,q,opts,c,src]=reading[(h+i)%reading.length];return {q:pass+'\n'+q,opts,answer:opts[c],ex:pass,src}}
 // Version 9 only: bounded grade/level arithmetic for the initial learning path.
@@ -903,6 +903,8 @@ function rotationMarked78(q,key,last,day){
 function reviewBadge78(q){
  if(q?.languageMaintenance123===true)return '<p class="muted rotation-review-label">🌱 지금 수준 연습 · 배운 원리를 새 자료에 적용해요.</p>';
  if(q?.languageProbe121===true)return '<p class="muted rotation-review-label">🌱 새로운 수준 도전 · 충분히 생각해 봐요.</p>';
+ if(q?.mathBridge124===true)return '<p class="muted rotation-review-label">🌱 연결 개념 도전 · 이해한 원리를 새 단원에 써요.</p>';
+ if(q?.mathMaintenance124===true)return '<p class="muted rotation-review-label">🌱 지금 수준 연습 · 다른 형태로 확인해요.</p>';
  if(q?.skillProbe120===true)return '<p class="muted rotation-review-label">🌱 개념 도전 · 배운 원리를 새로운 상황에 적용해요.</p>';
  return ['오늘 다시 복습','최근 학습 복습'].includes(q?.rotationReview)?'<p class="muted rotation-review-label">🌱 '+q.rotationReview+' · 이전에 만난 문제나 표현이에요.</p>':q?.generationLabel90?'<p class="muted rotation-review-label">✨ '+q.generationLabel90+'</p>':q?.readingBank===16?'<p class="muted rotation-review-label">✨ 새 자료 · 글의 근거를 찾아요.</p>':''
 }
@@ -944,6 +946,8 @@ function rotationQuestionForSlot78(ctx,slot){
  const p=ctx.plan,index=p.rotation78?.indices?.[ctx.subject]?.[slot];
  if(p.languageMaintenance123?.[ctx.subject]?.[slot])return languageMaintenanceQuestion123(p,ctx.date,p.languageMaintenance123[ctx.subject][slot]);
  if(p.languageProbes121?.[ctx.subject]?.slot===slot)return languageProbeQuestion121(p,ctx.date,p.languageProbes121[ctx.subject]);
+ if(ctx.subject==='수학'&&p.mathBridge124?.slot===slot)return mathBridgeQuestion124(p,ctx.date,p.mathBridge124);
+ if(ctx.subject==='수학'&&p.mathMaintenance124?.slot===slot)return mathMaintenanceQuestion124(p,ctx.date,p.mathMaintenance124);
  if(ctx.subject==='수학'&&p.skillProbe120?.slot===slot)return mathProbeQuestion120(p,ctx.date,p.skillProbe120);
  if(!Number.isInteger(index)||index<0)return makeQuestion(ctx,slot);
  const q=makeQuestion(ctx,index),review=p.rotation78?.reviews?.[ctx.subject]?.[slot];
@@ -1093,14 +1097,14 @@ function listeningAudio93(q){
 
 // v0.120 isolated pilot: evidence-based adjacent-grade math challenge by unit.
 // Prototype; not connected to production plans. The actual enrollment grade is never changed.
-const mathSkillUnits120 = new Set(['math-add','math-sub','math-mul','math-div','math-shape','math-data','math-fraction','math-decimal','math-length','math-time','math-mass','math-angle','math-polygon','math-pattern']);
-function mathProbeForm120(q){return q.grade3?.skill||q.upperStyle||q.mathStyle||q.story17?.type||q.art?.kind||String(q.q||'').replace(/[0-9,]+/g,'#')}
+const mathSkillUnits120 = new Set(['math-add','math-sub','math-mul','math-div','math-shape','math-data','math-fraction','math-decimal','math-length','math-time','math-mass','math-angle','math-polygon','math-pattern','math-big-number','math-transform','math-mixed','math-factors','math-equivalent','math-area','math-rounding','math-solid','math-average','math-probability','math-ratio','math-volume','math-proportion','math-circle']);
+function mathProbeForm120(q){return q.mathProbeForm124||q.grade3?.skill||q.upperStyle||q.mathStyle||q.story17?.type||q.art?.kind||String(q.q||'').replace(/[0-9,]+/g,'#')}
 function mathEvidence120(profile,before,enrolled,unit,keyOf){
  const byGrade=new Map(), unique=new Set(), min=new Date(Date.parse(before+'T00:00:00Z')-90*86400000).toISOString().slice(0,10);
  for(const [assigned,p] of Object.entries(profile.records||{}).sort(([a],[b])=>a.localeCompare(b))){
   if(assigned<min||assigned>=before)continue;
   for(const [k,a] of Object.entries(p.answers||{}).sort(([a],[b])=>Number(a.split(':')[1])-Number(b.split(':')[1]))){
-   const q=p.questions?.[k],actual=assigned,g=q?.grade;
+   const q=p.questions?.[k],actual=a.actual||assigned,g=q?.grade;
    if(!k.startsWith('수학:')||!q||q.unit!==unit||!mathSkillUnits120.has(unit)||!Number.isInteger(g)||g<enrolled||g>6||typeof a.first!=='boolean'||a.hintPending||a.skipped||q.rotationReview||actual<min||actual>=before||![1,2].includes(q.level))continue;
    const key=keyOf(q,'수학',g);if(!key||unique.has(key))continue;unique.add(key);
    const rows=byGrade.get(g)||[];rows.push({day:actual,key,ok:a.first,probe:q.skillProbe120===true&&q.enrolledGrade120===enrolled,advanced:q.level===2,form:mathProbeForm120(q)});byGrade.set(g,rows);
@@ -1131,7 +1135,7 @@ function mathSkillDecision120(profile,before,enrolled,unit,keyOf){
 function mathContentTerm120(ctx){return [1,2].includes(ctx?.skillTerm120)?ctx.skillTerm120:mathTerm82(ctx.date)}
 function mathProbeQuestion120(p,day,spec){
  const plan={...p,grade:spec.grade,levels:{...p.levels,'수학':spec.level},mathFocus:null};
- const raw=generateMath24({date:day,subject:'수학',plan,skillTerm120:spec.term},spec.index,spec.unit);
+ const raw=spec.variant124===true?mathProbeVariant124(p,day,spec):generateMath24({date:day,subject:'수학',plan,skillTerm120:spec.term},spec.index,spec.unit);
  if(!validQuestion(raw)||raw.unit!==spec.unit)throw Error('Invalid math challenge');
  return {...raw,schema:1,id:day+':수학:'+spec.slot,grade:spec.grade,level:spec.level,term:spec.term,verified:false,skillProbe120:true,enrolledGrade120:p.grade};
 }
@@ -1147,7 +1151,7 @@ function addMathProbe120(profile,p,day){
   const level=(row.d.probe?.n||0)%3===2?2:1,used=new Set(Object.values(p.questions).map(q=>questionRotationKey78(q,'수학',q.grade??g)));
   const forms=new Map();for(const e of mathEvidence120(profile,day,g,row.unit,questionRotationKey78).get(row.d.challengeGrade)||[])if(e.probe)forms.set(e.form,(forms.get(e.form)||0)+1);let best=null;
   for(let i=0;i<32;i++){
-   const spec={slot:row.slot,unit:row.unit,grade:row.d.challengeGrade,term:row.term,level,index:128+hash(day+':math-probe:'+row.unit)%128+i};
+   const spec={slot:row.slot,unit:row.unit,grade:row.d.challengeGrade,term:row.term,level,index:128+hash(day+':math-probe:'+row.unit)%128+i,variant124:true};
    let q;try{q=mathProbeQuestion120(p,day,spec)}catch(_){continue}const key=questionRotationKey78(q,'수학',q.grade);if(seen.has(key)||used.has(key))continue;
    const seenForm=forms.get(mathProbeForm120(q))||0;if(!best||seenForm<best.seenForm)best={spec,q,seenForm};if(seenForm===0)break;
   }
@@ -1260,3 +1264,118 @@ function addLanguageMaintenance123(profile,p,day){
  if(Object.keys(all).length)p.languageMaintenance123=all;
  return p;
 }
+
+// The original generator remains the source for already-saved plans. New
+// high-level probes use a second actual reasoning form, not just a new label.
+function mathProbeVariant124(p,day,spec){
+ const raw=generateMath24({date:day,subject:'수학',plan:{...p,grade:spec.grade,levels:{...p.levels,'수학':spec.level},mathFocus:null},skillTerm120:spec.term},spec.index,spec.unit);
+ const g=spec.grade,u=spec.unit;if(g<4||spec.variant124!==true)return raw;
+ const special=(g===4&&u==='math-shape')||(g===5&&u==='math-solid');if(!special&&spec.index%2===0)return raw;
+ const h=hash(day+':math124:'+g+':'+u+':'+spec.index),a=2+h%7,b=2+Math.floor(h/17)%7,c=2+Math.floor(h/73)%7;
+ const mk=(q,answer,ex,extra={})=>({q,answer:String(answer),ex,unit:u,...extra,...(extra.opts?{opts:extra.opts.slice(h%extra.opts.length).concat(extra.opts.slice(0,h%extra.opts.length))}:{}),mathProbeForm124:extra.mathProbeForm124||'reasoning-alternative'});
+ const num=(n,d)=>simplifiedFraction(n,d),decimal=n=>scaledDecimal(n,2);
+ if(g===4&&u==='math-mul'){const price=100+a*7,x=10+b,y=2+c;return mk('한 상자에 공책 '+price+'권이 들어 있어요. 오전에 '+x+'상자, 오후에 '+y+'상자를 받았어요. 모두 몇 권인가요?',price*(x+y),'먼저 상자 수를 합하면 '+(x+y)+'상자예요. 같은 수량의 묶음이므로 '+price+' × ('+x+' + '+y+') = '+price*(x+y)+'권입니다. 두 번 나누어 곱해도 같은 값이 돼요.',{answerUnit:'권',upperStyle:'long-multiply',mathProbeForm124:'distributive-groups'})}
+ if(g===4&&u==='math-div'){const d=10+a,q=10+b,rem=c,total=d*q+rem;return mk('사탕 '+total+'개를 '+d+'개씩 묶었어요. 완성된 묶음으로 만들지 못하고 남은 사탕은 몇 개인가요?',rem,d+'개씩 '+q+'묶음이면 '+d*q+'개입니다. '+total+' − '+d*q+' = '+rem+'개가 남아요. 나머지는 한 묶음의 수보다 작아야 해요.',{answerUnit:'개',upperStyle:'long-divide',mathProbeForm124:'remainder-verification'})}
+ if(g===4&&u==='math-fraction'){const d=10+a,x=2+b%4,missing=1+c%4,t=x+missing;return mk('같은 크기의 피자에서 이미 '+x+'/'+d+'를 먹었어요. 먹은 양이 모두 '+t+'/'+d+'가 되려면 얼마를 더 먹어야 할까요? 분모는 그대로 쓰세요.',missing+'/'+d,'같은 크기의 조각 수를 비교해요. '+t+' − '+x+' = '+missing+'조각이므로 '+missing+'/'+d+'예요. '+x+'/'+d+'에 더해서 확인할 수 있어요.',{responseType:'fraction',upperStyle:'same-denominator',mathProbeForm124:'missing-addend-fraction'})}
+ if(g===4&&u==='math-decimal'){const x=a*100+b*10+c,y=b*100+c*10+a;return mk('철사 '+decimal(x)+'m에 같은 종류의 철사를 이어 전체 '+decimal(x+y)+'m가 되었어요. 새로 이은 부분은 몇 m인가요?',decimal(y),'전체 길이에서 처음 길이를 빼요. 같은 자릿값끼리 맞추면 '+decimal(x+y)+' − '+decimal(x)+' = '+decimal(y)+'m입니다. 다시 더하면 전체 길이가 됩니다.',{answerUnit:'m',responseType:'decimal-value',upperStyle:'decimal-add',mathProbeForm124:'missing-addend-decimal'})}
+ if(g===4&&u==='math-angle'){const x=20+5*a,y=10+5*b,z=180-x-y;return mk('일직선 위의 이웃한 세 각이 '+x+'도, '+y+'도, 나머지 한 각입니다. 나머지 각은 몇 도인가요?',z,'일직선 위에서 이웃한 각의 합은 180도예요. '+x+' + '+y+' = '+(x+y)+'도이고, 180 − '+(x+y)+' = '+z+'도입니다.',{answerUnit:'도',upperStyle:'supplementary',mathProbeForm124:'three-adjacent-angles'})}
+ if(g===4&&u==='math-data'){const x=a+b,y=b+c,z=a+c;return mk('도서관 이용 인원: 월 '+x+'명, 화 '+y+'명, 수 '+z+'명. 화요일과 수요일을 합하면 모두 몇 명인가요?',y+z,'표에서 필요한 두 항목만 골라 같은 단위로 더해요. '+y+' + '+z+' = '+(y+z)+'명입니다.',{answerUnit:'명',upperStyle:'chart-difference',mathProbeForm124:'table-selected-total'})}
+ if(g===4&&u==='math-pattern'||g===5&&u==='math-pattern'){const x=a+b,y=x+c,z=y+c;return mk('같은 수씩 늘어나는 규칙입니다. '+x+', 빈칸, '+z+', '+(z+c)+' ... 빈칸에 들어가는 수는?',y,'뒤의 두 수 차이는 '+c+'입니다. '+x+'에 '+c+'를 더하면 '+y+'이고, 다시 '+c+'를 더하면 '+z+'가 되어 규칙에 맞아요.',{upperStyle:'arithmetic-pattern',mathProbeForm124:'missing-interior-term'})}
+ if(g===4&&u==='math-shape'){
+  const x=4+a,y=x+b%3+1,z=x+c%3+2,kind=h%3,L=kind===0?[x,x,x]:kind===1?[x,x,y]:[x,y,Math.max(y+1,z)],names=['정삼각형','두 변만 같은 이등변삼각형','세 변의 길이가 모두 다른 삼각형'];
+  if(spec.index%2===0){const opts=names.concat(['직사각형']);return mk('세 변이 '+L.join('cm, ')+'cm인 삼각형은 어느 종류인가요?',names[kind],kind===0?'세 변이 모두 같으므로 정삼각형이에요.':kind===1?'두 변만 같으므로 두 변만 같은 이등변삼각형이에요.':'세 변의 길이가 모두 다르므로 세 변의 길이가 모두 다른 삼각형이에요.',{opts,upperStyle:'triangle-classify',mathProbeForm124:'triangle-length-classification'})}
+  const opts=['세 변의 길이가 '+x+'cm로 모두 같다','두 변은 '+x+'cm, 나머지 한 변은 '+y+'cm이다','세 변이 모두 다른 길이다','네 변의 길이가 같다'];return mk('한 변이 '+x+'cm인 정삼각형이 있습니다. 다른 변까지 포함한 설명으로 옳은 것은?',opts[0],'정삼각형이면 모든 변의 길이가 같아야 해요. 한 변이 '+x+'cm이므로 나머지 두 변도 '+x+'cm입니다.',{opts,upperStyle:'triangle-classify',mathProbeForm124:'shape-property-reasoning'})}
+ if(g===5&&u==='math-solid'){const groups=a+1;
+  if(spec.index%2===0)return mk('서로 붙어 있지 않은 직육면체 상자가 '+groups+'개 있어요. 각 상자의 꼭짓점을 세어 합하면 모두 몇 개인가요?',groups*8,'직육면체 한 개의 꼭짓점은 8개예요. 서로 붙이지 않았으므로 '+groups+' × 8 = '+groups*8+'개입니다.',{answerUnit:'개',upperStyle:'solid-faces',mathProbeForm124:'solid-vertices'})
+  return mk('서로 붙이지 않은 정육면체 '+groups+'개의 각 모서리를 모두 세면 몇 개인가요?',groups*12,'정육면체 하나의 모서리는 12개예요. 따로 놓인 '+groups+'개를 세면 '+groups+' × 12 = '+groups*12+'개입니다.',{answerUnit:'개',upperStyle:'solid-edges',mathProbeForm124:'solid-edges-models'})}
+ if(g===4&&u==='math-polygon'){const n=5+a%4;return mk('어떤 다각형은 한 꼭짓점에서 대각선을 '+(n-3)+'개 그을 수 있어요. 이 다각형은 몇 각형인가요?',n,'한 꼭짓점에서 자기 자신과 이웃한 두 꼭짓점은 제외해요. 대각선 수에 3을 더하면 '+(n-3)+' + 3 = '+n+'각형입니다.',{answerUnit:'각형',upperStyle:'one-vertex-diagonal',mathProbeForm124:'diagonal-inverse'})}
+ if(g===5&&u==='math-decimal'){const x=a*10+b,groups=2+c,y=x*groups;return mk('한 병에 '+scaledDecimal(x,1)+'L씩 '+groups+'병이에요. 한 병씩 담은 양을 모두 합한 뒤 남긴 '+scaledDecimal(x,1)+'L를 제외한 양은 몇 L인가요?',scaledDecimal(y-x,1),'한 병의 양이 같으므로 '+groups+'병 중 한 병을 제외한 '+(groups-1)+'병의 양을 구해요. '+scaledDecimal(x,1)+' × '+(groups-1)+' = '+scaledDecimal(y-x,1)+'L입니다.',{answerUnit:'L',responseType:'decimal-value',upperStyle:'decimal-multiply',mathProbeForm124:'group-reduction'})}
+ if(g===6&&u==='math-fraction'){const x=a,y=a+b,k=2+c;return mk('길이 '+x+'/'+y+'m인 리본을 '+k+'등분할 때 한 조각의 길이는 몇 m인가요? 기약분수 또는 자연수로 나타내세요.',num(x,y*k),'전체를 같은 '+k+'부분으로 나누면 한 부분은 '+x+'/'+y+' ÷ '+k+' = '+num(x,y*k)+'m예요. 한 조각을 '+k+'개 모으면 처음 길이가 됩니다.',{responseType:'fraction',answerUnit:'m',upperStyle:'fraction-divide',mathProbeForm124:'fraction-equal-sharing'})}
+ if(g===6&&u==='math-decimal'){const divisor=2+a,each=b*10+c,total=divisor*each;return mk('리본 '+scaledDecimal(total,1)+'m를 '+scaledDecimal(each,1)+'m씩 자르면 모두 몇 조각인가요?',divisor,'같은 단위의 길이끼리 나누어요. 소수점 위치를 똑같이 한 자리 옮기면 '+total+' ÷ '+each+' = '+divisor+'조각입니다. 다시 곱하면 처음 길이예요.',{answerUnit:'개',upperStyle:'decimal-divide',mathProbeForm124:'decimal-measurement-division'})}
+ if(g===4&&u==='math-big-number'){const x=a*10000000+b*100000+c*1000;return mk('수 '+x.toLocaleString('ko-KR')+'의 십만의 자리 숫자 '+b+'는 실제로 얼마를 나타내나요?',b*100000,'십만 자리의 숫자는 '+b+' × 100,000이므로 '+(b*100000).toLocaleString('ko-KR')+'입니다. 같은 숫자도 자리 위치에 따라 값이 달라요.',{upperStyle:'place-value',mathProbeForm124:'place-value-meaning'})}
+ if(g===4&&u==='math-transform'){return mk('그리드의 모양을 오른쪽 '+(a+b)+'칸 옮긴 뒤 왼쪽 '+b+'칸 옮겼어요. 처음 위치와 비교하면 어느 쪽으로 몇 칸 이동했나요?','오른쪽 '+a+'칸','오른쪽을 양의 방향으로 생각하면 '+(a+b)+' − '+b+' = '+a+'칸입니다. 서로 반대인 이동은 상쇄돼요.',{opts:['오른쪽 '+a+'칸','왼쪽 '+a+'칸','오른쪽 '+(a+b)+'칸','왼쪽 '+(a+b)+'칸'],upperStyle:'grid-shift',mathProbeForm124:'net-shift'})}
+ if(g===5&&u==='math-mixed'){const x=a*b+c;return mk('연필 '+a+'자루씩 '+b+'묶음과 낱개 '+c+'자루가 있어요. 친구에게 '+c+'자루를 줬다면 남은 연필은 몇 자루인가요?',a*b,'묶음과 낱개를 합친 뒤 준 수를 빼요. '+a+' × '+b+' + '+c+' − '+c+' = '+a*b+'자루예요. 낱개 '+c+'자루가 더해졌다가 빠졌다는 것도 확인할 수 있어요.',{answerUnit:'자루',upperStyle:'mixed-operations',mathProbeForm124:'two-step-mixed'})}
+ if(g===5&&u==='math-factors'){const x=a*b,y=a*c,d=integerGcd(x,y),l=x*y/d;return mk('버스 A는 '+x+'분마다, 버스 B는 '+y+'분마다 출발해요. 동시에 출발한 뒤 처음 다시 동시에 출발하려면 몇 분이 지나야 하나요?',l,'두 출발 간격의 공통 배수 중 가장 작은 수를 찾아요. 최대공약수 '+d+'를 이용하면 '+x+' × '+y+' ÷ '+d+' = '+l+'분입니다. '+l+'은 두 수로 모두 나누어떨어져요.',{answerUnit:'분',upperStyle:'gcd',mathProbeForm124:'least-common-multiple'})}
+ if(g===5&&u==='math-equivalent'){const x=a,y=a+b,k=2+c;return mk(x+'/'+y+'와 크기가 같은 분수를 만들려고 분모를 '+y*k+'으로 바꿨어요. 분자는 얼마가 되어야 하나요?',x*k,'분모를 '+k+'배로 늘렸다면 분자도 '+k+'배로 늘려야 크기가 같아요. '+x+' × '+k+' = '+x*k+'입니다.',{upperStyle:'reduce-fraction',mathProbeForm124:'equivalent-scaling'})}
+ if(g===5&&u==='math-rounding'){const x=1000+h%8000,v=Math.floor(x/100)*100;return mk('안내문에 관람객 '+x.toLocaleString('ko-KR')+'명을 백의 자리까지 버림해 나타내려 합니다. 몇 명으로 적나요?',v,'백보다 작은 자리의 수를 버려요. '+x.toLocaleString('ko-KR')+'에서 끝 두 자리 '+x%100+'를 빼면 '+v.toLocaleString('ko-KR')+'명입니다. 반올림과는 다른 방법이에요.',{answerUnit:'명',upperStyle:'round-hundred',mathProbeForm124:'rounding-down'})}
+ if(g===5&&u==='math-average'){const mid=a+b+c+3,x=mid-2,y=mid+1,z=mid+3,last=mid*4-x-y-z;return mk('월 '+x+'쪽, 화 '+y+'쪽, 수 '+z+'쪽을 읽었어요. 목요일까지 하루 평균 '+mid+'쪽이면 목요일에 몇 쪽을 읽었나요?',last,'평균이 '+mid+'쪽이고 4일이므로 총 '+mid*4+'쪽입니다. 앞의 세 날 '+(x+y+z)+'쪽을 빼면 '+last+'쪽이에요.',{answerUnit:'쪽',upperStyle:'average',mathProbeForm124:'missing-from-average'})}
+ if(g===5&&u==='math-probability'){const x=a+b,y=a;return mk('상자에 빨간 공 '+x+'개와 파란 공 '+y+'개가 있어요. 두 색이 나올 가능성이 같으려면 파란 공을 몇 개 더 넣어야 하나요?',x-y,'모든 공을 같은 방법으로 무작위로 꺼낸다면 각 색의 공 수가 같을 때 가능성이 같아요. '+x+' − '+y+' = '+(x-y)+'개 더 넣으면 됩니다.',{answerUnit:'개',upperStyle:'probability-compare',mathProbeForm124:'equal-probability-balance'})}
+ if(g===6&&u==='math-ratio'){const all=20*a,part=all*b/10;return mk('학생 '+all+'명 중 '+part+'명이 동아리에 참여해요. 참여하지 않는 학생은 전체의 몇 %인가요?',100-b*10,'전체에서 참여한 인원을 빼면 '+(all-part)+'명입니다. 전체의 비율은 '+(all-part)+' ÷ '+all+' × 100 = '+(100-b*10)+'%예요.',{answerUnit:'%',upperStyle:'percentage',mathProbeForm124:'complement-ratio'})}
+ if(g===6&&u==='math-proportion'){const each=100*c,total=(a+b)*each;return mk('두 친구가 '+a+':'+b+'의 비율로 '+total.toLocaleString('ko-KR')+'원짜리 재료를 나누어 부담합니다. 두 사람 부담액의 차이는 얼마인가요?',Math.abs(a-b)*each,'전체 비율의 칸 수는 '+(a+b)+'칸이고 한 칸은 '+each+'원입니다. 두 부담액은 '+a*each+'원과 '+b*each+'원으로 차이는 '+Math.abs(a-b)*each+'원입니다.',{answerUnit:'원',upperStyle:'proportional-share',mathProbeForm124:'ratio-share-difference'})}
+ if(g===6&&u==='math-data'){const x=10+a*5,y=10+b*5;if(x+y>=100)return raw;return mk('전체 독서 인원을 100%로 보았을 때 과학책 '+x+'%, 역사책 '+y+'%, 그 외의 책이 나머지입니다. 그 외의 책은 몇 %인가요?',100-x-y,'전체 비율은 100%로 일정해요. '+x+' + '+y+' = '+(x+y)+'%를 먼저 합하고 100%에서 빼면 '+(100-x-y)+'%입니다.',{answerUnit:'%',upperStyle:'pie-largest',mathProbeForm124:'pie-complement'})}
+ return raw;
+}
+
+// Cross-unit path: each edge has explicit prerequisite evidence at its own
+// grade. Repeated easy answers cannot unlock a different advanced concept.
+const mathBridges124=[
+ {grade:3,unit:'math-div',needs:[[2,'math-mul'],[2,'math-sub']]},
+ {grade:3,unit:'math-fraction',needs:[[2,'math-shape'],[3,'math-div']]},
+ {grade:4,unit:'math-big-number',needs:[[3,'math-add'],[3,'math-sub']]},
+ {grade:4,unit:'math-transform',needs:[[3,'math-shape'],[3,'math-length']]},
+ {grade:5,unit:'math-mixed',needs:[[4,'math-mul'],[4,'math-div']]},
+ {grade:5,unit:'math-factors',needs:[[4,'math-mul'],[4,'math-div']]},
+ {grade:5,unit:'math-equivalent',needs:[[4,'math-fraction'],[4,'math-div']]},
+ {grade:5,unit:'math-area',needs:[[4,'math-shape'],[4,'math-mul']]},
+ {grade:5,unit:'math-rounding',needs:[[4,'math-big-number']]},
+ {grade:5,unit:'math-solid',needs:[[4,'math-shape'],[4,'math-angle']]},
+ {grade:5,unit:'math-average',needs:[[4,'math-data'],[4,'math-div']]},
+ {grade:5,unit:'math-probability',needs:[[4,'math-data'],[4,'math-fraction']]},
+ {grade:6,unit:'math-ratio',needs:[[5,'math-fraction'],[5,'math-decimal']]},
+ {grade:6,unit:'math-volume',needs:[[5,'math-area'],[5,'math-solid']]},
+ {grade:6,unit:'math-circle',needs:[[5,'math-area'],[5,'math-solid']]},
+ {grade:6,unit:'math-proportion',needs:[[6,'math-ratio'],[5,'math-mixed']]}
+];
+function mathBridgeStats124(profile,day,enrolled,unit,g){
+ if(g<enrolled)return null;
+ const all=mathEvidence120(profile,day,enrolled,unit,questionRotationKey78).get(g)||[];
+ const rows=g===enrolled?all:all.filter(r=>r.probe);
+ return {stats:mathEvidenceStats120(rows),rows};
+}
+function mathBridgeStrong124(profile,day,enrolled,unit,g){
+ const x=mathBridgeStats124(profile,day,enrolled,unit,g);if(!x)return false;
+ const s=x.stats;return s.n>=(g===enrolled?8:6)&&s.days>=3&&s.rate>=(g===enrolled?.85:.83)&&s.advanced>=2&&s.forms>=2;
+}
+function mathBridgeDecision124(profile,day,enrolled,edge){
+ const target=mathBridgeStats124(profile,day,enrolled,edge.unit,edge.grade);if(!target||edge.grade<=enrolled)return null;
+ const base=edge.needs.map(([g,u])=>({grade:g,unit:u,ok:mathBridgeStrong124(profile,day,enrolled,u,g)}));
+ if(!base.every(x=>x.ok))return null;const s=target.stats;
+ const completed=mathBridgeStrong124(profile,day,enrolled,edge.unit,edge.grade);
+ // Multiple independent weak attempts pause the cross-unit challenge;
+ // further evidence on the prerequisite, not repeats of the target, unlocks it.
+ if(!completed&&s.n>=3&&s.rate<.6){const last=target.rows.at(-1)?.day;const more=edge.needs.every(([g,u])=>{const a=mathBridgeStats124(profile,day,enrolled,u,g)?.rows||[],r=a.filter(x=>x.day>last&&x.ok);return r.length>=4&&new Set(r.map(x=>x.day)).size>=2});if(!last||Date.parse(day)-Date.parse(last)<7*86400000||!more)return {...edge,stats:s,base,reason:'review'};}
+ return {...edge,stats:s,base,reason:completed?'verified':'ready'};
+}
+function mathBridgeQuestion124(p,day,spec){return {...mathProbeQuestion120(p,day,spec),mathBridge124:true}}
+function mathMaintenanceQuestion124(p,day,spec){return {...mathProbeQuestion120(p,day,spec),mathMaintenance124:true}}
+function addMathBridge124(profile,p,day){
+ if((profile.config?.difficulty||'auto')!=='auto'||!Number.isInteger(p.grade)||p.grade<1||p.grade>=6||p.targets[1]<4)return p;
+ const g=p.grade,term=mathTerm82(day),seen=rotationSeen78(profile,day,g,true,true),used=new Set(Object.entries(p.questions).filter(([k])=>k.startsWith('수학:')).map(([,q])=>questionRotationKey78(q,'수학',q.grade)));
+ const slots=Object.entries(p.questions).filter(([k,q])=>k.startsWith('수학:')&&!q.rotationReview&&!q.skillProbe120);
+ for(const record of Object.values(profile.records||{}))for(const [k,q] of Object.entries(record.questions||{}))if(k.startsWith('수학:'))used.add(questionRotationKey78(q,'수학',q.grade));
+ const choices=mathBridges124.map(e=>mathBridgeDecision124(profile,day,g,e)).filter(e=>e?.reason==='ready').sort((a,b)=>b.stats.n-a.stats.n||a.grade-b.grade);
+ for(const edge of choices){
+  const targetTerm=[term,3-term].find(t=>math21Units(edge.grade,t,1).includes(edge.unit));
+  // Use a daily slot belonging to a prerequisite so unrelated weak concepts
+  // aren't displaced merely by evidence of one strong area.
+  const counts=new Map();for(const [,q] of slots)counts.set(q.unit,(counts.get(q.unit)||0)+1);const pair=slots.find(([,q])=>mathBridgeAnchors124(edge).has(q.unit))||[...slots].reverse().find(([,q])=>(counts.get(q.unit)||0)>1);if(!targetTerm||!pair)continue;
+  const slot=Number(pair[0].split(':')[1]),level=edge.stats.n%3===2?2:1;
+  const forms=new Map();for(const row of mathBridgeStats124(profile,day,g,edge.unit,edge.grade)?.rows||[])forms.set(row.form,(forms.get(row.form)||0)+1);
+  let best=null;for(let i=0;i<32;i++){const spec={slot,unit:edge.unit,grade:edge.grade,term:targetTerm,level,index:128+hash(day+':bridge:'+edge.unit)%128+i,variant124:true};let q;try{q=mathBridgeQuestion124(p,day,spec)}catch(_){continue}
+   const k=questionRotationKey78(q,'수학',q.grade);if(!k||seen.has(k)||used.has(k))continue;const n=forms.get(mathProbeForm120(q))||0;if(!best||n<best.n)best={spec,q,n};if(n===0)break;
+  }
+  if(best){p.mathBridge124=best.spec;p.questions[pair[0]]=best.q;p.rotation78.reviews['수학'][slot]=null;return p;}
+ }
+ // A verified skill is practised at that level even when no next unit is
+ // available; do not increase the total daily count or overwrite reviews.
+ for(const [key,old] of slots){const unit=old.unit,d=mathSkillDecision120(profile,day,g,unit,questionRotationKey78),grade=d.verifiedGrade;
+  if(grade<=g||!mathBridgeStrong124(profile,day,g,unit,grade))continue;
+  const targetTerm=[term,3-term].find(t=>math21Units(grade,t,2).includes(unit));if(!targetTerm)continue;const slot=Number(key.split(':')[1]);
+  for(let i=0;i<32;i++){const spec={slot,unit,grade,term:targetTerm,level:2,index:128+hash(day+':math-maintain:'+unit)%128+i,variant124:true};let q;try{q=mathMaintenanceQuestion124(p,day,spec)}catch{continue}const k=questionRotationKey78(q,'수학',q.grade);if(!k||seen.has(k)||used.has(k))continue;
+   p.mathMaintenance124=spec;p.questions[key]=q;p.rotation78.reviews['수학'][slot]=null;return p;
+  }
+ }
+ return p;
+}
+function mathBridgeAnchors124(edge,seen=new Set()){const result=new Set();for(const [grade,unit] of edge.needs){result.add(unit);const key=grade+':'+unit;if(seen.has(key))continue;seen.add(key);const prior=mathBridges124.find(x=>x.grade===grade&&x.unit===unit);if(prior)for(const u of mathBridgeAnchors124(prior,seen))result.add(u)}return result}
+function mathBridgeReview124(profile,g,day){return mathBridges124.map(e=>mathBridgeDecision124(profile,day,g,e)).filter(Boolean)}

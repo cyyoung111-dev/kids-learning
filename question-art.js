@@ -313,6 +313,9 @@ function legacyMathPrincipleKey77(q){
  return Object.hasOwn(unit,q?.unit)?unit[q.unit]:'other'
 }
 function mathPrincipleKey(q){
+ if(q?.mathProbeForm124==='least-common-multiple')return 'commonMultiple124';
+ if(q?.mathProbeForm124==='rounding-down')return 'roundDown124';
+ if(q?.mathProbeForm124==='table-selected-total')return 'table';
  const art=q?.art?.kind,unit=q?.unit,stem=String(q?.q||''),skill=q?.grade3?.skill;
  if(art==='clock')return 'clock';
  if(art==='data')return 'table';
@@ -1093,3 +1096,12 @@ function mathStoryRead110(q){
  const names=story17Labels[m.type],units=story17Units[m.type];
  return '주어진 것: '+m.nums.map((n,i)=>names[i]+' '+n.toLocaleString('ko-KR')+units[i]).join(' · ')+'\n구할 것: '+names[names.length-1]+' ('+units[units.length-1]+')';
 }
+
+Object.assign(mathPrinciples,{
+ commonMultiple124:['두 규칙이 다시 만나는 시점','각 규칙의 배수를 찾아요. 처음 두 규칙이 만나는 수는 가장 작은 공배수예요.','두 간격으로 모두 나누어떨어지는 수를 찾아 확인해요.','4분마다, 6분마다: 4, 8, 12… / 6, 12… → 12분','12','왜 공배수가 두 규칙에 각각 맞아야 하나요?'],
+ roundDown124:['정해진 자리 아래를 버리기','버림은 기준 자리보다 작은 자리의 수를 없애고 윗자리는 그대로 보존하는 방법이에요.','버림과 반올림을 구별하고 기준 자리 아래만 없애요.','백 자리까지 버림: 287 → 200','200','반올림과 버림은 어떻게 다른가요?']
+});
+Object.assign(mathConceptBank,{
+ commonMultiple124:[['두 규칙이 처음 다시 동시에 이루어질 때 필요한 것은?','두 간격의 최소공배수','두 간격의 최대공약수','공배수는 두 간격으로 모두 나누어떨어져요.']],
+ roundDown124:[['백의 자리까지 버림할 때 없애는 부분은?','십의 자리와 일의 자리','백의 자리와 천의 자리','기준 자리 아래만 0으로 바꾸어요.']]
+});
