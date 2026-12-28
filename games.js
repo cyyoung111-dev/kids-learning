@@ -335,12 +335,13 @@ function explorerRewardSummary(s){
 // records, reward types, or network calls. Each station is a distinct place.
 const playgroundArtIds95=['market','travel','maze','pairs','detective','number','shape','korean','english','pattern','life','piano'];
 function playgroundScene83(id){
- const i=playgroundArtIds95.indexOf(id==='words'?'korean':id),c=explorerArt95.menus.cells[i<0?10:i];
+ const i=playgroundArtIds95.indexOf(id==='words'?'korean':id==='englishwords'?'english':id),c=explorerArt95.menus.cells[i<0?10:i];
  // Keep whole human-readable scene instead of stretching it into a banner.
- return '<svg class="playground-scene art95-cover" viewBox="0 0 160 130" aria-hidden="true" focusable="false">'+explorerSprite95('menus',i<0?10:i,0,-15,160,160)+(id==='words'?'<g transform="translate(89 87)"><rect x="0" y="0" width="30" height="32" rx="5" fill="#f9edcc" stroke="#7a5d32"/><text x="15" y="22" text-anchor="middle" font-size="19" font-weight="700" fill="#355744">말</text><rect x="31" y="0" width="30" height="32" rx="5" fill="#dce9d4" stroke="#53734d"/><text x="46" y="22" text-anchor="middle" font-size="19" font-weight="700" fill="#355744">뜻</text></g>':'')+'</svg>'
+ return '<svg class="playground-scene art95-cover" viewBox="0 0 160 130" aria-hidden="true" focusable="false">'+explorerSprite95('menus',i<0?10:i,0,-15,160,160)+(id==='words'?'<g transform="translate(89 87)"><rect x="0" y="0" width="30" height="32" rx="5" fill="#f9edcc" stroke="#7a5d32"/><text x="15" y="22" text-anchor="middle" font-size="19" font-weight="700" fill="#355744">말</text><rect x="31" y="0" width="30" height="32" rx="5" fill="#dce9d4" stroke="#53734d"/><text x="46" y="22" text-anchor="middle" font-size="19" font-weight="700" fill="#355744">뜻</text></g>':id==='englishwords'?'<g transform="translate(88 86)"><rect width="30" height="32" rx="5" fill="#f9edcc" stroke="#7a5d32"/><text x="15" y="22" text-anchor="middle" font-size="19" font-weight="700" fill="#355744">A</text><rect x="31" width="30" height="32" rx="5" fill="#dce9d4" stroke="#53734d"/><text x="46" y="22" text-anchor="middle" font-size="19" font-weight="700" fill="#355744">B</text></g>':'')+'</svg>'
 }
 
 function playgroundStation83(x,s,g){
+ if(x.id==='englishwords'){const available=englishPuzzleCases121(s,g,today()),progress=gameProgress(s,'englishwords');return {count:available.filter(c=>progress.includes(c.id)).length,total:available.length,pending:available.filter(c=>{const d=englishPuzzleDraft121(c);return d?.selected.length>0&&!d.solved}).length}}
  if(x.id==='words'){const available=wordPuzzleCases119(g,s),progress=gameProgress(s,'words');return {count:available.filter(c=>progress.includes(c.id)).length,total:available.length,pending:available.filter(c=>{const d=wordPuzzleDraft119(c);return d?.selected.length>0&&!d.solved}).length}}
  const fresh=miniGameDefinitions.some(m=>m.id===x.id),available=fresh?miniCasesForGrade(x.id,g):x.missions.map(id=>({id})),progress=gameProgress(s,x.id);
  // Prior-grade unfinished missions remain resumable, but do not inflate
@@ -549,7 +550,7 @@ function wordPuzzleMenu119(){
  if(parentMode||preschoolActive())return;
  stopVoice();draftReset();current=null;practiceSession=null;miniScreen=null;wordPuzzleRun119=null;
  const cases=wordPuzzleAvailable119(),done=gameProgress(state,'words'),level=wordPuzzleLevel119(state,grade(today()));
- $('app').innerHTML='<section class="word-puzzle-menu119"><button type="button" onclick="gameHub()">← 놀이터</button><h2>낱말 퍼즐</h2><button onclick="englishWordPuzzleMenu121()">🔤 영어 낱말 퍼즐</button><p>뜻을 읽고 문장 속 낱말을 생각해요. 알맞은 글자를 순서대로 골라 완성해요.</p><p class="muted">'+(cases.some(c=>c.learned)?'배운 낱말과 새로운 낱말을 함께 탐험해요.':'새로운 낱말로 탐험을 시작해요.')+' · 첫 완료 별 1개</p><div class="word-puzzle-level119"><strong>낱말 탐험 레벨 '+level.level+'</strong><span>'+level.done+'/'+wordPuzzleBank119.length+'개 낱말 완성</span><progress value="'+(level.next?level.done%4:4)+'" max="4"></progress><small>'+ (level.next?'다음 레벨까지 '+level.next+'개':'현재 낱말을 모두 완성했어요. 다시 도전도 가능해요.')+' · 현재 '+['','쉬운','교과','도전'][level.difficulty]+' 낱말까지</small></div><div class="word-puzzle-menu-grid119">'+cases.map((c,i)=>{const d=wordPuzzleDraft119(c);return '<article><small>'+miniEsc(c.learned?(c.wrong?'다시 생각 · ':'학습 연결 · ')+c.subject+' '+c.day.slice(5).replace('-','/'):c.discovery?'새로운 낱말':'다시 탐험')+'</small><h3>'+miniEsc(c.title)+'</h3><small>'+['','쉬운 낱말','교과 낱말','도전 낱말'][c.difficulty]+'</small><p>'+miniEsc(wordPuzzleClue119(c)?.meaning||'')+'</p><button type="button" onclick="openWordPuzzle119(\''+c.id+'\')">'+(d&&!d.solved&&d.selected.length?'이어 하기':done.includes(c.id)?'다시 도전':'퍼즐 시작')+'</button></article>'}).join('')+'</div></section>'
+ $('app').innerHTML='<section class="word-puzzle-menu119"><button type="button" onclick="gameHub()">← 놀이터</button><h2>한글 낱말 퍼즐</h2><p>뜻을 읽고 문장 속 낱말을 생각해요. 알맞은 글자를 순서대로 골라 완성해요.</p><p class="muted">'+(cases.some(c=>c.learned)?'배운 낱말과 새로운 낱말을 함께 탐험해요.':'새로운 낱말로 탐험을 시작해요.')+' · 첫 완료 별 1개</p><div class="word-puzzle-level119"><strong>낱말 탐험 레벨 '+level.level+'</strong><span>'+level.done+'/'+wordPuzzleBank119.length+'개 낱말 완성</span><progress value="'+(level.next?level.done%4:4)+'" max="4"></progress><small>'+ (level.next?'다음 레벨까지 '+level.next+'개':'현재 낱말을 모두 완성했어요. 다시 도전도 가능해요.')+' · 현재 '+['','쉬운','교과','도전'][level.difficulty]+' 낱말까지</small></div><div class="word-puzzle-menu-grid119">'+cases.map((c,i)=>{const d=wordPuzzleDraft119(c);return '<article><small>'+miniEsc(c.learned?(c.wrong?'다시 생각 · ':'학습 연결 · ')+c.subject+' '+c.day.slice(5).replace('-','/'):c.discovery?'새로운 낱말':'다시 탐험')+'</small><h3>'+miniEsc(c.title)+'</h3><small>'+['','쉬운 낱말','교과 낱말','도전 낱말'][c.difficulty]+'</small><p>'+miniEsc(wordPuzzleClue119(c)?.meaning||'')+'</p><button type="button" onclick="openWordPuzzle119(\''+c.id+'\')">'+(d&&!d.solved&&d.selected.length?'이어 하기':done.includes(c.id)?'다시 도전':'퍼즐 시작')+'</button></article>'}).join('')+'</div></section>'
 }
 function openWordPuzzle119(id){
  if(!miniAllowed()||!wordPuzzleAvailable119().some(c=>c.id===id))return;
@@ -590,7 +591,7 @@ const englishWordPuzzleBank121=[
  [2,'apple','사과','🍎','I eat an apple.'],[2,'water','물','💧','I drink water.'],[2,'chair','의자','🪑','Sit on the chair.'],[2,'table','탁자','','The cup is on the table.'],[2,'green','초록색','🟢','The leaf is green.'],[2,'bread','빵','🍞','I want some bread.'],[2,'clock','시계','🕒','Look at the clock.'],[2,'plant','식물','🪴','A plant needs water.'],[2,'clean','깨끗한','🧼','My hands are clean.'],[2,'under','~ 아래에','','The ball is under the chair.'],[2,'small','작은','🐭','The mouse is small.'],[2,'happy','행복한','😊','I feel happy today.'],
  [3,'school','학교','🏫','I go to school.'],[3,'pencil','연필','✏️','Write with a pencil.'],[3,'window','창문','🪟','Open the window.'],[3,'friend','친구','🤝','My friend likes books.'],[3,'flower','꽃','🌷','I see a flower.'],[3,'yellow','노란색','🟡','The flower is yellow.'],[3,'garden','정원','🌱','We play in the garden.'],[3,'listen','듣다','👂','Please listen carefully.'],[3,'before','~ 전에','🕒','Wash your hands before lunch.'],[3,'because','~ 때문에','💡','I stayed home because it rained.'],[3,'compare','비교하다','🔍','We compare the two pictures.'],[3,'library','도서관','📚','We read books at the library.'],[3,'question','질문','❓','I have a question.']
 ].map(([tier,word,meaning,picture,example])=>({id:'ew121-'+word,tier,word,meaning,picture,example,title:'영어 글자 '+word.length+'개',decoys:Array.from('qxzjvkrm').filter(x=>!word.includes(x)).slice(0,Math.min(3,tier+1))}));
-gameCatalog.push({id:'englishwords',name:'영어 낱말 퍼즐',description:'발음·그림·문장으로 영어 철자를 생각해요.',missions:englishWordPuzzleBank121.map(c=>c.id),open:'englishWordPuzzleMenu121()',grouped:true});
+gameCatalog.push({id:'englishwords',name:'영어 낱말 퍼즐',description:'발음·그림·문장으로 영어 철자를 생각해요.',missions:englishWordPuzzleBank121.map(c=>c.id),open:'englishWordPuzzleMenu121()'});
 const englishPuzzleCase121=id=>englishWordPuzzleBank121.find(x=>x.id===id),englishPuzzleKey121=c=>'english-puzzle121:'+c.id;
 function englishPuzzleLearned121(p,day){
  const out=new Map(),words=new Map(englishWordPuzzleBank121.map(c=>[c.word,c.id])),pools=new Map();
@@ -614,17 +615,26 @@ function englishPuzzleCases121(p,g,day){
 function englishPuzzleDraft121(c){
  try{const r=readDraft(activeProfile,englishPuzzleKey121(c)),selected=JSON.parse(r?.selected||'null');return wordPuzzleValid119(c,selected)?{selected,solved:r.solved==='1'&&wordPuzzleAnswer119(c,selected)&&gameProgress(state,'englishwords').includes(c.id)}:null}catch{return null}
 }
+// A school child's existing puzzle remains available. Before school, a
+// verified English challenge level opens the same puzzle; old play is never lost.
+function englishPuzzleReady127(p,g,day,hasDraft=false){
+ return g>=1||preLevel86(p,'english',day)>=2||gameProgress(p,'englishwords').length>0||hasDraft===true;
+}
+function englishPuzzleAccess127(){
+ if(englishPuzzleReady127(state,grade(today()),today()))return true;
+ return englishWordPuzzleBank121.some(c=>{const raw=localStorage.getItem(draftStorageKey(activeProfile,englishPuzzleKey121(c)));if(!raw)return false;const d=englishPuzzleDraft121(c);return !!d?.selected.length&&!d.solved;});
+}
 function englishPuzzleAvailable121(){const rows=englishPuzzleCases121(state,grade(today()),today()),ids=new Set(rows.map(c=>c.id));const pending=englishWordPuzzleBank121.filter(c=>!ids.has(c.id)&&englishPuzzleDraft121(c)?.selected.length>0&&!englishPuzzleDraft121(c)?.solved);return pending.concat(rows)}
 let englishPuzzleRun121=null;
 function englishWordPuzzleMenu121(){
- if(parentMode||holdLearning())return;
+ if(parentMode||holdLearning()||!englishPuzzleAccess127())return;
  stopVoice();draftReset();current=null;practiceSession=null;preschoolSession=null;miniScreen=null;englishPuzzleRun121=null;
  const rows=englishPuzzleAvailable121(),level=englishPuzzleLevel121(state,grade(today()),today()),done=new Set(gameProgress(state,'englishwords'));
- $('app').innerHTML='<section class="word-puzzle-menu119"><button onclick="'+(preschoolActive()?'preschoolGameHub()':'wordPuzzleMenu119()')+'">← 낱말 탐험</button><h2>🔤 영어 낱말 퍼즐</h2><p>뜻과 그림을 보고 영어 소리를 들어 보세요. 글자 카드를 순서대로 골라 단어를 완성해요.</p><div class="word-puzzle-level119"><strong>영어 탐험 레벨 '+level.level+'</strong><span>'+level.done+'/'+englishWordPuzzleBank121.length+'개 단어 완성</span><progress value="'+(level.done%4)+'" max="4"></progress><small>학습한 단어와 새 단어를 함께 만나요. 별은 게임 보상이며 학습 점수가 아니에요.</small></div><div class="game-hub-grid word-puzzle-menu-grid119">'+rows.map(c=>'<article class="game-card"><h3>'+miniEsc(c.picture)+' '+miniEsc(c.meaning)+'</h3><p>'+miniEsc(c.learned?'배운 단어':c.discovery?'새로운 단어':'다시 탐험')+' · '+c.word.length+'글자</p><button onclick="openEnglishPuzzle121(\''+c.id+'\')">'+(englishPuzzleDraft121(c)?.selected.length&&!englishPuzzleDraft121(c)?.solved?'이어하기':done.has(c.id)?'다시 풀기':'탐험하기')+'</button></article>').join('')+'</div></section>';
+ $('app').innerHTML='<section class="word-puzzle-menu119"><button onclick="'+(preschoolActive()?'preschoolGameHub()':'gameHub()')+'">← 놀이터</button><h2>🔤 영어 낱말 퍼즐</h2><p>뜻과 그림을 보고 영어 소리를 들어 보세요. 글자 카드를 순서대로 골라 단어를 완성해요.</p><div class="word-puzzle-level119"><strong>영어 탐험 레벨 '+level.level+'</strong><span>'+level.done+'/'+englishWordPuzzleBank121.length+'개 단어 완성</span><progress value="'+(level.done%4)+'" max="4"></progress><small>학습한 단어와 새 단어를 함께 만나요. 별은 게임 보상이며 학습 점수가 아니에요.</small></div><div class="game-hub-grid word-puzzle-menu-grid119">'+rows.map(c=>'<article class="game-card"><h3>'+miniEsc(c.picture)+' '+miniEsc(c.meaning)+'</h3><p>'+miniEsc(c.learned?'배운 단어':c.discovery?'새로운 단어':'다시 탐험')+' · '+c.word.length+'글자</p><button onclick="openEnglishPuzzle121(\''+c.id+'\')">'+(englishPuzzleDraft121(c)?.selected.length&&!englishPuzzleDraft121(c)?.solved?'이어하기':done.has(c.id)?'다시 풀기':'탐험하기')+'</button></article>').join('')+'</div></section>';
  screenStart();
 }
 function openEnglishPuzzle121(id){
- if(parentMode||holdLearning()||!englishPuzzleAvailable121().some(c=>c.id===id))return;
+ if(parentMode||holdLearning()||!englishPuzzleAccess127()||!englishPuzzleAvailable121().some(c=>c.id===id))return;
  const c=englishPuzzleCase121(id),saved=englishPuzzleDraft121(c);if(saved?.solved&&!removeDraft(activeProfile,englishPuzzleKey121(c)))return;
  englishPuzzleRun121={id,profile:activeProfile,selected:saved&&!saved.solved?saved.selected:[],solved:false};renderEnglishPuzzle121();
 }

@@ -239,3 +239,35 @@ async function playPronunciationRecording108(){
 function deletePronunciationRecording108(){stopPronunciationPractice108();pronunciationStatus108('녹음을 삭제했어요. 다시 녹음할 수 있습니다.')}
 if(typeof document.addEventListener==='function')document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPronunciationPractice108()});
 if(typeof window!=='undefined')window.addEventListener?.('pagehide',()=>stopPronunciationPractice108());
+
+// v127: optional spoken reasoning and family conversation drafts, not answers.
+// Speech only adds editable text. Neither recognition nor draft save submits it.
+function noteVoiceControls127(id,label){
+ return '<div class="note-voice127"><button type="button" id="'+id+'-voice127" aria-pressed="false" aria-controls="'+id+'" onclick="dictateNote127(\''+id+'\')">🎙 '+label+'</button><p id="'+id+'-status127" role="status" aria-live="polite" hidden></p></div>';
+}
+function dictateNote127(id){
+ if(!['work-note','family-child91','family-together91'].includes(id)||parentMode||storageBlocked||archiveBootPending)return false;
+ const field=$(id),button=$(id+'-voice127'),status=$(id+'-status127'),group=draftGroups.find(g=>g.ids.includes(id)),profile=activeProfile,q=current;
+ if(!field||!button||!status||!group||field.readOnly||field.disabled||button.disabled||id==='work-note'&&(!q||q.attemptSaved))return false;
+ const say=message=>{status.hidden=!message;status.textContent=message};
+ if(button.getAttribute('aria-pressed')==='true'){stopRecognition();button.setAttribute('aria-pressed','false');say('말하기를 멈췄어요. 작성한 내용은 그대로예요.');return true}
+ const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!R){say('이 기기는 음성 인식을 지원하지 않아요. 자판으로 적어 주세요.');return false}
+ stopPronunciationPractice108();stopSpeechPlayback();stopRecognition();let r;try{r=new R()}catch{say('마이크를 사용할 수 없어요. 자판으로 적어 주세요.');return false}
+ activeRecognition=r;r.lang='ko-KR';r.interimResults=false;r.continuous=false;
+ const sameField=()=>activeProfile===profile&&!parentMode&&!storageBlocked&&$(id)===field&&$(id+'-voice127')===button&&draftGroups.includes(group)&&!field.readOnly&&!field.disabled&&!button.disabled&&(id!=='work-note'||current===q&&!q.attemptSaved);
+ const valid=()=>activeRecognition===r&&sameField();
+ const finish=()=>{if(activeRecognition===r)activeRecognition=null;if($(id+'-voice127')===button)button.setAttribute('aria-pressed','false')};
+ r.onresult=e=>{
+  if(!valid())return;
+  const spoken=String(e.results?.[0]?.[0]?.transcript||'').trim();if(!spoken){finish();say('말을 알아듣지 못했어요. 다시 말하거나 자판으로 적어 주세요.');return}
+  const next=field.value+(field.value&&!/\s$/.test(field.value)?' ':'')+spoken;
+  const limit=field.maxLength>0?field.maxLength:500;
+  if(next.length>limit){finish();say('입력 길이 '+limit+'자를 넘었어요. 기존 글은 그대로예요.');return}
+  field.value=next;const saved=draftSaveId(id)===true;finish();
+  say(saved?'말한 내용을 넣었어요. 수정하고 직접 저장해 주세요.':'말한 내용은 이 화면에 남았지만 임시저장에 실패했어요. 내용을 확인해 주세요.');
+ };
+ r.onerror=()=>{if(valid()){finish();say('음성 인식에 실패했어요. 기존 글은 그대로예요. 다시 말하거나 자판으로 적어 주세요.')}};
+ r.onend=()=>{if(valid()){finish();say('말하기가 끝났어요. 다시 말하거나 자판으로 적어 주세요.')}else finish()};
+ try{r.start();button.setAttribute('aria-pressed','true');say('듣는 중이에요. 생각을 말해 주세요. 다시 누르면 멈춰요.');return true}catch{finish();say('마이크를 사용할 수 없어요. 자판으로 적어 주세요.');return false}
+}

@@ -1315,3 +1315,14 @@ body:has(.pronunciation-practice108[open]:is([data-practice-mode="read"],[data-p
 .pre-input-actions126 button{min-height:44px;margin:0;font-size:14px}
 #pre-input-status126:empty{display:none}
 #pre-input-status126{font-size:13px;margin:6px 0;color:#34574a}
+
+.note-voice127{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:4px 0 10px}.note-voice127 button{min-height:44px;width:auto;max-width:100%;font-size:.95rem;padding:8px 14px}.note-voice127 button[aria-pressed="true"]{background:#fff0d1;color:#603e19;border:2px solid #b88b4a}.note-voice127 p{font-size:.88rem;line-height:1.4;margin:0;color:#395649}.study-note-group .note-voice127 button{width:auto}
+
+/* Home only: balance belongs directly under the character controls. */
+#profile-wallet127{display:none}
+main:has(#app>section.daily-overview,#app>section.home-pre125) #profile-wallet127:not([hidden]){display:flex;grid-column:1/-1;justify-content:space-between;align-items:center;gap:8px;color:#435a45;background:#f2eddf;border-top:1px solid #ded6be;border-radius:4px;padding:4px 8px;min-width:0;font-size:12px;line-height:1.2}
+.profile-level127{display:flex;align-items:center;gap:5px;white-space:nowrap;min-width:0}
+.profile-level127 progress{width:42px;height:6px}
+.profile-level127 small{font-size:11px}
+.profile-coins127{color:#725320;white-space:nowrap}
+@media(max-width:360px){main:has(#app>section.daily-overview,#app>section.home-pre125) #profile-wallet127:not([hidden]){gap:3px;padding:3px 5px;font-size:11px}.profile-level127 progress{width:28px}.profile-level127 small{font-size:10px}}
