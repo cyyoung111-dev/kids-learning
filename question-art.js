@@ -765,7 +765,7 @@ function studySceneMarkup106(key){
  const index=studyScene106[key]??6,row=Math.floor(index/3),column=index%3;
  const label=key==='math'?'수학 원리 탐험':'영어·읽기 학습 장면';
  // Same atlas, no labels/object counts, available offline. Decorative only.
- return '<svg class="question-art study-scene106" viewBox="'+(column*400)+' '+(row*400+44)+' 400 312" width="320" height="136" preserveAspectRatio="xMidYMid slice" role="img" aria-label="'+label+'" data-study-scene="'+key+'"><image href="assets/learning106/study-scenes.webp" x="0" y="0" width="1200" height="1200"/></svg>';
+ return '<figure class="study-illustration106"><svg class="question-art study-scene106" viewBox="'+(column*400)+' '+(row*400)+' 400 400" width="160" height="160" preserveAspectRatio="xMidYMid meet" role="img" aria-label="'+label+'" data-study-scene="'+key+'"><image href="assets/learning106/study-scenes.webp" x="0" y="0" width="1200" height="1200"/></svg><figcaption>학습 상황 삽화</figcaption></figure>';
 }
 
 // Hand-selected exact sentences from existing checked passages for five new photo topics.
