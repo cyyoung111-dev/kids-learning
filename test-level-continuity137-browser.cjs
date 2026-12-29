@@ -1,0 +1,24 @@
+const assert=require('node:assert/strict'),http=require('node:http'),path=require('node:path'),fs=require('node:fs'),{chromium}=require('playwright'),{fixture}=require('./test-level-continuity137.cjs');
+const root=__dirname,mime={'.html':'text/html;charset=utf-8','.js':'application/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'};
+const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://localhost'),f=path.resolve(root,'.'+(u.pathname==='/'?'/index.html':u.pathname));if(!f.startsWith(root+path.sep)||!fs.statSync(f).isFile())throw Error();res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream','Cache-Control':'no-store'});res.end(fs.readFileSync(f))}catch{res.writeHead(404);res.end()}});
+(async()=>{await new Promise(r=>server.listen(0,r));const url='http://localhost:'+server.address().port+'/',b=await chromium.launch({headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})}),out=[];
+try{for(const [width,height] of [[360,640],[800,1024]]){
+ const c=await b.newContext({viewport:{width,height},locale:'ko-KR',timezoneId:'Asia/Seoul',serviceWorkers:'block'});await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+ const initial=structuredClone(fixture);initial.diagnostic={version:1,grade:3,day:'2027-03-02',scores:Object.fromEntries(['문해력','수학','영어'].map(s=>[s,{total:5,correct:4,skipped:0,level:1}]))};
+ await c.addInitScript(seed=>{if(localStorage.getItem('learning-v1'))return;localStorage.setItem('learning-v1',JSON.stringify(seed));localStorage.setItem('learning-v1-secondary',JSON.stringify({records:{},config:{entryYear:2028,weekday:5,weekend:5,difficulty:'auto'},stars:0}));localStorage.setItem('learning-active-profile','primary')},initial);
+ const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.clock.setFixedTime(new Date('2027-03-02T09:00:00+09:00'));await p.goto(url);await p.waitForFunction(()=>typeof today==='function');
+ const before=await p.evaluate(()=>JSON.stringify(Object.fromEntries(Object.entries(state.records).filter(([d])=>d<today())))),sibling=await p.evaluate(()=>localStorage.getItem('learning-v1-secondary'));
+ assert.match(await p.locator('#grade').innerText(),/초등 3학년/);
+ assert.equal(await p.evaluate(()=>validProfile(state,'primary')),true);
+ await p.getByRole('button',{name:'부모 모드',exact:true}).click();await p.locator('#pin-new').fill('024680');await p.locator('#pin-repeat').fill('024680');await p.getByRole('button',{name:'PIN 설정',exact:true}).click();await p.getByRole('button',{name:'코드를 보관했어요 · 부모 모드 열기'}).click();
+ await p.getByText('진단·다음 학습 추천',{exact:true}).click();
+ await p.getByText('수학 단원별 교과 수준 도전',{exact:true}).click();await p.getByText('문해력·영어 영역별 수준 도전',{exact:true}).click();
+ const math=await p.locator('.math-skill-report120').innerText(),language=await p.getByText('문해력·영어 영역별 수준 도전',{exact:true}).locator('..').innerText();
+ assert.match(math,/4학년 해당 단원 연습 근거 충족/);assert.match(math,/최근 확인 6\/6/);assert.match(language,/4학년 영역 연습 근거 충족/);assert.equal((language.match(/최근 확인 6\/6/g)||[]).length,2);
+ assert.equal(await p.evaluate(()=>JSON.stringify(Object.fromEntries(Object.entries(state.records).filter(([d])=>d<today())))),before);
+ await p.getByRole('button',{name:'아이 화면으로',exact:true}).click();await p.locator('#child-home').click();
+ const newPlan=await p.evaluate(()=>{const r=state.records[today()]||buildLearningPlan(today());return {grade:r.grade,target:r.targets.reduce((s,n)=>s+n,0),questions:Object.keys(r.questions).length,reading:r.languageProbes121?.문해력?.grade,english:r.languageProbes121?.영어?.grade,math:r.skillProbe120?.grade||r.mathMaintenance124?.grade||null}});
+ assert.equal(newPlan.grade,3);assert.equal(newPlan.target,newPlan.questions);assert.equal(newPlan.reading,5);assert.equal(newPlan.english,5);assert(newPlan.math>=4);
+ assert.equal(await p.evaluate(()=>localStorage.getItem('learning-v1-secondary')),sibling);assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);assert.deepEqual(errors,[]);
+ out.push({width,height,report:true,historyUnchanged:true,siblingUnchanged:true,...newPlan});await c.close();
+}}finally{await b.close();await new Promise(r=>server.close(r))}console.log('LEVEL_CONTINUITY137_BROWSER '+JSON.stringify(out))})().catch(e=>{console.error(e);server.close();process.exitCode=1});
