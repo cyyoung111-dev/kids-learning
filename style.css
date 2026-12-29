@@ -1499,3 +1499,14 @@ main:has(#parent-nav:not([hidden]))>.role-bar strong{font-size:14px}
 @media(orientation:landscape) and (max-height:470px){
  .piano-screen85 .piano-note96{display:none}
 }
+
+.app-nav139{white-space:nowrap;min-height:44px}
+#app-exit139{background:transparent;color:var(--ink,#526554);border:1px solid #c7b998}
+#app-nav-notice139{margin:5px 0;padding:6px 9px;background:#f9edd0;color:#5c4822;border-radius:8px;font-size:13px;line-height:1.35}
+#study-home139{min-height:44px;white-space:nowrap}
+.app-exit-screen139{text-align:center;padding:28px 14px}
+main:has(#app>.app-exit-screen139)>#child-nav,main:has(#app>.app-exit-screen139)>#profile-picker,main:has(#app>.app-exit-screen139)>#home-quick,main:has(#app>.app-exit-screen139)>.role-bar{display:none!important}
+@media(max-width:480px){.role-bar .app-nav139{min-height:40px;padding:5px 8px;font-size:12px}#study-home139{padding:5px 8px}.study-tools{flex-wrap:wrap}}
+
+main:has(#parent-nav:not([hidden])) #app-home139{display:none}
+main:has(#child-home[aria-current="page"]):has(#app>.daily-overview,#app>.home-pre125,#app>.diagnostic-intro) #app-home139{display:none}

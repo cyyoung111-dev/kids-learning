@@ -69,6 +69,7 @@ jobs:
           node test-art139.cjs
           node test-reward-pacing139.cjs
           node test-piano-octave139.cjs
+          node test-app-navigation139.cjs
           node test-literacy93.cjs
           node test-hangul93.cjs
           node test-placement93.cjs
@@ -169,6 +170,7 @@ jobs:
           CHROME_BIN="$(command -v google-chrome || command -v chromium)"
           test -n "$CHROME_BIN"
           status=0
+          if CHROME_BIN="$CHROME_BIN" node test-app-navigation139-browser.cjs; then echo "BROWSER_SUITE_PASS test-app-navigation139-browser.cjs"; else echo "BROWSER_SUITE_FAIL test-app-navigation139-browser.cjs"; status=1; fi
           if CHROME_BIN="$CHROME_BIN" node test-muse135-p1-browser.cjs; then echo "BROWSER_SUITE_PASS test-muse135-p1-browser.cjs"; else echo "BROWSER_SUITE_FAIL test-muse135-p1-browser.cjs"; status=1; fi
           if CHROME_BIN="$CHROME_BIN" node test-level-continuity137-browser.cjs; then echo "BROWSER_SUITE_PASS test-level-continuity137-browser.cjs"; else echo "BROWSER_SUITE_FAIL test-level-continuity137-browser.cjs"; status=1; fi
           if CHROME_BIN="$CHROME_BIN" node test-playground136-browser.cjs; then echo "BROWSER_SUITE_PASS test-playground136-browser.cjs"; else echo "BROWSER_SUITE_FAIL test-playground136-browser.cjs"; exit 1; fi
