@@ -30,7 +30,7 @@ function stopSpeechPlayback(){
 if(typeof document.addEventListener==='function'){
  document.addEventListener('click',e=>{
   const b=e.target?.closest?.('button'),handler=b?.getAttribute?.('onclick')||'';
-  voiceClickButton=b&&/^(speak\(|speakAllowanceLesson\(|readAnswerAudio\(|readAnswerExplanation\(|readEnglishReply\(|playPronunciationSample108\(|readMathPrinciple\(|preschoolReadChoices\(|preschoolListen86\(|placementReadPrompt85\(|placementAudio85\(|previewVoice\()/.test(handler)?b:null;
+  voiceClickButton=b&&/^(speak\(|speakAllowanceLesson\(|readAnswerAudio\(|readAnswerExplanation\(|readEnglishReply\(|playPronunciationSample108\(|readMathPrinciple\(|preschoolReadPrompt134\(|preschoolReadChoices\(|preschoolListen86\(|placementReadPrompt85\(|placementAudio85\(|previewVoice\()/.test(handler)?b:null;
   const token=++voiceClickEpoch;setTimeout(()=>{if(voiceClickEpoch===token)voiceClickButton=null},0)
  },true);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSpeechPlayback()});
