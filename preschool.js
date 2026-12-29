@@ -278,7 +278,62 @@ function buildPreschoolLadder120(){
  return out;
 }
 const preschoolLadder120=buildPreschoolLadder120();
-const ladderGroups120=(cat,tier)=>preschoolLadder120.filter(q=>q.category===cat&&q.tier===tier);
+// v133: stable append-only IDs. Reading and contextual replies complement
+// listening-to-meaning; they are never substituted into an existing placement bank.
+function buildLanguageDiversity133(){
+ const out=[];
+ const add=(cat,tier,form,q,opts,a,explain,hint,audio)=>{
+  if(opts.length!==4||new Set(opts).size!==4||!opts.includes(a))throw Error('language133 choices');
+  const n=(out.length+tier)%4,rot=(opts.indexOf(a)-n+4)%4;
+  out.push({id:'p133-'+cat+'-'+tier+'-'+out.length,category:cat,tier,skill89:'ladder120-'+form,q,picture:audio?'🎧':'',opts:opts.slice(rot).concat(opts.slice(0,rot)),answer:n,explain,hint,...(audio?{audio}:{})});
+ };
+ const reading=[
+ [0,'영어 낱말 ‘door’의 뜻은?',['문','창문','의자','책상'],'문','door는 방에 들어가거나 나올 때 여는 문이에요.','집에서 열고 닫는 물건을 떠올려요.'],
+ [0,'영어 낱말 ‘cold’의 뜻은?',['차가운','따뜻한','큰','작은'],'차가운','cold는 얼음처럼 차가운 상태를 말해요.','얼음을 만질 때의 느낌을 생각해요.'],
+ [0,'‘fish’는 무엇일까요?',['물고기','새','토끼','나비'],'물고기','fish는 물속에서 헤엄치는 물고기예요.','물속에 사는 동물을 생각해요.'],
+ [1,'‘two chairs’는 무엇을 뜻할까요?',['의자 두 개','의자 한 개','책상 두 개','책 두 권'],'의자 두 개','two는 두 개, chairs는 의자 여러 개를 뜻해요.','수와 물건 이름을 나누어 살펴요.'],
+ [1,'‘a blue bag’에 맞는 뜻은?',['파란 가방','빨간 가방','파란 모자','초록 가방'],'파란 가방','blue는 파란색, bag은 가방이에요.','색깔과 물건을 각각 확인해요.'],
+ [1,'‘big dog’와 반대되는 표현은?',['small dog','big cat','big dog','small cat'],'small dog','dog는 그대로 두고 big을 반대말 small로 바꾸어요.','동물은 바꾸지 말고 크기만 바꿔요.'],
+ [2,'‘The ball is under the bed.’ 공은 어디 있나요?',['침대 아래','침대 위','침대 옆','책상 아래'],'침대 아래','under는 아래, bed는 침대예요.','장소를 나타내는 말을 찾아요.'],
+ [2,'‘I have three pencils.’에 알맞은 뜻은?',['연필이 세 자루 있어요','연필이 한 자루 있어요','책이 세 권 있어요','연필 세 자루를 잃었어요'],'연필이 세 자루 있어요','have는 가지고 있다는 뜻이고 three pencils는 연필 세 자루예요.','무엇을 몇 개 가지고 있는지 읽어요.'],
+ [2,'‘She is reading a book.’ 무엇을 하고 있나요?',['책을 읽어요','책을 사요','그림을 그려요','편지를 써요'],'책을 읽어요','reading은 읽고 있는 행동, book은 책이에요.','행동을 나타내는 말을 찾아요.'],
+ [3,'‘I like apples, but my brother likes oranges.’ 동생이 좋아하는 것은?',['오렌지','사과','포도','바나나'],'오렌지','but 뒤에는 다른 사람이 좋아하는 것이 나와요. brother가 좋아하는 것은 oranges예요.','but 앞뒤 주인공을 구별해요.'],
+ [3,'‘Tom has a red hat. He puts it on.’ Tom이 쓰는 것은?',['빨간 모자','빨간 신발','파란 모자','빨간 장갑'],'빨간 모자','it은 앞에서 이야기한 red hat을 가리켜요.','it이 가리키는 물건을 첫 문장에서 찾아요.'],
+ [3,'‘We cannot go outside because it is raining.’ 밖에 못 가는 이유는?',['비가 와서','눈이 와서','길을 잃어서','너무 늦어서'],'비가 와서','because는 이유를 알려 줘요. raining은 비가 오는 상태예요.','because 뒤의 내용을 읽어요.'],
+ [4,'‘Mia had five stickers. She gave two to Ben.’ Mia에게 남은 스티커는?',['3개','2개','5개','7개'],'3개','five에서 two를 주었으므로 5−2=3이에요.','처음 수와 준 수를 구분해요.'],
+ [4,'‘Before lunch, we washed our hands. After lunch, we played.’ 가장 먼저 한 일은?',['손을 씻었어요','점심을 먹었어요','놀았어요','책을 읽었어요'],'손을 씻었어요','before는 이전, after는 이후예요. 점심 전에 손을 씻었어요.','before와 after로 순서를 정리해요.'],
+ [4,'‘Nora wants to draw, but her pencil is broken.’ Nora에게 필요한 물건은?',['쓸 수 있는 연필','새 신발','물 한 컵','우산'],'쓸 수 있는 연필','그림을 그리고 싶지만 연필이 부러졌으므로 쓸 연필이 필요해요.','하고 싶은 일과 못 하는 이유를 함께 읽어요.']
+ ];
+ for(const [t,q,o,a,e,h] of reading)add('english',t,'reading',q,o,a,e,h);
+ const reply=[
+ [0,'Hello!',['Hello!','Good night!','Thank you!','Sorry!'],'Hello!','Hello는 만났을 때의 인사예요. 같은 인사로 답할 수 있어요.','처음 만나는 상황을 떠올려요.'],
+ [0,'Thank you!',['You’re welcome!','Good morning!','Good night!','I am here.'],'You’re welcome!','고맙다는 말에는 You’re welcome이라고 답할 수 있어요.','고맙다는 말에 어떻게 답할지 생각해요.'],
+ [0,'Good night!',['Good night!','Hello!','Good afternoon!','See you at school!'],'Good night!','잠자리에 들 때 Good night이라고 인사해요.','하루 중 언제 하는 인사인지 들어요.'],
+ [1,'How are you?',['I’m fine.','I’m seven.','It’s blue.','I have a dog.'],'I’m fine.','How are you는 기분이나 상태를 묻는 인사예요.','무엇을 묻는 질문인지 들어요.'],
+ [1,'What color is it?',['It’s green.','It’s a ball.','It’s under the bed.','I have two.'],'It’s green.','What color는 색깔을 물어요. green은 초록색이에요.','색, 물건, 장소, 수량 중 무엇을 묻나요?'],
+ [1,'How many apples do you have?',['I have three.','I like apples.','It’s red.','On the table.'],'I have three.','How many는 개수를 묻는 말이므로 숫자로 답해요.','수량을 묻는 표현을 들어요.'],
+ [2,'Where is my coat?',['On the chair.','It’s blue.','I have two.','I’m cold.'],'On the chair.','Where는 장소를 물어요. On the chair는 의자 위라는 뜻이에요.','어디인지 묻는 말을 확인해요.'],
+ [2,'Would you like some water?',['Yes, please.','I’m nine.','It’s a pencil.','Under the chair.'],'Yes, please.','물을 권할 때 원한다면 Yes, please로 답해요.','무언가 권하는 상황이에요.'],
+ [2,'What are you doing?',['I’m drawing.','I’m eight.','It’s yellow.','In my bag.'],'I’m drawing.','What are you doing은 지금 무엇을 하는지 묻는 말이에요.','지금 하는 행동을 말하는 답을 찾아요.'],
+ [3,'Can I borrow your eraser?',['Sure, here you are.','It’s raining.','I have lunch.','I’m from Korea.'],'Sure, here you are.','빌려 달라는 요청에 Sure, here you are는 그래, 여기 있어라는 답이에요.','물건을 빌릴 때 자연스러운 대답을 생각해요.'],
+ [3,'Why are you wearing boots?',['Because it’s raining.','At seven o’clock.','I have two books.','They are on the desk.'],'Because it’s raining.','Why는 이유를 묻고 Because는 이유를 말할 때 써요.','이유를 설명하는 답을 찾아요.'],
+ [3,'Which is bigger, a mouse or an elephant?',['An elephant.','A mouse.','It’s gray.','In the zoo.'],'An elephant.','bigger는 더 크다는 뜻이고 코끼리가 쥐보다 커요.','두 동물의 실제 크기를 비교해요.'],
+ [4,'I can’t find my book. Can you help me look for it?',['Of course. Let’s look together.','I ate breakfast at seven.','The book has ten pages.','My shoes are new.'],'Of course. Let’s look together.','help me look for는 함께 찾는 일을 도와 달라는 요청이에요.','도움을 요청했을 때 상황에 맞는 답을 생각해요.'],
+ [4,'We missed the bus. When is the next one?',['In ten minutes.','At the bus stop.','To the library.','By bus.'],'In ten minutes.','When은 시간을 묻고 In ten minutes는 10분 뒤라는 뜻이에요.','시간, 장소, 목적지, 이동 방법 중 무엇을 묻는지 들어요.'],
+ [4,'I finished my homework. May I go outside now?',['Yes, you may.','It’s a yellow car.','I have three apples.','My school is big.'],'Yes, you may.','May I는 허락을 구하는 표현이고 Yes, you may는 허락하는 답이에요.','허락을 묻는 말인지 들어요.']
+ ];
+ for(const [t,audio,o,a,e,h] of reply)add('english',t,'reply','영어를 듣고 상황에 알맞게 대답해요.',o,a,e,h,audio);
+ const ko=[
+ ['compose','ㅁ과 ㅏ를 합하면?',['마','머','모','미'],'마','ㅁ과 ㅏ를 합치면 마예요.','모음의 방향을 비교해요.'],
+ ['compose','ㄴ과 ㅗ를 합하면?',['나','노','너','누'],'노','ㄴ과 ㅗ가 만나 노가 돼요.','ㅗ가 위쪽을 향하는지 확인해요.'],
+ ['sound','‘모’와 첫소리가 같은 글자는?',['마','소','고','노'],'마','모와 마는 첫소리 ㅁ이 같고 모음이 달라요.','첫소리 자음을 찾아요.'],
+ ['sound','‘가’와 모음이 같은 글자는?',['나','고','구','기'],'나','가와 나는 모음 ㅏ가 같아요.','자음과 모음을 따로 살펴요.']
+ ];
+ for(const [f,q,o,a,e,h] of ko)add('korean',0,f,q,o,a,e,h);
+ return out;
+}
+const preschoolLanguage133=buildLanguageDiversity133();
+const ladderGroups120=(cat,tier)=>preschoolLadder120.concat(preschoolLanguage133).filter(q=>q.category===cat&&q.tier===tier);
 const ladderPlacement120=['number','english','korean'].flatMap(cat=>[0,1,2,3,4].flatMap(t=>ladderGroups120(cat,t).slice(0,3).map(q=>({...q,skill:cat}))));
 function ladderPick120(p,cat,level,day,pending=[],used=[]){
  const pool=ladderGroups120(cat,['number','english','korean'].includes(cat)?level:0).slice(['number','english','korean'].includes(cat)?3:0),last=englishLast87(p,day,{...p.preschoolVariantExposure89});
@@ -325,7 +380,7 @@ function buildNumberReasoning129(){
  return out;
 }
 const preschoolNumber129=buildNumberReasoning129(),number129Ids=new Set(preschoolNumber129.map(q=>q.id));
-const preschoolAll84=preschoolLegacy89.concat(preVariants89,preHangul93,preschoolLadder120,preschoolNumber129);
+const preschoolAll84=preschoolLegacy89.concat(preVariants89,preHangul93,preschoolLadder120,preschoolNumber129,preschoolLanguage133);
 function numberRotation129(rotation,p,day,mode,pending=[]){
  if(!rotation.ids.some(id=>preschoolLookup89(id)?.category==='number'))return rotation;
  const ids=rotation.ids.slice(),reviewIds=rotation.reviewIds.slice(),usedForms=new Set();let similar89=rotation.similar89||0;
@@ -499,7 +554,7 @@ function preschoolShow(){
  $('app').innerHTML='<section class="study-screen" data-study-kind="preschool"><h2>'+title+' '+(s.index+1)+' / '+s.ids.length+'</h2>'+(s.reviewIds?.includes(q.id)?'<p class="muted rotation-review-label">🌱 다시 만나요 · 복습 놀이</p>':s.similar89&(1<<s.index)?'<p class="muted rotation-review-label">🌱 다른 상황으로 다시 생각해요 · 유사 연습</p>':q.skill89?'<p class="muted rotation-review-label">✨ 새로운 맞춤 문제</p>':'')+'<p id="pre-q"></p><div class="preschool-picture" id="pre-picture" role="img"></div><button onclick="speak(preschoolCurrent().q)">문제 듣기</button>'+(q.audio?'<button onclick="preschoolListen86()">'+(q.audioLang93==='ko-KR'?'한글 소리 듣기':'영어 듣기')+'</button><button onclick="preschoolTextCue()">소리가 안 들려요</button><p id="pre-cue" hidden></p>':'')+'<button onclick="preschoolReadChoices()">보기 듣기</button>'+'<div class="pre-choices">'+q.opts.map((_,i)=>'<button id="pre-choice-'+i+'" onclick="preschoolAnswer('+i+')"></button>').join('')+'</div><p id="pre-feedback" aria-live="polite"></p>'+(!s.answered?preChoiceInput126():'')+'<button id="pre-day-changed" hidden onclick="preschoolPause()">오늘 놀이로</button><button id="pre-next" onclick="preschoolNext()" '+(s.answered?'':'disabled')+'>다음 놀이</button><button onclick="preschoolNext(true)">건너뛰기</button><button onclick="preschoolPause()">쉬기</button></section>';
  $('pre-q').textContent=q.q;$('pre-picture').textContent=q.picture;$('pre-picture').setAttribute?.('aria-label',q.picture);q.opts.forEach((v,i)=>$('pre-choice-'+i).textContent=v);if(s.answered){preFeedback87('success',(q.id==='e87-b04'?'저장된 완료 상태예요. Table은 탁자(테이블)예요. 이전 기록은 바꾸지 않아요. ':'잘했어요! ')+q.opts[q.answer]+(q.explain?' · '+q.explain:' · 다음 놀이로 가도 좋아요.'));preschoolMarkCorrect(q)}else if(Number.isInteger(s.lastChoice87)||s.lastChoice87?.id===q.id){preFeedback87('retry','괜찮아요. '+(q.hint||preschoolCategories[q.category][2]));const lastChoice=Number.isInteger(s.lastChoice87)?s.lastChoice87:s.lastChoice87.i;if(q.id==='e87-b04'&&lastChoice===q.answer)preFeedback87('retry','이 단어 문제의 기준을 바로잡았어요. 다시 골라요.');else preWrong87(lastChoice)}if(q.audio&&s.cue86?.includes(q.id))preschoolShowTextCue94(q);syncStudyLayout(null,'');if(!s.answered)bindPreChoice126();if(s.answered){renderPronunciationPractice108();renderCuriosity122()}
 }
-function preschoolReadChoices(){const q=preschoolCurrent();if(q)speak(q.opts.map((v,i)=>(i+1)+'번, '+v).join('. '))}
+function preschoolReadChoices(){const q=preschoolCurrent();if(!q)return;const en=q.category==='english'&&q.opts.every(x=>!/[가-힣]/.test(x))&&q.opts.some(x=>/[A-Za-z]/.test(x));return speak(q.opts.map((v,i)=>en?'Option '+(i+1)+', '+v:(i+1)+'번, '+v).join('. '),en?'en-US':'ko-KR')}
 function preschoolShowTextCue94(q){const el=$('pre-cue');if(!el)return;el.textContent=(q.audioLang93==='ko-KR'?'한글 글자: ':'영어 글자: ')+q.audio+' · 어른과 함께 읽어 봐요.';el.hidden=false}
 function preschoolTextCue(){const q=preschoolCurrent();if(!q?.audio)return;if(!preMarkAudio86('cue86',q.id))return;preschoolShowTextCue94(q)}
 function preschoolPause(){if(!flushDrafts79())return;if(preschoolBase84(preschoolSession?.mode||'')==='daily')preschoolHome();else preschoolGameHub();screenStart()}
@@ -613,7 +668,7 @@ function validPreAdaptive86(x){return x===undefined||!!x&&x.version===1&&typeof 
 function preLevel86(p,cat,day){const a=p.preschoolAdaptive86,v=a?.anchor===preAnchor86(p)&&a.levels?.[cat];return v?(day<v.effective?v.prior:v.level):preBaseLevel86(p,cat)}
 function preEvidence86(p,s){const old=p.preschoolAdaptive86,anchor=preAnchor86(p),previous=old?.anchor===anchor?old:{version:1,anchor,levels:{},evidence:old?.evidence?.slice()||[]};const result={version:1,anchor,levels:{...previous.levels},evidence:previous.evidence.slice()};if(preschoolBase84(s.mode)!=='daily')return old;const first=s.first86||{},seen=new Set(result.evidence.map(e=>e.day+':'+e.category));let changed=false;for(const id of s.ids){const q=preschoolAll84.find(x=>x.id===id),ok=first[id];if(!q||id==='e87-b04'||typeof ok!=='boolean'||s.reviewIds?.includes(id)||seen.has(s.day+':'+q.category))continue;seen.add(s.day+':'+q.category);result.evidence.push({day:s.day,category:q.category,id,ok,...(q.category==='korean'?{anchor93:anchor}:{})});changed=true}
  if(!changed)return old;result.evidence=result.evidence.sort((a,b)=>a.day.localeCompare(b.day)).slice(-144);
- for(const cat of Object.keys(preschoolCategories)){const row=result.levels[cat];if(row&&row.effective>s.day)continue;const current=preLevel86(p,cat,s.day);const recent=result.evidence.filter(e=>e.category===cat&&e.id!=='e87-b04'&&e.day<=s.day&&(anchor==='none'||e.day>anchor.slice(0,10)||cat==='korean'&&e.day===anchor.slice(0,10)&&e.anchor93===anchor)&&(!row||e.day>=row.effective)&&preschoolEpoch(s.day)-preschoolEpoch(e.day)<=21);const unique=xs=>[...new Map(xs.slice().reverse().map(e=>[e.id,e])).values()].slice(0,6);const basic=unique(recent.filter(e=>!(e.id.startsWith('c84-')||number129Ids.has(e.id)&&preschoolLookup89(e.id)?.tier>=2))),hard=unique(recent.filter(e=>e.id.startsWith('c84-')||number129Ids.has(e.id)&&preschoolLookup89(e.id)?.tier>=2));const ratio=xs=>xs.length>=4&&new Set(xs.map(x=>x.day)).size>=3?xs.filter(x=>x.ok).length/xs.length:null,br=ratio(basic),hr=ratio(hard);let next=current;if(p.preschoolPlacement85?.version>=3&&['number','english','korean'].includes(cat)){const samples=unique(recent.filter(e=>preschoolLookup89(e.id)?.skill89?.startsWith('ladder120-')&&preschoolLookup89(e.id)?.tier===current));const rate=ratio(samples);if(rate!==null){if(rate>=.8&&current<4&&(cat!=='number'||new Set(samples.filter(e=>e.ok).map(e=>preschoolLookup89(e.id)?.skill89)).size>=2))next=current+1;else if(rate<=.5&&current>0)next=current-1}if(next!==current)result.levels[cat]={prior:current,level:next,effective:preNextDate86(s.day)};continue}if(cat==='korean'){const evidence=unique(recent.filter(e=>preschoolLookup89(e.id)?.id.startsWith('h93-')&&preschoolLookup89(e.id)?.tier===current)),rate=ratio(evidence);if(rate!==null){if(rate>=.8&&current<2)next=current+1;else if(rate<=.5&&current>0)next=current-1}if(next!==current)result.levels[cat]={prior:current,level:next,effective:preNextDate86(s.day)};continue}if(current===0&&br!==null&&br>=.8)next=1;if(current===1){if(hr!==null&&hr>=.8)next=2;else if(br!==null&&br<=.5)next=0}if(current===2&&hr!==null&&hr<=.5)next=1;if(next!==current)result.levels[cat]={prior:current,level:next,effective:preNextDate86(s.day)}}return result}
+ for(const cat of Object.keys(preschoolCategories)){const row=result.levels[cat];if(row&&row.effective>s.day)continue;const current=preLevel86(p,cat,s.day);const recent=result.evidence.filter(e=>e.category===cat&&e.id!=='e87-b04'&&e.day<=s.day&&(anchor==='none'||e.day>anchor.slice(0,10)||cat==='korean'&&e.day===anchor.slice(0,10)&&e.anchor93===anchor)&&(!row||e.day>=row.effective)&&preschoolEpoch(s.day)-preschoolEpoch(e.day)<=21);const unique=xs=>[...new Map(xs.slice().reverse().map(e=>[e.id,e])).values()].slice(0,6);const basic=unique(recent.filter(e=>!(e.id.startsWith('c84-')||number129Ids.has(e.id)&&preschoolLookup89(e.id)?.tier>=2))),hard=unique(recent.filter(e=>e.id.startsWith('c84-')||number129Ids.has(e.id)&&preschoolLookup89(e.id)?.tier>=2));const ratio=xs=>xs.length>=4&&new Set(xs.map(x=>x.day)).size>=3?xs.filter(x=>x.ok).length/xs.length:null,br=ratio(basic),hr=ratio(hard);let next=current;if(p.preschoolPlacement85?.version>=3&&['number','english','korean'].includes(cat)){const samples=unique(recent.filter(e=>preschoolLookup89(e.id)?.skill89?.startsWith('ladder120-')&&preschoolLookup89(e.id)?.tier===current));const rate=ratio(samples);if(rate!==null){if(rate>=.8&&current<4&&new Set(samples.filter(e=>e.ok).map(e=>preschoolLookup89(e.id)?.skill89)).size>=2)next=current+1;else if(rate<=.5&&current>0&&(cat==='number'||new Set(samples.map(e=>preschoolLookup89(e.id)?.skill89)).size>=2))next=current-1}if(next!==current)result.levels[cat]={prior:current,level:next,effective:preNextDate86(s.day)};continue}if(cat==='korean'){const evidence=unique(recent.filter(e=>preschoolLookup89(e.id)?.id.startsWith('h93-')&&preschoolLookup89(e.id)?.tier===current)),rate=ratio(evidence);if(rate!==null){if(rate>=.8&&current<2)next=current+1;else if(rate<=.5&&current>0)next=current-1}if(next!==current)result.levels[cat]={prior:current,level:next,effective:preNextDate86(s.day)};continue}if(current===0&&br!==null&&br>=.8)next=1;if(current===1){if(hr!==null&&hr>=.8)next=2;else if(br!==null&&br<=.5)next=0}if(current===2&&hr!==null&&hr<=.5)next=1;if(next!==current)result.levels[cat]={prior:current,level:next,effective:preNextDate86(s.day)}}return result}
 function preFirst86(s,q,ok){if(Object.hasOwn(s.first86||{},q.id))return s.first86;const independent=!s.tried?.includes(q.id)&&!s.reviewIds?.includes(q.id)&&(!q.audio||s.heard86?.includes(q.id)&&!s.cue86?.includes(q.id));return {...s.first86,[q.id]:independent?ok:null}}
 function preMarkAudio86(kind,id){const s=preschoolSession;if(!s||!s.ids.includes(id))return false;const n={...s,[kind]:[...new Set([...(s[kind]||[]),id])]};if(!savePreschoolSession(n))return false;preschoolSession=n;return true}
 function preschoolListen86(){const q=preschoolCurrent();if(q?.audio&&speak(q.audio,q.audioLang93||'en-US')===true)preMarkAudio86('heard86',q.id)}
