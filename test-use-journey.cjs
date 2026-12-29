@@ -29,7 +29,7 @@ const server=http.createServer((req,res)=>{try{const f=path.resolve(root,'.'+(ne
   const numbered=await p.locator('.study-choice-group .choice-number').allTextContents();
   assert.deepEqual(numbered,numbered.map((_,i)=>String(i+1)));assert(numbered.length>=2);
   assert.equal(await p.locator('#diag-choice-0').getAttribute('aria-label'),await p.evaluate(()=>current.opts[0]));
-  assert.match(await p.locator('#study-context').innerText(),/1\/22/);
+  assert.match(await p.locator('#study-context').innerText(),/1\/30/);
   const listen=p.getByRole('button',{name:'문제 듣기',exact:true}),speak=p.getByRole('button',{name:'말로 답하기',exact:true});
   assert.equal(await listen.getAttribute('data-action-icon'),'🔊');assert.equal(await speak.getAttribute('data-action-icon'),'🎙️');
   assert.match(await listen.evaluate(b=>getComputedStyle(b,'::before').content),/🔊/);assert.match(await speak.evaluate(b=>getComputedStyle(b,'::before').content),/🎙/);
@@ -41,8 +41,8 @@ const server=http.createServer((req,res)=>{try{const f=path.resolve(root,'.'+(ne
   const heading=await pos(p,p.locator('.study-screen h2'));report('diagnostic-1',{heading,question:await pos(p,p.locator('#q')),submit:await pos(p,p.locator('[data-study-submit]'))});
   await p.locator('[data-study-submit]').click();await settle(p);
   const blankDx=await p.locator('#feedback').innerText();report('diagnostic-blank',{feedback:blankDx,progress:await p.locator('.study-screen progress').getAttribute('value')});assert.match(blankDx,/답을 입력하거나/);assert.equal(await p.locator('.study-screen progress').getAttribute('value'),'0');
-  // Real UI: 22 intentional skips. No answer or score is fabricated.
-  for(let i=0;i<22;i++){await p.getByRole('button',{name:'모르겠어요 · 다음',exact:true}).click();await settle(p)}
+  // Real UI: 30 intentional skips. No answer or score is fabricated.
+  for(let i=0;i<30;i++){await p.getByRole('button',{name:'모르겠어요 · 다음',exact:true}).click();await settle(p)}
   const done=p.getByRole('heading',{name:'기초 진단 완료!',exact:true});report('diagnostic-complete',{heading:await pos(p,done),start:await pos(p,p.getByRole('button',{name:'학습 시작',exact:true}))});
   await p.getByRole('button',{name:'학습 시작',exact:true}).click();await settle(p);
   await p.getByRole('button',{name:'학습 시작 / 이어 풀기',exact:true}).nth(1).click();await settle(p);
