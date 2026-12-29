@@ -1472,3 +1472,8 @@ main:has(#parent-nav:not([hidden]))>.role-bar strong{font-size:14px}
 
 /* Compact guide stays in the character banner, not above the first game. */
 .shared-playground128 .preschool-playguide83 .playground-challenge-guide136{padding:0;border:0;background:none;margin:0;line-height:1.35}
+
+/* v138 diary: one compact personal menu, large writing surface. */
+#child-diary{background:#efdcc6!important;border-color:#c4a98a!important}.diary138{max-width:760px;margin:auto}.diary138 textarea{width:100%;min-height:180px;resize:vertical;line-height:1.65;font-size:clamp(16px,3vw,20px);box-sizing:border-box}.diary138 label{display:block;font-weight:700;margin-top:12px;line-height:1.4}.diary138 select,.diary138 input[type=date]{max-width:100%;width:100%;box-sizing:border-box;min-height:44px;font-size:16px}.diary-date138,.diary-context138{margin:10px 0;padding:12px;background:#f9f4ea;border:1px solid #ded0bd;border-radius:12px}.diary-context138 small,.diary138>small{display:block;line-height:1.5;color:#565e50}.diary-save138{width:100%;margin-top:16px;background:#385f4c;color:white;min-height:50px}.diary-days138{display:flex;gap:6px;flex-wrap:wrap}.diary-days138 button{min-height:44px}.diary138 article p{overflow-wrap:anywhere}.diary138 [role=status]{min-height:1.4em}
+
+main:has(.home-pre125) #child-nav{grid-template-columns:repeat(3,minmax(0,1fr))!important}
