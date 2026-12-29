@@ -1462,3 +1462,13 @@ main:has(#parent-nav:not([hidden]))>.role-bar strong{font-size:14px}
 .explorer-shop .shop-tile95 .shop-tier132{overflow-wrap:anywhere}
 .pre-challenge-locked132{background:#e5e5d8;color:#5d6654;font-weight:650;line-height:1.4;padding:10px 7px;border-radius:9px;min-height:44px;box-sizing:border-box;text-align:center;margin:5px 0 0;font-size:13px;display:flex;align-items:center;justify-content:center}
 @media(max-width:480px){.explorer-name-form132{padding:9px}.explorer-name-form132 button{padding:8px;font-size:13px}.shop-tier132{font-size:10px}.pre-challenge-locked132{font-size:12px}}
+
+/* v0.136: one shared challenge explanation, compact static badges, and
+   an explicit route to the existing assessment without resetting records. */
+.playground-challenge-guide136{color:#536953;font-size:clamp(13px,2vw,15px);line-height:1.4;margin:8px 0;padding:6px 9px;border-left:3px solid #a6b99c;background:#f6f5eb}
+.shared-playground128 .pre-challenge-locked132{min-height:0;padding:4px 8px;margin:5px 0 0;font-size:12px;font-weight:600;justify-content:center;background:#ecece2}
+.shared-playground128 #playground-assessment136{width:auto;max-width:100%;min-height:44px;padding:6px 12px;margin:5px 0 0;font-size:14px}
+.playground-assessment-wrap136:empty{display:none}
+
+/* Compact guide stays in the character banner, not above the first game. */
+.shared-playground128 .preschool-playguide83 .playground-challenge-guide136{padding:0;border:0;background:none;margin:0;line-height:1.35}
