@@ -10,7 +10,7 @@ const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://l
  await context.addInitScript(()=>{if(localStorage.getItem('learning-v1'))return;localStorage.setItem('learning-v1',JSON.stringify({records:{},config:{weekday:25,weekend:20,entryYear:2025,difficulty:'auto'},stars:0}));localStorage.setItem('learning-v1-secondary',JSON.stringify({records:{},config:{entryYear:2028,weekday:25,weekend:20},stars:0}))});
  const p=await context.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());await p.clock.setFixedTime(new Date('2027-04-09T12:00:00+09:00'));await p.goto(url);
  const sibling=await p.evaluate(()=>localStorage.getItem('learning-v1-secondary'));
- await p.getByRole('button',{name:'기초 진단 시작',exact:true}).click();
+ await p.evaluate(()=>{if(!writeDraft(activeProfile,'diagnostic-progress',{progress:JSON.stringify({grade:diagnosticGrade(grade(today())),bankVersion:4,results:[],index:0})}))throw Error('legacy v4 fixture');diagnosticOffer()});await p.getByRole('button',{name:'기초 진단 이어하기',exact:true}).click();
  assert.equal(await p.evaluate(()=>diagnosticSession.version),4);assert.equal(await p.evaluate(()=>diagnosticSession.qs.length),22);
  for(let i=0;i<22;i++){
   const q=await p.evaluate(()=>current);

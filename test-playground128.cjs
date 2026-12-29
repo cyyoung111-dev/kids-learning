@@ -19,6 +19,8 @@ const out=vm.runInContext(`(()=>{
  const proven=playgroundEvidence128(first,day);ok(open(first).length===all.length&&marketAvailable128(first,proven).includes('change'),'verified school readiness');
  first.diagnostic.scores.영어={total:5,correct:0,skipped:5,level:0};ok(!playgroundReady128(first,'englishwords',day)&&playgroundReady128(first,'market',day),'school weak area does not auto unlock');
  ok(playgroundReady128(first,'englishwords',day,true),'pending draft grandfathered');awardMission(first,'englishwords',englishWordPuzzleBank121[0].id);ok(playgroundReady128(first,'englishwords',day),'completed grandfathered');
+ const unlocked=freshProfile();unlocked.playgroundUnlocked138=['englishwords','challenge-korean'];ok(validProfile(unlocked,'secondary')&&playgroundReady128(unlocked,'englishwords',day),'permanent unlock after evidence drops');
+ ok(!validProfile({...unlocked,playgroundUnlocked138:['unknown']},'secondary'),'unknown unlock rejected');
  const prior=JSON.stringify(second);open(second);playgroundMiniCases128(second,'maze',day);ok(JSON.stringify(second)===prior,'read only');
  const empty=freshProfile();empty.config.difficulty='2';empty.config.levels={영어:'2'};ok(!playgroundReady128(empty,'englishwords',day),'manual difficulty not mastery');
  return {catalogue:all.length,unknown:open(unknown),mixed:open({...second,preschoolPlacement85:assessed(3,2,0),games:{}}),high:open(second),independent:true,marketTiers:true,legacyDraft:true,readOnly:true}

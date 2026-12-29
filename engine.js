@@ -144,6 +144,17 @@ function answerExpressionIssue(q,a){
  }
  return null
 }
+// Strip only a context-compatible final Korean particle from a verified
+// short reading answer. Never accept extra concepts or an explicit distractor.
+function readingParticle138(a,q){
+ if(q.opts?.length||q.responseType!=='short'||!isVerifiedReadingSource(q))return false;
+ const compact=x=>String(x).normalize('NFKC').trim().replace(/[.!?。]+$/,'').replace(/(입니다|이에요|예요|이요|요)$/,'').replace(/\s/g,'');
+ const stem=String(q.q||'').split('\n').at(-1),typed=compact(a),allowed=new Set(['은','는','이','가','을','를']);
+ if(/어디로|어느\s*곳으로|흘러가는\s*곳|향하는\s*곳|이동하는\s*곳/.test(stem)){allowed.add('로');allowed.add('으로')}
+ else if(/어디에|어느\s*곳에|있는\s*곳/.test(stem))allowed.add('에');
+ else if(/어디에서|어느\s*곳에서|일어나는\s*곳/.test(stem))allowed.add('에서');
+ return [q.answer,...(q.aliases||[])].some(x=>{const v=compact(x);return /^[가-힣]{2,20}$/.test(v)&&[...allowed].some(k=>typed===v+k)})
+}
 function matchesQuestion(a,q){
  if(!q||typeof a!=='string')return false;
  a=a.normalize('NFKC');
@@ -175,5 +186,5 @@ function matchesQuestion(a,q){
   if(String(q.q||'').includes('기약분수 또는 자연수')&&fractionKey60(t))return fractionEq77(t,q.answer)&&fractionKey60(t).endsWith('/1');
   if(t!==a.trim())return matches(t,q.answer)
  }
- return matches(a,q.answer)||(q.responseType==='short'&&isVerifiedReadingSource(q)&&Array.isArray(q.aliases)&&q.aliases.some(x=>matches(a,x)))
+ return matches(a,q.answer)||readingParticle138(a,q)||(q.responseType==='short'&&isVerifiedReadingSource(q)&&Array.isArray(q.aliases)&&q.aliases.some(x=>matches(a,x)))
 }

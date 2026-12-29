@@ -1015,8 +1015,11 @@ function generateEnglish90(ctx,i,unit){const p=ctx.plan,g=diagnosticGrade(p.grad
 function dialogueListening93(q){
  return q?.englishSkill==='듣기 이해'&&q.englishBank===20&&typeof q.audio==='string';
 }
+function dialogueReading138(q){return q?.englishSkill==='읽기 이해'&&q.englishBank===20&&typeof q.audio==='string'}
 function listeningPrompt93(q){
- return dialogueListening93(q)?'상황: 두 사람이 대화하고 있어요.\n영어 상황과 질문을 듣고 알맞은 대답을 골라요.':q?.q||'';
+ if(dialogueListening93(q))return '상황: 두 사람이 대화하고 있어요.\n영어 상황과 질문을 듣고 알맞은 대답을 골라요.';
+ if(dialogueReading138(q)){const text=dialogueContext138(q);if(text)return '상황: 두 사람이 대화하고 있어요.\n'+text+'\n알맞은 대답을 골라요.'}
+ return q?.q||'';
 }
 const listeningContext93={
  2:[
@@ -1058,17 +1061,17 @@ function generatedListeningContext93(q){
  let m;
  switch(row.frame90){
   case 'borrow':
-   m=/^Can I borrow your (.+)\?$/.exec(row.phrase);return m?'You need '+(/^[aeiou]/i.test(m[1])?'an ':'a ')+m[1]+'. You do not have one.':null;
+   m=/^Can I borrow your (.+)\?$/.exec(row.phrase);return m?'Your friend has '+(/^[aeiou]/i.test(m[1])?'an ':'a ')+m[1]+'. You left yours at home.':null;
   case 'request':
-   m=/^Can I have (.+)\?$/.exec(row.phrase);return m?'You want '+m[1]+' at the table.':null;
+   m=/^Can I have (.+)\?$/.exec(row.phrase);return m?'You are at the table. You decide to ask for '+m[1]+'.':null;
   case 'location':
-   m=/^The (.+?) is ((?:on|under|in|next to) the .+)\.$/.exec(row.phrase);return m?'Look '+m[2]+'.':null;
+   m=/^The (.+?) is ((?:on|under|in|next to) the .+)\.$/.exec(row.phrase);return m?'You have found it. Look '+m[2].replace(/^under /,'below ').replace(/^next to /,'beside ').replace(/^on /,'on top of ').replace(/^in /,'inside ')+'.':null;
   case 'ability':
-   m=/^I can (.+)\.$/.exec(row.phrase);return m?'You know how to '+m[1]+'.':null;
+   m=/^I can (.+)\.$/.exec(row.phrase);return m?'You learned how to '+m[1]+'. Now you can do it yourself.':null;
   case 'routine':
-   m=/^I (.+) at (.+)\.$/.exec(row.phrase);return m?'Your schedule shows '+m[2]+" o'clock.":null;
+   m=/^I (.+) at (.+)\.$/.exec(row.phrase);return m?'Check your daily schedule. The clock shows '+m[2]+" o'clock.":null;
   case 'price':
-   m=/^The (.+?) is (.+) won\.$/.exec(row.phrase);return m?'Look at the price tag. It says '+m[2]+' won.':null;
+   m=/^The (.+?) is (.+) won\.$/.exec(row.phrase);return m?'You are at a shop. The price tag shows '+m[2]+' won.':null;
   case 'reason':
    m=/^I want to stay home because (.+)\.$/.exec(row.phrase);
    if(!m)return null;
@@ -1083,16 +1086,16 @@ function generatedListeningContext93(q){
   default:return null
  }
 }
-function listeningAudio93(q){
- if(!dialogueListening93(q))return q?.audio||'';
+function dialogueContext138(q){
  const id=/^en20-([23])-p(\d+)$/.exec(q.englishId||'');
  let clue=null;
  if(id){
   const g=Number(id[1]),i=Number(id[2]),row=english20Dialogues[g]?.[i];
   if(row&&row[2]===q.audio&&row[3]===q.answer)clue=listeningContext93[g]?.[i]
  }else clue=generatedListeningContext93(q);
- return clue?clue+' '+q.audio:q.audio
+ return clue?clue+' '+q.audio:null
 }
+function listeningAudio93(q){return dialogueListening93(q)||dialogueReading138(q)?dialogueContext138(q)||q.audio:q?.audio||''}
 
 
 // v0.120 isolated pilot: evidence-based adjacent-grade math challenge by unit.

@@ -292,7 +292,7 @@ function refreshProfileWallet127(){
 }
 function explorerRewardPanel(s,compact=false,reward=null){
  const g=reward||explorerRewardSummary(s);
- return '<div class="explorer-wallet'+(compact?' compact-wallet':'')+'"><div class="wallet-level"><strong>🏅 Lv. '+g.level+' · 탐험가</strong><progress aria-label="다음 탐험 레벨" max="60" value="'+g.progress+'"></progress><small>다음 레벨까지 '+g.next+' XP · 누적 '+g.xp+' XP</small></div><div class="wallet-coins"><strong>🪙 '+g.coins+' 코인</strong><small>학습으로 얻은 꾸미기 전용</small></div></div>'
+ return '<div class="explorer-wallet'+(compact?' compact-wallet':'')+'"><div class="wallet-level"><strong>🏅 Lv. '+g.level+' · 탐험가</strong><progress aria-label="다음 탐험 레벨" max="60" value="'+g.progress+'"></progress><small>다음 레벨까지 '+g.next+' XP · 누적 '+g.xp+' XP</small></div><div class="wallet-coins"><strong>🪙 '+g.coins+' 코인</strong><small>학습으로 얻은 꾸미기 전용</small></div></div>'+(parentMode&&g.shortfall>0?'<p class="storage-health" role="status">코인 정산 부족 '+learningEscape(String(g.shortfall))+'개 · 누적 획득 '+g.earned+'개, 사용 '+g.spent+'개. 구매 기록은 유지됩니다. 가족 기기를 모두 최신 버전으로 업데이트한 뒤 동기화 상태를 확인하세요.</p>':'')
 }
 function explorerShopButton(kind,k,selected,g,i,a,b,pet=0){
  const item=explorerItem(kind,k),owned=explorerUnlocked95(state,item,g.level),ready=owned||item.price>0&&g.level>=item.level&&g.coins>=item.price,fn=kind==='character'?'chooseCharacter':kind==='accessory'?'chooseAccessory':kind==='pet'?'choosePet132':'chooseBackground';
