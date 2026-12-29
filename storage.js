@@ -6,6 +6,7 @@ function validExplorerName132(x){return x===undefined||typeof x==='string'&&norm
 
 function validProfile(s,id){if(!objectRecord(s)||!objectRecord(s.records)||!objectRecord(s.config)||!Number.isSafeInteger(s.stars)||s.stars<0||(s.profile&&s.profile!==id))return false;
 if(s.reflections!=null&&!validReflections(s.reflections))return false;
+if(s.diary138!==undefined&&(typeof validDiary138!=='function'||!validDiary138(s.diary138)))return false;
 if(!validCuriosity122(s.curiosity122))return false;
 if(s.explorerStyle!=null&&!validExplorerStyle(s.explorerStyle))return false;
 if(!validExplorerName132(s.explorerName132))return false;
