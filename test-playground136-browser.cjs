@@ -16,15 +16,15 @@ try{for(const [width,height] of [[360,640],[800,1024]]){
   if(await p.locator('.preschool-playgrid83 .piano-card85 button').count()){const piano=await p.locator('.preschool-playgrid83 .piano-card85 button').boundingBox();assert(piano&&piano.y+piano.height<=height,JSON.stringify({width,height,piano}));}
  };
  await show();assert.equal(await p.evaluate(()=>localStorage.getItem(profileKey('primary'))),primaryBefore);assert.equal(await p.evaluate(()=>localStorage.getItem(profileKey('secondary'))),secondaryBefore);
- await p.locator('#playground-assessment136').click();await p.locator('[data-study-kind="diagnostic"]').waitFor();assert.match(await p.locator('h2').last().innerText(),/1 \/ 22/);
+ await p.locator('#playground-assessment136').click();await p.locator('[data-study-kind="diagnostic"]').waitFor();assert.match(await p.locator('h2').last().innerText(),/1 \/ 30/);
  await p.getByRole('button',{name:'모르겠어요 · 다음'}).click();await p.getByRole('button',{name:'잠시 쉬기'}).click();await show();
- assert.equal(await p.locator('#playground-assessment136').innerText(),'수준 확인 이어하기');await p.locator('#playground-assessment136').click();assert.match(await p.locator('h2').last().innerText(),/2 \/ 22/);
+ assert.equal(await p.locator('#playground-assessment136').innerText(),'수준 확인 이어하기');await p.locator('#playground-assessment136').click();assert.match(await p.locator('h2').last().innerText(),/2 \/ 30/);
  await p.getByRole('button',{name:'잠시 쉬기'}).click();const primary=await p.evaluate(()=>localStorage.getItem(profileKey('primary')));
  await p.locator('.profile-card[data-profile="secondary"]').click();await p.waitForFunction(()=>typeof activeProfile!=='undefined'&&activeProfile==='secondary');
  await show();assert.equal(await p.evaluate(()=>localStorage.getItem(profileKey('primary'))),primary);
- await p.locator('#playground-assessment136').click();await p.locator('[data-study-kind="preschool-placement"]').waitFor();assert.match(await p.locator('h2').last().innerText(),/1 \/ 45/);
+ await p.locator('#playground-assessment136').click();await p.getByRole('button',{name:/숫자 · 기초 4문항/}).click();await p.locator('[data-study-kind="preschool-placement"]').waitFor();assert.match(await p.locator('h2').last().innerText(),/1 \/ 4/);
  await p.getByRole('button',{name:'모르겠어요 · 건너뛰기'}).click();await p.getByRole('button',{name:'쉬기',exact:true}).click();await show();
- assert.equal(await p.locator('#playground-assessment136').innerText(),'수준 확인 이어하기');await p.locator('#playground-assessment136').click();assert.match(await p.locator('h2').last().innerText(),/2 \/ 45/);
+ assert.equal(await p.locator('#playground-assessment136').innerText(),'수준 확인 이어하기');await p.locator('#playground-assessment136').click();assert.match(await p.locator('h2').last().innerText(),/2 \/ 4/);
  assert.equal(await p.evaluate(()=>state.stars),0);assert.equal(await p.evaluate(()=>localStorage.getItem(profileKey('primary'))),primary);
- assert.deepEqual(errors,[]);out.push({width,height,first:'1→2/22',second:'1→2/45',sharedGuide:1,lockedBadges:6,wideOverflow:0});await c.close();
+ assert.deepEqual(errors,[]);out.push({width,height,first:'1→2/30',second:'1→2/4',sharedGuide:1,lockedBadges:6,wideOverflow:0});await c.close();
 }}finally{await browser.close();await new Promise(r=>server.close(r))}console.log('PLAYGROUND136_BROWSER '+JSON.stringify(out))})().catch(e=>{console.error(e);server.close();process.exitCode=1});

@@ -123,14 +123,14 @@ const server=http.createServer((req,res)=>{
   await dp.locator('#answer').fill('진단 임시 답');await dp.getByRole('button',{name:'잠시 쉬기'}).click();
   await dp.reload();await dp.getByRole('button',{name:'기초 진단 이어하기'}).click();
   assert.equal(await dp.locator('#answer').inputValue(),'진단 임시 답');assert.equal(await dp.evaluate(()=>diagnosticSession.results.length),1);
-  for(let i=1;i<22;i++){
-   const doCorrect=i<5||i===5||i===6||i===17||i===18||i===19;
+  for(let i=1;i<30;i++){
+   const doCorrect=i<9||i===9||i===10||i>=21&&i<=25||i===27;
    if(doCorrect){if(await dp.evaluate(()=>current.englishSkill==='듣기 이해')){await dp.evaluate(()=>{speak=()=>true});await dp.getByRole('button',{name:'영어 듣기',exact:true}).click()}await dp.locator('#answer').fill(await dp.evaluate(()=>current.answer));await dp.getByRole('button',{name:'답 확인하고 다음'}).click()}
    else await dp.getByRole('button',{name:'모르겠어요 · 다음'}).click();
   }
   await dp.getByRole('heading',{name:'기초 진단 완료!'}).waitFor();
   const placement=await dp.evaluate(()=>({d:state.diagnostic,records:Object.keys(state.records).length,history:state.history?.length||0,stars:state.stars}));
-  assert.deepEqual(Object.values(placement.d.scores).map(s=>s.level),[2,0,1]);assert.equal(placement.d.version,4);assert.equal(placement.d.readingSkills['이유·관계 생각하기'].correct,2);assert.equal(placement.records,0);assert.equal(placement.history,0);assert.equal(placement.stars,0);
+  assert.deepEqual(Object.values(placement.d.scores).map(s=>s.level),[2,0,1]);assert.equal(placement.d.version,5);assert.equal(placement.d.readingSkills['이유·관계 생각하기'].correct,3);assert.equal(placement.records,0);assert.equal(placement.history,0);assert.equal(placement.stars,0);
   await dp.getByRole('button',{name:'학습 시작',exact:true}).click();
   const firstPlan=await dp.evaluate(()=>plan());assert.equal(firstPlan.version,28);assert.equal(firstPlan.englishFocus,'표현 연습');assert.equal(firstPlan.questions['영어:0'].englishSkill,'표현 연습');assert.deepEqual(firstPlan.levels,{'문해력':2,'수학':0,'영어':1});
   await openParent(dp);await dp.getByText('진단·다음 학습 추천',{exact:true}).click();assert.match(await dp.locator('#app').innerText(),/기초 진단.*추천 시작 수준/);
@@ -144,7 +144,7 @@ const server=http.createServer((req,res)=>{
   const up=await uc.newPage();await up.goto(url);await up.getByRole('heading',{name:'학습 시작 전 기초 진단'}).waitFor();
   assert.equal(await up.getByRole('button',{name:'학습 시작 / 이어 풀기'}).count(),0);
   await up.getByRole('button',{name:'기초 진단 시작'}).click();
-  for(let i=0;i<22;i++)await up.getByRole('button',{name:'모르겠어요 · 다음'}).click();
+  for(let i=0;i<30;i++)await up.getByRole('button',{name:'모르겠어요 · 다음'}).click();
   assert.match(await up.locator('#app').innerText(),/오늘 아직 풀지 않은 계획/);
   const rebuilt=await up.evaluate(()=>state.records[today()]);
   assert.equal(rebuilt.version,28);assert.deepEqual(rebuilt.levels,{'문해력':0,'수학':0,'영어':0});assert.equal(Object.keys(rebuilt.answers).length,0);assert.notEqual(rebuilt.questions['문해력:0'].q,'이전 미풀이 문항');
@@ -638,7 +638,7 @@ const server=http.createServer((req,res)=>{
   const dc42=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
   await dc42.addInitScript(()=>{const d=new Date(),year=d.getFullYear()-(d.getMonth()<2?1:0)-1;if(!localStorage.getItem('learning-v1'))localStorage.setItem('learning-v1',JSON.stringify({records:{},config:{weekday:25,weekend:20,entryYear:year,difficulty:'auto',days:Array(7).fill(12)},stars:0}))});
   const d42=await dc42.newPage(),errors42=[];d42.on('pageerror',e=>errors42.push(e.message));await d42.goto(url);
-  await d42.getByRole('button',{name:'기초 진단 시작',exact:true}).click();
+  await d42.evaluate(()=>{if(!writeDraft(activeProfile,'diagnostic-progress',{progress:JSON.stringify({grade:diagnosticGrade(grade(today())),bankVersion:4,results:[],index:0})}))throw Error('v4 restore fixture');diagnosticOffer()});await d42.getByRole('button',{name:'기초 진단 이어하기',exact:true}).click();
   for(let i=0;i<22;i++){const answer=(i===3||i===4)?'테스트 오답':await d42.evaluate(()=>current.answer);await d42.locator('#answer').fill(answer);await d42.getByRole('button',{name:'답 확인하고 다음',exact:true}).click()}
   await d42.getByRole('button',{name:'학습 시작',exact:true}).click();assert.match(await d42.locator('.daily-overview').innerText(),/남은 학습 12문항/);
   assert.match(await d42.locator('.daily-overview').innerText(),/문해력 연습: 이유·관계 생각하기/);

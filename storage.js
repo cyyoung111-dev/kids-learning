@@ -9,6 +9,7 @@ if(s.reflections!=null&&!validReflections(s.reflections))return false;
 if(!validCuriosity122(s.curiosity122))return false;
 if(s.explorerStyle!=null&&!validExplorerStyle(s.explorerStyle))return false;
 if(!validExplorerName132(s.explorerName132))return false;
+if(s.playgroundUnlocked138!==undefined&&(!Array.isArray(s.playgroundUnlocked138)||new Set(s.playgroundUnlocked138).size!==s.playgroundUnlocked138.length||!s.playgroundUnlocked138.every(id=>typeof id==='string'&&(Object.hasOwn(playgroundGateTable128,id)||id.startsWith('challenge-')&&Object.hasOwn(preschoolCategories,id.slice(10))))))return false;
 if(s.profileCharacter!=null&&(!Number.isInteger(s.profileCharacter)||s.profileCharacter<0||s.profileCharacter>5))return false;
 if(s.profileAccessory!=null&&(!Number.isInteger(s.profileAccessory)||s.profileAccessory<0||s.profileAccessory>3))return false;
 if(s.preschoolDays!=null&&(!Array.isArray(s.preschoolDays)||new Set(s.preschoolDays).size!==s.preschoolDays.length||!s.preschoolDays.every(d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d))))return false;

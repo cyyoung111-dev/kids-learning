@@ -17,6 +17,13 @@ console.log(vm.runInContext(`(()=>{
  for(let i=0;i<4;i++){let q=failure[i];p3.preschoolAdaptive86=preEvidence86(p3,{mode:'matched-daily',day:'2026-12-'+(21+i),ids:[q.id],reviewIds:[],first86:{[q.id]:false}})}
  ck(preEnglishFormLevel134(p3,'reply','2026-12-25')===0&&preEnglishFormLevel134(p3,'reading','2026-12-25')===3,'targeted recovery');
  const q=success[0];ck(preFirst86({first86:{},cue86:[q.id]},q,true)[q.id]===null,'read-aloud excluded');ck(preFirst86({first86:{}},q,true)[q.id]===true,'independent reading included');
+ const sub=make(),subIndex=bank.findIndex(q=>q.placementForm134==='listening'&&q.tier===0);
+ sub.preschoolPlacement85.substitutes138=[subIndex];const subScore=placementScore85(sub.preschoolPlacement85);
+ ck(validProfile(sub,'secondary')&&subScore.substitutes138.total===1&&subScore.substitutes138.correct===1,'substitute retained');
+ ck(subScore.english.forms.listening.level===null&&subScore.english.forms.listening.attempted===4,'substitute not independent listening evidence');
+ const han=preHangul93.filter(q=>q.tier===1),h=han[0];ck(han.every(q=>ladderGroups120('korean',1).slice(3).includes(q)),'Hangul daily bank missing');
+ ck(preFirst86({first86:{},cue86:[h.id]},h,true)[h.id]===null,'Hangul read-aloud not independent');
+ ck(preFirst86({first86:{}},h,true)[h.id]===true,'Hangul unassisted included');
  const gap=make();gap.preschoolPlacement85.answers[bank.findIndex(q=>q.placementForm134==='reply'&&q.tier===0)]=null;let g=placementScore85(gap.preschoolPlacement85).english.forms.reply;ck(g.level===null&&g.skipped===1&&g.attempted===4,'skip not error or verified');
  return JSON.stringify({diagnostic:45,englishAssessment:15,newAssessment:10,newPractice:20,forms:[f.listening.level,f.reading.level,f.reply.level],nextDayPromotion:4,targetedRecovery:0,legacy:true});
 })()`,ctx));

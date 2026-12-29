@@ -31,7 +31,7 @@ const audit=vm.runInContext(`(()=>{
    unchanged++;
    for(const skill of ['읽기 이해','표현 연습']){
     const x=makeQuestion({date:d,subject:'영어',plan:{...p,englishFocus:skill}},0);
-    if(listeningPrompt93(x)!==x.q||listeningAudio93(x)!==x.audio)throw Error('non-listening changed '+row.id);
+    if(dialogueReading138(x)){const v=listeningPrompt93(x);if(v.includes(row.situation)||!v.includes(row.cue)||v.toLowerCase().includes(row.phrase.toLowerCase()))throw Error('reading clue '+row.id)}else if(listeningPrompt93(x)!==x.q||listeningAudio93(x)!==x.audio)throw Error('other non-listening changed '+row.id);
    }
   }
  }
