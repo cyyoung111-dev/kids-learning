@@ -1198,3 +1198,133 @@ const readingProbeEvidence121={
 readingEvidenceFor=function(q){if(q?.readingBank!==121)return beforeProbeEvidence121(q);if(!validReadingProbe121(q))return '';const row=readingProbeRows121.find(r=>r.id===q.contentId),sentences=row.passages.join(' ').split(/(?<=[.!?])\s+/),idx=languageProbeReadingSkills121.indexOf(q.readingSkill);let chosen=readingProbeEvidence121[row.id.slice(13)]?.[idx]||[];if(q.level===2){const term=q.responseType==='short'?q.answer:null;const direct=term?sentences.findIndex(x=>x.includes(term)):-1;chosen=direct>=0?[direct]:idx===2?[0,sentences.length-2,sentences.length-1]:idx===0?[0,1,sentences.length-1]:chosen}
 return [...new Set(chosen)].map(i=>sentences[i]).filter(Boolean).join(' ')};
 function languageReadingPool121(g,level){return readingPool93(g,level).concat(readingProbeRows121.filter(r=>r.min<=g))}
+
+// Candidate 139: a fourth reviewed, topic-specific misconception for future
+// assignments. Keep v93 source verification and the three-option historical
+// snapshot valid. A fourth option is never synthesized from unrelated topics.
+const readingFourth139={
+ water:['컵 밖의 물이 증발하다가 컵 벽에 붙어서','컵 안의 얼음이 녹아 밖으로 물방울을 만들었다'],
+ hands:['손을 물에 적신 뒤 비누 없이 수건으로 닦는다','손가락 사이 대신 손목만 비누로 씻자'],
+ hwaseong:['화성은 순조 때 공사를 마쳤다','화성 주변의 지형을 설명한 현재 안내서'],
+ kimjang:['많은 김치를 한 집에서만 가지고 있기','김치를 오래 보관하는 기술만 배우기 때문에'],
+ reuse:['쓰던 가방을 버리고 같은 종류의 새 가방으로 바꾼다','물통을 분리수거함에 넣는 분리배출'],
+ eclipse:['목성','날씨가 맑으면 맨눈으로 관찰해도 된다'],
+ artemis:['달의 표면에 착륙한 뒤 달 주위를 비행했다','달까지 갔으므로 달 표면에 내려섰다고 볼 수 있다'],
+ budget:['필요한 물건의 예산을 정하지 않고 진열 순서대로 산다','할인이 끝나기 전에 장난감을 사고 공책은 다음으로 미룬다'],
+ stock:['회사의 상품을 다른 사람보다 먼저 살 권리','주가가 최근 떨어졌다면 반드시 앞으로 오른다고 판단한다'],
+ bond:['기업에서 물건을 할인받을 권리를 사는 것','만기만 길면 돈을 갚을 가능성은 확인할 필요가 없다고 생각한다'],
+ property:['집 안의 이동식 책장','옮기기 힘들면 크기와 관계없이 부동산으로 분류한다'],
+ risk:['가장 익숙한 투자라면 손실 가능성은 따로 생각하지 않는다','어떤 상품이 친구들 사이에서 가장 인기 있나요?'],
+ diversify:['여러 투자 대신 최근 수익이 가장 높은 곳에 집중하면 위험이 가장 작다','비슷한 종류의 자산을 여러 개 보유하면 서로의 위험이 없어지는 셈이다'],
+ 'legacy-fact-0':['달에 닿은 햇빛이 달 표면에서 모두 흡수되어서','태양이 보이지 않는 밤에는 달이 빛을 직접 만든다'],
+ 'legacy-fact-1':['약 1개월','약 3년'],
+ 'legacy-fact-2':['1453년','훈민정음의 첫 번째 책을 다시 인쇄한 시점'],
+ seasons:['지구와 달이 서로 멀어지는 정도가 달라짐','햇빛이 더 오래 닿아도 하루의 길이는 변하지 않는다고 본다'],
+ bees:['꽃잎','벌이 꽃잎을 가져가 씨앗으로 바꾸어 주기 때문'],
+ tides:['썰물','달의 위치를 알면 해변의 물때가 모두 같은 시각이라고 볼 수 있어서'],
+ cheomseongdae:['조선','하늘의 변화를 보면 올해 농작물의 정확한 수확량을 미리 알 수 있음'],
+ jeju:['한강 하류의 습지','오늘날 동굴 주변 건물의 건축 양식만 확인할 수 있어서'],
+ lava:['현무암','굳어서 돌이 되기까지 걸리는 시간의 길이'],
+ 'save-goal':['사고 싶은 물건의 당일 할인율','8,000원에서 이미 모은 5,000원을 빼지 않고 8,000원을 더 모으기'],
+ compound:['매년 처음 맡긴 돈을 제외한 이자만','10,050원'],
+ rainbow:['공기 중 눈에 보이지 않는 수증기 자체','물방울이 햇빛에서 특정 한 가지 색만 남기기 때문'],
+ coral:['해조류','산호초가 바닷속의 모래를 모두 없애 주는 데'],
+ jikji:['석판 인쇄용 판','직지가 현존하는 가장 오래된 목판 인쇄의 예이기 때문에'],
+ woodblocks:['금속판','장경판전이 목판 인쇄 기술에 필요한 잉크를 만드는 시설이어서'],
+ jupiter:['천왕성','목성과 지구의 하루는 길이가 같다'],
+ 'voyager-2026':['보이저 1호가 새로운 행성에 착륙함','보이저 1호가 새 우주선으로 바뀌었다'],
+ groundwater:['강과 호수의 표면에 고인 물','땅에 스며든 물은 지하수가 되지 않고 모두 증발하기 때문에'],
+ exercise:['한 자세로 오래 앉아 있는 능력을 키우기','운동은 정해진 경기 규칙대로 움직일 때만 시작되기 때문'],
+ 'purchasing-power':['돈을 저축하는 기간','빵의 가격이 올라도 가진 2,000원의 구매력으로 두 개를 살 수 있다'],
+ 'needs-wants':['당일 가장 많이 할인된 물건','두 물건을 모두 산 후에 남은 돈으로 필요한 공책을 살 계획을 세운다'],
+ magnets:['양극과 양극','서로 끌어당기던 극이 뒤집혀도 같은 방향으로 힘이 작용한다'],
+ 'ice-density':['물속에서 모두 가라앉는다','같은 부피의 얼음이 물보다 질량이 커서'],
+ 'cloud-watch':['공기 속에 떠 있는 먼지 알갱이만','구름이 보이면 다른 날씨 조건과 사는 곳이 달라도 비가 같은 시각에 오기 때문에'],
+ hearing:['이관','뇌에서 보내는 소리가 귀의 고막을 먼저 떨리게 하기 때문에'],
+ braille:['점이 만드는 빛의 밝기를 구별해서','점자가 있으면 인쇄 글자를 읽는 데 더 큰 글꼴만 보이게 된다'],
+ celadon:['붉은빛','흙을 굽고 나서 무늬 부분에만 물감을 바른다'],
+ 'unit-price':['할인 가격','묶음 총가격만 비교하면 3개짜리보다 2개짜리가 유리하다'],
+ 'opportunity-cost':['가진 돈이나 시간이 선택할 때마다 늘어나서','책과 퍼즐을 모두 선택했다고 보고 두 가지 가치의 합'],
+ 'forest-fungi':['나무 잎을 먹는 초식 동물','분해 생물이 죽은 나무를 살아 있는 나무로 되살리기 때문에'],
+ 'emergency-savings':['한 달에 반드시 써야 하는 고정 지출 비용','필요한 날짜가 정해진 정기 지출에만 쓰려고'],
+ 'moon-phases':['다른 행성 자체에서 만든 빛','달이 지구를 돌 때 태양의 빛 자체가 며칠 동안 약해졌다 강해지기 때문이다'],
+ 'seed-travel':['땅의 중력으로 바로 옆에 떨어지는 힘','아니다. 씨앗은 모양과 관계없이 모두 물로만 이동한다'],
+ 'soil-erosion':['꽃','식물이 자라 있는 곳에서는 빗물이 흙에서 모두 튕겨 나오기 때문이다'],
+ 'haenyeo-museum':['제주의 숙박 시설 예약 안내','도구의 수가 많을수록 해녀의 삶이 저절로 정확하게 드러나기 때문에'],
+ 'pensive-bodhisattva':['조선 시대','조각이 출토되기 전 각 나라에서 어떻게 이동했는지 정확히 알 수 있다'],
+ 'barcode-id':['상품을 사러 온 사람의 번호','할인할 때마다 새로운 일반 상품 식별 번호를 반드시 발급해야 하기 때문이다'],
+ 'savings-interest':['계좌에 맡긴 돈 전체의 합계','이자율이 높은 계좌라면 실제 적용되는 조건을 따로 볼 필요가 없다'],
+ 'map-scale':['지도의 두 지점 사이의 방향','두 지도의 축척을 알아도 제시된 실제 거리를 비교할 수 없다'],
+ 'ocean-salt':['산의 얼음 자체','바위에 녹아 나온 성분은 강물에서 물과 만나면 모두 사라진다'],
+ 'fossil-traces':['지금 살아 있는 생물 자체','발자국 화석은 뼈가 없으면 과거 생물의 존재에 대한 증거가 될 수 없다'],
+ 'money-exchange':['각 물건의 포장지','사과와 빵을 서로 주고받는 경우에만 돈을 사용할 수 있다'],
+ 'solar-electricity':['패널 아래 땅속의 열','두 패널의 빛을 받는 면적은 같으므로 실제 빛이 가려져도 결과는 같다'],
+ 'mars-rotation':['탄소','화성의 붉은색이 지구보다 짙으므로 화성의 하루가 정확히 두 배라고 볼 수 있다'],
+ 'silla-crown':['고려','금관의 모양만으로 신라 왕의 정확한 재위 기간을 알 수 있다']
+};
+const readingDeepFourth139={
+ celadon:'다른 흙을 채우지 않아도 굽는 온도만 다르게 하면 같은 무늬가 생기기 때문입니다.',
+ coral:'산호초가 줄면 해안의 파도는 그대로인데 물고기만 더 깊은 곳으로 이동하기 때문입니다.',
+ eclipse:'관찰자가 보는 태양의 크기가 지역마다 크게 달라지기 때문입니다.',
+ 'money-exchange':'두 상품을 같은 물건으로 바꾸어야 가격을 비교할 수 있기 때문입니다.',
+ 'legacy-fact-1':'약 18시간으로, 3년 동안의 차이만 쌓입니다.',
+ 'legacy-fact-0':'달의 사진에서 받은 햇빛의 양과 관계없이 암석의 종류가 모두 같다는 사실',
+ 'solar-electricity':'전기의 사용량을 확인하지 않고 기존 패널의 크기만 비교합니다.',
+ 'barcode-id':'상품마다 가격이 바뀌면 바코드가 예전 번호인지 새 번호인지 확인해 다른 상품으로 등록해요.',
+ woodblocks:'보존 방법보다 건물에 전시하는 목판의 수를 정확히 알 수 있기 때문입니다.',
+ exercise:'한 번에 운동을 오래 하면 여러 날 운동한 것과 같은 효과가 있다고 봅니다.',
+ rainbow:'햇빛이 비치는 방향과 직각인 하늘만 계속 바라보기',
+ cheomseongdae:'첨성대 근처의 현재 밤하늘 사진 한 장',
+ 'legacy-fact-2':'글자만 보고서는 알 수 없는 발명 시기의 모든 날짜를 기록했기 때문입니다.',
+ jupiter:'행성의 크기가 큰 순서대로 하루의 길이도 정해집니다.',
+ hands:'눈에 보이는 먼지가 없으면 손을 마른 수건으로 닦기만 합니다.',
+ lava:'녹은 암석이 흘러가는 속도에 따라 구별합니다.',
+ 'cloud-watch':'하늘에 구름이 처음 나타난 시각만 알면 강수 여부가 정해지기 때문입니다.',
+ 'fossil-traces':'딱딱한 껍데기 화석이 많으면 다른 생물의 몸체는 화석이 될 수 없다고 판단해요.',
+ tides:'방문할 장소와 관계없이 전국의 하루 평균 물 높이',
+ 'save-goal':'앞으로 저축할 돈을 계산할 때 이미 써 버린 돈도 그대로 가지고 있다고 생각해요.',
+ 'forest-fungi':'죽은 나무의 영양분을 땅에 보내지 않고 모두 공기로 내보내기 때문입니다.',
+ jikji:'오래된 인쇄 기록이 있다면 실제 남아 있는 책의 확인이 필요 없어요.',
+ 'moon-phases':'같은 날짜에 다른 장소에서 찍은 달 사진만 비교해요.',
+ groundwater:'땅으로 스며든 물은 시냇물이 아니라 모두 땅속 깊이 남아 있어요.',
+ jeju:'지형이 모두 화산과 관련되면 정확히 같은 과정과 모양으로 만들어졌다고 할 수 있어요.',
+ hearing:'귓바퀴의 크기에 따라 소리의 높낮이가 결정되는 과정',
+ 'silla-crown':'금관을 찍은 사진의 크기 차이로 당시 금 사용량 전체를 계산합니다.'
+};
+const readingGuidedFourth139={
+ 'map-scale':'지도에 표시된 축척만으로 두 실제 거리를 비교할 수 없어요.',
+ braille:'안내판의 위치를 찾기 어려운 사람만',
+ hwaseong:'화성 주변의 현재 관광 행사 안내',
+ 'seed-travel':'씨앗의 모양이 달라도 동물이 옮기는 방법만 사용해요.',
+ magnets:'서로 아무런 힘도 주지 않아요.',
+ reuse:'물통을 분리수거하는 것',
+ water:'컵 속의 얼음이 수증기가 되어서 컵 밖으로 나오기도 했어요.',
+ 'ice-density':'물보다 얼음의 온도가 낮으므로 같은 크기라면 더 무거워요.',
+ budget:'먼저 눈에 띄는 물건',
+ bees:'꽃잎을 다른 꽃에 나누어 주기 때문',
+ seasons:'날씨는 햇빛의 영향을 받지 않으므로 계절과 관계없어요.',
+ kimjang:'함께 김장하면 김치를 서로 나누지 않아도 되는 점이 좋아요.'
+};
+function fourthReadingValue139(q){
+ if(q.readingGuided112===true||q.readingGuided112===1)return readingGuidedFourth139[q.contentId];
+ if(q.readingDeep113||q.readingDeep115||q.readingDeep117)return readingDeepFourth139[q.contentId];
+ return readingFourth139[q.contentId]?.[q.readingSkill==='글 속 단서 찾기'?0:1]
+}
+function addReadingFourth139(q,seed=''){
+ if(!q||q.readingChoices139===1||q.opts?.length!==3||!isVerifiedReadingSource(q))return q;
+ const extra=fourthReadingValue139(q);
+ if(!extra||q.opts.includes(extra)||extra===q.answer)return q;
+ const opts=q.opts.slice();opts.splice(hash(seed+'|'+q.q)%4,0,extra);
+ return {...q,opts,readingChoices139:1}
+}
+const verifyReadingBefore139=isVerifiedReadingSource,evidenceReadingBefore139=readingEvidenceFor;
+function readingOriginal139(q){
+ if(q?.readingChoices139!==1||!Array.isArray(q.opts)||q.opts.length!==4||new Set(q.opts).size!==4)return null;
+ const extra=fourthReadingValue139(q);
+ if(!extra||extra===q.answer||!q.opts.includes(extra))return null;
+ const {readingChoices139,...rest}=q;
+ const base={...rest,opts:q.opts.filter(x=>x!==extra)};
+ return verifyReadingBefore139(base)?base:null
+}
+isVerifiedReadingSource=function(q){return q?.readingChoices139===1?!!readingOriginal139(q):verifyReadingBefore139(q)};
+readingEvidenceFor=function(q){if(q?.readingChoices139!==1)return evidenceReadingBefore139(q);const old=readingOriginal139(q);return old?evidenceReadingBefore139(old):''};

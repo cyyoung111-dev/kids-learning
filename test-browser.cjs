@@ -130,7 +130,7 @@ const server=http.createServer((req,res)=>{
   }
   await dp.getByRole('heading',{name:'기초 진단 완료!'}).waitFor();
   const placement=await dp.evaluate(()=>({d:state.diagnostic,records:Object.keys(state.records).length,history:state.history?.length||0,stars:state.stars}));
-  assert.deepEqual(Object.values(placement.d.scores).map(s=>s.level),[2,0,1]);assert.equal(placement.d.version,5);assert.equal(placement.d.readingSkills['이유·관계 생각하기'].correct,3);assert.equal(placement.records,0);assert.equal(placement.history,0);assert.equal(placement.stars,0);
+  assert.deepEqual(Object.values(placement.d.scores).map(s=>s.level),[2,0,1]);assert.equal(placement.d.version,6);assert.equal(placement.d.readingSkills['이유·관계 생각하기'].correct,3);assert.equal(placement.records,0);assert.equal(placement.history,0);assert.equal(placement.stars,0);
   await dp.getByRole('button',{name:'학습 시작',exact:true}).click();
   const firstPlan=await dp.evaluate(()=>plan());assert.equal(firstPlan.version,28);assert.equal(firstPlan.englishFocus,'표현 연습');assert.equal(firstPlan.questions['영어:0'].englishSkill,'표현 연습');assert.deepEqual(firstPlan.levels,{'문해력':2,'수학':0,'영어':1});
   await openParent(dp);await dp.getByText('진단·다음 학습 추천',{exact:true}).click();assert.match(await dp.locator('#app').innerText(),/기초 진단.*추천 시작 수준/);

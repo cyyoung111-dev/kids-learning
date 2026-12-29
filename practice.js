@@ -26,7 +26,7 @@ function unitQuestionsRotated78(id,day,g,level){
    const used=new Set(),out=[];
    for(let i=0;i<p.englishOrder.length&&out.length<5;i++){
     const q={...generateEnglish90({date:day,subject:u.subject,plan:p},i,id),schema:1,id:day+':practice:'+id+':'+i,grade:g,level,term,verified:false},key=questionRotationKey78(q,u.subject,g);
-    if(used.has(key)||!validQuestion(q)||q.unit!==id)continue;used.add(key);out.push(rotationMarked78(q,key,last,day))
+    if(used.has(key)||!validQuestion(q)||q.unit!==id)continue;used.add(key);out.push(rotationMarked78(schoolFourth139(q,u.subject,g,day+":"+id+":"+i),key,last,day))
    }
    return out
   }
@@ -44,7 +44,7 @@ function unitQuestionsRotated78(id,day,g,level){
  // Within a session offer one question per identity. A short pool gets fewer
  // questions rather than artificially inflating completion/reward counts.
  const keys=new Set(),unique=candidates.filter(x=>{const key=questionRotationKey78(x.q,u.subject,g);if(keys.has(key))return false;keys.add(key);return true});
- return rotationPick78(unique,Math.min(5,unique.length),last,day,u.subject,g).map(x=>x.q)
+ return rotationPick78(unique,Math.min(5,unique.length),last,day,u.subject,g).map((x,i)=>schoolFourth139(x.q,u.subject,g,day+":"+id+":"+i))
 }
 // Menu-only eligibility uses the same current pools as the actual practice generator.
  // Do not generate and validate every possible five-question session just to draw a menu.

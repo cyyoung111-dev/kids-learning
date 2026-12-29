@@ -157,9 +157,17 @@ explorerArt95.actors.push(...[[20.08,24,101.35,126,64.51,28.65,90.85,"#f2d0a5"],
 // v0.132: original storybook reward collection, append-only IDs and exact atlas cells.
 Object.assign(explorerArt95,{"characters132":{"size":[1448,1086],"cells":[[86,16,219,334],[410,10,265,346],[799,4,211,350],[1118,5,254,349],[35,373,270,334],[385,383,318,322],[774,379,257,326],[1119,371,294,331],[78,727,216,357],[419,729,257,356],[767,732,277,352],[1154,724,228,360]]},"accessories132":{"size":[1448,1086],"cells":[[19,74,327,223],[385,115,317,163],[734,97,335,190],[1097,67,336,235],[14,457,338,155],[391,385,305,306],[739,391,326,284],[1097,383,337,301],[15,780,337,233],[387,802,314,207],[746,753,308,288],[1110,757,312,292]]},"backgrounds132":{"size":[1448,1086],"cells":[[0,0,362,362],[362,0,362,362],[724,0,362,362],[1086,0,362,362],[0,362,362,362],[362,362,362,362],[724,362,362,362],[1086,362,362,362],[0,724,362,362],[362,724,362,362],[724,724,362,362],[1086,724,362,362]]},"pets132":{"size":[1774,887],"cells":[[20,60,335,345],[355,42,344,359],[730,30,312,375],[1080,48,311,353],[1421,54,322,350],[27,459,317,391],[376,465,305,383],[711,518,330,313],[1085,477,296,365],[1424,486,330,365]]}});
 explorerArt95.actors.push(...[[38.4,24,82.62,126,50.74,31.56,82.91,"#eec4a0"],[30.1,24,96.5,126,61.37,22.85,84.81,"#eec4a0"],[38.08,24,75.96,126,63.1,21.43,85.11,"#eec4a0"],[26.5,24,91.7,126,62.86,22.07,83.77,"#eec4a0"],[22.19,24,101.86,126,61.73,34.6,87.83,"#eec4a0"],[14.71,24,124.43,126,64.89,34.63,97.0,"#eec4a0"],[21.6,24,99.33,126,49.77,40.42,84.59,"#eec4a0"],[24.58,24,111.92,126,65.28,31.23,92.23,"#eec4a0"],[38.82,24,76.24,126,63.83,25.55,89.95,"#eec4a0"],[32.98,24,90.96,126,63.23,28.47,88.29,"#eec4a0"],[26.28,24,99.15,126,60.87,30.52,86.21,"#eec4a0"],[36.79,24,79.8,126,62.85,24.21,88.76,"#eec4a0"]]);
+// New illustrated reward-only collection. One compressed sprite atlas (<1 MB).
+explorerNames.push('황금 너구리 탐험가','푸른 작업복 탐험가','꽃 정원 탐험가','눈숲 토끼');
+explorerAccessories.push('초록 잎 모자','비행 고글','금빛 별 리본','보랏빛 꽃 왕관');
+explorerBackgrounds.push('별빛 기차역','벚꽃 돌다리','햇살 식물원','은하 관측소');
+explorerPets132.push('도토리 햄스터','눈송이 물범','햇살 병아리','보라 꼬마 드래곤');
+explorerArt95['reward-atlas139']={size:[1254,1254],cells:[[28,16,247,332],[378,8,189,340],[667,15,225,334],[1000,2,202,347],[23,392,271,183],[328,402,297,175],[665,393,245,204],[957,399,290,176],[4,633,307,304],[318,633,306,304],[632,634,305,303],[941,634,310,302],[40,966,235,283],[316,988,309,252],[659,972,245,269],[944,951,295,296]]};
+explorerArt95.actors.push([33.13,24,93.74,126,65.7,24.5,84.5,'#e9c8a2'],[44.98,24,70.04,126,62.5,20.1,79.6,'#eec4a0'],[37.56,24,84.88,126,61.7,21.9,80.8,'#eec4a0'],[43.32,24,73.36,126,67.6,21.1,86.1,'#f0e2cc']);
+const explorerAtlasBoundary139={characters:[34,0],accessories:[29,4],backgrounds:[28,8],pets:[10,12]};
 const explorerAtlasBoundary132={characters:22,accessories:17,backgrounds:16,pets:0};
 const explorerAtlasBoundary97={characters:14,accessories:9,backgrounds:8};
-function explorerAtlas97(sheet,index){const fresh=explorerAtlasBoundary132[sheet];if(fresh!==undefined&&index>=fresh)return {sheet:sheet+"132",index:index-fresh,folder:"art132"};const boundary=explorerAtlasBoundary97[sheet];if(boundary!==undefined&&index>=boundary)return {sheet:sheet+"97",index:index-boundary,folder:"art97"};return {sheet,index,folder:"art95"}}
+function explorerAtlas97(sheet,index){const next=explorerAtlasBoundary139[sheet];if(next&&index>=next[0])return {sheet:'reward-atlas139',index:next[1]+index-next[0],folder:'art139'};const fresh=explorerAtlasBoundary132[sheet];if(fresh!==undefined&&index>=fresh)return {sheet:sheet+"132",index:index-fresh,folder:"art132"};const boundary=explorerAtlasBoundary97[sheet];if(boundary!==undefined&&index>=boundary)return {sheet:sheet+"97",index:index-boundary,folder:"art97"};return {sheet,index,folder:"art95"}}
 function explorerCell97(sheet,index){const p=explorerAtlas97(sheet,index);return explorerArt95[p.sheet]?.cells[p.index]}
 function explorerSprite95(sheet,index,x,y,w,h,cls=''){
  const mapped=explorerAtlas97(sheet,index),spec=explorerArt95[mapped.sheet],c=spec?.cells[mapped.index];if(!c)return '';
@@ -207,6 +215,10 @@ function explorerAccessoryArt95(i,a){
   case 27:ww=40;hh=ww*ratio;xx=80-ww/2;yy=neck-5;break;
   case 28:ww=sep*2.8;hh=ww*ratio;xx=80-ww/2;yy=eye-hh*.53;break;
   case 29:ww=43;hh=ww*ratio;xx=83;yy=neck+12;break;
+  case 30:ww=Math.min(105,sep*3.0);hh=ww*ratio;xx=80-ww/2;yy=eye-hh-2;break;
+  case 31:ww=sep*2.7;hh=ww*ratio;xx=80-ww/2;yy=eye-hh*.53;break;
+  case 32:ww=38;hh=ww*ratio;xx=80-ww/2;yy=neck-2;break;
+  case 33:ww=Math.min(108,sep*3.2);hh=ww*ratio;xx=80-ww/2;yy=eye-hh*.9;break;
   default:return {back:'',front:''};
  }
  xx=min(xx,5,155-ww);yy=min(yy,5,153-hh);
@@ -288,6 +300,9 @@ explorerLevels.accessory.push(1,1,2,3,4,5,6,1,2,3,4,5);
 explorerLevels.background.push(1,1,3,4,6,8,10,2,3,4,5,6);
 explorerPrices.pet=Array(11).fill(0);
 explorerLevels.pet=[1,2,3,4,5,6,8,10,12,15,18];
+for(const kind of ['character','accessory','background','pet'])explorerPrices[kind].push(0,0,0,0);
+explorerLevels.character.push(9,12,15,18);explorerLevels.accessory.push(7,10,12,15);explorerLevels.background.push(8,10,15,18);explorerLevels.pet.push(12,15,20,24);
+const explorerNewBoundary139={character:34,accessory:30,background:28,pet:11};
 const explorerLevelGate95={'character:3':2,'character:5':2,'character:6':2,'character:7':3,'accessory:1':2,'accessory:2':2,'accessory:3':3,'background:1':2};
 function explorerItem(kind,i){
  const names={character:explorerNames,accessory:explorerAccessories,background:explorerBackgrounds,pet:explorerPets132};
@@ -304,7 +319,8 @@ function legacyEquipped95(s,item){
 }
 const explorerNewBoundary97={character:14,accessory:10,background:8};
 function explorerNewItem97(item){return !!item&&item.index>=explorerNewBoundary97[item.kind]&&item.index<explorerNewBoundary132[item.kind]}
-function explorerNewItem132(item){return !!item&&Object.hasOwn(explorerNewBoundary132,item.kind)&&item.index>=explorerNewBoundary132[item.kind]}
+function explorerNewItem139(item){return !!item&&Object.hasOwn(explorerNewBoundary139,item.kind)&&item.index>=explorerNewBoundary139[item.kind]}
+function explorerNewItem132(item){return !!item&&Object.hasOwn(explorerNewBoundary132,item.kind)&&item.index>=explorerNewBoundary132[item.kind]&&!explorerNewItem139(item)}
 function explorerBaseToken132(s,kind){return kind==='pet'?'[null,null,null]':JSON.stringify([...JSON.parse(explorerBaseToken97(s,kind)),explorerActive97(s,kind)??null])}
 function explorerActive132(s,kind){const e=s?.explorerStyle?.extra132?.active?.[kind],item=e&&explorerItem(kind,e.index);return explorerNewItem132(item)&&s.explorerStyle.extra132.earned.includes(item.id)&&e.base===explorerBaseToken132(s,kind)?e.index:null}
 function validExplorerExtra132(e){
@@ -312,6 +328,9 @@ function validExplorerExtra132(e){
  if(!e||e.version!==1||!Array.isArray(e.earned)||e.earned.length>47||new Set(e.earned).size!==e.earned.length||e.earned.some(id=>!explorerNewItem132(explorerItemById(id)))||!e.active||typeof e.active!=='object'||Array.isArray(e.active))return false;
  return Object.entries(e.active).every(([k,v])=>Object.hasOwn(explorerNewBoundary132,k)&&v&&explorerNewItem132(explorerItem(k,v.index))&&e.earned.includes(k+':'+v.index)&&typeof v.base==='string'&&v.base.length<=64&&/^\[(?:null|[0-9]+),(?:null|[0-9]+),(?:null|[0-9]+)\]$/.test(v.base))
 }
+function explorerBaseToken139(s,kind){return JSON.stringify([...JSON.parse(explorerBaseToken132(s,kind)),explorerActive132(s,kind)??null])}
+function explorerActive139(s,kind){const e=s?.explorerStyle?.extra139?.active?.[kind],item=e&&explorerItem(kind,e.index);return explorerNewItem139(item)&&s.explorerStyle.extra139.earned.includes(item.id)&&e.base===explorerBaseToken139(s,kind)?e.index:null}
+function validExplorerExtra139(e){if(e===undefined)return true;if(!e||e.version!==1||!Array.isArray(e.earned)||e.earned.length>16||new Set(e.earned).size!==e.earned.length||e.earned.some(id=>!explorerNewItem139(explorerItemById(id)))||!e.active||typeof e.active!=='object'||Array.isArray(e.active))return false;return Object.entries(e.active).every(([k,v])=>Object.hasOwn(explorerNewBoundary139,k)&&v&&explorerNewItem139(explorerItem(k,v.index))&&e.earned.includes(k+':'+v.index)&&typeof v.base==='string'&&v.base.length<=80&&/^\[(?:null|[0-9]+),(?:null|[0-9]+),(?:null|[0-9]+),(?:null|[0-9]+)\]$/.test(v.base))}
 function explorerNickname132(p){return typeof p?.explorerName132==='string'?p.explorerName132:''}
 
 function explorerBaseToken97(s,kind){return JSON.stringify([s?.explorerStyle?.[kind]??null,kind==='character'?s?.profileCharacter??null:kind==='accessory'?s?.profileAccessory??null:null])}
@@ -323,17 +342,41 @@ function validExplorerExtra97(e){
 }
 function explorerUnlocked95(s,item,level=null){
  if(!item)return false;
+ if(explorerNewItem139(item))return !!s?.explorerStyle?.extra139?.earned?.includes(item.id);
  if(explorerNewItem132(item))return !!s?.explorerStyle?.extra132?.earned?.includes(item.id)||(item.price===0&&(level??explorerRewardSummary(s).level)>=item.level);
  if(explorerNewItem97(item))return !!s?.explorerStyle?.extra97?.earned?.includes(item.id)||(level??explorerRewardSummary(s).level)>=item.level;
  if(item.price>0)return explorerOwned(s,item);
  if(!explorerLevelGate95[item.id]||legacyEquipped95(s,item)||s.explorerStyle?.freeEarned95?.includes(item.id))return true;
  return (level??explorerRewardSummary(s).level)>=explorerLevelGate95[item.id]
 }
+// Pacing candidate: keep the existing XP, coin ledger, item IDs and prices.
+// Previously equipped/purchased/earned items remain available. A fixed release
+// date must be set once at deployment; history before then retains the old
+// free-item eligibility. No new mutable permission or reward balance.
+const explorerRewardRevision139='2026-12-31'; // candidate: preserve eligibility through 12/30; pin on actual release
+function explorerMilestone139(item){
+ if(!item||item.level<=1)return item?.price>0?2:0;
+ const days={2:2,3:4,4:7,5:10,6:14,7:18,8:21,9:28,10:35,12:45,15:60,18:90,20:110,24:150};
+ return days[item.level]??Math.max(1,item.level*4)
+}
+function explorerOldReward139(s){
+ const before=explorerRewardRevision139;
+ return explorerRewardSummary({...s,records:Object.fromEntries(Object.entries(s?.records||{}).filter(([d])=>d<before)),history:(s?.history||[]).filter(e=>e.day<before),preschoolDays:(s?.preschoolDays||[]).filter(d=>d<before)})
+}
+function explorerEligibility139(s,item,g=explorerRewardSummary(s),old=null){
+ if(!item)return {unlocked:false,canBuy:false,required:0,days:0,remaining:0};
+ const required=explorerMilestone139(item),days=g.learningDays??explorerRewardSummary(s).learningDays;
+ const oldLevel=item.price===0?(old?.level??g.legacyLevel139??explorerOldReward139(s).level):0;
+ const oldEligible=item.price===0&&oldLevel>=item.level&&explorerUnlocked95(s,item,oldLevel);
+ const earned=item.price>0?explorerUnlocked95(s,item):item.level===1||legacyEquipped95(s,item)||s?.explorerStyle?.freeEarned95?.includes(item.id)||s?.explorerStyle?.extra97?.earned?.includes(item.id)||s?.explorerStyle?.extra132?.earned?.includes(item.id)||s?.explorerStyle?.extra139?.earned?.includes(item.id)||oldEligible;
+ const gate=g.level>=item.level&&days>=required;
+ return {unlocked:!!(earned||item.price===0&&gate),canBuy:!earned&&item.price>0&&gate&&g.coins>=item.price,required,days,remaining:Math.max(0,required-days),gate}
+}
 function validExplorerStyle(s){
  if(s===undefined||s===null)return true;
- if(!s||s.version!==1||!validExplorerExtra97(s.extra97)||!validExplorerExtra132(s.extra132)||s.freeEarned95!==undefined&&(!Array.isArray(s.freeEarned95)||new Set(s.freeEarned95).size!==s.freeEarned95.length||s.freeEarned95.some(id=>!Object.hasOwn(explorerLevelGate95,id)))||!Array.isArray(s.owned)||s.owned.length>32||new Set(s.owned).size!==s.owned.length||s.owned.some(id=>!explorerItemById(id)||explorerItemById(id).price===0||explorerNewItem132(explorerItemById(id))))return false;
+ if(!s||s.version!==1||!validExplorerExtra97(s.extra97)||!validExplorerExtra132(s.extra132)||!validExplorerExtra139(s.extra139)||s.freeEarned95!==undefined&&(!Array.isArray(s.freeEarned95)||new Set(s.freeEarned95).size!==s.freeEarned95.length||s.freeEarned95.some(id=>!Object.hasOwn(explorerLevelGate95,id)))||!Array.isArray(s.owned)||s.owned.length>32||new Set(s.owned).size!==s.owned.length||s.owned.some(id=>!explorerItemById(id)||explorerItemById(id).price===0||explorerNewItem132(explorerItemById(id))||explorerNewItem139(explorerItemById(id))))return false;
  for(const kind of ['character','accessory','background'])if(s[kind]!=null){
-  const item=explorerItem(kind,s[kind]);if(!item||explorerNewItem97(item)||explorerNewItem132(item)||!explorerOwned({explorerStyle:s},item))return false;
+  const item=explorerItem(kind,s[kind]);if(!item||explorerNewItem97(item)||explorerNewItem132(item)||explorerNewItem139(item)||!explorerOwned({explorerStyle:s},item))return false;
   if(kind==='character'&&s[kind]<6||kind==='accessory'&&s[kind]<4)return false;
  }
  return true
@@ -349,8 +392,8 @@ function explorerDailyReward(p){
  return {attempts,subjectsDone,daysDone,xp:2*attempts+8*subjectsDone+10*daysDone,earned:Math.floor(attempts/5)+2*subjectsDone+3*daysDone}
 }
 function explorerRewardSummary(s){
- let attempts=0,subjectsDone=0,daysDone=0,dailyCoins=0;
- for(const p of Object.values(s?.records||{})){const r=explorerDailyReward(p);attempts+=r.attempts;subjectsDone+=r.subjectsDone;daysDone+=r.daysDone;dailyCoins+=r.earned}
+ let attempts=0,subjectsDone=0,daysDone=0,dailyCoins=0;const learningDays=new Set();
+ for(const [d,p] of Object.entries(s?.records||{})){const r=explorerDailyReward(p);attempts+=r.attempts;subjectsDone+=r.subjectsDone;daysDone+=r.daysDone;dailyCoins+=r.earned;if(r.daysDone&&/^\d{4}-\d{2}-\d{2}$/.test(d))learningDays.add(d)}
  const review=new Set(),practice=new Map();
  for(const e of s?.history||[]){
   if(!e||typeof e.day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(e.day))continue;
@@ -360,12 +403,12 @@ function explorerRewardSummary(s){
    if(!old.indices.has(e.practiceIndex)){old.indices.add(e.practiceIndex);if(e.day>old.last)old.last=e.day}practice.set(key,old)
   }
  }
- const practiceDays=new Set();for(const x of practice.values())if(x.indices.size===5)practiceDays.add(x.last+':'+x.subject);
- const preschool=new Set((s?.preschoolDays||[]).filter(x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x))).size;
+ const practiceDays=new Set();for(const x of practice.values())if(x.indices.size===5){practiceDays.add(x.last+':'+x.subject);learningDays.add(x.last)}
+ const preDays=new Set((s?.preschoolDays||[]).filter(x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)));for(const d of preDays)learningDays.add(d);const preschool=preDays.size;
  const xp=2*attempts+8*subjectsDone+10*daysDone+3*review.size+5*practiceDays.size+15*preschool;
  const earned=dailyCoins+Math.floor(review.size/5)+practiceDays.size+3*preschool;
  const owned=[...new Set([...(s?.explorerStyle?.owned||[]),...(s?.explorerStyle?.extra132?.earned||[]).filter(id=>explorerNewItem132(explorerItemById(id)))])],spent=owned.reduce((n,id)=>n+(explorerItemById(id)?.price||0),0);
- return {xp,level:1+Math.floor(xp/60),progress:xp%60,next:60-xp%60,earned,spent,coins:Math.max(0,earned-spent),attempts,subjectsDone,daysDone,reviews:review.size,practice:practiceDays.size,preschool,shortfall:Math.max(0,spent-earned)}
+ return {xp,level:1+Math.floor(xp/60),progress:xp%60,next:60-xp%60,earned,spent,coins:Math.max(0,earned-spent),attempts,subjectsDone,daysDone,reviews:review.size,practice:practiceDays.size,preschool,shortfall:Math.max(0,spent-earned),learningDays:learningDays.size}
 }
 
 // v0.83: original decorative vector scenes; no external images, new game
@@ -431,8 +474,10 @@ function pianoRelease86(id){const h=pianoHeld86.get(id);if(!h)return;pianoHeld86
 function pianoTone85(i,when=0,pointerId=null){if(!Number.isInteger(i)||!pianoKeys85[i])return false;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error('audio');if(!pianoAudio85||pianoAudio85.state==='closed')pianoAudio85=new C();const a=pianoAudio85;if(a.state==='suspended')a.resume().catch(()=>{});const t=a.currentTime+when,o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=pianoKeys85[i][2];g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.10,t+.018);if(pointerId===null)g.gain.exponentialRampToValueAtTime(.001,t+.43);else{g.gain.exponentialRampToValueAtTime(.025,t+.7);g.gain.exponentialRampToValueAtTime(.006,t+4.8)}o.connect(g);g.connect(a.destination);pianoPlaying85.push(o);o.onended=()=>{pianoPlaying85=pianoPlaying85.filter(x=>x!==o);o.disconnect();g.disconnect()};o.start(t);if(pointerId===null)o.stop(t+.45);else{if(pianoHeld86.has(pointerId))pianoRelease86(pointerId);const timer=setTimeout(()=>pianoRelease86(pointerId),5000);pianoHeld86.set(pointerId,{i,o,g,a,timer})}return true}catch{return false}}
 function pianoPointerDown86(e,i){if(e.pointerType==='mouse'&&e.button!==0)return;try{e.currentTarget.setPointerCapture(e.pointerId)}catch{}pianoPress85(i,e.pointerId)}
 function pianoPointerUp86(e){pianoRelease86(e.pointerId)}
+let pianoOctaves139=2;
+function pianoVisibleKeys139(){return pianoOctaves139===1?13:25}
 function pianoKeyMarkup86(){
- const white=pianoKeys85.map((k,i)=>k[1].includes('♯')?null:i).filter(i=>i!==null),black=pianoKeys85.map((k,i)=>k[1].includes('♯')?i:null).filter(i=>i!==null);
+ const keys=pianoKeys85.slice(0,pianoVisibleKeys139()),white=keys.map((k,i)=>k[1].includes('♯')?null:i).filter(i=>i!==null),black=keys.map((k,i)=>k[1].includes('♯')?i:null).filter(i=>i!==null);
  const button=(i,pos)=>{const [label,note]=pianoKeys85[i],short=label.replace(/^더 높은 |^높은 /,'');return '<button type="button" class="piano-key85 '+(note.includes('♯')?'piano-black85':'piano-white85')+'" style="--piano-pos:'+pos+'" data-piano-key="'+i+'" onpointerdown="pianoPointerDown86(event,'+i+')" onpointerup="pianoPointerUp86(event)" onpointercancel="pianoPointerUp86(event)" onlostpointercapture="pianoPointerUp86(event)" onclick="if(event.detail===0)pianoPress85('+i+')" aria-label="'+label+' '+note+'"><span>'+short+'<small>'+note.replace('♯','')+'</small></span></button>'};
  return white.map((i,j)=>button(i,j+1)).join('')+black.map(i=>button(i,(white.filter(w=>w<i).length/white.length*100)+'%')).join('')
 }
@@ -440,7 +485,7 @@ let pianoView96=null;
 function pianoLayoutStatus96(view=pianoView96){
  if(!view||pianoView96!==view||!view.section.isConnected)return;
  const portrait=window.matchMedia('(orientation: portrait)').matches, status=$('piano-orientation96'),retry=$('piano-wide96');
- if(status)status.textContent=portrait?(view.pending?'가로 화면 전환 중…':'가로로 돌리면 모든 건반이 보여요. 세로에서는 음역 이동을 눌러요.'):'두 옥타브 · 25건반';
+ if(status)status.textContent=pianoOctaves139===1?'1옥타브 · 13건반':portrait?(view.pending?'가로 화면 전환 중…':'2옥타브 · 25건반. 가로로 돌리면 모든 건반이 보여요. 세로에서는 음역 이동을 눌러요.'):'2옥타브 · 25건반';
  if(retry)retry.textContent=document.fullscreenElement===view.section?'가로 모드 다시 시도':'가로 전체화면';
 }
 async function pianoEnterOrientation96(section){
@@ -468,6 +513,14 @@ function pianoViewport96(){
  if(view.full&&document.fullscreenElement!==view.section){view.full=false;if(view.locked)try{screen.orientation.unlock?.()}catch{}view.locked=false}
  pianoLayoutStatus96(view);
 }
+function pianoSetOctaves139(n){
+ const view=pianoView96,board=$('piano-keyboard139');
+ if(!view||!view.section.isConnected||!board||![1,2].includes(n)||pianoOctaves139===n)return;
+ pianoStop85();pianoOctaves139=n;view.section.dataset.octaves=String(n);
+ board.innerHTML=pianoKeyMarkup86();const scroll=$('piano-scroll96');if(scroll)scroll.scrollLeft=0;
+ for(const v of [1,2])$('piano-octave-'+v+'-139')?.setAttribute('aria-pressed',String(v===n));
+ pianoLayoutStatus96(view);
+}
 function pianoRange96(high){const sc=$('piano-scroll96');if(sc)sc.scrollTo({left:high?sc.scrollWidth-sc.clientWidth:0,behavior:'auto'})}
 if(typeof window!=='undefined'&&typeof window.addEventListener==='function'){
  window.addEventListener('resize',()=>pianoLayoutStatus96());
@@ -478,14 +531,14 @@ if(typeof window!=='undefined'&&typeof window.addEventListener==='function'){
 function pianoCard85(){return '<article class="game-card piano-card85"><div class="piano-card-art" aria-hidden="true"><svg class="art95-cover" viewBox="0 0 160 130">'+explorerSprite95('menus',11,0,-15,160,160)+'</svg></div><h3>🎹 피아노 놀이터</h3><p>건반을 누르고 높은 소리와 낮은 소리를 비교해요.</p><button onclick="pianoScreen85()">피아노 치기</button></article>'}
 function pianoScreen85(){
  if(parentMode||holdLearning())return;stopVoice();draftReset();current=null;preschoolSession=null;miniScreen=null;markMainMenu('child-game');placeAppForIntro(false);pianoExercise85=-1;pianoStep85=0;
- $('app').innerHTML='<section class="piano-screen85" id="piano-view96"><div class="piano-toolbar96"><h2>피아노 놀이터</h2><button type="button" id="piano-wide96" onclick="pianoEnterOrientation96(this.closest(&quot;section&quot;))">가로 전체화면</button><button type="button" onclick="navigate(gameHub)">놀이터로</button></div><p id="piano-orientation96" role="status">두 옥타브 · 25건반</p><div class="piano-range96"><button type="button" onclick="pianoRange96(false)">← 낮은 음</button><button type="button" onclick="pianoRange96(true)">높은 음 →</button></div><div id="piano-scroll96" class="piano-scroll96"><div class="piano-keyboard85">'+pianoKeyMarkup86()+'</div></div><p id="piano-feedback85" role="status">건반을 눌러 보세요.</p><div class="piano-controls96"><button type="button" id="piano-exercise129" aria-pressed="false" onclick="pianoExerciseStart85()">소리 순서 따라하기</button><button type="button" id="piano-demo129" disabled onclick="pianoDemo85()">다시 듣기</button><button type="button" id="piano-free129" aria-pressed="true" onclick="pianoFree85()">자유 연주</button></div><p class="piano-note96">점수와 보상 없이 즐기는 음악 놀이예요.</p></section>';
+ $('app').innerHTML='<section class="piano-screen85" id="piano-view96" data-octaves="'+pianoOctaves139+'"><div class="piano-toolbar96"><h2>피아노 놀이터</h2><button type="button" id="piano-wide96" onclick="pianoEnterOrientation96(this.closest(&quot;section&quot;))">가로 전체화면</button><button type="button" onclick="navigate(gameHub)">놀이터로</button></div><div class="piano-octave-row139"><div class="piano-octave-controls139" role="group" aria-label="건반 음역"><button type="button" id="piano-octave-1-139" aria-pressed="'+(pianoOctaves139===1)+'" onclick="pianoSetOctaves139(1)">1옥타브</button><button type="button" id="piano-octave-2-139" aria-pressed="'+(pianoOctaves139===2)+'" onclick="pianoSetOctaves139(2)">2옥타브</button></div><p id="piano-orientation96" role="status"></p></div><div class="piano-range96"><button type="button" onclick="pianoRange96(false)">← 낮은 음</button><button type="button" onclick="pianoRange96(true)">높은 음 →</button></div><div id="piano-scroll96" class="piano-scroll96"><div id="piano-keyboard139" class="piano-keyboard85">'+pianoKeyMarkup86()+'</div></div><p id="piano-feedback85" role="status">건반을 눌러 보세요.</p><div class="piano-controls96"><button type="button" id="piano-exercise129" aria-pressed="false" onclick="pianoExerciseStart85()">소리 순서 따라하기</button><button type="button" id="piano-demo129" disabled onclick="pianoDemo85()">다시 듣기</button><button type="button" id="piano-free129" aria-pressed="true" onclick="pianoFree85()">자유 연주</button></div><p class="piano-note96">점수와 보상 없이 즐기는 음악 놀이예요.</p></section>';
  const section=$('piano-view96');pianoView96={section,pending:false,locked:false,full:false};pianoLayoutStatus96();
  if(window.matchMedia('(pointer: coarse)').matches||navigator.maxTouchPoints>0)pianoEnterOrientation96(section);
  screenStart()
 }
 function syncPianoMode129(){const current=pianoExercise85>=0,ex=$('piano-exercise129'),free=$('piano-free129'),demo=$('piano-demo129');if(ex)ex.setAttribute?.('aria-pressed',String(current));if(free)free.setAttribute?.('aria-pressed',String(!current));if(demo)demo.disabled=!current}
 function pianoFree85(){pianoStop85();pianoExercise85=-1;pianoStep85=0;syncPianoMode129();if($('piano-feedback85'))$('piano-feedback85').textContent='자유 연주 · 원하는 건반을 눌러요.'}
-function pianoPress85(i,pointerId=null){if(parentMode||!$('piano-feedback85')||!pianoKeys85[i])return;stopSpeechPlayback();const ok=pianoTone85(i,0,pointerId),el=document.querySelector('[data-piano-key="'+i+'"]');if(el){el.classList.add('piano-pressed85');if(pointerId===null||!ok||!pianoHeld86.has(pointerId))setTimeout(()=>el.classList.remove('piano-pressed85'),180)}if(!ok){$('piano-feedback85').textContent='소리를 낼 수 없어요. 기기 소리 설정을 확인해 주세요.';return}if(pianoExercise85<0){$('piano-feedback85').textContent=pianoKeys85[i][0]+' ♪';return}const row=pianoExercises85[pianoExercise85];if(row[pianoStep85]!==i){$('piano-feedback85').textContent='괜찮아요! '+pianoKeys85[row[pianoStep85]][0]+' 건반을 찾아요.';return}pianoStep85++;if(pianoStep85===row.length){$('piano-feedback85').textContent='잘했어요! 순서대로 연주했어요.';pianoStep85=0;return}$('piano-feedback85').textContent=pianoStep85+'/'+row.length+' · 다음은 '+pianoKeys85[row[pianoStep85]][0]}
+function pianoPress85(i,pointerId=null){if(parentMode||!$('piano-feedback85')||!pianoKeys85[i]||i>=pianoVisibleKeys139())return;stopSpeechPlayback();const ok=pianoTone85(i,0,pointerId),el=document.querySelector('[data-piano-key="'+i+'"]');if(el){el.classList.add('piano-pressed85');if(pointerId===null||!ok||!pianoHeld86.has(pointerId))setTimeout(()=>el.classList.remove('piano-pressed85'),180)}if(!ok){$('piano-feedback85').textContent='소리를 낼 수 없어요. 기기 소리 설정을 확인해 주세요.';return}if(pianoExercise85<0){$('piano-feedback85').textContent=pianoKeys85[i][0]+' ♪';return}const row=pianoExercises85[pianoExercise85];if(row[pianoStep85]!==i){$('piano-feedback85').textContent='괜찮아요! '+pianoKeys85[row[pianoStep85]][0]+' 건반을 찾아요.';return}pianoStep85++;if(pianoStep85===row.length){$('piano-feedback85').textContent='잘했어요! 순서대로 연주했어요.';pianoStep85=0;return}$('piano-feedback85').textContent=pianoStep85+'/'+row.length+' · 다음은 '+pianoKeys85[row[pianoStep85]][0]}
 function pianoExerciseStart85(){pianoExercise85=(pianoExercise85+1)%pianoExercises85.length;pianoStep85=0;syncPianoMode129();pianoDemo85()}
 function pianoDemo85(){if(! $('piano-feedback85')||pianoExercise85<0)return;pianoStop85();const row=pianoExercises85[pianoExercise85];pianoStep85=0;const ok=row.every((n,i)=>pianoTone85(n,i*.5));$('piano-feedback85').textContent=ok?'따라 쳐요: '+row.map(i=>pianoKeys85[i][0]).join(' → '):'소리 설정을 확인해 주세요.'}
 

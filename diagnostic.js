@@ -66,7 +66,7 @@ function diagnosticMathLevel93(skills){
  const correct=a.reduce((n,x)=>n+x.correct,0);
  return correct>=10&&a.every(x=>x.level>=1)&&a.filter(x=>x.level===2).length>=2?2:correct>=6&&a.filter(x=>x.results[0]===true).length>=3&&a.some(x=>x.level>=1)?1:0
 }
-function diagnosticCurrentVersion93(){return 5}
+function diagnosticCurrentVersion93(){return 6}
 function diagnosticReadingLegacy(g){
  const ids=g===1?['legacy-fact-0','hands','water','kimjang','reuse']:g===2?['legacy-fact-1','hands','kimjang','reuse','hwaseong']:g<=4?['water','hwaseong','artemis','budget','risk']:['artemis','hwaseong','stock','bond','diversify'];
  return ids.map((id,i)=>{const r=factualTopics.find(x=>x[0]===id);const q={q:r[3]+'\n'+r[4],opts:r[5],answer:r[5][r[6]],ex:r[7],src:r[8]+': '+r[9],sourceVerified:true,sourceReviewed:'2026-12-26',topic:r[2],contentId:r[0],subject:'문해력',unit:r[2].startsWith('경제')?'reading-economy':'reading-facts'};return i%2?toShortReading(q):q})
@@ -108,9 +108,9 @@ function diagnosticLanguageLevel138(skills){
  const rows=Object.values(skills),n=rows.reduce((sum,r)=>sum+r.correct,0),strong=rows.filter(r=>r.correct>=2).length;
  return n>=8&&strong===3?2:n>=6&&strong>=2?1:0;
 }
-function diagnosticBank(g,version=3){g=diagnosticGrade(g);return [...(version>=5?diagnosticReading138(g):version>=4?diagnosticReading(g,version).map(reviseReadingChoices93):diagnosticReading(g,version)),...(version>=4?diagnosticMath93(g):diagnosticMath(g)),...(version>=5?diagnosticEnglish138(g):version>=3?diagnosticEnglish16(g):diagnosticEnglish(g))]}
+function diagnosticBank(g,version=3){g=diagnosticGrade(g);if(version===6)return diagnosticBank(g,5).map((q,i)=>schoolFourth139(q,q.subject,g,'diagnostic6:'+g+':'+i));return [...(version>=5?diagnosticReading138(g):version>=4?diagnosticReading(g,version).map(reviseReadingChoices93):diagnosticReading(g,version)),...(version>=4?diagnosticMath93(g):diagnosticMath(g)),...(version>=5?diagnosticEnglish138(g):version>=3?diagnosticEnglish16(g):diagnosticEnglish(g))]}
 function scoreDiagnostic(g,results,day,version=3){
- if(![1,2,3,4,5].includes(version))return null;const qs=diagnosticBank(g,version);if(!Array.isArray(results)||results.length!==qs.length||!results.every(v=>v===true||v===false||v===null))return null;
+ if(![1,2,3,4,5,6].includes(version))return null;const qs=diagnosticBank(g,version);if(!Array.isArray(results)||results.length!==qs.length||!results.every(v=>v===true||v===false||v===null))return null;
  const scores={};for(const s of diagnosticSubjects){const rows=results.filter((_,i)=>qs[i].subject===s),correct=rows.filter(v=>v===true).length,skipped=rows.filter(v=>v===null).length;scores[s]={total:rows.length,correct,skipped,level:correct===5?2:correct>=3?1:0}}
  const record={version,grade:diagnosticGrade(g),day,scores};
  if(version>=4){
@@ -119,11 +119,11 @@ function scoreDiagnostic(g,results,day,version=3){
  }
  if(version>=2){const readingSkills={};for(let i=0;i<qs.length&&qs[i].subject==='문해력';i++){const skill=qs[i].readingSkill,t=readingSkills[skill]||{total:0,correct:0,skipped:0};t.total++;t.correct+=Number(results[i]===true);t.skipped+=Number(results[i]===null);readingSkills[skill]=t}record.readingSkills=readingSkills}
  if(version>=3){const englishSkills={};for(let i=qs.findIndex(q=>q.subject==='영어');i<qs.length;i++){const skill=qs[i].englishSkill,t=englishSkills[skill]||{total:0,correct:0,skipped:0};t.total++;t.correct+=Number(results[i]===true);t.skipped+=Number(results[i]===null);englishSkills[skill]=t}record.englishSkills=englishSkills}
- if(version===5){scores.문해력.level=diagnosticLanguageLevel138(record.readingSkills);scores.영어.level=diagnosticLanguageLevel138(record.englishSkills)}
+ if(version>=5){scores.문해력.level=diagnosticLanguageLevel138(record.readingSkills);scores.영어.level=diagnosticLanguageLevel138(record.englishSkills)}
  return record
 }
 function validDiagnostic(d){
- if(!(!!d&&[1,2,3,4,5].includes(d.version)&&diagnosticGrade(d.grade)===d.grade&&typeof d.day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d.day)&&diagnosticSubjects.every(s=>{const v=d.scores?.[s];const math4=d.version>=4&&s==='수학',total=math4?12:d.version===5?9:5;return v?.total===total&&Number.isInteger(v.correct)&&Number.isInteger(v.skipped)&&v.correct>=0&&v.skipped>=0&&v.correct+v.skipped<=total&&(math4||d.version===5?[0,1,2].includes(v.level):v.level===(v.correct===5?2:v.correct>=3?1:0))})))return false;
+ if(!(!!d&&[1,2,3,4,5,6].includes(d.version)&&diagnosticGrade(d.grade)===d.grade&&typeof d.day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d.day)&&diagnosticSubjects.every(s=>{const v=d.scores?.[s];const math4=d.version>=4&&s==='수학',total=math4?12:d.version>=5?9:5;return v?.total===total&&Number.isInteger(v.correct)&&Number.isInteger(v.skipped)&&v.correct>=0&&v.skipped>=0&&v.correct+v.skipped<=total&&(math4||d.version>=5?[0,1,2].includes(v.level):v.level===(v.correct===5?2:v.correct>=3?1:0))})))return false;
  if(d.version<3&&(d.listeningSubstitute!==undefined||d.listeningUnverified94!==undefined))return false;
  if(d.version>=4){
   const m=d.mathSkills;if(!m||Object.keys(m).length!==4)return false;
@@ -132,18 +132,18 @@ function validDiagnostic(d){
   if(correct!==d.scores.수학.correct||skipped!==d.scores.수학.skipped||diagnosticMathLevel93(m)!==d.scores.수학.level)return false;
  }
  if(d.version===1)return true;
- const expected=d.version===5?{'글 속 단서 찾기':3,'핵심 내용 짧게 답하기':3,'이유·관계 생각하기':3}:{'글 속 단서 찾기':2,'핵심 내용 짧게 답하기':1,'이유·관계 생각하기':2};
+ const expected=d.version>=5?{'글 속 단서 찾기':3,'핵심 내용 짧게 답하기':3,'이유·관계 생각하기':3}:{'글 속 단서 찾기':2,'핵심 내용 짧게 답하기':1,'이유·관계 생각하기':2};
  if(!d.readingSkills||Object.keys(d.readingSkills).length!==3)return false;
  let correct=0,skipped=0;for(const [k,n] of Object.entries(expected)){const t=d.readingSkills[k];if(!t||t.total!==n||!Number.isInteger(t.correct)||!Number.isInteger(t.skipped)||t.correct<0||t.skipped<0||t.correct+t.skipped>n)return false;correct+=t.correct;skipped+=t.skipped}
- if(correct!==d.scores.문해력.correct||skipped!==d.scores.문해력.skipped||d.version===5&&d.scores.문해력.level!==diagnosticLanguageLevel138(d.readingSkills))return false;
+ if(correct!==d.scores.문해력.correct||skipped!==d.scores.문해력.skipped||d.version>=5&&d.scores.문해력.level!==diagnosticLanguageLevel138(d.readingSkills))return false;
  if(d.version===2)return true;
  if(!d.englishSkills||Object.keys(d.englishSkills).length!==3)return false;
- correct=0;skipped=0;for(const [k,n] of Object.entries(d.version===5?{'듣기 이해':3,'읽기 이해':3,'표현 연습':3}:{'듣기 이해':2,'읽기 이해':2,'표현 연습':1})){const t=d.englishSkills[k];if(!t||t.total!==n||!Number.isInteger(t.correct)||!Number.isInteger(t.skipped)||t.correct<0||t.skipped<0||t.correct+t.skipped>n)return false;correct+=t.correct;skipped+=t.skipped}
+ correct=0;skipped=0;for(const [k,n] of Object.entries(d.version>=5?{'듣기 이해':3,'읽기 이해':3,'표현 연습':3}:{'듣기 이해':2,'읽기 이해':2,'표현 연습':1})){const t=d.englishSkills[k];if(!t||t.total!==n||!Number.isInteger(t.correct)||!Number.isInteger(t.skipped)||t.correct<0||t.skipped<0||t.correct+t.skipped>n)return false;correct+=t.correct;skipped+=t.skipped}
  const listening=d.englishSkills['듣기 이해'],sets=[d.listeningSubstitute,d.listeningUnverified94].filter(x=>x!==undefined);
  if(sets.some(x=>!x||!['total','correct','skipped'].every(k=>Number.isInteger(x[k])&&x[k]>=0)||x.correct+x.skipped>x.total))return false;
  const sub=diagnosticListeningExcluded94(d);
  if(sub.total>listening.total||sub.correct>listening.correct||sub.skipped>listening.skipped||sub.total-sub.correct-sub.skipped>listening.total-listening.correct-listening.skipped)return false;
- return correct===d.scores.영어.correct&&skipped===d.scores.영어.skipped&&(d.version!==5||d.scores.영어.level===diagnosticLanguageLevel138(d.englishSkills))
+ return correct===d.scores.영어.correct&&skipped===d.scores.영어.skipped&&(d.version<5||d.scores.영어.level===diagnosticLanguageLevel138(d.englishSkills))
 }
 function diagnosticListeningExcluded94(d){return ['total','correct','skipped'].reduce((r,k)=>(r[k]=(d?.listeningSubstitute?.[k]||0)+(d?.listeningUnverified94?.[k]||0),r),{})}
 function diagnosticLevel82(d,subject){
@@ -155,7 +155,7 @@ function diagnosticLevel82(d,subject){
 }
 function diagnosticRecommendation(subject,g){const d=state.diagnostic;return validDiagnostic(d)&&d.grade===diagnosticGrade(g)?diagnosticLevel82(d,subject):1}
 function diagnosticOfferNeeded(){if(preschoolActive())return false;return !validDiagnostic(state.diagnostic)||state.diagnostic.grade!==diagnosticGrade(grade(today()))}
-function diagnosticHasPending(){const g=diagnosticGrade(grade(today()));return !!(readDraft(activeProfile,'diagnostic-progress')||readDraft(activeProfile,'diagnostic-answer:'+g+':0')||readDraft(activeProfile,'diagnostic-answer:v2:'+g+':0')||readDraft(activeProfile,'diagnostic-answer:v3:'+g+':0')||readDraft(activeProfile,'diagnostic-answer:v4:'+g+':0')||readDraft(activeProfile,'diagnostic-answer:v5:'+g+':0'))}
+function diagnosticHasPending(){const g=diagnosticGrade(grade(today()));return !!(readDraft(activeProfile,'diagnostic-progress')||readDraft(activeProfile,'diagnostic-answer:'+g+':0')||readDraft(activeProfile,'diagnostic-answer:v2:'+g+':0')||readDraft(activeProfile,'diagnostic-answer:v3:'+g+':0')||readDraft(activeProfile,'diagnostic-answer:v4:'+g+':0')||readDraft(activeProfile,'diagnostic-answer:v5:'+g+':0')||readDraft(activeProfile,'diagnostic-answer:v6:'+g+':0'))}
 function diagnosticOffer(){
  markMainMenu("child-home");draftReset();current=null;$('app').innerHTML='<span id="kids-cloud-idle-home" hidden></span><p id="kids-cloud-child-status" role="status" hidden></p><section class="diagnostic-intro"><h2>학습 시작 전 기초 진단</h2><button class="diagnostic-start" onclick="startDiagnostic()">'+(diagnosticHasPending()?'기초 진단 이어하기':'기초 진단 시작')+'</button><p>문해력·수학·영어 30문항으로 나에게 맞는 난이도를 찾아요. 수학은 네 영역을 짧게 살펴요. 이전에 시작한 진단은 그대로 이어가요. 모르면 모르겠어요를 눌러도 돼요.</p></section>';if(typeof placeAppForIntro==='function')placeAppForIntro(true);if(typeof kidsAutoIdleEntered==='function')kidsAutoIdleEntered()
 }
@@ -165,13 +165,13 @@ function startDiagnostic(){
  if(parentMode||holdLearning())return;if(preschoolActive()){preschoolHome();return}if(typeof placeAppForIntro==='function')placeAppForIntro(false);stopVoice();practiceSession=null;draftReset();
  const g=diagnosticGrade(grade(today()));let prev;
  try{prev=JSON.parse(readDraft(activeProfile,'diagnostic-progress')?.progress||'null')}catch{}
- const savedVersion=[2,3,4,5].includes(prev?.bankVersion)?prev.bankVersion:1;
+ const savedVersion=[2,3,4,5,6].includes(prev?.bankVersion)?prev.bankVersion:1;
  const validProgress=prev?.grade===g&&Array.isArray(prev.results)&&prev.results.length<=diagnosticBank(g,savedVersion).length&&prev.results.every(v=>v===true||v===false||v===null)&&(prev.index===undefined||prev.index===prev.results.length);if(prev?.grade===g&&prev.index!==undefined&&!validProgress){$('app').innerHTML='<section><h2>진단 진행 기록 확인 필요</h2><p>저장된 문항 번호가 일치하지 않아 진행 기록을 덮어쓰지 않았어요. 부모 설정에서 백업을 확인해 주세요.</p><button onclick="navigate(home)">나가기</button></section>';return}
  const existingV1Answer=!!readDraft(activeProfile,'diagnostic-answer:'+g+':0');
  const existingV2Answer=!!readDraft(activeProfile,'diagnostic-answer:v2:'+g+':0');
  const existingV3Answer=!!readDraft(activeProfile,'diagnostic-answer:v3:'+g+':0');
  const existingV4Answer=!!readDraft(activeProfile,'diagnostic-answer:v4:'+g+':0');
- const version=validProgress?savedVersion:existingV1Answer?1:existingV2Answer?2:existingV3Answer?3:existingV4Answer?4:diagnosticCurrentVersion93();
+ const existingV5Answer=!!readDraft(activeProfile,'diagnostic-answer:v5:'+g+':0');const version=validProgress?savedVersion:existingV1Answer?1:existingV2Answer?2:existingV3Answer?3:existingV4Answer?4:existingV5Answer?5:diagnosticCurrentVersion93();
  const qs=diagnosticBank(g,version),results=validProgress?prev.results:[];
  const textModes=validProgress&&Array.isArray(prev.textModes)?prev.textModes.filter((n,i,a)=>Number.isInteger(n)&&n>=0&&n<results.length&&qs[n]?.englishSkill==='듣기 이해'&&a.indexOf(n)===i):[];const unverifiedModes=validProgress&&Array.isArray(prev.unverifiedModes)?prev.unverifiedModes.filter((n,i,a)=>Number.isInteger(n)&&n>=0&&n<results.length&&qs[n]?.englishSkill==='듣기 이해'&&!textModes.includes(n)&&a.indexOf(n)===i):[];diagnosticSession={grade:g,version,qs,results,textModes,unverifiedModes};renderDiagnostic()
 }
@@ -199,7 +199,7 @@ function finishDiagnostic(){
 }
 function diagnosticReport(){
  if(preschoolActive())return '<h3>입학 전 놀이 참여</h3><p>놀이한 날짜 '+(state.preschoolDays||[]).length+'일 · 정답률이나 등급은 매기지 않습니다.</p>';const d=state.diagnostic;if(!validDiagnostic(d))return '<h3>기초 진단</h3><p>아직 진단 결과가 없어요. 아이 화면에서 시작할 수 있습니다.</p>';
- const levels=['기초','기본','응용'];return '<h3>기초 진단 ('+d.day+' · 추천 시작 수준)</h3>'+diagnosticSubjects.map(s=>{const r=d.scores[s];return '<p>'+s+' '+r.correct+'/'+r.total+' · 건너뜀 '+r.skipped+' · '+levels[diagnosticLevel82(d,s)]+' 추천'+(s==='영어'&&diagnosticListeningExcluded94(d).total?(d.listeningUnverified94?.total?' (글 대체·재생 미확인 제외)':' (글 대체 제외·추가 확인)'):'')+'</p>'}).join('')+(d.version>=2?'<h4>문해력 영역별 시작 점검</h4>'+['글 속 단서 찾기','핵심 내용 짧게 답하기','이유·관계 생각하기'].map(k=>'<p>'+k+' · '+d.readingSkills[k].correct+'/'+d.readingSkills[k].total+'</p>').join(''):'')+(d.version>=4?diagnosticMathReport93(d):'')+(d.version>=3?'<h4>영어 영역별 시작 점검</h4>'+english16Skills.map(k=>{const r=d.englishSkills[k],sub=k==='듣기 이해'?diagnosticListeningExcluded94(d):null,txt=k==='듣기 이해'?d.listeningSubstitute:null,unk=k==='듣기 이해'?d.listeningUnverified94:null;return '<p>'+k+(k==='듣기 이해'&&!d.listeningSubstitute?' (이전 대체 여부 미기록)':'')+' · '+(r.correct-(sub?.correct||0))+'/'+(r.total-(sub?.total||0))+'</p>'+(txt?.total?'<p>글로 보기 대체 · '+txt.correct+'/'+txt.total+'</p>':'')+(unk?.total?'<p>음성 재생 미확인 · '+unk.correct+'/'+unk.total+'</p>':'')}).join('')+'<p class="muted">듣기 대신 문장 보기도 가능하며, 표현은 문장 구성 확인일 뿐 말하기·발음 능력의 점수가 아닙니다.</p>':'')+'<p class="muted">'+(d.version===5?'문해력·영어 9문항씩, 수학 12문항의 영역별 시작 점검이며':d.version===4?'문해력·영어 5문항씩, 수학 12문항의 영역별 시작 점검이며':'5문항씩 보는 짧은 기초 점검이며')+' 능력 판정이나 학교 성적이 아닙니다.'+(d.version>=2?' 문해력은 단계별 글과 사실·핵심·추론을 살핍니다.':'')+' 기존 수동 난이도 설정을 우선하고 이후 학습 이력으로 조절합니다.</p>';
+ const levels=['기초','기본','응용'];return '<h3>기초 진단 ('+d.day+' · 추천 시작 수준)</h3>'+diagnosticSubjects.map(s=>{const r=d.scores[s];return '<p>'+s+' '+r.correct+'/'+r.total+' · 건너뜀 '+r.skipped+' · '+levels[diagnosticLevel82(d,s)]+' 추천'+(s==='영어'&&diagnosticListeningExcluded94(d).total?(d.listeningUnverified94?.total?' (글 대체·재생 미확인 제외)':' (글 대체 제외·추가 확인)'):'')+'</p>'}).join('')+(d.version>=2?'<h4>문해력 영역별 시작 점검</h4>'+['글 속 단서 찾기','핵심 내용 짧게 답하기','이유·관계 생각하기'].map(k=>'<p>'+k+' · '+d.readingSkills[k].correct+'/'+d.readingSkills[k].total+'</p>').join(''):'')+(d.version>=4?diagnosticMathReport93(d):'')+(d.version>=3?'<h4>영어 영역별 시작 점검</h4>'+english16Skills.map(k=>{const r=d.englishSkills[k],sub=k==='듣기 이해'?diagnosticListeningExcluded94(d):null,txt=k==='듣기 이해'?d.listeningSubstitute:null,unk=k==='듣기 이해'?d.listeningUnverified94:null;return '<p>'+k+(k==='듣기 이해'&&!d.listeningSubstitute?' (이전 대체 여부 미기록)':'')+' · '+(r.correct-(sub?.correct||0))+'/'+(r.total-(sub?.total||0))+'</p>'+(txt?.total?'<p>글로 보기 대체 · '+txt.correct+'/'+txt.total+'</p>':'')+(unk?.total?'<p>음성 재생 미확인 · '+unk.correct+'/'+unk.total+'</p>':'')}).join('')+'<p class="muted">듣기 대신 문장 보기도 가능하며, 표현은 문장 구성 확인일 뿐 말하기·발음 능력의 점수가 아닙니다.</p>':'')+'<p class="muted">'+(d.version>=5?'문해력·영어 9문항씩, 수학 12문항의 영역별 시작 점검이며':d.version===4?'문해력·영어 5문항씩, 수학 12문항의 영역별 시작 점검이며':'5문항씩 보는 짧은 기초 점검이며')+' 능력 판정이나 학교 성적이 아닙니다.'+(d.version>=2?' 문해력은 단계별 글과 사실·핵심·추론을 살핍니다.':'')+' 기존 수동 난이도 설정을 우선하고 이후 학습 이력으로 조절합니다.</p>';
 }
 
 function diagnosticMathReport93(d){if(!validDiagnostic(d)||d.version<4)return '';return '<h4>수학 영역별 시작 점검</h4>'+diagnosticMathAreas93.map(k=>{const r=d.mathSkills[k];return '<p>'+k+' · '+r.correct+'/'+r.total+' · '+['기초부터 확인','기본 학습','응용 가능'][r.level]+'</p>'}).join('')+'<p class="muted">영역별 세 문항의 시작 점검입니다. 아직 배우지 않은 개념은 모르겠어요를 눌러도 돼요.</p>'}
