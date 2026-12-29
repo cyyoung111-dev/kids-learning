@@ -633,13 +633,16 @@ gameCatalog.push({id:'englishwords',name:'영어 낱말 퍼즐',description:'발
 const englishPuzzleCase121=id=>englishWordPuzzleBank121.find(x=>x.id===id),englishPuzzleKey121=c=>'english-puzzle121:'+c.id;
 function englishPuzzleLearned121(p,day){
  const out=new Map(),words=new Map(englishWordPuzzleBank121.map(c=>[c.word,c.id])),pools=new Map();
- const note=(text,date,wrong)=>{for(const w of String(text||'').toLowerCase().match(/[a-z]+/g)||[]){const id=words.get(w),prior=out.get(id);if(id&&(!prior||prior.day<date||prior.day===date&&wrong&&!prior.wrong))out.set(id,{id,day:date,wrong})}};
+ // Only the word actually assessed may become a spelling priority. Seeing a
+ // word in a contextual sentence is not individual word knowledge or error.
+ const note=(text,date,wrong)=>{const tokens=[...new Set(String(text||'').toLowerCase().match(/[a-z]+/g)||[])];if(tokens.length!==1)return;const id=words.get(tokens[0]),prior=out.get(id);if(id&&(!prior||prior.day<date||prior.day===date&&wrong&&!prior.wrong))out.set(id,{id,day:date,wrong})};
+ const directReading={'p133-english-0-0':'door','p133-english-0-1':'cold','p133-english-0-2':'fish','p134-english-daily-0-0':'sun','p134-english-daily-0-1':'shoe'};
  for(const [d,r] of Object.entries(p.records||{})){if(d>day)continue;for(const [k,a] of Object.entries(r.answers||{})){if(!k.startsWith('영어:')||typeof a.first!=='boolean'||a.hintPending)continue;const q=r.questions?.[k];if(!q)continue;const grade=diagnosticGrade(q.grade||r.grade);if(!pools.has(grade))pools.set(grade,new Map(english90Pool(grade).map(x=>[x.id,x.phrase])));note(pools.get(grade).get(q.englishId)||q.audio||q.answer,d,a.first===false)}}
- for(const e of p.preschoolAdaptive86?.evidence||[]){if(e.day<=day&&e.category==='english'){const q=preschoolLookup89(e.id);if(q?.audio)note(q.audio,e.day,!e.ok)}}
+ for(const e of p.preschoolAdaptive86?.evidence||[]){if(e.day<=day&&e.category==='english'){const q=preschoolLookup89(e.id);if(englishForm134(q)==='reading')note(directReading[q.id],e.day,!e.ok);else if(englishForm134(q)!=='reply'&&q?.audio)note(q.audio,e.day,!e.ok)}}
  for(const e of p.history||[]){if(e.mode!=='practice'||e.subject!=='영어'||e.day>day||e.practiceHintPending&&!e.practiceHintRetry||!e.answerDetail)continue;note(e.answerDetail.expected+' '+e.answerDetail.prompt,e.day,!e.ok)}
  return [...out.values()].sort((a,b)=>b.day.localeCompare(a.day));
 }
-function englishPuzzleLevel121(p,g,day){const done=gameProgress(p,'englishwords').length,known=englishPuzzleLearned121(p,day),diagnostic=playgroundEvidence128(p,day).english.stage;
+function englishPuzzleLevel121(p,g,day){const done=gameProgress(p,'englishwords').length,known=englishPuzzleLearned121(p,day),diagnostic=playgroundSkill135(playgroundEvidence128(p,day),'englishwords').stage;
  // No age ceiling: prior exposure, known skill and voluntary play can unlock
  // longer words. Unassessed children start with short words.
  const proved=[0,1,2,3].filter(t=>known.filter(x=>!x.wrong&&englishPuzzleCase121(x.id)?.tier===t).length>=3);const entry=Math.min(3,Math.max(diagnostic===null?0:Math.floor(diagnostic/2),...proved,Math.floor(done/4)));
@@ -698,6 +701,29 @@ const playgroundGateTable128={
  words:{area:'reading',min:2},englishwords:{area:'english',min:2},
  detective:{area:'reading',min:3},travel:{area:'english',min:3},market:{area:'number',min:3}
 };
+// Use evidence for the actual game skill. A spelling/matching game needs
+// reading; a situational conversation needs response ability. Legacy aggregate
+// diagnoses are kept when a modality was not separately measured.
+function playgroundEnglishForms135(p,day){
+ const dx=validDiagnostic(p.diagnostic)&&p.diagnostic.day<=day?p.diagnostic:null,pre=p.preschoolPlacement85;
+ if(pre?.version===5&&pre.day<=day&&(!dx||dx.day<pre.day))return Object.fromEntries(['reading','reply'].map(f=>[f,{stage:preEnglishFormLevel134(p,f,day),grade:0}]));
+ if(!dx||dx.version<3)return null;
+ const out={};for(const [form,skill] of [['reading','읽기 이해'],['reply','표현 연습']]){
+  const r=dx.englishSkills[skill],initial=Math.min(2,r.correct),seen=new Set(),rows=[];
+  for(const [d,record] of Object.entries(p.records||{}).sort(([a],[b])=>a.localeCompare(b))){if(d>day||d<dx.day||Date.parse(day)-Date.parse(d)>90*86400000)continue;
+   for(const [k,a] of Object.entries(record.answers||{})){const q=record.questions?.[k],actual=a?.actual||d;if(actual<dx.day||actual>day||!k.startsWith('영어:')||q?.englishSkill!==skill||!languageValidEvidence121(q,a,'영어'))continue;
+    const g=diagnosticGrade(q.grade||record.grade||dx.grade),key=questionRotationKey78(q,'영어',g);if(!key||seen.has(key))continue;seen.add(key);rows.push({day:actual,g,ok:a.first,hard:q.level===2})
+   }
+  }
+  const recent=rows.slice(-30),n=recent.length,ok=recent.filter(x=>x.ok),days=new Set(recent.map(x=>x.day)).size,rate=n?ok.length/n:0,hard=ok.filter(x=>x.hard).length;
+  const measured=n>=10&&days>=3&&rate>=.85&&hard>=2?4:n>=6&&days>=2&&rate>=.8?3:n>=4&&days>=2&&rate>=.75?2:0;
+  let stage=Math.max(initial,measured),g=initial?dx.grade:0;
+  if(measured>=2){const counts=new Map();for(const v of ok)counts.set(v.g,(counts.get(v.g)||0)+1);g=Math.max(g,...[...counts].filter(([,n])=>n>=3).map(([g])=>g),0)}
+  if(n>=6&&days>=2&&rate<.5){stage=Math.min(stage,1);g=0}out[form]={stage,grade:g}
+ }
+ return out
+}
+function playgroundSkill135(e,id){const rule=playgroundGateTable128[id],form=id==='pairs'||id==='englishwords'?'reading':id==='travel'?'reply':null;return form&&e.englishForms135?e.englishForms135[form]:e[rule?.area||'english']}
 function playgroundEvidence128(p,day){
  const names={number:'수학',reading:'문해력',english:'영어'},out={};
  const pre={number:'number',reading:'korean',english:'english'};
@@ -732,7 +758,7 @@ function playgroundEvidence128(p,day){
   }
   out[area]={stage,grade:provedGrade};
  }
- out.logic={stage:Math.max(out.number.stage,preLevel86(p,'shape',day),preLevel86(p,'pattern',day)),grade:out.number.grade};
+ out.logic={stage:Math.max(out.number.stage,preLevel86(p,'shape',day),preLevel86(p,'pattern',day)),grade:out.number.grade};const forms=playgroundEnglishForms135(p,day);if(forms)out.englishForms135=forms;
  return out;
 }
 function playgroundProgress128(p,id){
@@ -741,7 +767,7 @@ function playgroundProgress128(p,id){
 function playgroundReady128(p,id,day,hasDraft=false,evidence=null){
  const rule=playgroundGateTable128[id];if(!rule)return false;
  const e=evidence||playgroundEvidence128(p,day);
- return e[rule.area].stage>=rule.min||playgroundProgress128(p,id)||hasDraft===true;
+ return playgroundSkill135(e,id).stage>=rule.min||playgroundProgress128(p,id)||hasDraft===true;
 }
 function playgroundDraft128(id){
  try{
@@ -760,7 +786,7 @@ function playgroundAccess128(id,evidence=null){
 // the simplest board. Completing boards unlocks later practice, not a school grade.
 function playgroundMiniCases128(p,id,day,evidence=null){
  const e=evidence||playgroundEvidence128(p,day),rule=playgroundGateTable128[id];if(!rule)return [];
- const proof=e[rule.area],done=gameProgress(p,id).length;
+ const proof=playgroundSkill135(e,id),done=gameProgress(p,id).length;
  const g=Math.max(1,Math.min(6,proof.grade||Math.max(1,proof.stage-1)));
  let target=g;if(id==='maze')target=Math.min(5,Math.max(1,proof.grade||1,1+2*Math.min(Math.floor(done/3),Math.floor(proof.stage/2))));
  // The next set is offered only from demonstrated proficiency or completed
@@ -770,7 +796,7 @@ function playgroundMiniCases128(p,id,day,evidence=null){
  return miniCasesForGrade(id,target)
 }
 function playgroundWordGrade128(id,evidence=null){
- const e=(evidence||playgroundEvidence128(state,today()))[id==='words'?'reading':'english'];return Math.max(1,Math.min(6,e.grade||Math.max(1,e.stage-1)))
+ const all=evidence||playgroundEvidence128(state,today()),e=id==='words'?all.reading:playgroundSkill135(all,id==='travel'?'travel':'englishwords');return Math.max(1,Math.min(6,e.grade||Math.max(1,e.stage-1)))
 }
 function playgroundMiniAvailable128(id){
  const cases=playgroundAccess128(id)?playgroundMiniCases128(state,id,today()):[],seen=new Set(cases.map(c=>c.id)),prior=[...Object.values(state.miniGameSessions?.[id]||{}).filter(s=>validMiniSession(id,s)).map(s=>s.mission),...gameProgress(state,id)];
@@ -778,7 +804,7 @@ function playgroundMiniAvailable128(id){
 }
 function playgroundBasicChallenge128(id,e=playgroundEvidence128(state,today())){
  const area=id==='english'?'english':id==='korean'?'reading':id==='number'?'number':'logic';
- return e[area].stage>=1||!!readPreschoolSession(today(),'challenge-'+id)||Object.keys(state.preschoolChallengeExposure84||{}).some(k=>preschoolLookup89(k)?.category===id);
+ return (id==='english'&&e.englishForms135?Math.max(e.englishForms135.reading.stage,e.englishForms135.reply.stage,e.english.stage):e[area].stage)>=1||!!readPreschoolSession(today(),'challenge-'+id)||Object.keys(state.preschoolChallengeExposure84||{}).some(k=>preschoolLookup89(k)?.category===id);
 }
 function playgroundBasicAllowed128(mode){
  if(!preschoolAllModes84.includes(mode)||!preschoolActive()&&preschoolBase84(mode)==='daily')return false;
@@ -813,10 +839,10 @@ function openPlayground128(id){
 }
 function sharedPlayground128(){
  if(parentMode||storageBlocked||archiveBootPending||!flushDrafts79())return false;markMainMenu('child-game');placeAppForIntro(false);stopVoice();draftReset();current=null;practiceSession=null;miniScreen=null;preschoolSession=null;
- const e=playgroundEvidence128(state,today()),g=explorerRewardSummary(state),compact=Math.max(e.number.stage,e.reading.stage,e.english.stage)<2;
+ const e=playgroundEvidence128(state,today()),g=explorerRewardSummary(state),compact=Math.max(e.number.stage,e.reading.stage,e.english.stage,e.englishForms135?.reading.stage||0,e.englishForms135?.reply.stage||0)<2;
  const unlocked=gameCatalog.filter(x=>!x.grouped&&playgroundAccess128(x.id,e)),locked=gameCatalog.filter(x=>!x.grouped&&!playgroundAccess128(x.id,e));
  const legend={number:'수학',reading:'문해력',english:'영어',logic:'생각 놀이'},labels=['기초','기본','도전','확장','심화'];
- const summary='<details class="playground-levels128"><summary>나의 놀이 단계 · 열린 놀이 '+(unlocked.length+7)+'개</summary><p>'+['number','reading','english'].map(k=>legend[k]+' '+labels[e[k].stage]).join(' · ')+'</p>'+(locked.length?'<p>다음에 만날 놀이</p><ul>'+locked.map(x=>'<li>'+miniEsc(x.name)+' · '+legend[playgroundGateTable128[x.id].area]+' '+labels[playgroundGateTable128[x.id].min]+'부터</li>').join('')+'</ul>':'<p>모든 탐험을 열었어요!</p>')+'<small>학년이나 나이가 아닌 실제 학습 근거로 열려요. 이어 하던 놀이는 유지돼요.</small></details>';
+ const summary='<details class="playground-levels128"><summary>나의 놀이 단계 · 열린 놀이 '+(unlocked.length+7)+'개</summary><p>'+['number','reading','english'].map(k=>legend[k]+' '+labels[e[k].stage]).join(' · ')+'</p>'+(e.englishForms135?'<p>영어 읽기 '+labels[e.englishForms135.reading.stage]+' · 상황별 대답 '+labels[e.englishForms135.reply.stage]+'</p>':'')+(locked.length?'<p>다음에 만날 놀이</p><ul>'+locked.map(x=>'<li>'+miniEsc(x.name)+' · '+(e.englishForms135&&['pairs','englishwords'].includes(x.id)?'영어 읽기':e.englishForms135&&x.id==='travel'?'영어 대답':legend[playgroundGateTable128[x.id].area])+' '+labels[playgroundGateTable128[x.id].min]+'부터</li>').join('')+'</ul>':'<p>모든 탐험을 열었어요!</p>')+'<small>학년이나 나이가 아닌 실제 학습 근거로 열려요. 이어 하던 놀이는 유지돼요.</small></details>';
  const base=playgroundBasicCards128(e),advanced=unlocked.map(x=>playgroundCard128(x,e)).join('');
  const hero=compact?'<div class="preschool-playguide83">'+explorerPortrait(profileCharacter(activeProfile),profileAccessory(activeProfile),true,profileBackground(activeProfile),'idle',profilePet132(activeProfile))+'<p>지금 할 수 있는 놀이에서 시작해요. 배움에 따라 다음 놀이가 열려요.</p></div>':'<div class="game-hub-hero"><div class="hero-avatar">'+explorerPortrait(profileCharacter(activeProfile),profileAccessory(activeProfile),true,profileBackground(activeProfile),'idle',profilePet132(activeProfile))+'</div><div><h3>'+explorerNames[profileCharacter(activeProfile)]+' · 탐험 레벨 '+g.level+'</h3><p>별 '+state.stars+'개 · 꾸밈 코인 '+g.coins+'개 · 다음 레벨까지 '+g.next+' XP</p><progress value="'+g.progress+'" max="60"></progress><div class="companion-chip">'+explorerPortrait(companionIndex(state))+'<span>함께하는 탐험 친구 · '+avatars[companionIndex(state)][0]+'</span></div><p class="muted">학습 성적과 게임 보상은 달라요.</p></div></div>';
  $('app').innerHTML='<section class="shared-playground128"><h2>'+(compact?'그림 놀이터 🎮':'탐험 놀이터')+'</h2>'+hero+(compact?'<div class="game-hub-grid preschool-playgrid83">'+base+pianoCard85()+advanced+'</div>':playgroundFeature128(e)+'<h3 class="playground-map-title">🗺️ 탐험 지도</h3><p class="muted">원하는 놀이를 골라요. 시간 제한 없이 즐겨요.</p><div class="game-hub-grid playground-map-grid">'+advanced+pianoCard85()+'</div><details class="playground-foundation128"><summary>기초 그림 놀이</summary><div class="game-hub-grid preschool-playgrid83">'+base+'</div></details>')+summary+'<h3>나의 탐험 공간</h3><button onclick="navigate(characterScreen)">캐릭터 꾸미기</button><button onclick="avatarScreen()">탐험 친구 선택</button><button onclick="collection()">탐험 도감</button><button onclick="village()">탐험 마을</button></section>';screenStart();return true
