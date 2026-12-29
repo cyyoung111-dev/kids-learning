@@ -1469,3 +1469,6 @@ main:has(#parent-nav:not([hidden]))>.role-bar strong{font-size:14px}
 .shared-playground128 .pre-challenge-locked132{min-height:0;padding:4px 8px;margin:5px 0 0;font-size:12px;font-weight:600;justify-content:center;background:#ecece2}
 .shared-playground128 #playground-assessment136{width:auto;max-width:100%;min-height:44px;padding:6px 12px;margin:5px 0 0;font-size:14px}
 .playground-assessment-wrap136:empty{display:none}
+
+/* Compact guide stays in the character banner, not above the first game. */
+.shared-playground128 .preschool-playguide83 .playground-challenge-guide136{padding:0;border:0;background:none;margin:0;line-height:1.35}

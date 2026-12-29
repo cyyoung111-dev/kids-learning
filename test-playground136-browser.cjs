@@ -13,6 +13,7 @@ try{for(const [width,height] of [[360,640],[800,1024]]){
   assert.equal(await p.getByText('기본 놀이에서 실력을 확인하면 도전 놀이가 열려요.',{exact:true}).count(),1);assert.equal(await p.locator('#playground-assessment136').count(),1);
   const box=await p.locator('#playground-assessment136').boundingBox();assert(box&&box.height>=44);
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  if(await p.locator('.preschool-playgrid83 .piano-card85 button').count()){const piano=await p.locator('.preschool-playgrid83 .piano-card85 button').boundingBox();assert(piano&&piano.y+piano.height<=height,JSON.stringify({width,height,piano}));}
  };
  await show();assert.equal(await p.evaluate(()=>localStorage.getItem(profileKey('primary'))),primaryBefore);assert.equal(await p.evaluate(()=>localStorage.getItem(profileKey('secondary'))),secondaryBefore);
  await p.locator('#playground-assessment136').click();await p.locator('[data-study-kind="diagnostic"]').waitFor();assert.match(await p.locator('h2').last().innerText(),/1 \/ 22/);
