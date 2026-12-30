@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const calls=[],notice={hidden:true,textContent:''},main={classList:{remove(){}}},panel={innerHTML:''},root={classList:{contains:()=>false}};
+let selected='child-home',study=null,section=root,dialog=null,flushed=true,asked=true,historyState=null;
+const ctx=vm.createContext({$:(id)=>id==='app-nav-notice139'?notice:id==='app'?panel:null,window:{matchMedia:()=>({matches:true}),addEventListener(){},close(){calls.push('close')}},navigator:{userAgent:'Android'},history:{length:1,get state(){return historyState},replaceState(v){historyState=v},pushState(v){historyState=v;calls.push('push')},back(){calls.push('back')}},document:{querySelector:s=>s==='main'?main:s==='#app dialog[open]'?dialog:s==='#app>section'?section:s==='nav button[aria-current="page"]'?{id:selected}:null},saveFailed:false,archiveBootPending:false,parentMode:false,pronunciation108:null,gateVisible:false,date:'2026-12-30',today:()=> '2026-12-30',flushDrafts79:()=>flushed,confirm:()=>asked,activeStudyPanel:()=>study,pauseStudy:()=>calls.push('pause'),navigate:f=>{calls.push(f.name);return true},todayLearning:function todayLearning(){},unitOverview:function unitOverview(){},gameHub:function gameHub(){},parentDashboard:function parentDashboard(){},settings:function settings(){},exitParent:()=>calls.push('lock-parent'),invalidateParentGate:()=>calls.push('invalidate'),stopVoice:()=>calls.push('stop'),draftReset:()=>calls.push('draftReset'),practiceSession:null,current:null,renderRole:()=>{},studyMenuTop:()=>{},pronunciationStatus108:()=>calls.push('recording')});
+vm.runInContext(fs.readFileSync('app-navigation139.js','utf8'),ctx);const go=s=>vm.runInContext(s,ctx);
+assert.equal(historyState['kids-learning-guard139'],'guard');assert.deepEqual(calls,['push']);
+go('appBackPop139()');assert.match(notice.textContent,/종료/);assert.equal(calls.at(-1),'push');
+study={dataset:{studyKind:'daily'}};go('appBackPop139()');assert.equal(calls.at(-1),'pause');
+dialog={close(){calls.push('dialog close')}};go('appBackPop139()');assert.equal(calls.at(-1),'dialog close');dialog=null;
+flushed=false;go('appBackPop139()');assert.match(notice.textContent,/임시 입력/);assert.equal(calls.at(-1),'push');flushed=true;
+go('pronunciation108={phase:"recording"};appBackPop139()');assert.equal(calls.at(-1),'recording');go('pronunciation108=null');
+study=null;selected='child-unit';section={classList:{contains:x=>x==='word-guide110'}};go('appBackPop139()');assert.equal(calls.at(-1),'unitOverview');
+selected='child-game';section=root;go('appBackPop139()');assert.equal(calls.at(-1),'gameHub');
+go('parentMode=true');selected='parent-settings-nav';go('appBackPop139()');assert.equal(calls.at(-1),'parentDashboard');
+selected='parent-report-nav';go('appBackPop139()');assert.equal(calls.at(-1),'lock-parent');
+go('parentMode=false');asked=false;assert.equal(go('appExit139()'),false);asked=true;assert.equal(go('appExit139()'),true);assert.match(panel.innerHTML,/다시 탐험하기/);assert.equal(calls.at(-1),'back');
+assert(go('appBackLeaving139'));go('appBackPop139()');assert.equal(calls.at(-1),'back');go('appRestart139()');assert.equal(calls.at(-1),'todayLearning');assert(!go('appBackLeaving139'));
+console.log('NAV139: same-document guard, root, pause, dialog, failed draft, recording, nested menu, parent lock, explicit exit and restart passed');

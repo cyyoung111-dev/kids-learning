@@ -17,7 +17,9 @@ function buildLearningPlan(day){
  let dow=new Date(day+'T12:00:00').getDay(),n=state.config.days?.[dow]??(dow===0?(state.config.sunday??15):dow===5?(state.config.friday??15):dow===6?(state.config.weekend??20):(state.config.weekday??25));
  const g=grade(day),levels=Object.fromEntries(subjects.map(s=>[s,chooseLevel(s,day)])),p={version:28,mathVariants124:true,readingExtension109:true,readingExtension111:true,readingGuided112:true,readingDeep113:true,readingExtension115:true,readingExtension117:true,grade:g,level:levels['수학'],levels,targets:allocate(n,readingPool93(g,levels['문해력']).length,english90Pool(g).length),answers:{},questions:{}};
  const reading=readingSchedule93(state,g,levels['문해력'],day);p.readingOrder=reading.order;p.readingFocus=reading.focus;p.englishFocus=englishFocus82(state,g,day);const e=english90Schedule(state,g,day);p.englishOrder=e.order;p.englishFrame90=e.frame;p.mathFocus=mathFocus82(state,g,day,false,levels['수학'])?.skill||null;
- return addLanguageMaintenance123(state,addLanguageProbes121(state,addMathBridge124(state,addMathProbe120(state,assignLearningRotation78(state,p,day),day),day),day),day)
+ const built=addLanguageMaintenance123(state,addLanguageProbes121(state,addMathBridge124(state,addMathProbe120(state,assignLearningRotation78(state,p,day),day),day),day),day);
+ built.schoolChoices139=true;
+ for(const [k,q] of Object.entries(built.questions||{}))built.questions[k]=schoolFourth139(q,k.split(":")[0],q.grade||g,day+":"+k);return built
 }
 function canRebuildUntouched(day,p){
  if(!p||Object.keys(p.answers||{}).length)return false;
@@ -280,10 +282,10 @@ function selectProfile(id){
 }
 function explorerProfile(id){try{return id===activeProfile?state:profileFromRaw(id,localStorage.getItem(profileKey(id)))}catch{return freshProfile()}}
 function characterOptions(){return explorerNames.map((name,i)=>[i,name])}
-function profileCharacter(id){const raw=explorerProfile(id),newer=typeof explorerActive132==='function'?explorerActive132(raw,'character'):null;if(newer!==null)return newer;const extra=explorerActive97(raw,'character'),n=raw.explorerStyle?.character;if(extra!==null)return extra;if(explorerOwned(raw,explorerItem('character',n)))return n;if(Number.isInteger(raw.profileCharacter)&&raw.profileCharacter>=0&&raw.profileCharacter<6)return raw.profileCharacter;return id==='primary'?1:4}
-function profileAccessory(id){const raw=explorerProfile(id),newer=typeof explorerActive132==='function'?explorerActive132(raw,'accessory'):null;if(newer!==null)return newer;const extra=explorerActive97(raw,'accessory'),n=raw.explorerStyle?.accessory;if(extra!==null)return extra;if(explorerOwned(raw,explorerItem('accessory',n)))return n;return Number.isInteger(raw.profileAccessory)&&raw.profileAccessory>=0&&raw.profileAccessory<4?raw.profileAccessory:0}
-function profileBackground(id){const raw=explorerProfile(id),newer=typeof explorerActive132==='function'?explorerActive132(raw,'background'):null;if(newer!==null)return newer;const extra=explorerActive97(raw,'background'),n=raw.explorerStyle?.background;if(extra!==null)return extra;return explorerOwned(raw,explorerItem('background',n))?n:0}
-function profilePet132(id){return typeof explorerActive132==='function'?(explorerActive132(explorerProfile(id),'pet')??0):0}
+function profileCharacter(id){const raw=explorerProfile(id),latest=explorerActive139(raw,'character');if(latest!==null)return latest;const newer=typeof explorerActive132==='function'?explorerActive132(raw,'character'):null;if(newer!==null)return newer;const extra=explorerActive97(raw,'character'),n=raw.explorerStyle?.character;if(extra!==null)return extra;if(explorerOwned(raw,explorerItem('character',n)))return n;if(Number.isInteger(raw.profileCharacter)&&raw.profileCharacter>=0&&raw.profileCharacter<6)return raw.profileCharacter;return id==='primary'?1:4}
+function profileAccessory(id){const raw=explorerProfile(id),latest=explorerActive139(raw,'accessory');if(latest!==null)return latest;const newer=typeof explorerActive132==='function'?explorerActive132(raw,'accessory'):null;if(newer!==null)return newer;const extra=explorerActive97(raw,'accessory'),n=raw.explorerStyle?.accessory;if(extra!==null)return extra;if(explorerOwned(raw,explorerItem('accessory',n)))return n;return Number.isInteger(raw.profileAccessory)&&raw.profileAccessory>=0&&raw.profileAccessory<4?raw.profileAccessory:0}
+function profileBackground(id){const raw=explorerProfile(id),latest=explorerActive139(raw,'background');if(latest!==null)return latest;const newer=typeof explorerActive132==='function'?explorerActive132(raw,'background'):null;if(newer!==null)return newer;const extra=explorerActive97(raw,'background'),n=raw.explorerStyle?.background;if(extra!==null)return extra;return explorerOwned(raw,explorerItem('background',n))?n:0}
+function profilePet132(id){const p=explorerProfile(id);return explorerActive139(p,'pet')??explorerActive132(p,'pet')??0}
 function renderProfilePicker(){const el=$('profile-picker');if(!el)return;el.hidden=parentMode;el.innerHTML=familyIds.map(id=>{const index=profileCharacter(id),nickname=typeof explorerNickname132==='function'?explorerNickname132(explorerProfile(id)):'',label=nickname||explorerNames[index];return '<button type="button" class="profile-card" aria-pressed="'+(id===activeProfile)+'" data-profile="'+id+'" onclick="selectChildProfile(this.dataset.profile)">'+explorerPortrait(index,profileAccessory(id),true,profileBackground(id),id===activeProfile?'idle':'static',profilePet132(id))+'<strong>'+(id==='primary'?'첫째':'둘째')+'</strong><small>'+(id===activeProfile?(storageBlocked?'기록 확인 필요':nickname?learningEscape(nickname)+' · 학습 중':'학습 중'):learningEscape(label))+'</small></button>'}).join('')+'<button type="button" class="character-customize" onclick="navigate(characterScreen)"><span aria-hidden="true">✦ </span>내 캐릭터 꾸미기</button><div id="profile-wallet127" hidden></div>'}
 function refreshProfileWallet127(){
  const el=$('profile-wallet127');if(!el)return;
@@ -295,26 +297,26 @@ function explorerRewardPanel(s,compact=false,reward=null){
  return '<div class="explorer-wallet'+(compact?' compact-wallet':'')+'"><div class="wallet-level"><strong>🏅 Lv. '+g.level+' · 탐험가</strong><progress aria-label="다음 탐험 레벨" max="60" value="'+g.progress+'"></progress><small>다음 레벨까지 '+g.next+' XP · 누적 '+g.xp+' XP</small></div><div class="wallet-coins"><strong>🪙 '+g.coins+' 코인</strong><small>학습으로 얻은 꾸미기 전용</small></div></div>'+(parentMode&&g.shortfall>0?'<p class="storage-health" role="status">코인 정산 부족 '+learningEscape(String(g.shortfall))+'개 · 누적 획득 '+g.earned+'개, 사용 '+g.spent+'개. 구매 기록은 유지됩니다. 가족 기기를 모두 최신 버전으로 업데이트한 뒤 동기화 상태를 확인하세요.</p>':'')
 }
 function explorerShopButton(kind,k,selected,g,i,a,b,pet=0){
- const item=explorerItem(kind,k),owned=explorerUnlocked95(state,item,g.level),ready=owned||item.price>0&&g.level>=item.level&&g.coins>=item.price,fn=kind==='character'?'chooseCharacter':kind==='accessory'?'chooseAccessory':kind==='pet'?'choosePet132':'chooseBackground';
+ const item=explorerItem(kind,k),gate=explorerEligibility139(state,item,g),owned=gate.unlocked,ready=owned||gate.canBuy,fn=kind==='character'?'chooseCharacter':kind==='accessory'?'chooseAccessory':kind==='pet'?'choosePet132':'chooseBackground';
  const pic=kind==='character'?explorerPortrait(k,a,true,b,'static',pet):explorerItemArt95(kind,k);
- const status=owned?(selected?'착용 중':'사용 가능'):item.price===0?'Lv. '+item.level+' 달성 시 열림':g.level<item.level?'Lv. '+item.level+' · '+item.price+' 코인':ready?item.price+' 코인으로 열기':item.price+' 코인 필요';
+ const milestone='학습 '+gate.days+'/'+gate.required+'일 · Lv. '+item.level;const status=owned?(selected?'착용 중':'사용 가능'):!gate.gate?milestone+(item.price>0?' · '+item.price+' 코인':''):ready?item.price+' 코인으로 열기':item.price+' 코인 필요';
  const tier=kind==='pet'&&k>0?'학습 보상':item.price>0?'코인 아이템':item.level===1?'기본 제공':'레벨 보상';
- const actionName=owned?item.name:item.price===0?item.name+' 레벨 '+item.level+' 해금':item.name+' '+item.price+'코인으로 열기';
+ const actionName=owned?item.name:item.price===0?item.name+' 학습 '+gate.required+'일 및 레벨 '+item.level+' 해금':item.name+' '+item.price+'코인으로 열기';
  return '<article class="shop-tile95"><button type="button" data-shop-item="'+item.id+'" aria-label="'+learningEscape(actionName)+'" aria-pressed="'+selected+'" '+(!ready?'disabled':'')+' onclick="'+(owned?fn+'('+k+')':'unlockExplorer(&#39;'+kind+'&#39;,'+k+')')+'">'+pic+'<strong>'+learningEscape(item.name)+'</strong>'+(tier?'<span class="shop-tier132">'+tier+'</span>':'')+'<small class="shop-status">'+status+'</small></button><button type="button" class="shop-preview95" aria-label="'+learningEscape(item.name+' 미리보기')+'" onclick="previewExplorer95(&#39;'+kind+'&#39;,'+k+')">미리보기</button></article>'
 }
 let explorerPreview95=null,explorerPreviewTarget98=null;
-function explorerPreviewDecision98(item,g,unlocked,selected){
+function explorerPreviewDecision98(item,g,unlocked,selected,eligibility=null){
  if(!item)return {disabled:true,label:'미리 볼 아이템을 골라요',detail:''};
  if(selected)return {disabled:true,label:'이미 착용 중',detail:'현재 사용 중인 아이템이에요.'};
  if(unlocked)return {disabled:false,label:'미리 본 아이템 착용',detail:'이 아이템만 착용해요. 코인 차감 없음.'};
- if(item.price>0&&g.level>=item.level&&g.coins>=item.price)return {disabled:false,label:item.price+' 코인으로 열고 착용',detail:'코인을 사용하기 전에 한번 더 확인해요.'};
- const detail=g.level<item.level?'탐험 레벨 '+item.level+'에 열려요.':item.price+' 코인이 필요해요.';
+ if(eligibility?eligibility.canBuy:item.price>0&&g.level>=item.level&&g.coins>=item.price)return {disabled:false,label:item.price+' 코인으로 열고 착용',detail:'코인을 사용하기 전에 한번 더 확인해요.'};
+ const detail=eligibility&&!eligibility.gate?'학습 '+eligibility.days+'/'+eligibility.required+'일 · 탐험 레벨 '+item.level+'에서 열려요.':g.level<item.level?'탐험 레벨 '+item.level+'에 열려요.':item.price+' 코인이 필요해요.';
  return {disabled:true,label:'아직 잠겨 있어요',detail};
 }
 function renderExplorerPreviewAction98(item,saved){
  const button=$('explorer-preview-apply98'),back=$('explorer-preview-return98'),detail=$('explorer-preview-detail98');
  if(!button||!back||!detail)return;
- const g=explorerRewardSummary(state),d=explorerPreviewDecision98(item,g,item&&explorerUnlocked95(state,item,g.level),item&&saved[item.kind]===item.index);
+ const g=explorerRewardSummary(state),gate=explorerEligibility139(state,item,g),d=explorerPreviewDecision98(item,g,gate.unlocked,item&&saved[item.kind]===item.index,gate);
  button.hidden=!item;button.disabled=d.disabled;button.textContent=d.label;detail.textContent=d.detail;back.hidden=!explorerPreviewTarget98;const reset=$('explorer-preview-reset129');if(reset)reset.hidden=!item||!explorerPreview95||Object.keys(saved).every(k=>explorerPreview95[k]===saved[k]);
 }
 function plazaTile98(item,preview=false){
@@ -331,9 +333,9 @@ function returnExplorerPreview98(){
 }
 function applyExplorerPreview98(){
  if(parentMode||!explorerPreviewTarget98||!document.querySelector?.('.character-preview'))return false;
- const item=explorerPreviewTarget98,g=explorerRewardSummary(state),owned=explorerUnlocked95(state,item,g.level);
+ const item=explorerPreviewTarget98,g=explorerRewardSummary(state),gate=explorerEligibility139(state,item,g),owned=gate.unlocked;
  const saved={character:profileCharacter(activeProfile),accessory:profileAccessory(activeProfile),background:profileBackground(activeProfile),pet:profilePet132(activeProfile)};
- if(explorerPreviewDecision98(item,g,owned,saved[item.kind]===item.index).disabled)return false;
+ if(explorerPreviewDecision98(item,g,owned,saved[item.kind]===item.index,gate).disabled)return false;
  if(!owned&&item.price>0&&!confirm(item.name+'을(를) '+item.price+' 코인으로 열고 착용할까요?'))return false;
  return changeExplorer(item.kind,item.index,!owned);
 }
@@ -352,8 +354,8 @@ function previewExplorer95(kind,k){
 
 function explorerShopOrder132(kind,n){const order=Array.from({length:n},(_,i)=>i),base=i=>{const item=explorerItem(kind,i);return item.price===0&&item.level===1?0:1};return order.sort((a,b)=>base(a)-base(b)||a-b)}
 function characterScreen(category='character'){
- if(parentMode)return;markMainMenu(null);stopVoice();draftReset();current=null;const i=profileCharacter(activeProfile),a=profileAccessory(activeProfile),b=profileBackground(activeProfile),pet=profilePet132(activeProfile),g=explorerRewardSummary(state);explorerPreview95={character:i,accessory:a,background:b,pet};explorerPreviewTarget98=null;
- $('app').innerHTML='<section class="explorer-shop"><h2>내 탐험 캐릭터</h2><p>좋아하는 탐험가를 골라 꾸며요. 새 컬렉션은 학습 레벨을 올려 열고, 잠긴 아이템도 미리 볼 수 있어요.</p>'+explorerRewardPanel(state,false,g)+'<div class="character-preview"><button type="button" class="explorer-greet" aria-label="캐릭터 인사하기" onclick="greetExplorer(this)">'+explorerPortrait(i,a,true,b,'idle',pet)+'</button><div><p class="art95-kicker">나의 탐험가</p><h3 id="explorer-preview-name95">'+explorerNames[i]+'</h3><p id="explorer-preview-style95">'+explorerAccessories[a]+' · '+explorerBackgrounds[b]+(pet?' · '+explorerPets132[pet]:'')+'</p><p id="explorer-preview-note95" class="art95-preview-label" aria-live="polite">현재 착용 중</p><div class="shop-preview-actions98"><button type="button" id="explorer-preview-apply98" hidden disabled onclick="applyExplorerPreview98()">미리 본 아이템 착용</button><button type="button" id="explorer-preview-return98" hidden onclick="returnExplorerPreview98()">목록으로 돌아가기</button><button type="button" id="explorer-preview-reset129" class="shop-preview-reset95" hidden onclick="previewExplorer95(&#39;current&#39;,0)">원래 착용 보기</button></div><p id="explorer-preview-detail98" aria-live="polite"></p><small>'+(activeProfile==='primary'?'첫째':'둘째')+'의 캐릭터</small><p id="explorer-greeting-message" class="explorer-greeting-message" aria-live="polite">캐릭터를 눌러 인사해 봐요!</p></div></div><form class="explorer-name-form132" onsubmit="event.preventDefault();saveExplorerName132()"><label for="explorer-nickname132">내 탐험가 이름</label><div><input id="explorer-nickname132" type="text" maxlength="40" autocomplete="off" placeholder="별명을 입력해요" value="'+learningEscape(explorerNickname132(state))+'"><button type="submit">이름 저장</button></div><small id="explorer-name-status132" role="status">이름은 자녀별로 저장돼요.</small></form><div class="shop-jump shop-jump98" aria-label="꾸미기 종류 선택"><button data-shop-tab130="character" aria-pressed="true" onclick="scrollExplorerShop(&#39;shop-characters&#39;)">캐릭터</button><button data-shop-tab130="accessory" aria-pressed="false" onclick="scrollExplorerShop(&#39;shop-accessories&#39;)">액세서리</button><button data-shop-tab130="background" aria-pressed="false" onclick="scrollExplorerShop(&#39;shop-backgrounds&#39;)">배경</button><button data-shop-tab130="pet" aria-pressed="false" onclick="scrollExplorerShop(&#39;shop-pets132&#39;)">펫</button></div><div data-shop-panel130="character"><h3 id="shop-characters">캐릭터 · '+explorerNames.length+'종</h3><div class="character-grid">'+explorerShopOrder132('character',explorerNames.length).map(k=>explorerShopButton('character',k,k===i,g,i,a,b,pet)).join('')+'</div></div><div data-shop-panel130="accessory" hidden><h3 id="shop-accessories">액세서리 · '+explorerAccessories.length+'종</h3><div class="accessory-grid">'+explorerShopOrder132('accessory',explorerAccessories.length).map(k=>explorerShopButton('accessory',k,k===a,g,i,a,b,pet)).join('')+'</div></div><div data-shop-panel130="background" hidden><h3 id="shop-backgrounds">배경 · '+explorerBackgrounds.length+'종</h3><div class="character-grid background-grid">'+explorerShopOrder132('background',explorerBackgrounds.length).map(k=>explorerShopButton('background',k,k===b,g,i,a,b,pet)).join('')+'</div></div><div data-shop-panel130="pet" hidden><h3 id="shop-pets132">펫 · 보상 10종</h3><p>학습 레벨을 올려 만나는 친구예요. 펫은 코인으로 살 수 없어요.</p><div class="character-grid pet-grid132">'+explorerPets132.map((_,k)=>explorerShopButton('pet',k,k===pet,g,i,a,b,pet)).join('')+'</div></div><details class="reward-rules"><summary>경험치와 코인은 어떻게 모아요?</summary><p>새 학습 한 문항 +2 XP, 5문항마다 1코인. 한 과목 완료 +8 XP·2코인, 배정된 하루 학습 완료 +10 XP·3코인.</p><p>처음 성공한 오답 복습 +3 XP, 다섯 문제마다 1코인. 자유학습 5문항 완료는 과목별 하루 1번 +5 XP·1코인, 입학 전 일일 놀이 완료 +15 XP·3코인.</p><p>틀렸어도 새 문제를 진지하게 풀면 경험치를 얻어요. 같은 문제 재채점이나 게임 반복으로 코인을 받지 않아요. 별은 기존 마을과 탐험 친구에 사용하는 별도 보상이에요. 실제 돈이나 결제는 없어요.</p></details>'+(g.shortfall?'<p class="muted">복원된 학습 기록과 아이템의 잔액 차이가 있어요. 이미 가진 꾸밈은 유지하며 새 구매는 코인이 충분할 때만 가능해요.</p>':'')+'<button onclick="navigate(home)">학습 화면으로</button></section>';selectShopPanel130(category);draftBind({key:'ui-explorer-name132',ids:['explorer-nickname132']})
+ if(parentMode)return;markMainMenu(null);stopVoice();draftReset();current=null;const i=profileCharacter(activeProfile),a=profileAccessory(activeProfile),b=profileBackground(activeProfile),pet=profilePet132(activeProfile),g={...explorerRewardSummary(state),legacyLevel139:explorerOldReward139(state).level};explorerPreview95={character:i,accessory:a,background:b,pet};explorerPreviewTarget98=null;
+ $('app').innerHTML='<section class="explorer-shop"><h2>내 탐험 캐릭터</h2><p>좋아하는 탐험가를 골라 꾸며요. 새 컬렉션은 서로 다른 날에 꾸준히 학습하고 레벨을 올리면 열려요. 잠긴 아이템도 미리 볼 수 있어요.</p>'+explorerRewardPanel(state,false,g)+'<div class="character-preview"><button type="button" class="explorer-greet" aria-label="캐릭터 인사하기" onclick="greetExplorer(this)">'+explorerPortrait(i,a,true,b,'idle',pet)+'</button><div><p class="art95-kicker">나의 탐험가</p><h3 id="explorer-preview-name95">'+explorerNames[i]+'</h3><p id="explorer-preview-style95">'+explorerAccessories[a]+' · '+explorerBackgrounds[b]+(pet?' · '+explorerPets132[pet]:'')+'</p><p id="explorer-preview-note95" class="art95-preview-label" aria-live="polite">현재 착용 중</p><div class="shop-preview-actions98"><button type="button" id="explorer-preview-apply98" hidden disabled onclick="applyExplorerPreview98()">미리 본 아이템 착용</button><button type="button" id="explorer-preview-return98" hidden onclick="returnExplorerPreview98()">목록으로 돌아가기</button><button type="button" id="explorer-preview-reset129" class="shop-preview-reset95" hidden onclick="previewExplorer95(&#39;current&#39;,0)">원래 착용 보기</button></div><p id="explorer-preview-detail98" aria-live="polite"></p><small>'+(activeProfile==='primary'?'첫째':'둘째')+'의 캐릭터</small><p id="explorer-greeting-message" class="explorer-greeting-message" aria-live="polite">캐릭터를 눌러 인사해 봐요!</p><div class="explorer-motion139" aria-label="캐릭터 동작"><button type="button" onclick="playExplorerMotion139(&#39;dance&#39;)">춤추기</button><button type="button" onclick="playExplorerMotion139(&#39;spin&#39;)">빙글 돌기</button><button type="button" onclick="playExplorerMotion139(&#39;think&#39;)">생각하기</button><button type="button" onclick="playExplorerMotion139(&#39;pet&#39;)">펫과 놀기</button></div></div></div><form class="explorer-name-form132" onsubmit="event.preventDefault();saveExplorerName132()"><label for="explorer-nickname132">내 탐험가 이름</label><div><input id="explorer-nickname132" type="text" maxlength="40" autocomplete="off" placeholder="별명을 입력해요" value="'+learningEscape(explorerNickname132(state))+'"><button type="submit">이름 저장</button></div><small id="explorer-name-status132" role="status">이름은 자녀별로 저장돼요.</small></form><div class="shop-jump shop-jump98" aria-label="꾸미기 종류 선택"><button data-shop-tab130="character" aria-pressed="true" onclick="scrollExplorerShop(&#39;shop-characters&#39;)">캐릭터</button><button data-shop-tab130="accessory" aria-pressed="false" onclick="scrollExplorerShop(&#39;shop-accessories&#39;)">액세서리</button><button data-shop-tab130="background" aria-pressed="false" onclick="scrollExplorerShop(&#39;shop-backgrounds&#39;)">배경</button><button data-shop-tab130="pet" aria-pressed="false" onclick="scrollExplorerShop(&#39;shop-pets132&#39;)">펫</button></div><div data-shop-panel130="character"><h3 id="shop-characters">캐릭터 · '+explorerNames.length+'종</h3><div class="character-grid">'+explorerShopOrder132('character',explorerNames.length).map(k=>explorerShopButton('character',k,k===i,g,i,a,b,pet)).join('')+'</div></div><div data-shop-panel130="accessory" hidden><h3 id="shop-accessories">액세서리 · '+explorerAccessories.length+'종</h3><div class="accessory-grid">'+explorerShopOrder132('accessory',explorerAccessories.length).map(k=>explorerShopButton('accessory',k,k===a,g,i,a,b,pet)).join('')+'</div></div><div data-shop-panel130="background" hidden><h3 id="shop-backgrounds">배경 · '+explorerBackgrounds.length+'종</h3><div class="character-grid background-grid">'+explorerShopOrder132('background',explorerBackgrounds.length).map(k=>explorerShopButton('background',k,k===b,g,i,a,b,pet)).join('')+'</div></div><div data-shop-panel130="pet" hidden><h3 id="shop-pets132">펫 · 보상 '+(explorerPets132.length-1)+'종</h3><p>꾸준히 학습한 날짜와 레벨로 만나는 친구예요. 펫은 코인으로 살 수 없어요.</p><div class="character-grid pet-grid132">'+explorerPets132.map((_,k)=>explorerShopButton('pet',k,k===pet,g,i,a,b,pet)).join('')+'</div></div><details class="reward-rules"><summary>경험치와 코인은 어떻게 모아요?</summary><p>새 학습 한 문항 +2 XP, 5문항마다 1코인. 한 과목 완료 +8 XP·2코인, 배정된 하루 학습 완료 +10 XP·3코인.</p><p>처음 성공한 오답 복습 +3 XP, 다섯 문제마다 1코인. 자유학습 5문항 완료는 과목별 하루 1번 +5 XP·1코인, 입학 전 일일 놀이 완료 +15 XP·3코인.</p><p>틀렸어도 새 문제를 진지하게 풀면 경험치를 얻어요. 같은 문제 재채점이나 게임 반복으로 코인을 받지 않아요. 별은 기존 마을과 탐험 친구에 사용하는 별도 보상이에요. 실제 돈이나 결제는 없어요.</p></details>'+(g.shortfall?'<p class="muted">복원된 학습 기록과 아이템의 잔액 차이가 있어요. 이미 가진 꾸밈은 유지하며 새 구매는 코인이 충분할 때만 가능해요.</p>':'')+'<button onclick="navigate(home)">학습 화면으로</button></section>';selectShopPanel130(category);draftBind({key:'ui-explorer-name132',ids:['explorer-nickname132']})
 }
 function saveExplorerName132(){
  if(parentMode||holdLearning())return false;const input=$('explorer-nickname132'),status=$('explorer-name-status132');if(!input||!status)return false;const name=normalizeExplorerName132(input.value);if(!validExplorerName132(name)){status.textContent='20글자 이내로 이름을 적어 주세요.';return false}
@@ -368,9 +370,21 @@ function greetExplorer(el){
  const message=$('explorer-greeting-message');if(message)message.textContent='안녕! 오늘도 함께 탐험하자! 👋';
  if(typeof window!=='undefined'&&typeof window.matchMedia==='function'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return true;
  const timer=explorerMotionTimers.get(svg);if(timer)clearTimeout(timer);
- svg.classList.remove('explorer-greeting');void svg.getBoundingClientRect().width;
+ svg.classList.remove('explorer-greeting','explorer-dance139','explorer-spin139','explorer-think139','explorer-playpet139');void svg.getBoundingClientRect().width;
  svg.classList.add('explorer-greeting');
  const id=setTimeout(()=>{svg.classList.remove('explorer-greeting');explorerMotionTimers.delete(svg)},900);explorerMotionTimers.set(svg,id);return true
+}
+// A finite, decorative action. It never saves learning or grants rewards.
+function playExplorerMotion139(kind){
+ const moves={dance:['explorer-dance139','신나게 춤춰요! 🎵',1400],spin:['explorer-spin139','빙글, 안녕! ✨',900],think:['explorer-think139','음, 좋은 생각이 떠오르려 해요. 💭',1200],pet:['explorer-playpet139','우리 함께 놀자! 🐾',1250]},move=moves[kind];
+ if(parentMode||!move)return false;const svg=document.querySelector?.('.character-preview .explorer-portrait'),message=$('explorer-greeting-message');if(!svg||!message)return false;
+ if(kind==='pet'&&svg.getAttribute('data-pet')==='0'){message.textContent='펫을 만나면 함께 놀 수 있어요.';return false}
+ message.textContent=move[1];
+ const timer=explorerMotionTimers.get(svg);if(timer)clearTimeout(timer);
+ for(const x of Object.values(moves))svg.classList.remove(x[0]);svg.classList.remove('explorer-greeting');
+ if(typeof window!=='undefined'&&window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return true;
+ void svg.getBoundingClientRect().width;svg.classList.add(move[0]);explorerMotionTimers.set(svg,setTimeout(()=>{svg.classList.remove(move[0]);explorerMotionTimers.delete(svg)},move[2]));
+ return true
 }
 function explorerCelebrationMarkup(label){
  return '<div class="explorer-celebration" role="status">'+explorerPortrait(profileCharacter(activeProfile),profileAccessory(activeProfile),true,profileBackground(activeProfile),'celebrate',profilePet132(activeProfile))+'<span>'+learningEscape(label)+' 🎉</span></div>'
@@ -385,11 +399,16 @@ function saveIdentity(key,value){const before=state[key];state[key]=value;if(!sa
 function changeExplorer(kind,index,buy=false){
  if(parentMode||holdLearning()||!flushDrafts79())return false;
  const item=explorerItem(kind,index);if(!item)return false;
- const owned=explorerUnlocked95(state,item);if(!owned){const g=explorerRewardSummary(state);if(item.price===0||!buy||g.level<item.level||g.coins<item.price)return false}
+ const gate=explorerEligibility139(state,item),owned=gate.unlocked;if(!owned&&(!buy||!gate.canBuy))return false
  const priorStyle=state.explorerStyle,priorCharacter=state.profileCharacter,priorAccessory=state.profileAccessory;
  const oldStyle=priorStyle||{version:1,owned:[]},style={...oldStyle,owned:oldStyle.owned.slice()};
  if(!owned&&item.price>0&&!explorerNewItem132(item))style.owned.push(item.id);
  const earned=new Set(oldStyle.freeEarned95||[]);for(const id of Object.keys(explorerLevelGate95)){const prior=explorerItemById(id);if(legacyEquipped95(state,prior))earned.add(id)}if(explorerLevelGate95[item.id])earned.add(item.id);if(earned.size)style.freeEarned95=[...earned];
+ if(explorerNewItem139(item)){
+  const prev=style.extra139||{version:1,earned:[],active:{}};
+  style.extra139={version:1,earned:[...new Set([...prev.earned,item.id])],active:{...prev.active,[kind]:{index,base:explorerBaseToken139(state,kind)}}};
+ }else{
+  if(style.extra139?.active?.[kind]){style.extra139={...style.extra139,active:{...style.extra139.active}};delete style.extra139.active[kind]}
  if(explorerNewItem132(item)){
   const prev=style.extra132||{version:1,earned:[],active:{}};
   style.extra132={version:1,earned:[...new Set([...prev.earned,item.id])],active:{...prev.active,[kind]:{index,base:explorerBaseToken132(state,kind)}}};
@@ -406,7 +425,8 @@ function changeExplorer(kind,index,buy=false){
  else style[kind]=index;
  }
  }
- if(priorStyle||style.extra97||style.extra132||style.owned.length||style.freeEarned95?.length||style.character!=null||style.accessory!=null||style.background!=null)state.explorerStyle=style;
+ }
+ if(priorStyle||style.extra97||style.extra132||style.extra139||style.owned.length||style.freeEarned95?.length||style.character!=null||style.accessory!=null||style.background!=null)state.explorerStyle=style;
  if(!save(true)){if(priorStyle===undefined)delete state.explorerStyle;else state.explorerStyle=priorStyle;if(priorCharacter===undefined)delete state.profileCharacter;else state.profileCharacter=priorCharacter;if(priorAccessory===undefined)delete state.profileAccessory;else state.profileAccessory=priorAccessory;alert(rewardRetryMessage81(studySaveRetrySafe()));return false}
  renderProfilePicker();characterScreen(kind);plazaTile98(item);return true
 }
@@ -414,7 +434,7 @@ function chooseCharacter(i){return changeExplorer('character',i)}
 function chooseAccessory(i){return changeExplorer('accessory',i)}
 function chooseBackground(i){return changeExplorer('background',i)}
 function choosePet132(i){return changeExplorer('pet',i)}
-function unlockExplorer(kind,i){const item=explorerItem(kind,i);if(explorerNewItem132(item)&&item.price>0&&!explorerUnlocked95(state,item)){const g=explorerRewardSummary(state);if(parentMode||g.level<item.level||g.coins<item.price)return false;if(!confirm(item.name+'을(를) '+item.price+' 코인으로 열고 착용할까요?'))return false}return changeExplorer(kind,i,true)}
+function unlockExplorer(kind,i){const item=explorerItem(kind,i);if(explorerNewItem132(item)&&item.price>0&&!explorerEligibility139(state,item).unlocked){if(parentMode||!explorerEligibility139(state,item).canBuy)return false;if(!confirm(item.name+'을(를) '+item.price+' 코인으로 열고 착용할까요?'))return false}return changeExplorer(kind,i,true)}
 // UI-only focus preference uses the existing profile-scoped auxiliary store.
 // It is independent of scores, and a failed save cannot trap a child in focus mode.
 const studyFocusOverrides={};

@@ -130,7 +130,7 @@ const server=http.createServer((req,res)=>{
   }
   await dp.getByRole('heading',{name:'기초 진단 완료!'}).waitFor();
   const placement=await dp.evaluate(()=>({d:state.diagnostic,records:Object.keys(state.records).length,history:state.history?.length||0,stars:state.stars}));
-  assert.deepEqual(Object.values(placement.d.scores).map(s=>s.level),[2,0,1]);assert.equal(placement.d.version,5);assert.equal(placement.d.readingSkills['이유·관계 생각하기'].correct,3);assert.equal(placement.records,0);assert.equal(placement.history,0);assert.equal(placement.stars,0);
+  assert.deepEqual(Object.values(placement.d.scores).map(s=>s.level),[2,0,1]);assert.equal(placement.d.version,6);assert.equal(placement.d.readingSkills['이유·관계 생각하기'].correct,3);assert.equal(placement.records,0);assert.equal(placement.history,0);assert.equal(placement.stars,0);
   await dp.getByRole('button',{name:'학습 시작',exact:true}).click();
   const firstPlan=await dp.evaluate(()=>plan());assert.equal(firstPlan.version,28);assert.equal(firstPlan.englishFocus,'표현 연습');assert.equal(firstPlan.questions['영어:0'].englishSkill,'표현 연습');assert.deepEqual(firstPlan.levels,{'문해력':2,'수학':0,'영어':1});
   await openParent(dp);await dp.getByText('진단·다음 학습 추천',{exact:true}).click();assert.match(await dp.locator('#app').innerText(),/기초 진단.*추천 시작 수준/);
@@ -493,7 +493,7 @@ const server=http.createServer((req,res)=>{
   const originalAcademic=await wp.evaluate(()=>JSON.stringify({records:state.records,history:state.history,diagnostic:state.diagnostic}));
   const viewFit=async()=>{const o=await wp.evaluate(()=>({w:document.documentElement.scrollWidth,v:innerWidth,small:[...document.querySelectorAll('button')].filter(b=>b.getClientRects().length&&b.getBoundingClientRect().height<43).map(b=>b.textContent)}));assert(o.w<=o.v+1&&o.small.length===0,JSON.stringify(o))};
   await wp.getByRole('button',{name:'내 캐릭터 꾸미기',exact:true}).click();await viewFit();
-  assert.equal(await wp.locator('[data-shop-item^="character:"]').count(),34);assert.equal(await wp.locator('[data-shop-item^="accessory:"]').count(),30);assert.equal(await wp.locator('[data-shop-item^="background:"]').count(),28);assert.equal(await wp.locator('[data-shop-item^="pet:"]').count(),11);
+  assert.equal(await wp.locator('[data-shop-item^="character:"]').count(),38);assert.equal(await wp.locator('[data-shop-item^="accessory:"]').count(),34);assert.equal(await wp.locator('[data-shop-item^="background:"]').count(),32);assert.equal(await wp.locator('[data-shop-item^="pet:"]').count(),15);
   await wp.getByRole('button',{name:'곰',exact:true}).click();await wp.locator('[data-shop-tab130=accessory]').click();await wp.getByRole('button',{name:'별 배지',exact:true}).click();
   assert.equal(await wp.locator('.profile-card[data-profile="primary"] svg').getAttribute('data-explorer'),'5');assert.equal(await wp.locator('.profile-card[data-profile="primary"] svg').getAttribute('data-accessory'),'2');
   assert.equal(await wp.evaluate(()=>state.avatar),1);assert.equal(await wp.evaluate(()=>state.stars),15);

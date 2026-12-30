@@ -718,7 +718,7 @@ function validGraph23(q){
  const m=q?.graph23,a=q?.art;
  if(!m||!['build','scale'].includes(m.kind)||!Number.isInteger(m.theme)||!graph23Themes[m.theme]||![1,2,5].includes(m.scale)||!Array.isArray(m.values)||m.values.length!==3||!m.values.every(x=>Number.isInteger(x)&&x>=1&&x<=7)||!Number.isInteger(m.row)||m.row<0||m.row>2||q.unit!=='math-data'||q.grade3?.standard!=='4수04-01'||!a||a.kind!=='grade3-graph-'+m.kind)return false;
  if(!Array.isArray(a.values)||a.values.length!==3||a.values.some((x,i)=>x!==m.values[i])||a.theme!==m.theme||a.scale!==m.scale||a.row!==m.row)return false;
- return m.kind==='build'?q.grade3.skill==='graph-build'&&q.answer===String(m.values[m.row])&&!q.opts:q.grade3.skill==='graph-scale'&&q.answer===String(m.scale)&&Array.isArray(q.opts)&&q.opts.length===3&&new Set(q.opts).size===3&&q.opts.every(x=>['1','2','5'].includes(x))
+ return m.kind==='build'?q.grade3.skill==='graph-build'&&q.answer===String(m.values[m.row])&&!q.opts:q.grade3.skill==='graph-scale'&&q.answer===String(m.scale)&&Array.isArray(q.opts)&&q.opts.length===(q.choiceCount139===4?4:3)&&new Set(q.opts).size===q.opts.length&&q.opts.every(x=>(q.choiceCount139===4?['1','2','3','5']:['1','2','5']).includes(x))
 }
 function generateMath23(ctx,i,forcedUnit){
  const p=ctx.plan,g=diagnosticGrade(p.grade),level=p.levels?.['수학']??1,term=mathContentTerm120(ctx);
@@ -943,6 +943,10 @@ function assignLearningRotation78(profile,p,day){
  return p
 }
 function rotationQuestionForSlot78(ctx,slot){
+ const q=rotationQuestionBase139(ctx,slot);
+ return ctx.plan?.schoolChoices139===true?schoolFourth139(q,ctx.subject,q.grade||ctx.plan.grade,ctx.date+":"+ctx.subject+":"+slot):q;
+}
+function rotationQuestionBase139(ctx,slot){
  const p=ctx.plan,index=p.rotation78?.indices?.[ctx.subject]?.[slot];
  if(p.languageMaintenance123?.[ctx.subject]?.[slot])return languageMaintenanceQuestion123(p,ctx.date,p.languageMaintenance123[ctx.subject][slot]);
  if(p.languageProbes121?.[ctx.subject]?.slot===slot)return languageProbeQuestion121(p,ctx.date,p.languageProbes121[ctx.subject]);
@@ -1406,3 +1410,48 @@ function addMathBridge124(profile,p,day){
 }
 function mathBridgeAnchors124(edge,seen=new Set()){const result=new Set();for(const [grade,unit] of edge.needs){result.add(unit);const key=grade+':'+unit;if(seen.has(key))continue;seen.add(key);const prior=mathBridges124.find(x=>x.grade===grade&&x.unit===unit);if(prior)for(const u of mathBridgeAnchors124(prior,seen))result.add(u)}return result}
 function mathBridgeReview124(profile,g,day){return mathBridges124.map(e=>mathBridgeDecision124(profile,day,g,e)).filter(Boolean)}
+
+// New ordinary four-choice questions are frozen once in a new assignment or
+// practice session. Historical question snapshots and existing answer indices
+// are not rewritten. Exhaustive binary/ternary classifications remain explicit
+// judgment/comparison tasks rather than adding a nonsensical extra option.
+function addMathFourth139(q,seed){
+ if(q?.opts?.length!==3)return q;
+ const a=q.answer,opts=q.opts,other=[];let m;
+ if(q.graph23?.kind==='scale'){const x=opts.slice();x.splice(hash(seed+a)%4,0,'3');return validQuestion({...q,opts:x,choiceCount139:4})?{...q,opts:x,choiceCount139:4}:q}
+ if(q.unit==='math-shape')other.push(...(opts.some(x=>['반직선','선분','직선'].includes(x))?['곡선','반직선','선분','직선']:['사각형','삼각형','원','오각형']));
+ if(q.unit==='math-solid')other.push('구','원뿔','원기둥','직육면체');
+ if(q.unit==='math-mass')other.push(...(/^(kg|g)$/.test(a)?['kg','g','L','mL','cm']:['mL','L','g','kg','mm']));
+ if(q.unit==='math-length')other.push('mm','cm','m','km');
+ if((m=/^(\d+)시 (\d+)분$/.exec(a))){const hour=Number(m[1]),min=Number(m[2]);for(const d of [5,-5,10,-10]){const t=(hour*60+min+d+12*60)%(12*60);other.push((Math.floor(t/60)||12)+'시 '+(t%60)+'분')}}
+ else if((m=/^(\d+)와 (\d+)\/(\d+)$/.exec(a))){const [whole,n,d]=m.slice(1).map(Number);for(const x of [whole+1,Math.max(0,whole-1)])for(const y of [n+1,Math.max(1,n-1),n])if(x>0&&y<d)other.push(x+'와 '+y+'/'+d)}
+ else if((m=/^(\d+)\/(\d+)$/.exec(a))){const [n,d]=m.slice(1).map(Number);for(const [x,y] of [[n+1,d],[n,d+1],[Math.max(1,n-1),d],[n,d+2]])if(x>0&&y>0)other.push(x+'/'+y)}
+ else if((m=/^(왼쪽|오른쪽) (\d+)칸$/.exec(a))){const n=Number(m[2]),side=m[1]==='왼쪽'?'오른쪽':'왼쪽';other.push(side+' '+(n+1)+'칸',m[1]+' '+Math.max(1,n-1)+'칸')}
+ else if(/^\d+$/.test(a)&&q.opts.every(x=>/^\d+$/.test(x))){const n=Number(a);for(const d of [1,-1,2,-2,5,-5,10,-10])if(n+d>=1)other.push(String(n+d))}
+ // Do not append a category to an exhaustive three-way classification:
+ // fraction kind (proper/improper/mixed) and two-color chance comparison.
+ if(q.unit==='math-fraction'&&opts.every(x=>['가분수','대분수','진분수'].includes(x))||q.unit==='math-probability')return q;
+ const candidates=other.filter(x=>!opts.includes(x)&&!matchesQuestion(x,q));if(!candidates.length)return q;
+ const result=opts.slice();result.splice(hash(seed+a)%4,0,candidates[0]);
+ return validQuestion({...q,opts:result})?{...q,opts:result,choiceCount139:4}:q
+}
+function addEnglishFourth139(q,g,seed){
+ if(q?.opts?.length!==3||!q.englishId||!q.englishSkill)return q;
+ const pool=english90Pool(g),row=pool.find(r=>r.id===q.englishId);
+ if(!row)return q;
+ const isPhrase=q.englishBank===20||q.englishSkill==='표현 연습',form=r=>isPhrase?r.phrase:r.meaning,existing=new Set(q.opts.map(x=>englishKey77(x)));
+ const eligible=pool.filter(r=>r.id!==row.id&&r.unit===row.unit&&r.meaning!==row.meaning&&r.phrase!==row.phrase&&!existing.has(englishKey77(form(r)))&&!matchesQuestion(form(r),q));
+ // Prefer the same context construct, then same theme. In a fixed dialogue
+ // keep alternatives semantically distinct from all already-shown choices.
+ const order=eligible.slice().sort((a,b)=>Number(b.frame90===row.frame90)-Number(a.frame90===row.frame90)||Number(b.theme===row.theme)-Number(a.theme===row.theme)||hash(seed+a.id)-hash(seed+b.id));
+ if(!order.length)return q;
+ const opts=q.opts.slice();opts.splice(hash(seed+q.englishId)%4,0,form(order[0]));
+ return {...q,opts,choiceCount139:4}
+}
+function schoolFourth139(q,subject,g,seed){
+ if(!q||!Array.isArray(q.opts)||q.opts.length!==3)return q;
+ if(subject==='문해력')return addReadingFourth139(q,seed);
+ if(subject==='수학')return addMathFourth139(q,seed);
+ if(subject==='영어')return addEnglishFourth139(q,g,seed);
+ return q
+}

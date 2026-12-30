@@ -13,7 +13,7 @@ const r=vm.runInContext(`(()=>{
   for(const x of fresh){assert(explorerItemById(x.id).index===x.index,'ID');if(x.price>0)assert(!explorerUnlocked95(p,x,100),'paid must be purchased');else assert(explorerUnlocked95(p,x,x.level),'level reward')}
   newIds[kind]=fresh.map(x=>x.id)
  }
- const pets=explorerPets132.slice(1).map((_,i)=>explorerItem('pet',i+1));assert(pets.length===10&&pets.every(x=>x.price===0&&x.level>1&&!explorerUnlocked95(p,x,1)&&explorerUnlocked95(p,x,x.level)),'pets are reward only');
+ const pets=explorerPets132.slice(1,11).map((_,i)=>explorerItem('pet',i+1));assert(pets.length===10&&pets.every(x=>x.price===0&&x.level>1&&!explorerUnlocked95(p,x,1)&&explorerUnlocked95(p,x,x.level)),'pets are reward only');
  let combos=0;for(let i=22;i<34;i++)for(let a=18;a<30;a++)for(let b=16;b<28;b++)for(let pet=1;pet<=10;pet++){
   const html=explorerPortrait(i,a,true,b,'idle',pet);assert(!/undefined|NaN/.test(html)&&html.includes('data-pet="'+pet+'"')&&html.includes('art132/pets132.webp'),'sprite');combos++;
  }

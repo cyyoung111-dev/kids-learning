@@ -37,6 +37,32 @@ try{
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:points});await p.waitForFunction(()=>pianoHeld86.size===3);
   assert.equal(await p.locator('.piano-pressed85').count(),3);
   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForFunction(()=>pianoHeld86.size===0);
+  // Octave switch retains actual screen, stops held notes and preserves learning data.
+  await p.setViewportSize({width:390,height:844});
+  await p.getByRole('button',{name:'1옥타브',exact:true}).click();
+  assert.equal(await p.locator('[data-piano-key]').count(),13);
+  assert.equal(await p.locator('.piano-white85').count(),8);
+  assert.equal(await p.locator('.piano-black85').count(),5);
+  assert.equal(await p.locator('#piano-octave-1-139').getAttribute('aria-pressed'),'true');
+  assert.equal(await p.locator('.piano-range96').isVisible(),false);
+  assert.equal(await p.locator('#piano-scroll96').evaluate(e=>e.scrollWidth-e.clientWidth),0);
+  assert.match(await p.locator('#piano-orientation96').innerText(),/13건반/);
+  for(const [width,height] of [[390,844],[640,360],[1024,600]]){
+    await p.setViewportSize({width,height});
+    const geo=await p.evaluate(()=>{const white=[...document.querySelectorAll('.piano-white85')].map(e=>e.getBoundingClientRect()),black=[...document.querySelectorAll('.piano-black85')].map(e=>e.getBoundingClientRect());return {white:Math.min(...white.map(r=>r.width)),alignment:black.every((r,i)=>Math.abs(r.left+r.width/2-white[[0,1,3,4,5][i]].right)<3),visible:white.every(r=>r.x>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1),controls:document.querySelector('.piano-controls96').getBoundingClientRect().bottom<=innerHeight}});
+    assert(geo.white>=40&&geo.alignment&&geo.visible&&geo.controls,JSON.stringify({width,height,geo}));
+  }
+  const onePoints=await p.evaluate(()=>[0,4,12].map((i,id)=>{const b=document.querySelector('[data-piano-key="'+i+'"]').getBoundingClientRect();return {x:Math.round(b.x+b.width/2),y:Math.round(b.bottom-20),id:id+1}}));
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:onePoints});await p.waitForFunction(()=>pianoHeld86.size===3);
+  await p.evaluate(()=>document.getElementById('piano-octave-2-139').click());
+  assert.equal(await p.locator('[data-piano-key]').count(),25);
+  assert.equal(await p.locator('#piano-octave-2-139').getAttribute('aria-pressed'),'true');
+  assert.equal(await p.evaluate(()=>pianoHeld86.size),0);
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  assert.equal(await p.locator('.piano-pressed85').count(),0);
+  await p.locator('[data-piano-key="24"]').tap();assert.match(await p.locator('#piano-feedback85').innerText(),/더 높은 도/);
+  assert.deepEqual(await p.evaluate(()=>[localStorage.getItem('learning-v1'),localStorage.getItem('learning-v1-secondary'),JSON.stringify(state)]),records);
+  console.log('PIANO139 octaves 13/25, 3 viewports, held notes stopped, exact profiles',supported);
   await p.getByRole('button',{name:'놀이터로',exact:true}).click();await p.locator('.piano-card85').waitFor();assert.equal(await p.locator('#piano-view96').count(),0);
   assert.deepEqual(await p.evaluate(()=>[orientation96.unlocks,orientation96.exits,pianoView96===null,pianoHeld86.size]),[supported?1:0,supported?1:0,true,0]);
   assert.deepEqual(await p.evaluate(()=>[localStorage.getItem('learning-v1'),localStorage.getItem('learning-v1-secondary'),JSON.stringify(state)]),records);

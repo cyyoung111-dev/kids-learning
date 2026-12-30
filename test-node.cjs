@@ -612,7 +612,7 @@ const explorerAudit=vm.runInContext(`(()=>{
  const backup={format:'kids-learning-family',version:2,profiles:{primary:{...s,profile:'primary'},secondary:{...freshProfile(),profile:'secondary'}},auxiliary:[]};if(!validFamily(backup))throw Error('backup');
  for(const bad of [{...s.explorerStyle,owned:['character:10','character:10']},{...s.explorerStyle,character:12},{...s.explorerStyle,owned:['bad']},{...s.explorerStyle,accessory:12}])if(validExplorerStyle(bad))throw Error('invalid style accepted');
  return {characters:explorerNames.length,accessories:explorerAccessories.length,backgrounds:explorerBackgrounds.length,combos,initial:r,extra,paid};
-})()`,c17);console.log('v61 explorer reward and art audit:',JSON.stringify(explorerAudit));assert.deepEqual([explorerAudit.characters,explorerAudit.accessories,explorerAudit.backgrounds,explorerAudit.combos],[34,30,28,28560]);
+})()`,c17);console.log('v61 explorer reward and art audit:',JSON.stringify(explorerAudit));assert.deepEqual([explorerAudit.characters,explorerAudit.accessories,explorerAudit.backgrounds,explorerAudit.combos],[38,34,32,41344]);
 const motionAudit=vm.runInContext(`(()=>{
  let n=0;for(let i=0;i<explorerNames.length;i++)for(let a=0;a<explorerAccessories.length;a++)for(let b=0;b<explorerBackgrounds.length;b++){
   const stat=explorerPortrait(i,a,true,b),live=explorerPortrait(i,a,true,b,'idle'),cheer=explorerPortrait(i,a,true,b,'celebrate');
@@ -620,7 +620,7 @@ const motionAudit=vm.runInContext(`(()=>{
   n++;
  }
  return {combinations:n,variants:n*3}
-})()`,c17);console.log('v62 motion SVG audit:',JSON.stringify(motionAudit));assert.equal(motionAudit.variants,85680);
+})()`,c17);console.log('v62 motion SVG audit:',JSON.stringify(motionAudit));assert.equal(motionAudit.variants,124032);
 const reading63Audit=vm.runInContext(`(()=>{
  if(new15.length!==8||readingBank15.length!==52||new Set(readingBank15.map(r=>r.id)).size!==52)throw Error('topic inventory');
  let variants=0,generated=0,old=0,newTopics=new Set,rotation=0;
