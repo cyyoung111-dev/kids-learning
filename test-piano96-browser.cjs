@@ -63,6 +63,22 @@ try{
   await p.locator('[data-piano-key="24"]').tap();assert.match(await p.locator('#piano-feedback85').innerText(),/더 높은 도/);
   assert.deepEqual(await p.evaluate(()=>[localStorage.getItem('learning-v1'),localStorage.getItem('learning-v1-secondary'),JSON.stringify(state)]),records);
   console.log('PIANO139 octaves 13/25, 3 viewports, held notes stopped, exact profiles',supported);
+  await p.setViewportSize({width:640,height:360});
+  await p.getByRole('button',{name:'1옥타브',exact:true}).click();
+  await p.locator('#piano-song144').selectOption('4');
+  assert.equal(await p.locator('#piano-sheet144 ellipse').count(),8);
+  assert.equal(await p.locator('.piano-next144').getAttribute('data-piano-key'),'0');
+  const sheetGeo=await p.evaluate(()=>({sheet:document.querySelector('#piano-sheet144').getBoundingClientRect().bottom,keyboard:document.querySelector('#piano-scroll96').getBoundingClientRect().height,controls:document.querySelector('.piano-controls96').getBoundingClientRect().bottom,viewport:innerHeight}));
+  assert(sheetGeo.sheet<sheetGeo.controls&&sheetGeo.controls<=sheetGeo.viewport+2&&sheetGeo.keyboard>=120,JSON.stringify(sheetGeo));
+  await p.locator('[data-piano-key="1"]').tap();assert.equal(await p.evaluate(()=>pianoStep85),0);
+  for(const i of [0,2,4,2,0,4,2,0])await p.locator('[data-piano-key="'+i+'"]').tap();
+  assert.match(await p.locator('#piano-feedback85').innerText(),/잘했어요/);
+  assert.equal(await p.locator('.piano-done144').count(),8);
+  await p.getByRole('button',{name:'다시 듣기',exact:true}).click();assert.equal(await p.evaluate(()=>pianoStep85),0);
+  await p.getByRole('button',{name:'자유 연주',exact:true}).click();assert.equal(await p.locator('#piano-sheet144').isVisible(),false);
+  assert.deepEqual(await p.evaluate(()=>[localStorage.getItem('learning-v1'),localStorage.getItem('learning-v1-secondary'),JSON.stringify(state)]),records);
+  console.log('PIANO145 actual score UI, score+keyboard+controls, wrong retry, completion, no records',supported);
+
   await p.getByRole('button',{name:'놀이터로',exact:true}).click();await p.locator('.piano-card85').waitFor();assert.equal(await p.locator('#piano-view96').count(),0);
   assert.deepEqual(await p.evaluate(()=>[orientation96.unlocks,orientation96.exits,pianoView96===null,pianoHeld86.size]),[supported?1:0,supported?1:0,true,0]);
   assert.deepEqual(await p.evaluate(()=>[localStorage.getItem('learning-v1'),localStorage.getItem('learning-v1-secondary'),JSON.stringify(state)]),records);

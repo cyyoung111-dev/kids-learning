@@ -1,0 +1,11 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const file=fs.readFileSync('games.js','utf8'),start=file.indexOf('const pianoKeys85='),end=file.indexOf('// v0.119:',start);
+const classes=()=>{const set=new Set();return{add:n=>set.add(n),remove:n=>set.delete(n),contains:n=>set.has(n)}};
+const keys=Array.from({length:25},()=>({classList:classes()})),nodes=Object.fromEntries(['piano-sheet144','piano-song144','piano-feedback85','piano-exercise129','piano-free129','piano-demo129'].map(id=>[id,{innerHTML:'',hidden:false,value:'',textContent:'',setAttribute(){}}]));
+const ctx=vm.createContext({$:id=>nodes[id],window:{matchMedia:()=>({matches:true})},document:{querySelectorAll:s=>s==='.piano-next144'?keys.filter(k=>k.classList.contains('piano-next144')):[],querySelector:s=>keys[Number(s.match(/"([0-9]+)"/)?.[1])]},clearTimeout(){},setTimeout(){},parentMode:false,stopSpeechPlayback(){}});
+vm.runInContext(file.slice(start,end),ctx);vm.runInContext('pianoTone85=()=>true',ctx);
+const run=s=>vm.runInContext(s,ctx),check=(s,v)=>assert.equal(run(s),v);
+check('pianoExercises85.length',8);check('pianoExercises85.every(x=>x.every(n=>[0,2,4,5,7,9,11,12].includes(n)))',true);
+for(let i=0;i<8;i++){run('pianoSelect145('+i+')');assert.equal(nodes['piano-song144'].value,String(i));assert.equal(nodes['piano-sheet144'].hidden,false);assert.equal((nodes['piano-sheet144'].innerHTML.match(/<ellipse/g)||[]).length,run('pianoExercises85['+i+'].length'));assert.equal(keys.filter(k=>k.classList.contains('piano-next144')).length,1);}
+run('pianoSelect145(0)');assert.equal(keys[0].classList.contains('piano-next144'),true);run('pianoPress85(1)');check('pianoStep85',0);run('pianoPress85(0)');check('pianoStep85',1);assert.equal(keys[2].classList.contains('piano-next144'),true);run('pianoPress85(2);pianoPress85(4)');check('pianoStep85',3);assert.match(nodes['piano-feedback85'].textContent,/잘했어요/);assert.equal(keys.filter(k=>k.classList.contains('piano-next144')).length,0);run('pianoPress85(0)');check('pianoStep85',1);run('pianoDemo85()');check('pianoStep85',0);run('pianoFree85()');assert.equal(nodes['piano-sheet144'].hidden,true);assert.equal(nodes['piano-song144'].value,'');
+console.log('PIANO145 original exercises 8/8, staff note and highlight, wrong/correct/complete/restart/free verified. No physical audio verification.');
