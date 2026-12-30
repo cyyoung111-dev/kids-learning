@@ -1534,3 +1534,13 @@ main:has(#child-home[aria-current="page"]):has(#app>.daily-overview,#app>.home-p
 .piano-octave-row139 .piano-song-row144{flex:0 1 310px;min-width:0}.piano-song-row144 label{white-space:nowrap}.piano-song-row144 select{min-width:100px}
 @media(orientation:landscape) and (max-height:470px){#app>.piano-screen85:has(.piano-sheet144:not([hidden])) .piano-toolbar96 button,#app>.piano-screen85:has(.piano-sheet144:not([hidden])) .piano-controls96 button,#app>.piano-screen85:has(.piano-sheet144:not([hidden])) .piano-octave-controls139 button{min-height:34px;padding:4px 7px;font-size:12px}.piano-song-row144{gap:4px;font-size:12px}.piano-sheet144 svg{max-height:64px}.piano-song-row144 select{min-height:30px;font-size:12px;padding:3px}.piano-octave-row139{gap:4px}}
 @media(orientation:portrait){.piano-octave-row139 .piano-song-row144{flex:1 1 100%}.piano-song-row144 select{max-width:none}}
+/* Compact score layout on the shortest landscape screens. The label and
+   notation sit beside each other; the piano itself keeps full key height. */
+@media(orientation:landscape) and (max-height:390px){
+ #app>.piano-screen85:has(.piano-sheet144:not([hidden])){gap:2px;padding:4px max(5px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left))}
+ #app>.piano-screen85:has(.piano-sheet144:not([hidden])) #piano-orientation96{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ #app>.piano-screen85 .piano-sheet144:not([hidden]){display:grid;grid-template-columns:minmax(90px,110px) minmax(0,1fr);align-items:center;gap:4px;padding:2px 6px}
+ #app>.piano-screen85 .piano-sheet-head144{flex-direction:column;gap:2px;font-size:11px;line-height:1.15}
+ #app>.piano-screen85 .piano-sheet144 svg{max-height:58px}
+ #app>.piano-screen85:has(.piano-sheet144:not([hidden])) .piano-scroll96{min-height:120px}
+}
