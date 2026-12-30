@@ -78,6 +78,6 @@ function appRestart139(){
  appBackHadPrior139=typeof history.state?.kidsBackPrior139==='boolean'?history.state.kidsBackPrior139:history.length>1;
  appBackEnabled139=true;appBackArm139();window.addEventListener('popstate',appBackPop139);
  // Install on first interaction as well, without adding repeated history rows.
- window.addEventListener('pointerdown',appBackArm139,{once:true});
- window.addEventListener('keydown',appBackArm139,{once:true})
+ window.addEventListener('pointerdown',()=>appBackArm139(),{once:true});
+ window.addEventListener('keydown',()=>appBackArm139(),{once:true})
 })();
