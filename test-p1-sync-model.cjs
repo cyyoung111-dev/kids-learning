@@ -25,6 +25,17 @@ const run=s=>vm.runInContext(s,ctx);
  return {baseline:kidsCloudReadBaseline(kidsCloudSession.id).revision,local:state.stars,remote:(await cloudDownload(t)).data.profiles.primary.stars}
  })()`);
  assert.deepEqual(JSON.parse(JSON.stringify(setup)),{baseline:1,local:11,remote:10});
+ // UX distinction uses the existing reconcile outcome, not a new inference.
+ assert.match(run("kidsCloudConflictCopy146('initial_conflict').title"),/처음 비교/);
+ assert.match(run("kidsCloudConflictCopy146('initial_conflict').help"),/공통 기준이 없어/);
+ assert.match(run("kidsCloudConflictCopy146('conflict').title"),/모두 변경/);
+ assert.match(run("kidsCloudConflictCopy146('conflict').help"),/복구본 저장·재조회/);
+ // Both copies are presentation-only; model state, revision, PIN and archive stay exact.
+ const branchRaw=JSON.stringify(run('partitionFamily(familyBackupLatest())'));
+ run("showCloudConflict(true,'initial_conflict')");
+ assert.equal(JSON.stringify(run('partitionFamily(familyBackupLatest())')),branchRaw);assert.equal(run('fixtureCommit()'),2);assert.equal(archive.size,0);
+ run("showCloudConflict(true,'conflict')");
+ 
  confirmChoice=false;await run("kidsCloudResolveConflict('local')");assert.equal(run('fixtureCommit()'),2);assert.equal(archive.size,0);
  confirmChoice=true;archiveFail=true;await run("kidsCloudResolveConflict('local')");assert.equal(run('fixtureCommit()'),2);assert.equal(archive.size,0);archiveFail=false;
  // The fourth head is the check after parent consent and before archive.
