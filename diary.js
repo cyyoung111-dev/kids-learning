@@ -29,7 +29,11 @@ function diaryWeatherFrom138(data,day,city,source){
  const code=d.weather_code[0],kind=diaryWeatherCode138(code),w={day,city,code,min:d.temperature_2m_min[0],max:d.temperature_2m_max[0],source};
  return kind&&diaryMetaValid138(w,day,city,kind)?{kind,data:w}:null
 }
-let diaryView138=null,diaryFetch138=0;
+let diaryView138=null,diaryFetch138=0,diaryController138=null;
+function cancelDiaryWeather143(){
+ diaryFetch138++;if(diaryController138){diaryController138.abort();diaryController138=null}
+ const b=$('diary-weather-refresh');if(b)b.disabled=false
+}
 function diaryWeatherData138(){
  try{const raw=$('diary-weather-raw')?.value;if(!raw)return null;const w=JSON.parse(raw);return diaryMetaValid138(w,diaryView138.day,$('diary-city').value,$('diary-weather').value)?w:null}catch{return null}
 }
@@ -40,15 +44,15 @@ function diaryWeatherLabel138(){
 }
 function diaryScreen138(day=today()){
  if(parentMode||storageBlocked||archiveBootPending||!diaryDay138(day)||day>today()||!flushDrafts79())return false;
- stopVoice();draftReset();current=null;practiceSession=null;preschoolSession=null;placeAppForIntro(false);markMainMenu('child-home');diaryView138={day,profile:activeProfile};diaryFetch138++;
+ stopVoice();draftReset();current=null;practiceSession=null;preschoolSession=null;placeAppForIntro(false);markMainMenu('child-home');cancelDiaryWeather143();diaryView138={day,profile:activeProfile};
  const r=state.diary138?.[day];
- $('app').innerHTML='<section class="diary138 child-diary142"><h2>📔 나의 하루 일기</h2><p class="muted">오늘 겪은 일과 마음을 자유롭게 남겨요. 정답이나 점수는 없어요.</p><div class="diary-date138"><label for="diary-day">날짜</label><input id="diary-day" type="date" max="'+today()+'"><button type="button" onclick="diaryScreen138(today())">오늘</button></div><div class="diary-context138"><label for="diary-city">지역 (선택)</label><select id="diary-city"><option value="">지역을 골라요</option>'+Object.entries(diaryCities138).map(([k,v])=>'<option value="'+k+'">'+v[0]+'</option>').join('')+'</select><label for="diary-weather">날씨</label><select id="diary-weather"><option value="">아직 모르겠어요</option>'+Object.entries(diaryWeather138).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select><input type="hidden" id="diary-weather-raw"><p id="diary-weather-info" role="status"></p><button type="button" id="diary-weather-refresh">날씨 가져오기</button><small>지역의 대표 좌표와 날짜만 <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>로 조회해요. GPS·주소·일기 내용은 보내지 않아요.</small></div><label for="diary-text">오늘 가장 기억나는 일은?</label><textarea id="diary-text" rows="7" maxlength="500" placeholder="어떤 일이 있었고, 어떤 기분이었나요?"></textarea><button id="diary-mic" type="button" onclick="diaryListen138()">🎙️ 말로 쓰기</button><small>음성 입력은 브라우저 음성 서비스에서 처리하며 녹음 원본은 저장하지 않아요.</small><label for="diary-share">부모님에게 보여주기</label><select id="diary-share"><option value="no">부모 리포트에 표시하지 않기</option><option value="yes">부모 리포트에도 보여주기</option></select><small>리포트 표시 여부와 별개로 가족 동기화·백업에는 원본이 포함돼요.</small><button class="diary-save138" type="button" onclick="diarySave138()">일기 저장</button><p id="diary-feedback" role="status"></p><h3>지난 일기</h3><div id="diary-days" class="diary-days138"></div></section>';
+ $('app').innerHTML='<section class="diary138 child-diary142"><h2>📔 나의 하루 일기</h2><p class="muted">오늘 겪은 일과 마음을 자유롭게 남겨요. 정답이나 점수는 없어요.</p><div class="diary-date138"><label for="diary-day">날짜</label><input id="diary-day" type="date" max="'+today()+'"><button type="button" onclick="diaryScreen138(today())">오늘</button></div><label for="diary-text">오늘 가장 기억나는 일은?</label><textarea id="diary-text" rows="7" maxlength="500" placeholder="어떤 일이 있었고, 어떤 기분이었나요?"></textarea><button id="diary-mic" type="button" onclick="diaryListen138()">🎙️ 말로 쓰기</button><small>음성 입력은 브라우저 음성 서비스에서 처리하며 녹음 원본은 저장하지 않아요.</small><div class="diary-context138"><label for="diary-city">지역 (선택)</label><select id="diary-city"><option value="">지역을 골라요</option>'+Object.entries(diaryCities138).map(([k,v])=>'<option value="'+k+'">'+v[0]+'</option>').join('')+'</select><label for="diary-weather">날씨</label><select id="diary-weather"><option value="">아직 모르겠어요</option>'+Object.entries(diaryWeather138).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select><input type="hidden" id="diary-weather-raw"><p id="diary-weather-info" role="status"></p><button type="button" id="diary-weather-refresh">날씨 가져오기</button><small>지역의 대표 좌표와 날짜만 <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>로 조회해요. GPS·주소·일기 내용은 보내지 않아요.</small></div><label for="diary-share">부모님에게 보여주기</label><select id="diary-share"><option value="no">부모 리포트에 표시하지 않기</option><option value="yes">부모 리포트에도 보여주기</option></select><small>리포트 표시 여부와 별개로 가족 동기화·백업에는 원본이 포함돼요.</small><button class="diary-save138" type="button" onclick="diarySave138()">일기 저장</button><p id="diary-feedback" role="status"></p><h3>지난 일기</h3><div id="diary-days" class="diary-days138"></div></section>';
  $('diary-day').value=day;$('diary-text').value=r?.text||'';$('diary-city').value=r?.city||'';$('diary-weather').value=r?.weather||'';$('diary-weather-raw').value=r?.weatherData?JSON.stringify(r.weatherData):'';$('diary-share').value=r?.shared?'yes':'no';
  draftBind({key:'diary138:'+day,ids:['diary-text','diary-city','diary-weather','diary-weather-raw','diary-share']});
  $('diary-day').onchange=()=>{const next=$('diary-day').value;if(!diaryScreen138(next)&&$('diary-day'))$('diary-day').value=day};
- $('diary-city').onchange=()=>{diaryFetch138++;$('diary-weather-raw').value='';$('diary-weather').value='';draftSaveId('diary-city');diaryWeatherLabel138();if($('diary-city').value)diaryFetchWeather138()};
- $('diary-weather').onchange=()=>{diaryFetch138++;$('diary-weather-raw').value='';draftSaveId('diary-weather');diaryWeatherLabel138()};
- $('diary-weather-refresh').onclick=diaryFetchWeather138;diaryWeatherLabel138();
+ $('diary-city').onchange=()=>{cancelDiaryWeather143();$('diary-weather-raw').value='';$('diary-weather').value='';draftSaveId('diary-city');diaryWeatherLabel138();if($('diary-city').value)diaryFetchWeather138()};
+ $('diary-weather').onchange=()=>{cancelDiaryWeather143();$('diary-weather-raw').value='';draftSaveId('diary-weather');diaryWeatherLabel138()};
+ $('diary-weather-refresh').onclick=()=>diaryFetchWeather138();diaryWeatherLabel138();
  if(r)$('diary-feedback').textContent='저장한 일기예요. 수정해서 다시 저장할 수 있어요.';
  const days=Object.keys(state.diary138||{}).filter(d=>d!==day).sort().reverse().slice(0,30);
  if(!days.length)$('diary-days').textContent='아직 다른 날짜의 일기가 없어요.';
@@ -56,32 +60,33 @@ function diaryScreen138(day=today()){
  screenStart();return true;
 }
 async function diaryFetchWeather138(fetcher=fetch){
- const view=diaryView138,city=$('diary-city')?.value,seq=++diaryFetch138;
+ cancelDiaryWeather143();const view=diaryView138,city=$('diary-city')?.value,seq=++diaryFetch138;
  const query=view&&diaryWeatherUrl138(view.day,city,today());
  if(!query){if($('diary-weather-info'))$('diary-weather-info').textContent='지역을 먼저 선택해 주세요.';return false}
- $('diary-weather-info').textContent='날씨를 찾고 있어요…';const still=()=>diaryView138===view&&activeProfile===view.profile&&!parentMode&&$('diary-city')?.value===city&&seq===diaryFetch138&&!!$('diary-weather-raw');
- const controller=typeof AbortController==='function'?new AbortController():null,timeout=controller?setTimeout(()=>controller.abort(),8000):null;
+ $('diary-weather-info').textContent='날씨를 찾고 있어요…';$('diary-weather-refresh').disabled=true;const still=()=>diaryView138===view&&activeProfile===view.profile&&!parentMode&&$('diary-city')?.value===city&&seq===diaryFetch138&&!!$('diary-weather-raw');
+ const controller=typeof AbortController==='function'?new AbortController():null,timeout=controller?setTimeout(()=>controller.abort(),8000):null;diaryController138=controller;
  try{const res=await fetcher(query.url,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',...(controller?{signal:controller.signal}:{})});if(!res.ok)throw Error('weather');const w=diaryWeatherFrom138(await res.json(),view.day,city,query.source);if(!w||!still())throw Error('weather');
   $('diary-weather').value=w.kind;$('diary-weather-raw').value=JSON.stringify(w.data);if(!draftSaveId('diary-weather'))throw Error('draft');
   diaryWeatherLabel138();return true
  }catch{if(still())$('diary-weather-info').textContent='날씨를 가져오지 못했어요. 직접 선택하거나 다시 시도하세요.';return false}
- finally{if(timeout!==null)clearTimeout(timeout)}
+ finally{if(timeout!==null)clearTimeout(timeout);if(still()){$('diary-weather-refresh').disabled=false;diaryController138=null}}
 }
 function diaryListen138(){
  const view=diaryView138,el=$('diary-text');if(parentMode||!view||!el)return false;
- if(activeRecognition&&activeRecognition===view.recognition){stopRecognition();$('diary-mic').textContent='🎙️ 말로 쓰기';return true}
+ if(activeRecognition&&activeRecognition===view.recognition){stopRecognition();view.recognition=null;$('diary-mic').textContent='🎙️ 말로 쓰기';return true}
  stopVoice();const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){$('diary-feedback').textContent='음성 입력을 지원하지 않아요. 직접 써 주세요.';return false}
  const r=new R();activeRecognition=r;view.recognition=r;r.lang='ko-KR';
  const still=()=>diaryView138===view&&activeProfile===view.profile&&!parentMode&&$('diary-text')===el;
  $('diary-mic').textContent='⏹ 말하기 멈추기';
- r.onresult=e=>{if(activeRecognition!==r||!still())return;const phrase=e.results?.[0]?.[0]?.transcript;if(typeof phrase!=='string'||!phrase.trim())return;const newText=[el.value.trim(),phrase.trim()].filter(Boolean).join(' ').slice(0,500);el.value=newText;draftSaveId('diary-text');$('diary-feedback').textContent='말한 내용을 글로 옮겼어요. 읽어 보고 수정해도 좋아요.'};
- r.onend=()=>{if(activeRecognition===r)activeRecognition=null;if(still())$('diary-mic').textContent='🎙️ 말로 쓰기'};
- r.onerror=()=>{if(activeRecognition===r&&still())$('diary-feedback').textContent='음성 인식이 되지 않았어요. 다시 말하거나 직접 써 주세요.'};
- try{r.start();return true}catch{if(still()){$('diary-feedback').textContent='마이크를 사용할 수 없어요.';$('diary-mic').textContent='🎙️ 말로 쓰기'}return false}
+ r.onresult=e=>{if(activeRecognition!==r||!still())return;const phrase=e.results?.[0]?.[0]?.transcript;if(typeof phrase!=='string'||!phrase.trim())return;const newText=[el.value.trim(),phrase.trim()].filter(Boolean).join(' ').slice(0,500);el.value=newText;const saved=draftSaveId('diary-text');$('diary-feedback').textContent=saved===true?'말한 내용을 글로 옮겼어요. 읽어 보고 수정해도 좋아요.':'말한 내용은 화면에 있어요. 임시 저장하지 못했으니 다시 저장해 주세요.'};
+ const finish=()=>{if(activeRecognition===r)activeRecognition=null;if(still()&&view.recognition===r){view.recognition=null;$('diary-mic').textContent='🎙️ 말로 쓰기'}};
+ r.onend=finish;
+ r.onerror=()=>{if(activeRecognition===r&&still())$('diary-feedback').textContent='음성 인식이 되지 않았어요. 다시 말하거나 직접 써 주세요.';finish()};
+ try{r.start();return true}catch{if(still())$('diary-feedback').textContent='마이크를 사용할 수 없어요.';finish();return false}
 }
 function diarySave138(){
  const v=diaryView138;if(parentMode||storageBlocked||archiveBootPending||typeof archiveManualBusy==='boolean'&&(archiveManualBusy||archiveRestoreBusy)||!v||v.profile!==activeProfile||!$('diary-text')||draftConflict()||!flushDrafts79())return false;
- stopVoice();diaryFetch138++;const text=$('diary-text').value.trim();
+ stopVoice();cancelDiaryWeather143();const text=$('diary-text').value.trim();
  if(!text){$('diary-feedback').textContent='한 문장이라도 써 보세요.';return false}
  const before=state.diary138,next={...(before||{}),[v.day]:{day:v.day,text,city:$('diary-city').value,weather:$('diary-weather').value,weatherData:diaryWeatherData138(),shared:$('diary-share').value==='yes'}};
  if(!validDiary138(next)){$('diary-feedback').textContent='일기 보관 용량을 확인해 주세요. 입력은 보존했어요.';return false}
