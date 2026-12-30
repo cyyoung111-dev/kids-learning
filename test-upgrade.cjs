@@ -35,7 +35,7 @@ const server=http.createServer((req,res)=>{try{const url=new URL(req.url,'http:/
   const peer=await c.newPage();await peer.goto(url);await peer.waitForFunction(()=>!!navigator.serviceWorker.controller);
   root=fresh;mixed=true;await p.getByRole('button',{name:'업데이트 확인'}).click();
   const deadline=Date.now()+20000;while(!mixedHits&&Date.now()<deadline)await new Promise(r=>setTimeout(r,100));assert(mixedHits>0,'mixed asset was not served');
-  await p.waitForFunction(async()=>{const r=await navigator.serviceWorker.getRegistration();return !r.installing&&!r.waiting&&!(await caches.keys()).some(k=>k.endsWith(':v138'))},{},{timeout:20000});
+  await p.waitForFunction(async()=>{const r=await navigator.serviceWorker.getRegistration();return !r.installing&&!r.waiting&&!(await caches.keys()).some(k=>k.endsWith(':v139'))&&(await caches.keys()).some(k=>k.endsWith(':v138'))},{},{timeout:20000});
   assert.equal(await p.locator('meta[name="learning-build"][content="v0.138"]').count(),1);assert.deepEqual(await protectedData(),original);
   console.log('Mixed-release actual SW test: stale questions.js rejected, candidate cache removed, old controller and profile records preserved.');
   mixed=false;await p.getByRole('button',{name:'업데이트 확인'}).click();await p.getByRole('button',{name:'새 버전 적용'}).waitFor({timeout:30000});
@@ -46,7 +46,7 @@ const server=http.createServer((req,res)=>{try{const url=new URL(req.url,'http:/
   assert.deepEqual(await protectedData(),original);
   assert.deepEqual(await p.evaluate(async()=>{const copy=await readLongtermCopy();return {revision:copy.revision,sha256:copy.sha256}}),originalLongterm);
   assert.equal(await p.evaluate(()=>segmentedEnabled()),false);
-  const keys=await p.evaluate(()=>caches.keys());assert(keys.some(k=>k.endsWith(':v138')));assert(!keys.some(k=>k.endsWith(':v137')));
+  await p.waitForFunction(async()=>{const keys=await caches.keys();return keys.some(k=>k.endsWith(':v139'))&&!keys.some(k=>k.endsWith(':v138'))&&!keys.some(k=>k.endsWith(':v137'))});
   assert.equal(await p.evaluate(()=>plan().version),28); // previously attempted v125 plan remains locked
   assert.equal(await p.evaluate(()=>localStorage.getItem(parentLockKey)),originalPinRecord);
   await p.getByRole('button',{name:'부모 모드',exact:true}).click();await p.locator('#pin-login').fill('024680');await p.getByRole('button',{name:'잠금 해제',exact:true}).click();await p.locator('#parent-nav').waitFor({state:'visible'});assert.equal(await p.evaluate(()=>localStorage.getItem(parentLockKey)),originalPinRecord);

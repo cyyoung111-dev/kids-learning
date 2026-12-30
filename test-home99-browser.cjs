@@ -17,7 +17,7 @@ if(width===390||width===1024)await p.screenshot({path:path.join(out,(candidate?'
 }
 const prior=await p.evaluate(()=>localStorage.getItem('learning-v1'));await p.locator('.profile-card[data-profile="secondary"]').click();
 await p.setViewportSize({width:360,height:640});await p.evaluate(()=>scrollTo(0,0));const pre=await p.getByRole('button',{name:'그림 놀이 시작',exact:true}).boundingBox();assert(pre&&pre.height>=44&&pre.y+pre.height<=640,JSON.stringify(pre));if(candidate){assert.equal(await p.locator('.pre-challenge84').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(243, 206, 131)');assert.equal(await p.locator('.pre-play-shortcut93').count(),0);const gameEntry=await p.locator('#child-game').boundingBox();assert(gameEntry&&gameEntry.height>=44&&gameEntry.y+gameEntry.height<=640,JSON.stringify(gameEntry))}await p.screenshot({path:path.join(out,(candidate?'after':'before')+'-second.png')});
-await p.getByRole('button',{name:'내 캐릭터 꾸미기'}).click();assert.equal(await p.locator('[data-shop-item]').count(),candidate?103:56);
+await p.getByRole('button',{name:'내 캐릭터 꾸미기'}).click();assert.equal(await p.locator('[data-shop-item]').count(),candidate?119:56);
 await p.locator('.profile-card[data-profile="primary"]').click();assert.equal(await p.evaluate(()=>localStorage.getItem('learning-v1')),prior);
 await p.getByRole('button',{name:'오늘 학습 바로 시작'}).click();assert.equal(await p.locator('.study-screen').count(),1);
 await p.getByRole('button',{name:'학습 나가기'}).click();assert.equal(await p.locator('.study-screen').count(),0);

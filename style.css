@@ -1506,7 +1506,11 @@ main:has(#parent-nav:not([hidden]))>.role-bar strong{font-size:14px}
 #study-home139{min-height:44px;white-space:nowrap}
 .app-exit-screen139{text-align:center;padding:28px 14px}
 main:has(#app>.app-exit-screen139)>#child-nav,main:has(#app>.app-exit-screen139)>#profile-picker,main:has(#app>.app-exit-screen139)>#home-quick,main:has(#app>.app-exit-screen139)>.role-bar{display:none!important}
-@media(max-width:480px){.role-bar .app-nav139{min-height:40px;padding:5px 8px;font-size:12px}#study-home139{padding:5px 8px}.study-tools{flex-wrap:wrap}}
+@media(max-width:480px){.role-bar .app-nav139{padding:5px 8px;font-size:12px}#study-home139{padding:5px 8px}.study-tools{flex-wrap:wrap}}
+/* A study has its own navigation: do not duplicate global controls. */
+main>.role-bar #app-home139,main>.role-bar #app-exit139{min-height:44px!important;min-width:44px}
+main:has(#app>.study-screen)>.role-bar :is(#app-home139,#app-exit139){display:none}
+main:has(#app>.study-screen:not([data-study-kind="practice"],[data-study-kind="review"])) #study-home139{display:none}
 
 main:has(#parent-nav:not([hidden])) #app-home139{display:none}
 main:has(#child-home[aria-current="page"]):has(#app>.daily-overview,#app>.home-pre125,#app>.diagnostic-intro) #app-home139{display:none}
