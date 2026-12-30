@@ -23,7 +23,7 @@ const results=vm.runInContext(`(()=>{
    activeProfile='primary';state=freshProfile();state.config.entryYear=2028-g;state.config.days=Array(7).fill(40);state.config.difficulty=String(level);state.config.levels={문해력:String(level),영어:String(level)};state.diagnostic=scoreDiagnostic(g,Array(15).fill(true),day);
    const diagnosticBefore=JSON.stringify(state.diagnostic);
    for(let d=2;d<=5;d++){
-    const dt='2027-03-'+String(d).padStart(2,'0'),before=JSON.stringify(state),last=rotationSeen78(state,dt,g,true,false),p=buildLearningPlan(dt);
+    const dt='2027-03-'+String(d).padStart(2,'0'),before=JSON.stringify(state),last=dailyActualExposure144(state,dt,g),p=buildLearningPlan(dt);
     if(p.version!==28||JSON.stringify(state)!==before||JSON.stringify(state.diagnostic)!==diagnosticBefore)throw Error('plan mutated source');
     if(Object.keys(p.questions).length!==p.targets.reduce((a,b)=>a+b,0))throw Error('target count');
     for(const [k,q] of Object.entries(p.questions)){
