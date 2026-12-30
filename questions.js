@@ -829,10 +829,10 @@ function questionRotationKey78(q,s=q?.subject,g=q?.grade){
   rotationDigest78(rotationText78(q.q)+'|'+rotationText78(q.answer))
 }
 function validRotationKey78(k){return k===undefined||typeof k==='string'&&k.length>0&&k.length<=300}
-function rotationRecent78(d,day){
+function rotationRecent78(d,day,span=3){
  if(typeof d!=='string'||d>day)return false;
  const n=Date.parse(day+'T00:00:00Z')-Date.parse(d+'T00:00:00Z');
- return Number.isFinite(n)&&n>=0&&n<=3*86400000
+ return Number.isFinite(n)&&n>=0&&n<=span*86400000
 }
 function rotationAttemptKey78(e,g){
  if(typeof e.rotationKey==='string'&&validRotationKey78(e.rotationKey))return e.rotationKey;
@@ -853,22 +853,22 @@ function rotationAttemptKey78(e,g){
  }
  return questionRotationKey78({q:detail.prompt,answer:detail.expected,unit:e.unit},e.subject,g)
 }
-function rotationSeen78(profile,day,g,excludeCurrentPlan=false,includePending=false){
- const last=new Map(),note=(key,d)=>{if(key&&validRotationKey78(key)&&rotationRecent78(d,day)&&(last.get(key)||'')<d)last.set(key,d)};
+function rotationSeen78(profile,day,g,excludeCurrentPlan=false,includePending=false,span=3){
+ const last=new Map(),note=(key,d)=>{if(key&&validRotationKey78(key)&&rotationRecent78(d,day,span)&&(last.get(key)||'')<d)last.set(key,d)};
  const d=profile.diagnostic;
- if(d&&validDiagnostic(d)&&rotationRecent78(d.day,day))
+ if(d&&validDiagnostic(d)&&rotationRecent78(d.day,day,span))
   for(const q of diagnosticBank(d.grade,d.version))note(questionRotationKey78(q,q.subject,d.grade),d.day);
  for(const [when,p] of Object.entries(profile.records||{})){
-  const assigned=rotationRecent78(when,day)&&!(excludeCurrentPlan&&when===day);
-  if(!assigned&&!Object.values(p.answers||{}).some(a=>rotationRecent78(a.actual,day)))continue;
+  const assigned=rotationRecent78(when,day,span)&&!(excludeCurrentPlan&&when===day);
+  if(!assigned&&!Object.values(p.answers||{}).some(a=>rotationRecent78(a.actual,day,span)))continue;
   for(const [k,q] of Object.entries(p.questions||{})){
    const actual=p.answers?.[k]?.actual;
-   if(!assigned&&!rotationRecent78(actual,day))continue;
+   if(!assigned&&!rotationRecent78(actual,day,span))continue;
    const key=questionRotationKey78(q,k.split(':')[0],p.grade??g);
-   if(assigned)note(key,when);if(rotationRecent78(actual,day))note(key,actual)
+   if(assigned)note(key,when);if(rotationRecent78(actual,day,span))note(key,actual)
   }
  }
- for(const e of profile.history||[])if(rotationRecent78(e.day,day)){
+ for(const e of profile.history||[])if(rotationRecent78(e.day,day,span)){
   if(e.mode==='practice')note(rotationAttemptKey78(e,g),e.day);
   else if(e.mode==='review'||e.mode==='daily'){
    const p=profile.records?.[e.assigned],q=p?.questions?.[e.reviewKey||e.answerDetail?.key];
@@ -883,11 +883,28 @@ function rotationSeen78(profile,day,g,excludeCurrentPlan=false,includePending=fa
    const p=raw&&raw.length<=30000?JSON.parse(raw):null;
    if(p&&validPracticeSnapshot(p,u.id))for(const q of p.qs){
     const when=typeof q.id==='string'?q.id.slice(0,10):'';
-    if(rotationRecent78(when,day))note(questionRotationKey78(q,u.subject,q.grade??g),when)
+    if(rotationRecent78(when,day,span))note(questionRotationKey78(q,u.subject,q.grade??g),when)
    }
   }catch{}
  }
  return last
+}
+// v144 assigned inventory is a diversity constraint, not proof a child
+// read/answered it. Only saved attempts (and completed diagnostic exposure)
+// mark historical material as review; assigned-only snapshots remain
+// eligible as independent new attempts.
+function dailyActualExposure144(profile,day,g){
+ const last=new Map(),note=(key,d)=>{if(key&&rotationRecent78(d,day,21)&&(last.get(key)||'')<d)last.set(key,d)};
+ const dx=profile.diagnostic;if(dx&&validDiagnostic(dx)&&rotationRecent78(dx.day,day,21))for(const q of diagnosticBank(dx.grade,dx.version))note(questionRotationKey78(q,q.subject,dx.grade),dx.day);
+ for(const [d,r] of Object.entries(profile.records||{}))for(const [key,a] of Object.entries(r.answers||{})){
+  if(typeof a?.first!=='boolean'&&typeof a?.last!=='boolean')continue;
+  const q=r.questions?.[key];if(q)note(questionRotationKey78(q,key.split(':')[0],r.grade??g),a.actual||d);
+ }
+ for(const e of profile.history||[])if(rotationRecent78(e.day,day,21)){
+  if(e.mode==='practice')note(rotationAttemptKey78(e,g),e.day);
+  else if(e.mode==='review'||e.mode==='daily'){const p=profile.records?.[e.assigned],q=p?.questions?.[e.reviewKey||e.answerDetail?.key];if(q)note(questionRotationKey78(q,e.subject,p.grade??g),e.day)}
+ }
+ return last;
 }
 function rotationOrder78(order,keyFor,last){
  const tagged=order.map((id,i)=>({id,i,key:keyFor(id)}));
@@ -896,9 +913,9 @@ function rotationOrder78(order,keyFor,last){
  for(const row of tagged){(seen.has(row.key)?repeat:first).push(row.id);seen.add(row.key)}
  return first.concat(repeat)
 }
-function rotationMarked78(q,key,last,day){
- const date=last.get(key),result=date?{...q,rotationReview:date===day?'오늘 다시 복습':'최근 학습 복습'}:q;
- if(key)last.set(key,day);return result
+function rotationMarked78(q,key,last,day,observed=last){
+ const date=observed.get(key),result=date?{...q,rotationReview:date===day?'오늘 다시 복습':'최근 학습 복습'}:q;
+ if(key){last.set(key,day);observed.set(key,day)}return result
 }
 function reviewBadge78(q){
  if(q?.languageMaintenance123===true)return '<p class="muted rotation-review-label">🌱 지금 수준 연습 · 배운 원리를 새 자료에 적용해요.</p>';
@@ -908,7 +925,7 @@ function reviewBadge78(q){
  if(q?.skillProbe120===true)return '<p class="muted rotation-review-label">🌱 개념 도전 · 배운 원리를 새로운 상황에 적용해요.</p>';
  return ['오늘 다시 복습','최근 학습 복습'].includes(q?.rotationReview)?'<p class="muted rotation-review-label">🌱 '+q.rotationReview+' · 이전에 만난 문제나 표현이에요.</p>':q?.generationLabel90?'<p class="muted rotation-review-label">✨ '+q.generationLabel90+'</p>':q?.readingBank===16?'<p class="muted rotation-review-label">✨ 새 자료 · 글의 근거를 찾아요.</p>':''
 }
-function rotationPick78(candidates,wanted,last,day,subject,g,preferred=[]){
+function rotationPick78(candidates,wanted,last,day,subject,g,preferred=[],observed=last){
  const out=[],used=new Set();
  // Prefer untouched material; within that group stay with the scheduled unit
  // when possible. Previously seen material is chosen oldest first and marked.
@@ -917,12 +934,12 @@ function rotationPick78(candidates,wanted,last,day,subject,g,preferred=[]){
   rows.sort((a,b)=>(last.get(a.key)||'').localeCompare(last.get(b.key)||'')||
    Number(b.c.q.unit===preferred[slot])-Number(a.c.q.unit===preferred[slot])||a.i-b.i);
   const row=rows[0];if(!row)break;used.add(row.i);
-  out.push({...row.c,q:rotationMarked78(row.c.q,row.key,last,day)})
+  out.push({...row.c,q:rotationMarked78(row.c.q,row.key,last,day,observed)})
  }
  return out
 }
 function assignLearningRotation78(profile,p,day){
- const g=p.grade,last=rotationSeen78(profile,day,g,true,true);
+ const g=p.grade,last=rotationSeen78(profile,day,g,true,true,p.dailyExposure144?21:3),observed=p.dailyExposure144?dailyActualExposure144(profile,day,g):last;
  p.readingOrder=rotationOrder78(p.readingOrder,id=>'reading:'+id,last);
  const englishKeys=new Map((p.version>=27?english90Pool(g):english20Pool(g)).map(r=>[r.id,rotationEnglishKey78(r.phrase)]));
  p.englishOrder=rotationOrder78(p.englishOrder,id=>englishKeys.get(id)||id,last);
@@ -931,10 +948,10 @@ function assignLearningRotation78(profile,p,day){
   const s=subjects[si],n=p.targets[si],ctx={date:day,subject:s,plan:p};
   let selected=[];
   if(s==='수학'&&n){
-   const candidates=Array.from({length:Math.max(n*2,n+24)},(_,index)=>({index,q:makeQuestion(ctx,index)}));
-   selected=rotationPick78(candidates,n,last,day,s,g,candidates.slice(0,n).map(x=>x.q.unit))
+   const candidates=Array.from({length:(p.dailyExposure144?Math.max(n*5,n+72):Math.max(n*2,n+24))},(_,index)=>({index,q:makeQuestion(ctx,index)}));
+   selected=rotationPick78(candidates,n,last,day,s,g,candidates.slice(0,n).map(x=>x.q.unit),observed)
   }else for(let index=0;index<n;index++){
-   const q=makeQuestion(ctx,index);selected.push({index,q:rotationMarked78(q,questionRotationKey78(q,s,g),last,day)})
+   const q=makeQuestion(ctx,index);selected.push({index,q:rotationMarked78(q,questionRotationKey78(q,s,g),last,day,observed)})
   }
   p.rotation78.indices[s]=selected.map(x=>x.index);
   p.rotation78.reviews[s]=selected.map(x=>x.q.rotationReview||null);
