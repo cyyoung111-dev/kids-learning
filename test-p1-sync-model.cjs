@@ -35,6 +35,16 @@ const run=s=>vm.runInContext(s,ctx);
  run("showCloudConflict(true,'initial_conflict')");
  assert.equal(JSON.stringify(run('partitionFamily(familyBackupLatest())')),branchRaw);assert.equal(run('fixtureCommit()'),2);assert.equal(archive.size,0);
  run("showCloudConflict(true,'conflict')");
+ // The report's period filters intentionally differ: previous assignment
+ // answered today is in actual activity, never fabricated as a new plan.
+ const basis=run(`(()=>{const p={records:{'2026-12-20':{targets:[1,0,0],answers:{'문해력:0':{first:true,last:true,actual:'2026-12-30'}}}},history:[{day:'2026-12-30',assigned:'2026-12-20',mode:'daily',subject:'문해력',unit:'literacy',ok:true}]};return {summary:learningSummary(p.records,'2026-12-24','2026-12-30'),activity:parentStudyActivity92(p,'2026-12-24','2026-12-30'),html:reportSummary131(p,'2026-12-24','2026-12-30')}})()`);
+ assert.equal(basis.summary.planned,0);assert.equal(basis.summary.attempted,0);assert.equal(basis.activity.days,1);
+ assert.match(basis.html,/실제 학습일[\s\S]*제출일/);assert.match(basis.html,/아직 배정 없음/);assert.match(basis.html,/아직 미측정/);assert.match(basis.html,/실제 학습 흐름 <span>1회/);assert.match(basis.html,/배정 통계는 배정일, 실제 학습은 제출일 기준/);
+ const preschoolReport=run(`cloudParentProfileMarkup({...freshProfile(),config:{...freshProfile().config,entryYear:2028}},'secondary',7,'2026-12-30','server')`);
+ assert.match(preschoolReport,/집계 기간 · 2026-12-24 ~ 2026-12-30 \(KST\)/);
+ const localReport=run(`cloudParentProfileMarkup({...freshProfile(),config:{...freshProfile().config,entryYear:2028}},'secondary',7,'2026-12-30','local')`);
+ assert(!localReport.includes('report-range146'),'local dashboard already has the date range above this markup');
+ 
  
  confirmChoice=false;await run("kidsCloudResolveConflict('local')");assert.equal(run('fixtureCommit()'),2);assert.equal(archive.size,0);
  confirmChoice=true;archiveFail=true;await run("kidsCloudResolveConflict('local')");assert.equal(run('fixtureCommit()'),2);assert.equal(archive.size,0);archiveFail=false;

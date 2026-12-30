@@ -32,6 +32,7 @@ if(live&&![emailA,emailB,pwA,pwB].every(Boolean))throw Error('synthetic-only cre
   await A2.waitForFunction(()=>document.getElementById('cloud-report-status')?.textContent.includes('서버 마지막 저장'),{},{timeout:40000});
   assert(await A2.locator('#cloud-report-primary').isVisible());await A2.locator('#cloud-report-secondary').click();
   assert.match(await A2.locator('#cloud-report-body').innerText(),/둘째/);
+  const range=await A2.evaluate(()=>periodStart(today(),7)+' ~ '+today());assert.match(await A2.locator('#cloud-report-body .report-range146').innerText(),/집계 기간/);assert((await A2.locator('#cloud-report-body .report-range146').innerText()).includes(range));assert.match(await A2.locator('#cloud-report-status').innerText(),/가족 서버 마지막 저장: .+ KST · 조회 확인:/);
   assert.equal(await A2.evaluate(()=>JSON.stringify({family:partitionFamily(familyBackupLatest()),pin:localStorage.getItem(parentLockKey)})),raw);
   assert.equal(await A2.evaluate(()=>kidsCloudReadBaseline(kidsCloudSession.id)),null);
   assert.equal(await A2.evaluate(()=>kidsAutoDevice()),null);

@@ -273,15 +273,16 @@ function cloudReportGrade(s,id,day){
 }
 function cloudParentProfileMarkup(s,id,days,end,source='server'){
  const esc=learningEscape,g=cloudReportGrade(s,id,end),from=periodStart(end,days),name=id==='primary'?'첫째':'둘째',local=source==='local';
+ const range=local?'':'<p class="muted report-range146">집계 기간 · '+from+' ~ '+end+' (KST)</p>';
  const foot='<p class="muted">'+(local?'이 기기의 해당 자녀 기록을 읽기만 합니다. 실제 학습 자녀와 기록을 변경하지 않습니다.':'서버에 저장된 기록을 읽기만 합니다. 이 화면에서 학습 기록이나 부모 피드백을 수정하지 않습니다.')+'</p>';
- if(g<1)return '<h3>'+name+' · 입학 전 놀이 참여</h3>'+preschoolSummary131(s,from,end,days)+reportGroup131('진단·다음 단계',preschoolPlacementSummary85(s)+preAdaptiveSummary86(s,end))+reportGroup131('가족 대화·호기심',familyTalk86(g,end)+familyTalk91Report(s,from,end)+curiosityReport122(s,from,end))+reportGroup131('일자별 학습 기록',serverCalendar88(s,id,from,end,source))+foot;
+ if(g<1)return '<h3>'+name+' · 입학 전 놀이 참여</h3>'+range+preschoolSummary131(s,from,end,days)+reportGroup131('진단·다음 단계',preschoolPlacementSummary85(s)+preAdaptiveSummary86(s,end))+reportGroup131('가족 대화·호기심',familyTalk86(g,end)+familyTalk91Report(s,from,end)+curiosityReport122(s,from,end))+reportGroup131('일자별 학습 기록',serverCalendar88(s,id,from,end,source))+foot;
  const r=learningSummary(s.records,from,end),h=historySummary(s,from,end),rv=reviewRows(s,end),d=s.diagnostic,actual=parentStudyActivity92(s,from,end),hanja=hanja72Summary(s,from,end);
  const notes=(s.history||[]).filter(e=>e.day>=from&&e.day<=end&&e.workNote&&validWorkAttempt(e)).slice(-5).reverse();
  const reflections=Object.entries(s.reflections||{}).filter(([day,r])=>reflectionLast(r)&&reflectionLast(r).submitted>=from&&reflectionLast(r).submitted<=end).sort(([a],[b])=>b.localeCompare(a)).slice(0,5);
  const diag=(validDiagnostic(d)?'<h3>기초 진단 ('+esc(d.day)+')</h3>'+subjects.map(k=>'<p>'+esc(k)+' '+d.scores[k].correct+'/'+d.scores[k].total+' · '+studyLevelName(diagnosticLevel82(d,k))+'</p>').join('')+diagnosticMathReport93(d):'<p>저장된 기초 진단은 아직 없어요.</p>')+mathSkillReport120(s,g,preNextDate86(end))+languageSkillReport121(s,g,preNextDate86(end));
- const history='<p>일일 '+h.daily+'회 · 자유학습 '+h.practice+'회 (재도전 '+practiceRetrySummary75(s,from,end).n+'회 포함) · 복습 '+h.review+'회</p><p>한자 어휘 자유학습 '+hanja.n+'문항 · 정답 '+hanja.correct+'문항</p>'+parentStudyActivityMarkup92(actual);
+ const history='<p>일일 '+h.daily+'회 · 자유학습 '+h.practice+'회 (재도전 '+practiceRetrySummary75(s,from,end).n+'회 포함) · 복습 '+h.review+'회</p><p>한자 어휘 자유학습 '+hanja.n+'문항 · 정답 '+hanja.correct+'문항</p><p class="muted">전체 시도 기준 정답률은 최초 정답률과 다릅니다.</p>'+Object.entries(h.subjects).map(([k,v])=>reportBar131(k,v.correct,v.total,'accuracy')).join('')+parentStudyActivityMarkup92(actual)+'<p>등록된 휴식일 '+r.rest+'일</p><p class="muted">배정 통계와 실제 제출일은 다를 수 있습니다. 재풀이로 최초 정답률을 변경하지 않습니다.</p>';
  const writing='<h3>수학 풀이 생각</h3>'+(notes.length?notes.map(e=>'<article class="cloud-report-detail"><small>'+esc(e.day)+'</small><p>'+esc(e.workQuestion)+'</p><p>'+esc(e.workNote)+'</p></article>').join(''):'<p>저장된 풀이 글 없음</p>')+'<h3>문해력 생각 쓰기 · 확인 대기 '+reflectionPendingCount(s)+'건</h3>'+(reflections.length?reflections.map(([day,r])=>'<article class="cloud-report-detail"><small>'+esc(day)+' · '+esc(reflectionLabel(r))+'</small><p>'+esc(reflectionLast(r).text)+'</p></article>').join(''):'<p>저장된 생각 글 없음</p>')+familyTalk91Report(s,from,end)+curiosityReport122(s,from,end);
- return '<h3>'+name+' · '+(g>6?'초등 과정 종료':g+'학년')+'</h3><p>'+from+' ~ '+end+'</p>'+reportSummary131(s,from,end)+'<section class="report-chart131"><h3>다음 학습 점검</h3><div class="report-kpis131"><article><span>오늘 복습</span><strong>'+rv.due.length+'<small>문항</small></strong></article><article><span>향후 복습</span><strong>'+rv.future.length+'<small>문항</small></strong></article></div></section>'+reportGroup131('진단·다음 학습 추천',diag)+reportGroup131('영어 듣기',englishListeningReport78(s,from,end))+reportGroup131('최근 풀이 문제·오답',parentAttemptReport74(s,from,end))+reportGroup131('생각 쓰기·가족 대화',writing)+reportGroup131('전체 시도 기록',history)+reportGroup131('일자별 학습 기록',serverCalendar88(s,id,from,end,source))+foot
+ return '<h3>'+name+' · '+(g>6?'초등 과정 종료':g+'학년')+'</h3>'+range+reportSummary131(s,from,end)+'<section class="report-chart131"><h3>다음 학습 점검</h3><div class="report-kpis131"><article><span>오늘 복습</span><strong>'+rv.due.length+'<small>문항</small></strong></article><article><span>향후 복습</span><strong>'+rv.future.length+'<small>문항</small></strong></article></div></section>'+reportGroup131('진단·다음 학습 추천',diag)+reportGroup131('영어 듣기·수학 원리',englishListeningReport78(s,from,end)+mathConceptReport(s,from,end))+reportGroup131('최근 풀이 문제·오답',parentAttemptReport74(s,from,end))+reportGroup131('생각 쓰기·가족 대화',writing)+reportGroup131('전체 시도 기록',history)+reportGroup131('일자별 학습 기록',serverCalendar88(s,id,from,end,source))+foot
 }
 function renderCloudParentReport(){
  if(!cloudParentReportActive()||!cloudParentView.snapshot||cloudParentView.owner!==kidsCloudSession?.id)return;
@@ -304,11 +305,11 @@ async function cloudParentRefresh(){
   const snapshot=await cloudReadParentReport(kidsCloudTransport(session),view.snapshot);
   if(!valid())return;
   if(!snapshot){view.snapshot=null;$('cloud-report-selector').hidden=true;$('cloud-report-body').textContent='아직 서버에 학습 기록이 없어요. 아이 기기에서 부모 계정 로그인 → 기록 비교·동기화 → 자동 동기화 시작을 먼저 해 주세요.';status.textContent='서버 기록 없음';return}
-  view.snapshot=snapshot;renderCloudParentReport();status.textContent='서버 마지막 저장: '+cloudReportKst(snapshot.updatedAt)+' · 조회 확인: '+cloudReportKst(new Date().toISOString());
+  view.snapshot=snapshot;renderCloudParentReport();status.textContent='가족 서버 마지막 저장: '+cloudReportKst(snapshot.updatedAt)+' · 조회 확인: '+cloudReportKst(new Date().toISOString());
  }catch(e){
   if(!valid())return;
   if(e?.status===401||e?.status===403){view.snapshot=null;$('cloud-report-selector').hidden=true;$('cloud-report-body').textContent='';status.textContent='부모 계정 확인이 필요해요. 가족 연결 설정에서 다시 로그인해 주세요.'}
-  else status.textContent='서버 조회 미확인 · '+(view.snapshot?'이전 확인본을 표시합니다 (저장: '+cloudReportKst(view.snapshot.updatedAt)+').':'다시 새로고침해 주세요.')
+  else status.textContent='서버 조회 미확인 · '+(view.snapshot?'이전 확인본을 표시합니다 (가족 서버 저장: '+cloudReportKst(view.snapshot.updatedAt)+').':'다시 새로고침해 주세요.')
  }
  finally{kidsCloudBusy=false;if(cloudParentReportActive()&&cloudParentView===view)button.disabled=false}
 }
