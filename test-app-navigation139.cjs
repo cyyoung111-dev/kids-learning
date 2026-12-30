@@ -13,8 +13,9 @@ flushed=false;go('appBackPop139()');assert.match(notice.textContent,/임시 입�
 go('pronunciation108={phase:"recording"};appBackPop139()');assert.equal(calls.at(-1),'recording');go('pronunciation108=null');
 study=null;selected='child-unit';section={classList:{contains:x=>x==='word-guide110'}};go('appBackPop139()');assert.equal(calls.at(-1),'unitOverview');
 selected='child-game';section=root;go('appBackPop139()');assert.equal(calls.at(-1),'gameHub');
+selected='child-home';section={classList:{contains:x=>x==='child-diary142'}};go('appBackPop139()');assert.equal(calls.at(-1),'todayLearning');section=root;
 go('parentMode=true');selected='parent-settings-nav';go('appBackPop139()');assert.equal(calls.at(-1),'parentDashboard');
-selected='parent-report-nav';go('appBackPop139()');assert.equal(calls.at(-1),'lock-parent');
+selected='parent-report-nav';section={classList:{contains:x=>x==='parent-diary142'}};go('appBackPop139()');assert.equal(calls.at(-1),'parentDashboard');section=root;go('appBackPop139()');assert.equal(calls.at(-1),'lock-parent');
 go('parentMode=false');asked=false;assert.equal(go('appExit139()'),false);asked=true;assert.equal(go('appExit139()'),true);assert.match(panel.innerHTML,/다시 탐험하기/);assert.equal(calls.at(-1),'back');
 assert(go('appBackLeaving139'));go('appBackPop139()');assert.equal(calls.at(-1),'back');go('appRestart139()');assert.equal(calls.at(-1),'todayLearning');assert(!go('appBackLeaving139'));
 console.log('NAV139: same-document guard, root, pause, dialog, failed draft, recording, nested menu, parent lock, explicit exit and restart passed');

@@ -27,10 +27,12 @@ function appBackRoute139(){
  if(typeof gateVisible!=='undefined'&&gateVisible)
   return parentMode?navigate(settings):navigate(todayLearning);
  if(parentMode){
+  if(section?.classList.contains('parent-diary142'))return navigate(parentDashboard);
   if(selected!=='parent-report-nav')return navigate(parentDashboard);
   exitParent();return true
  }
  if(panel){pauseStudy();return true}
+ if(section?.classList.contains('child-diary142'))return navigate(todayLearning);
  if(selected==='child-unit'&&section?.classList.contains('word-guide110'))return navigate(unitOverview);
  if(selected==='child-game'&&!section?.classList.contains('shared-playground128'))return navigate(gameHub);
  if(selected!=='child-home'||date!==today())return navigate(todayLearning);
