@@ -1514,3 +1514,9 @@ main:has(#app>.study-screen:not([data-study-kind="practice"],[data-study-kind="r
 
 main:has(#parent-nav:not([hidden])) #app-home139{display:none}
 main:has(#child-home[aria-current="page"]):has(#app>.daily-overview,#app>.home-pre125,#app>.diagnostic-intro) #app-home139{display:none}
+
+/* v140 draft: compact parent report, one priority action before optional play. */
+.cloud-version140{font-size:13px;color:#5a4822;background:#f6ecce;padding:8px;border-radius:8px;margin:6px 0}.cloud-help140 summary{font-size:13px;color:#47614f}.cloud-help140{margin:4px 0 8px}main:has(#child-home[aria-current="page"]):not(:has(.study-screen)) .home-pre125:has(.pre-placement-card button:only-child) .pre-placement-card button[onclick="placementStart85()"]{background:#f3ce83;color:#254e40;border-color:#d3aa53}.home-pre125:has(.pre-placement-card button:only-child) .pre-secondary93 button{background:#f7f6ee;color:#254e40;border:1px solid #bfcabc}
+@media(max-width:480px){.report-kpis131 article{padding:8px;gap:3px}.report-kpis131{gap:6px}.report-chart131{padding:10px}.report-column131{grid-template-rows:20px 76px minmax(28px,auto)}.cloud-help140 summary{min-height:44px;display:flex;align-items:center}}
+
+.pre-secondary93:has(>button:only-child){grid-template-columns:1fr}
