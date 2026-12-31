@@ -14,7 +14,7 @@ try{for(const [width,height] of [[360,640],[800,1024]]){
  const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.clock.setFixedTime(new Date('2026-12-31T09:00:00+09:00'));await p.goto(url);await p.waitForFunction(()=>typeof today==='function');
  const sibling=await p.evaluate(()=>localStorage.getItem(profileKey('secondary')));
  const first=await p.evaluate(()=>{date=today();const plan=state.records[date]||buildLearningPlan(date);state.records[date]=plan;subject='문해력';const k=Object.keys(plan.questions).find(k=>k.startsWith('문해력:')&&plan.questions[k].contentId&&isVerifiedReadingSource(plan.questions[k])&&plan.questions[k].level===2);if(!k)throw Error('fixture');const i=Number(k.split(':')[1]);if(!save(true))throw Error('save');show(i);return {i,key:k,id:current.id,answer:current.answer}});
- await p.getByRole('button',{name:'문제 듣기',exact:true}).click();assert.equal(await p.evaluate(()=>window.__syntheticTts146.length),1);assert(await p.locator('#reading-support-status146').isVisible());
+ await p.getByRole('button',{name:'문제 듣기',exact:true}).click();assert.equal(await p.evaluate(()=>window.__syntheticTts146.length),1);assert.equal(await p.getByRole('button',{name:'문제 듣기',exact:true}).getAttribute('aria-pressed'),'true');assert(await p.locator('#reading-support-status146').isVisible());
  assert.equal(await p.evaluate(i=>readDraft(activeProfile,'daily:'+today()+':문해력:'+i)['reading-support146'],first.i),'audio');
  await p.reload();await p.evaluate(i=>{date=today();subject='문해력';show(i)},first.i);assert(await p.locator('#reading-support-status146').isVisible());
  assert.equal(await p.evaluate(()=>current.id),first.id);
