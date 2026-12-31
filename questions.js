@@ -284,9 +284,9 @@ function english16Question(row,pool,skill,level,g,seed,placement=false){
 function english16Focus(profile,g,day){
  const d=profile.diagnostic,usable=d?.version>=3&&d.grade===diagnosticGrade(g)&&d.day<=day&&validDiagnostic(d),rates={};
  for(const skill of english16Skills){
-  const rows=Object.entries(profile.records||{}).filter(([date,p])=>date<day&&(!usable||date>d.day)&&diagnosticGrade(p.grade)===diagnosticGrade(g)).sort(([a],[b])=>a.localeCompare(b)).flatMap(([_,p])=>Object.entries(p.answers||{}).filter(([k,v])=>k.startsWith('영어:')&&p.questions?.[k]?.englishSkill===skill&&typeof v.first==='boolean'&&(skill!=='듣기 이해'||v.firstEnglishMode!=='text'&&v.firstListeningRequested94!==false)).map(([_,v])=>v.first)).slice(-8);
+  const rows=Object.entries(profile.records||{}).filter(([date,p])=>date<day&&(!usable||date>d.day)&&diagnosticGrade(p.grade)===diagnosticGrade(g)).sort(([a],[b])=>a.localeCompare(b)).flatMap(([_,p])=>Object.entries(p.answers||{}).filter(([k,v])=>k.startsWith('영어:')&&p.questions?.[k]?.englishSkill===skill&&typeof v.first==='boolean'&&v.firstReadingSupport146!=='audio'&&(skill!=='듣기 이해'||v.firstEnglishMode!=='text'&&v.firstListeningRequested94!==false)).map(([_,v])=>v.first)).slice(-8);
   if(rows.length>=3)rates[skill]=rows.filter(Boolean).length/rows.length;
-  else if(usable){const x=d.englishSkills[skill],sub=skill==='듣기 이해'?diagnosticListeningExcluded94(d):null;const n=x.total-(sub?.total||0);if(n>0)rates[skill]=(x.correct-(sub?.correct||0))/n}
+  else if(usable){const x=diagnosticIndependentSkill146(d,'영어',skill);if(x.total>0)rates[skill]=x.correct/x.total}
  }
  const weak=english16Skills.filter(k=>rates[k]!=null&&rates[k]<.8).sort((a,b)=>rates[a]-rates[b]);
  return weak[0]||null
@@ -979,7 +979,7 @@ function rotationQuestionBase139(ctx,slot){
 // The recommendation uses independent first daily attempts only. Existing
 // daily records and all score/reward reports remain unchanged.
 function adaptiveEligible82(q,a,subject){
- return typeof a?.first==='boolean'&&q?.languageProbe121!==true&&!(subject==='수학'&&q?.skillProbe120===true)&&!['오늘 다시 복습','최근 학습 복습'].includes(q?.rotationReview)&&!(subject==='영어'&&(a.firstEnglishMode==='text'||a.firstListeningRequested94===false))
+ return typeof a?.first==='boolean'&&a.firstReadingSupport146!=='audio'&&q?.languageProbe121!==true&&!(subject==='수학'&&q?.skillProbe120===true)&&!['오늘 다시 복습','최근 학습 복습'].includes(q?.rotationReview)&&!(subject==='영어'&&(a.firstEnglishMode==='text'||a.firstListeningRequested94===false))
 }
 function adaptiveProfile82(profile){
  const records={};for(const [day,p] of Object.entries(profile.records||{})){
@@ -1214,7 +1214,7 @@ function mathSkillReview120(profile,g,day){
 const languageSkills121={'문해력':['글 속 단서 찾기','핵심 내용 짧게 답하기','이유·관계 생각하기'],'영어':['듣기 이해','읽기 이해','표현 연습']};
 function languageSkill121(q,s){return s==='문해력'?q?.readingSkill:q?.englishSkill}
 function languageValidEvidence121(q,a,s){
- if(!q||!a||typeof a.first!=='boolean'||a.hintPending||a.skipped||q.rotationReview||![1,2].includes(q.level))return false;
+ if(!q||!a||typeof a.first!=='boolean'||a.firstReadingSupport146==='audio'||a.hintPending||a.skipped||q.rotationReview||![1,2].includes(q.level))return false;
  if(s==='문해력')return q.contentId&&isVerifiedReadingSource(q);
  if(s==='영어'){const skill=q.englishSkill;return skill==='듣기 이해'?a.firstEnglishMode==='listening'&&a.firstListeningRequested94===true:skill==='읽기 이해'?a.firstEnglishMode==='reading':skill==='표현 연습'?a.firstEnglishMode==='expression'&&(!q.opts||!q.opts.length):false}
  return false;

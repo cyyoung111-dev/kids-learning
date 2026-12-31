@@ -776,7 +776,7 @@ function playgroundEnglishForms135(p,day){
  if(pre?.version>=5&&pre.day<=day&&(!dx||dx.day<pre.day))return Object.fromEntries(['reading','reply'].map(f=>[f,{stage:preEnglishFormLevel134(p,f,day),grade:0}]));
  if(!dx||dx.version<3)return null;
  const out={};for(const [form,skill] of [['reading','읽기 이해'],['reply','표현 연습']]){
-  const r=dx.englishSkills[skill],initial=Math.min(2,r.correct),seen=new Set(),rows=[];
+  const r=diagnosticIndependentSkill146(dx,'영어',skill),initial=Math.min(2,r.correct),seen=new Set(),rows=[];
   for(const [d,record] of Object.entries(p.records||{}).sort(([a],[b])=>a.localeCompare(b))){if(d>day||d<dx.day||Date.parse(day)-Date.parse(d)>90*86400000)continue;
    for(const [k,a] of Object.entries(record.answers||{})){const q=record.questions?.[k],actual=a?.actual||d;if(actual<dx.day||actual>day||!k.startsWith('영어:')||q?.englishSkill!==skill||!languageValidEvidence121(q,a,'영어'))continue;
     const g=diagnosticGrade(q.grade||record.grade||dx.grade),key=questionRotationKey78(q,'영어',g);if(!key||seen.has(key))continue;seen.add(key);rows.push({day:actual,g,ok:a.first,hard:q.level===2})
@@ -797,7 +797,7 @@ function playgroundEvidence128(p,day){
  for(const [area,subject] of Object.entries(names)){
   const preStage=preLevel86(p,pre[area],day);let stage=preStage,provedGrade=0,hasProbe=false;const dx=p.diagnostic;
   if(validDiagnostic(dx)&&dx.day<=day){
-   const d=dx.scores[subject],excluded=subject==='영어'?diagnosticListeningExcluded94(dx):{total:0,correct:0},n=d.total-excluded.total,c=d.correct-excluded.correct;
+   const d=dx.scores[subject],excluded=diagnosticExcluded146(dx,subject),n=d.total-excluded.total,c=d.correct-excluded.correct;
    if(n>=3){
     const rate=c/n,measured=rate>=.8?4:rate>=.6?3:rate>=.4?2:rate>0?1:0;
     // A partial listening assessment cannot justify the maximum level.

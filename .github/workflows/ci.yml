@@ -85,6 +85,7 @@ jobs:
           node test-archive-model.cjs
           node test-segmented-model.cjs
           node test-node.cjs
+          node test-reading-support146.cjs
           node test-voice-notes127.cjs
           node test-playground128.cjs
           node test-unit-availability129.cjs
@@ -175,6 +176,7 @@ jobs:
           test -n "$CHROME_BIN"
           status=0
           if CHROME_BIN="$CHROME_BIN" node test-diary138-browser.cjs; then echo "BROWSER_SUITE_PASS test-diary138-browser.cjs"; else echo "BROWSER_SUITE_FAIL test-diary138-browser.cjs"; status=1; fi
+          if CHROME_BIN="$CHROME_BIN" node test-reading-support146-browser.cjs; then echo "BROWSER_SUITE_PASS test-reading-support146-browser.cjs"; else echo "BROWSER_SUITE_FAIL test-reading-support146-browser.cjs"; status=1; fi
           if CHROME_BIN="$CHROME_BIN" node test-daily144-browser.cjs; then echo "BROWSER_SUITE_PASS test-daily144-browser.cjs"; else echo "BROWSER_SUITE_FAIL test-daily144-browser.cjs"; status=1; fi
           if CHROME_BIN="$CHROME_BIN" node test-app-navigation139-browser.cjs; then echo "BROWSER_SUITE_PASS test-app-navigation139-browser.cjs"; else echo "BROWSER_SUITE_FAIL test-app-navigation139-browser.cjs"; status=1; fi
           if CHROME_BIN="$CHROME_BIN" node test-muse135-p1-browser.cjs; then echo "BROWSER_SUITE_PASS test-muse135-p1-browser.cjs"; else echo "BROWSER_SUITE_FAIL test-muse135-p1-browser.cjs"; status=1; fi
