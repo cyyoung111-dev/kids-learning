@@ -187,6 +187,7 @@ jobs:
           CHROME_BIN="$(command -v google-chrome || command -v chromium)"
           test -n "$CHROME_BIN"
           status=0
+          if CHROME_BIN="$CHROME_BIN" node test-design152-browser.cjs; then echo "BROWSER_SUITE_PASS test-design152-browser.cjs"; else echo "BROWSER_SUITE_FAIL test-design152-browser.cjs"; status=1; fi
           if CHROME_BIN="$CHROME_BIN" node test-diary138-browser.cjs; then echo "BROWSER_SUITE_PASS test-diary138-browser.cjs"; else echo "BROWSER_SUITE_FAIL test-diary138-browser.cjs"; status=1; fi
           if CHROME_BIN="$CHROME_BIN" node test-reading-support146-browser.cjs; then echo "BROWSER_SUITE_PASS test-reading-support146-browser.cjs"; else echo "BROWSER_SUITE_FAIL test-reading-support146-browser.cjs"; status=1; fi
           if CHROME_BIN="$CHROME_BIN" node test-daily144-browser.cjs; then echo "BROWSER_SUITE_PASS test-daily144-browser.cjs"; else echo "BROWSER_SUITE_FAIL test-daily144-browser.cjs"; status=1; fi
