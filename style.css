@@ -1601,3 +1601,10 @@ body:has(#parent-nav:not([hidden])) .role-bar{background:var(--ui-soft);border:1
  #app .report-column131 small{font-size:11px}
  #app .report-actions131 button,#app .report-period131 button{font-size:14px}
 }
+
+/* v0.153: explain the two device roles before authentication. */
+#app #kids-pair-entry153{margin:0 0 6px;min-height:44px;background:var(--ui-soft);color:var(--ui-forest-ink);border:1px solid var(--ui-border);border-radius:var(--ui-control-radius)}
+#app #kids-pair150 .kids-pair-role153{margin:10px 0;padding:10px 0;border:0;border-top:1px solid var(--ui-border);background:transparent}
+#app #kids-pair150 .kids-pair-role153[hidden]{display:none!important}
+#app #kids-pair150 .kids-pair-role153 h5{font-size:16px;color:var(--ui-forest);margin:0 0 5px}
+#app #kids-pair150 .kids-pair-role153 p{font-size:14px;line-height:1.5;margin:4px 0 8px}
