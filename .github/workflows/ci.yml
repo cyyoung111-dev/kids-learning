@@ -75,6 +75,7 @@ jobs:
           node test-reward-pacing139.cjs
           node test-piano-octave139.cjs
           node test-piano-sheet145.cjs
+          node test-piano-instruments149.cjs
           node test-app-navigation139.cjs
           node test-diary138.cjs
           node test-diary143.cjs
