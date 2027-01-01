@@ -8,3 +8,12 @@
 
 ## v0.151 QR recognition
 - Larger high-contrast QR, native detector + local jsQR 1.4.0 (Apache-2.0, included license), QR photo import and clear scan/cancel status. No QR image upload or auto approval.
+
+## v0.155: two existing tablets and a new family server
+
+1. On each tablet, parent settings → family device → download this tablet's entire learning backup (or backup/restore → entire family backup). Keep the original files separately; do not reset or uninstall. Transfer both files privately to the parent's phone, not to a chat or public link.
+2. On the parent's Google-signed-in phone, use **두 아이의 기록을 처음 합치기**, assign the first tablet backup to first child and the second tablet backup to second child. Preview the selected profile summaries and phone summaries; both portable input proofs must verify.
+3. Explicitly confirm the initial server save. Only a verified empty server with no remembered baseline or auto connection is eligible. Existing server data, parent phone profiles and PIN, and both original tablet backup files are never replaced. Each selected whole child profile includes its own drafts/practice entries. Upload uses existing immutable CAS and exact readback.
+4. Pair each tablet through QR and parent approval; on the tablet confirm approval and compare records. If the assigned child's complete manifest matches, the UI recommends the existing explicit server restore, which first retains both conflict copies. Opt-in auto sync only after exact equality. Same-child differences remain a parent decision.
+5. The status card distinguishes login/approval, record verification history, auto status and this device's last verified time. The parent can check the number of approved devices by child and the family server's last publication; remote individual last-sync times are not inferred from approval timestamps.
+6. Actual account, family data, Firebase rules deployment and physical Android are not part of synthetic testing.
