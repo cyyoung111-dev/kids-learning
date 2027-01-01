@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function owner(uid) { return request.auth != null && request.auth.uid == uid; }
+  function hex(v) { return v is string && v.matches('^[a-f0-9]{64}$'); }
+  function pointer(p) { return p is map && p.keys().hasOnly(['id','sha']) && hex(p.id) && hex(p.sha); }
+  function manifest(uid,p) {
+   return pointer(p) && exists(/databases/$(database)/documents/families/$(uid)/objects/$(p.id))
+    && get(/databases/$(database)/documents/families/$(uid)/objects/$(p.id)).data.kind == 'manifest'
+    && get(/databases/$(database)/documents/families/$(uid)/objects/$(p.id)).data.sha == p.sha;
+  }
+  function headShape(uid,d) {
+   return d.keys().hasOnly(['schema','revision','current','previous','updated_at'])
+    && d.schema == 1 && d.revision is int && d.revision >= 1
+    && manifest(uid,d.current) && (d.previous == null || pointer(d.previous))
+    && d.updated_at is timestamp && d.updated_at == request.time;
+  }
+  function contentObject(id,d) {
+   return d.id == id && hex(id) && hex(d.sha)
+    && ((d.kind in ['block','manifest'] && d.keys().hasOnly(['id','kind','key','sha','parts','raw'])
+       && d.key is string && d.key.size() >= 1 && d.key.size() <= 400
+       && d.parts is int && d.parts >= 1 && d.parts <= 64
+       && ((d.parts == 1 && d.raw is string && d.raw.size() <= 640000) || (d.parts > 1 && !('raw' in d))))
+     || (d.kind == 'chunk' && d.keys().hasOnly(['id','kind','parent','index','sha','raw'])
+       && hex(d.parent) && d.index is int && d.index >= 0 && d.index < 64
+       && d.raw is string && d.raw.size() <= 640000));
+  }
+  match /families/{uid}/sync/head {
+   allow get: if owner(uid);
+   allow create: if owner(uid) && headShape(uid,request.resource.data)
+      && request.resource.data.revision == 1 && request.resource.data.previous == null;
+   allow update: if owner(uid) && headShape(uid,request.resource.data)
+      && request.resource.data.revision == resource.data.revision + 1
+      && request.resource.data.previous == resource.data.current
+      && request.resource.data.current != resource.data.current;
+   allow list, delete: if false;
+  }
+  match /families/{uid}/objects/{id} {
+   allow get: if owner(uid);
+   allow create: if owner(uid) && contentObject(id,request.resource.data);
+   allow list, update, delete: if false;
+  }
+  match /{document=**} { allow read, write: if false; }
+ }
+}
