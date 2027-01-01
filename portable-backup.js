@@ -7,14 +7,16 @@ function portableFamilyPayload148(x){
  return JSON.parse(JSON.stringify(out))
 }
 async function makePortableFamily148(x){
+ // Keep the export timestamp for existing backup consumers, but hash only
+ // the stable family content so exports at different times still compare equal.
  const out=portableFamilyPayload148(x),raw=JSON.stringify(out);
- return {...out,integrity148:{algorithm:'SHA-256',sha256:await longtermDigest(raw),bytes:new TextEncoder().encode(raw).length}}
+ return {...out,createdAt:Number.isFinite(Date.parse(x.createdAt))?x.createdAt:new Date().toISOString(),integrity148:{algorithm:'SHA-256',sha256:await longtermDigest(raw),bytes:new TextEncoder().encode(raw).length}}
 }
 async function verifyPortableFamily148(x){
- const out=portableFamilyPayload148(x);if(!x.integrity148)return {data:out,verified:false,legacy:true};
+ const out=portableFamilyPayload148(x),data=Number.isFinite(Date.parse(x.createdAt))?{...out,createdAt:x.createdAt}:out;if(!x.integrity148)return {data,verified:false,legacy:true};
  const raw=JSON.stringify(out),proof=x.integrity148;
  if(proof.algorithm!=='SHA-256'||proof.bytes!==new TextEncoder().encode(raw).length||proof.sha256!==await longtermDigest(raw))throw Error('portable backup integrity mismatch');
- return {data:out,verified:true,legacy:false}
+ return {data,verified:true,legacy:false}
 }
 // Undefined means no evidence / unreachable, null means verified empty.
 // This is a pure plan, never calls a transport or changes real family state.

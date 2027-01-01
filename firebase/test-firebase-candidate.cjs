@@ -31,7 +31,10 @@ for(const f of ['question-art.js','drafts.js','content.js','engine.js','history.
  const big=JSON.stringify('가'.repeat(159998)+'😀'+'나'.repeat(170000)),sha=await longtermDigest(big),large={key:'primary/synthetic',sha,raw:big};
  await a.stage([large]);check(await a.block(large.key,large.sha)===big,'chunk/surrogate roundtrip');
  const id=await longtermDigest(JSON.stringify(['block',large.key,large.sha])),chunkId=await longtermDigest(JSON.stringify([id,1]));const saved=p.d.objects.get(chunkId);p.d.objects.set(chunkId,{...saved,raw:'broken'});await fail(()=>a.block(large.key,large.sha),'tamper detected');p.d.objects.set(chunkId,saved);
- const backup=await makePortableFamily148(family);check((await verifyPortableFamily148(backup)).verified===true&&validFamily(backup),'old-format backup proof');
+ const exportedAt='2027-01-01T00:00:00.000Z',laterAt='2027-01-01T01:00:00.000Z';
+ const backup=await makePortableFamily148({...family,createdAt:exportedAt}),verifiedBackup=await verifyPortableFamily148(backup),laterBackup=await makePortableFamily148({...family,createdAt:laterAt});check(verifiedBackup.verified===true&&validFamily(backup)&&backup.createdAt===exportedAt&&verifiedBackup.data.createdAt===exportedAt,'old-format backup proof and timestamp');
+ check(laterBackup.createdAt===laterAt&&laterBackup.integrity148.sha256===backup.integrity148.sha256,'timestamps do not invalidate identical family content');
+ check(Number.isFinite(Date.parse((await makePortableFamily148(family)).createdAt)),'timestamp for previously undated family');
  const bad=clone(backup);bad.profiles.primary.stars++;await fail(()=>verifyPortableFamily148(bad),'backup tamper');
  check((await verifyPortableFamily148(family)).legacy,'legacy backup');
  check((await planBackupRecovery148({backup,target:null})).status==='READY_FOR_EXPLICIT_RECOVERY'&&(await planBackupRecovery148({backup,target:family})).status==='HOLD_NONEMPTY_TARGET'&&(await planBackupRecovery148({backup:family,target:null})).status==='HOLD_UNVERIFIED_BACKUP','disaster recovery plan');
