@@ -106,10 +106,10 @@ function createFirebaseKidsTransport148(port,digest=longtermDigest){
 // Modular Web SDK port. Use getDocFromServer, never cached Firestore reads,
 // and verify auth before each operation. The SDK is injected and not loaded by
 // the normal offline app. No service-account/admin credentials in the browser.
-function createFirebaseSdkPort148({db,auth,sdk,uid}){
- if(typeof uid!=='string'||!uid||uid.includes('/')||!sdk||['doc','getDocFromServer','runTransaction','serverTimestamp'].some(k=>typeof sdk[k]!=='function'))throw Error('invalid Firebase SDK port');
+function createFirebaseSdkPort148({db,auth,sdk,uid,familyUid=uid}){
+ if(typeof uid!=='string'||!uid||uid.includes('/')||typeof familyUid!=='string'||!familyUid||familyUid.includes('/')||!sdk||['doc','getDocFromServer','runTransaction','serverTimestamp'].some(k=>typeof sdk[k]!=='function'))throw Error('invalid Firebase SDK port');
  const check=()=>{if(auth?.currentUser?.uid!==uid)throw Error('family session changed')};
- const ref=(collection,id)=>sdk.doc(db,'families',uid,collection,id),headRef=()=>ref('sync','head'),objectRef=id=>{if(!kidsFirebaseHex148(id))throw Error('invalid object ID');return ref('objects',id)};
+ const ref=(collection,id)=>sdk.doc(db,'families',familyUid,collection,id),headRef=()=>ref('sync','head'),objectRef=id=>{if(!kidsFirebaseHex148(id))throw Error('invalid object ID');return ref('objects',id)};
  const data=s=>s.exists()?s.data():null;
  async function get(r){check();const v=data(await sdk.getDocFromServer(r));check();return v}
  const readHead=async()=>{const h=await get(headRef());if(!h)return null;if(!h.updated_at||typeof h.updated_at.toDate!=='function')throw Error('invalid server timestamp');return {...h,updated_at:h.updated_at.toDate().toISOString()}};

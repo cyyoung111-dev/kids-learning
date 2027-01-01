@@ -4,11 +4,11 @@ const kidsFirebaseConfig148=Object.freeze({apiKey:'AIzaSyCQIqF1fHP7BnSHpfr3W_Mw9
 const kidsFirebaseProject148=kidsFirebaseConfig148.projectId;
 let kidsFirebaseRuntime148=null,kidsFirebaseLoad148=null,kidsFirebaseSubject148=null,kidsFirebasePreparation148=false;
 function kidsFirebaseIdentity148(uid){return 'firebase:'+kidsFirebaseProject148+':'+encodeURIComponent(uid)}
-function kidsFirebaseDescriptor148(uid){return {provider:'firebase',projectId:kidsFirebaseProject148,uid,id:kidsFirebaseIdentity148(uid)}}
-function kidsFirebaseValidDescriptor148(s){return !!s&&s.provider==='firebase'&&s.projectId===kidsFirebaseProject148&&typeof s.uid==='string'&&s.uid.length>0&&s.uid.length<=128&&!s.uid.includes('/')&&s.id===kidsFirebaseIdentity148(s.uid)}
+function kidsFirebaseDescriptor148(uid){const pair=typeof kidsPairBinding150==='function'?kidsPairBinding150(uid):null;return {provider:'firebase',projectId:kidsFirebaseProject148,uid,id:kidsFirebaseIdentity148(uid),...(pair||{})}}
+function kidsFirebaseValidDescriptor148(s){return !!s&&s.provider==='firebase'&&s.projectId===kidsFirebaseProject148&&typeof s.uid==='string'&&s.uid.length>0&&s.uid.length<=128&&!s.uid.includes('/')&&s.id===kidsFirebaseIdentity148(s.uid)&&(s.familyUid===undefined||typeof s.familyUid==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(s.familyUid)&&['primary','secondary'].includes(s.profile))}
 function kidsFirebaseSession148(){
  const uid=kidsFirebaseRuntime148?.auth.currentUser?.uid;
- if(!uid){kidsFirebaseSubject148=null;return null}
+ if(!uid||kidsFirebaseRuntime148.auth.currentUser.isAnonymous&&!kidsPairBinding150(uid)){kidsFirebaseSubject148=null;return null}
  if(kidsFirebaseSubject148?.uid!==uid)kidsFirebaseSubject148=Object.freeze({...kidsFirebaseDescriptor148(uid),expires:Number.MAX_SAFE_INTEGER,epoch:crypto.randomUUID()});
  return kidsFirebaseSubject148
 }
@@ -57,12 +57,12 @@ async function kidsFirebaseLogin148(){
  }catch(e){kidsCloudStatus(e?.message==='different family account'?'이 기기는 다른 Google 가족 계정에 연결되어 있어요. 같은 계정으로 로그인해 주세요. 계정을 바꾸려면 먼저 기존 기록을 백업하고 기기 연결을 해제하세요.':e?.code==='auth/popup-blocked'?'로그인 창이 차단되었어요. 브라우저에서 팝업을 허용한 뒤 다시 눌러 주세요.':e?.code==='auth/popup-closed-by-user'?'Google 로그인 취소 · 학습 기록은 유지됩니다.':'Google 로그인 실패 · 기존 학습 기록은 유지됩니다.')}
  finally{kidsCloudBusy=false;kidsCloudStatus(kidsCloudMessage)}
 }
-function kidsFirebaseTransport148(session){if(!kidsFirebaseActive148(session))throw Error('reauth');const r=kidsFirebaseRuntime148;return createFirebaseKidsTransport148(createFirebaseSdkPort148({db:r.db,auth:r.auth,sdk:r.dbSdk,uid:session.uid}))}
+function kidsFirebaseTransport148(session){if(!kidsFirebaseActive148(session))throw Error('reauth');const r=kidsFirebaseRuntime148;return createFirebaseKidsTransport148(createFirebaseSdkPort148({db:r.db,auth:r.auth,sdk:r.dbSdk,uid:session.uid,familyUid:session.familyUid||session.uid}))}
 async function kidsFirebaseRemember148(session){if(!kidsFirebaseActive148(session))throw Error('reauth');await kidsFirebaseRuntime148.helper.prepare({remember:true,parentConsent:true});if(!kidsFirebaseActive148(session))throw Error('reauth')}
 async function kidsFirebaseForget148(){if(kidsFirebaseRuntime148)await kidsFirebaseRuntime148.helper.prepare({remember:false});kidsFirebasePreparation148=false}
-async function kidsFirebaseLogout148(){if(!kidsFirebaseRuntime148)await kidsFirebaseLoadSdk148();await kidsFirebaseRuntime148.helper.logout({parentGesture:true});kidsFirebaseSubject148=null;kidsFirebasePreparation148=false;return true}
+async function kidsFirebaseLogout148(){if(!kidsFirebaseRuntime148)await kidsFirebaseLoadSdk148();const old=kidsFirebaseRuntime148.auth.currentUser?.uid;await kidsFirebaseRuntime148.helper.logout({parentGesture:true});if(old&&typeof kidsPairForget150==='function')kidsPairForget150(old);kidsFirebaseSubject148=null;kidsFirebasePreparation148=false;return true}
 async function kidsFirebaseResumeAuto148(d){
  if(!kidsFirebaseValidDescriptor148(d?.session)||d.project!==kidsFirebaseProject148||d.authRequired)return false;
- try{kidsFirebaseGuard148();await kidsFirebaseLoadSdk148();const current=kidsFirebaseSession148();if(!current||current.id!==d.session.id||kidsAutoDevice()?.generation!==d.generation)return false;kidsCloudSession=current;return true}catch{return false}
+ try{kidsFirebaseGuard148();await kidsFirebaseLoadSdk148();const current=kidsFirebaseSession148();if(!current||current.id!==d.session.id||current.familyUid!==d.session.familyUid||current.profile!==d.session.profile||kidsAutoDevice()?.generation!==d.generation)return false;if(current.familyUid)await kidsPairCheckMember150(current);kidsCloudSession=current;return true}catch{return false}
 }
-function kidsFirebaseRefreshUI148(){const b=$('kids-cloud-google148'),p=$('kids-cloud-google-prepare148');if(b){b.hidden=!kidsFirebasePreparation148;b.disabled=kidsCloudBusy}if(p){p.hidden=kidsFirebasePreparation148;p.disabled=kidsCloudBusy}}
+function kidsFirebaseRefreshUI148(){if(typeof kidsPairRefresh150==='function')kidsPairRefresh150();const b=$('kids-cloud-google148'),p=$('kids-cloud-google-prepare148');if(b){b.hidden=!kidsFirebasePreparation148;b.disabled=kidsCloudBusy}if(p){p.hidden=kidsFirebasePreparation148;p.disabled=kidsCloudBusy}}

@@ -124,7 +124,7 @@ async function kidsAutoTick(){
    }
    kidsAutoRemoteWaiting=false;kidsAutoResetRetry();kidsAutoStatus('기기와 서버 기록이 달라요. 부모 모드에서 확인해 주세요.')
   }catch(e){
-   if(e?.message==='reauth'||e?.status===401||e?.code==='unauthenticated'){
+   if(e?.message==='reauth'||e?.status===401||e?.code==='unauthenticated'||e?.code==='permission-denied'){
     if(kidsAutoPauseAuth(attempted))kidsAutoStatus('부모 계정 로그인이 필요해요. 자동 동기화를 잠시 멈췄습니다.')
    }else if(kidsAutoReady()){
     // Network/server failures must not generate an attempt on every keystroke.
@@ -138,7 +138,7 @@ async function kidsAutoTick(){
   finally{kidsCloudBusy=false;kidsAutoBusy=false;kidsAutoStatus(kidsAutoNotice);if(kidsAutoAuthPaused())kidsCloudStatus(kidsCloudMessage);const trailing=kidsAutoQueued;kidsAutoQueued=false;if(trailing&&kidsAutoReady()){if(Date.now()>=kidsAutoRetryAt&&!kidsAutoNotice.includes('부모 모드에서'))kidsAutoStatus('☁️ 추가 기록 동기화 대기');kidsAutoSchedule(500)}}
  })}catch{kidsAutoStatus('자동 동기화 보호 장치 확인 실패 · 수동 동기화 가능')}
 }
-async function kidsAutoResumeFirebase148(d){kidsAutoCancelTimer();if(kidsCloudSession&&!kidsAutoIsFirebase148(kidsCloudSession)){kidsCloudSession=null;kidsCloudStatus('Google 기기 연결로 변경되었습니다.')} if(await kidsFirebaseResumeAuto148(d)){kidsAutoStatus('Google 자동 동기화 연결 확인 중');kidsCloudStatus('Google 계정 연결됨');kidsAutoSchedule(500)}else{if(kidsAutoIsFirebase148(kidsCloudSession))kidsCloudSession=null;kidsAutoStatus('Google 계정 연결을 확인하지 못했어요. 부모 모드에서 다시 연결해 주세요.')}}
+async function kidsAutoResumeFirebase148(d){kidsAutoCancelTimer();if(kidsCloudSession&&!kidsAutoIsFirebase148(kidsCloudSession)){kidsCloudSession=null;kidsCloudStatus('Google 기기 연결로 변경되었습니다.')} if(await kidsFirebaseResumeAuto148(d)){kidsAutoStatus('Google 자동 동기화 연결 확인 중');kidsCloudStatus('Google 계정 연결됨');kidsAutoSchedule(500)}else{if(d.session.familyUid)kidsAutoBlockedGeneration=d.generation;if(kidsAutoIsFirebase148(kidsCloudSession))kidsCloudSession=null;kidsAutoStatus('Google 계정 연결을 확인하지 못했어요. 부모 모드에서 다시 연결해 주세요.')}}
 if(typeof window!=='undefined'&&window.addEventListener){
  window.addEventListener('load',()=>{if(navigator.locks)navigator.locks.request(kidsAutoPresenceName,{mode:'shared'},()=>{kidsAutoPresence=true;return new Promise(()=>{})}).catch(()=>{});const d=kidsAutoDevice();if(d){if(kidsAutoIsFirebase148(d.session)){kidsAutoResumeFirebase148(d);return}if(kidsAutoAuthPaused(d)){kidsCloudSession=null;kidsAutoStatus('부모 계정 로그인이 필요해요. 자동 동기화를 잠시 멈췄습니다.')}else{kidsCloudSession=d.session;kidsAutoStatus('자동 동기화 연결 확인 중');kidsAutoSchedule(500)}}});
  window.addEventListener('online',()=>kidsAutoSchedule(500));
