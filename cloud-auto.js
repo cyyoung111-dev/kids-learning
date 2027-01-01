@@ -96,7 +96,7 @@ async function kidsAutoTick(){
    const m=cloudManifest((await prepareSegmented(local)).entries),remote=await t.head();assert();
    if(!baseline){kidsAutoResetRetry();kidsAutoStatus('부모 모드에서 첫 동기화가 필요해요.');return}
    const choice=cloudReconcile(m,remote,baseline);
-   if(choice==='identical'){kidsAutoRemoteWaiting=false;kidsAutoResetRetry();if(remote.revision!==baseline.revision||!cloudSameManifest(m,baseline.manifest))kidsCloudSetBaseline(session.id,remote.revision,m);kidsAutoStatus('☁️ 기기 기록 동기화 완료');return}
+   if(choice==='identical'){kidsAutoRemoteWaiting=false;kidsAutoResetRetry();if(remote.revision!==baseline.revision||!cloudSameManifest(m,baseline.manifest)||typeof kids155Refresh==='function')kidsCloudSetBaseline(session.id,remote.revision,m);kidsAutoStatus('☁️ 기기 기록 동기화 완료');return}
    if(choice==='upload'){kidsAutoRemoteWaiting=false;const r=await cloudUpload(t,local,remote.revision,assert);kidsAutoResetRetry();if(kidsAutoDevice()?.generation===d.generation)kidsCloudSetBaseline(session.id,r.revision,m);kidsAutoStatus('☁️ 새 학습 기록 저장 확인');return}
    if(choice==='download'){
     if(!kidsAutoSafeHome()||!(await kidsAutoNoOtherTab())){kidsAutoRemoteWaiting=true;kidsAutoResetRetry();kidsAutoStatus('☁️ 다른 기기 기록이 있어요. 학습 홈에서 또는 단원·복습 목록에서 적용됩니다.');return}

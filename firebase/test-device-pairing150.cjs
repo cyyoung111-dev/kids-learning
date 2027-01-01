@@ -18,7 +18,7 @@ if(!/^127\.0\.0\.1:\d+$/.test(process.env.FIRESTORE_EMULATOR_HOST||''))throw Err
   await fail(sdk.setDoc(d(child,'child-1'),{active:true,profile:'primary',approvedAt:sdk.serverTimestamp()}));
   await fail(sdk.setDoc(d(parent,'child-1'),{active:true,profile:'primary',approvedAt:sdk.serverTimestamp()}));
   await fail(sdk.updateDoc(p(child,'child-1'),{status:'approved',familyUid:'synthetic-owner'}));
-  const approve=async(db,id,profile)=>sdk.runTransaction(db,async tx=>{const snap=await tx.get(p(db,id));tx.set(d(db,id),{active:true,profile,approvedAt:sdk.serverTimestamp()});tx.set(p(db,id),{...snap.data(),status:'approved',familyUid:'synthetic-owner',profile,approvedAt:sdk.serverTimestamp()})});
+  const approve=async(db,id,profile)=>sdk.runTransaction(db,async tx=>{const snap=await tx.get(p(db,id));await tx.get(d(db,id));tx.set(d(db,id),{active:true,profile,approvedAt:sdk.serverTimestamp()});tx.set(p(db,id),{...snap.data(),status:'approved',familyUid:'synthetic-owner',profile,approvedAt:sdk.serverTimestamp()})});
   await ok(approve(parent,'child-1','secondary'));assert.equal((await sdk.getDocFromServer(p(child,'child-1'))).data().profile,'secondary');
   await ok(sdk.getDocFromServer(d(child,'child-1')));await ok(sdk.getDocFromServer(head(child)));await fail(sdk.getDocFromServer(head(unlinked)));await fail(sdk.getDocs(sdk.collection(child,'families','synthetic-owner','devices')));
   await fail(approve(parent,'child-1','primary'));await fail(sdk.deleteDoc(d(child,'child-1')));await fail(sdk.deleteDoc(d(outsider,'child-1')));

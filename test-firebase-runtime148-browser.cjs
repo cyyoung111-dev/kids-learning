@@ -38,6 +38,59 @@ try{
  const G=await page(360,8);await parent(G);await G.locator('#kids-cloud-google-prepare148').click();await G.locator('#kids-cloud-google148').waitFor({state:'visible'});await G.evaluate(()=>window.fixturePopupExit=true);await G.locator('#kids-cloud-google148').click();await G.waitForFunction(()=>!kidsCloudBusy);
  assert.equal(await G.evaluate(()=>kidsCloudSession),null);assert.equal(await G.evaluate(()=>kidsFirebaseRuntime148.auth.currentUser),null);assert.equal(await G.evaluate(()=>kidsFirebasePending154),null);assert.equal(writes,eWrites);
  console.log('MOBILE_OAUTH154',JSON.stringify({visibilityLockPreserved:true,pendingMemoryOnly:true,wrongPinBlocked:true,rightPinDirectQr:true,photoVisible:true,expiredBlocked:true,voluntaryExitBlocked:true,serverWrites:0,profilePreserved:true}));
+
+ // Two separate tablet backups; parent phone must not become the source.
+ const M=await page(360,17);await parent(M);await login(M);
+ const phoneBefore=await M.evaluate(()=>({family:kidsCloudFingerprint(kidsCloudLocal()),pin:localStorage.getItem(parentLockKey)}));
+ const backups=await M.evaluate(async()=>{
+  const x=familyBackupLatest(),y=JSON.parse(JSON.stringify(x));
+  x.profiles.primary.stars=71;x.profiles.secondary.stars=2;y.profiles.primary.stars=3;y.profiles.secondary.stars=82;
+  x.auxiliary=[['learning-draft-v1:primary:fixture155',JSON.stringify({answer:'first pending'})],['learning-draft-v1:secondary:fixture155',JSON.stringify({answer:'old secondary'})]];
+  y.auxiliary=[['learning-draft-v1:primary:fixture155',JSON.stringify({answer:'old primary'})],['learning-draft-v1:secondary:fixture155',JSON.stringify({answer:'second pending'})]];
+  return [await makePortableFamily148(x),await makePortableFamily148(y)];
+ });
+ const putBackup=async(id,data)=>M.locator(id).setInputFiles({name:'fixture-family.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});
+ const bad=JSON.parse(JSON.stringify(backups[0]));bad.profiles.primary.stars=1000;
+ await putBackup('#kids-link-primary155',bad);await putBackup('#kids-link-secondary155',backups[1]);
+ await M.locator('#kids-link-preview155').click();await M.waitForFunction(()=>!kidsCloudBusy);
+ assert(await M.locator('#kids-link-upload155').isDisabled());assert.equal(writes,0);
+ await putBackup('#kids-link-primary155',backups[0]);await M.locator('#kids-link-preview155').click();await M.waitForFunction(()=>!kidsCloudBusy);
+ assert(await M.locator('#kids-link-summary155').isVisible());assert.equal(writes,0);assert(await M.locator('#kids-link-upload155').isEnabled());
+ assert(await M.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ await M.locator('#kids-link-upload155').click();await M.waitForFunction(()=>!kidsCloudBusy);
+ assert.match(await M.locator('#kids-link-import-status155').innerText(),/저장·재조회 완료/);
+ const merged=await M.evaluate(async()=>{const x=await cloudDownload(kidsCloudTransport(kidsCloudSession));return {stars:[x.data.profiles.primary.stars,x.data.profiles.secondary.stars],aux:x.data.auxiliary}});
+ assert.deepEqual(merged.stars,[71,82]);assert.deepEqual(merged.aux.map(x=>JSON.parse(x[1]).answer),['first pending','second pending']);
+ assert.deepEqual(await M.evaluate(()=>({family:kidsCloudFingerprint(kidsCloudLocal()),pin:localStorage.getItem(parentLockKey)})),phoneBefore);
+ await M.getByRole('button',{name:'연결 기기 확인·해제'}).click();await M.waitForFunction(()=>document.querySelector('#kids-link-server155').textContent.includes('가족 서버 최근 저장'));
+ assert.match(await M.locator('#kids-link-roster155').innerText(),/첫째: 미연결.*둘째: 미연결/);
+ assert.match(await M.locator('#kids-link-record155').innerText(),/서버 저장 확인/);
+ const savedWrites=writes;await M.locator('#kids-link-preview155').click();await M.waitForFunction(()=>!kidsCloudBusy);
+ assert(await M.locator('#kids-link-upload155').isDisabled());assert.equal(writes,savedWrites);
+ for(const [i,profile] of ['primary','secondary'].entries()){
+  const T=await page(360,0);
+  await Promise.all([T.waitForNavigation({waitUntil:'domcontentloaded'}),T.evaluate(data=>{replaceFamily(data);location.reload()},backups[i])]);
+  await parent(T);await T.getByRole('button',{name:'아이 기기 연결코드 만들기'}).click();await T.locator('#kids-pair-code150').waitFor({state:'visible'});
+  const pinBefore=await T.evaluate(()=>localStorage.getItem(parentLockKey)),code=await T.locator('#kids-pair-code150').inputValue();
+  await M.locator('#kids-pair-input150').fill(code);await M.locator('#kids-pair-profile150').selectOption(profile);await M.getByRole('button',{name:'가족 기기 승인',exact:true}).click();await M.waitForFunction(()=>!kidsCloudBusy);
+  assert.match(await M.locator('#kids-pair-status150').innerText(),/승인 완료/);
+  await T.getByRole('button',{name:'부모 승인 확인'}).click();await T.waitForFunction(()=>kidsCloudSession?.familyUid);
+  await T.locator('#kids-cloud-auto-opt130').check();await T.locator('#kids-cloud-sync').click();await T.locator('#kids-cloud-conflict').waitFor({state:'visible'});
+  assert.match(await T.locator('#kids-cloud-conflict-help146').innerText(),/정확히 일치/);
+  await Promise.all([T.waitForNavigation({waitUntil:'domcontentloaded'}),T.locator('#kids-cloud-choose-server').click()]);
+  await T.waitForFunction(()=>kidsAutoReady()&&activeProfile===kidsAutoDevice().session.profile);
+  await T.evaluate(()=>kidsAutoCancelTimer());
+  const after=await T.evaluate(()=>({stars:[committedProfile('primary').stars,committedProfile('secondary').stars],aux:familyBackupLatest().auxiliary.map(x=>JSON.parse(x[1]).answer),pin:localStorage.getItem(parentLockKey)}));
+  assert.deepEqual(after.stars,[71,82]);assert.deepEqual(after.aux,['first pending','second pending']);assert.equal(after.pin,pinBefore);
+  await T.context().close();
+ }
+ await M.getByRole('button',{name:'연결 기기 확인·해제'}).click();await M.waitForFunction(()=>document.querySelector('#kids-link-roster155').textContent.includes('첫째: 1대 승인됨')&&document.querySelector('#kids-link-roster155').textContent.includes('둘째: 1대 승인됨'));
+ // Previous confirmed baseline with a missing server head must never seed.
+ await M.evaluate(async()=>{const h=await kidsCloudTransport(kidsCloudSession).head();kidsCloudSetBaseline(kidsCloudSession.id,h.revision,h.manifest)});
+ rows.clear();const missingWrites=writes;await M.locator('#kids-link-preview155').click();await M.waitForFunction(()=>!kidsCloudBusy);assert(await M.locator('#kids-link-upload155').isDisabled());assert.match(await M.locator('#kids-link-import-status155').innerText(),/기존 서버 연결 기록/);assert.equal(writes,missingWrites);
+ // Clean only this synthetic fixture to retain the old independent test.
+ await M.context().close();rows.clear();writes=0;
+ console.log('FAMILY_LINK155',JSON.stringify({twoChildSources:true,draftsPreserved:true,phoneUnchanged:true,pinUnchanged:true,tamperedBlocked:true,previewWrites:0,nonemptyHeadBlocked:true,serverReadback:true,rosterVisible:true,twoTabletsLinked:true,mobile360:true}));
  const A=await page(800,7);await parent(A);
  assert(await A.locator('#kids-pair-entry153').isVisible());assert(await A.locator('#kids-pair-parent-guide153').isVisible());assert(await A.locator('#kids-pair-scan151').isHidden());
  assert.match(await A.locator('#kids-pair-parent-hint153').innerText(),/PIN과 Google 계정은 다릅니다/);
@@ -62,5 +115,5 @@ try{
  assert(await A.locator('#kids-pair-camera151').isHidden());
  // Non-pair QR / external URL never auto-selects or triggers approval.
  assert(await A.evaluate(()=>kidsPairCodeFromQr151('https://example.com')===null));
- await A.locator('#kids-pair-profile150').selectOption('secondary');await A.getByRole('button',{name:'가족 기기 승인',exact:true}).click();await A.waitForFunction(()=>document.querySelector('#kids-pair-status150').textContent.includes('승인 완료'));await C.getByRole('button',{name:'부모 승인 확인'}).click();await C.waitForFunction(()=>kidsCloudSession?.profile==='secondary');assert(await C.locator('#kids-pair-scan151').isHidden());assert.match(await C.locator('#kids-pair-parent-hint153').innerText(),/승인된 아이 학습 기기/);assert(await C.locator('#kids-pair-parent-login153').isHidden());await C.locator('#kids-cloud-auto-opt130').check();await C.locator('#kids-cloud-sync').click();await C.locator('#kids-cloud-conflict').waitFor({state:'visible'});await Promise.all([C.waitForNavigation({waitUntil:'domcontentloaded'}),C.locator('#kids-cloud-restore').click()]);await C.waitForFunction(()=>activeProfile==='secondary'&&kidsAutoReady());assert(await C.evaluate(()=>profileFromRaw('primary',localStorage.getItem(profileKey('primary'))).stars===9));await C.evaluate(()=>kidsAutoCancelTimer());await A.getByRole('button',{name:'연결 기기 확인·해제'}).click();await A.getByRole('button',{name:'둘째 기기 · 연결 해제'}).click();await A.waitForFunction(()=>document.querySelector('#kids-pair-status150').textContent.includes('해제 완료'));await C.reload();await C.waitForTimeout(800);assert.equal(await C.evaluate(()=>kidsAutoReady()),false);const D=await page(360,3);await parent(D);const legacyWrites=writes;await D.evaluate(()=>{kidsCloudSession={id:'synthetic-legacy',expires:Date.now()+600000,token:'synthetic'};kidsCloudStatus('이전 서버 연결')});assert(await D.locator('#kids-pair-entry153').isVisible());assert(await D.locator('#kids-pair-scan151').isHidden());assert.match(await D.locator('#kids-pair-parent-hint153').innerText(),/이전 이메일 서버/);assert(await D.locator('#kids-pair-parent-login153').isHidden());await D.locator('#kids-pair-entry153').click();assert.equal(await D.evaluate(()=>kidsCloudSession.id),'synthetic-legacy');assert.equal(writes,legacyWrites);assert.deepEqual(errors,[]);console.log('FIREBASE_RUNTIME148_BROWSER',JSON.stringify({pc:800,mobile:360,parentQrEntry:true,legacyGuide:true,childRoleGuide:true,googleSynthetic:true,firstBackup:true,conflictHold:true,restore:true,automaticReload:true,unchangedWrites:0,anonymousPair:true,qr:true,photoQr:true,cameraSoftwareFallback:true,cameraStopped:true,approvedProfile:true,revocation:true,externalBlocked:external}));
+ await A.locator('#kids-pair-profile150').selectOption('secondary');await A.getByRole('button',{name:'가족 기기 승인',exact:true}).click();await A.waitForFunction(()=>document.querySelector('#kids-pair-status150').textContent.includes('승인 완료'));const pairWrites=writes;await A.locator('#kids-pair-input150').fill(code);await A.getByRole('button',{name:'가족 기기 승인',exact:true}).click();await A.waitForFunction(()=>!kidsCloudBusy);assert.match(await A.locator('#kids-pair-status150').innerText(),/이미 승인 완료/);assert.equal(writes,pairWrites);await C.getByRole('button',{name:'부모 승인 확인'}).click();await C.waitForFunction(()=>kidsCloudSession?.profile==='secondary');assert(await C.locator('#kids-pair-scan151').isHidden());assert.match(await C.locator('#kids-pair-parent-hint153').innerText(),/승인된 아이 학습 기기/);assert(await C.locator('#kids-pair-parent-login153').isHidden());await C.locator('#kids-cloud-auto-opt130').check();await C.locator('#kids-cloud-sync').click();await C.locator('#kids-cloud-conflict').waitFor({state:'visible'});await Promise.all([C.waitForNavigation({waitUntil:'domcontentloaded'}),C.locator('#kids-cloud-restore').click()]);await C.waitForFunction(()=>activeProfile==='secondary'&&kidsAutoReady());assert(await C.evaluate(()=>profileFromRaw('primary',localStorage.getItem(profileKey('primary'))).stars===9));await C.evaluate(()=>kidsAutoCancelTimer());await A.getByRole('button',{name:'연결 기기 확인·해제'}).click();await A.getByRole('button',{name:'둘째 기기 · 연결 해제'}).click();await A.waitForFunction(()=>document.querySelector('#kids-pair-status150').textContent.includes('해제 완료'));await C.reload();await C.waitForTimeout(800);assert.equal(await C.evaluate(()=>kidsAutoReady()),false);const D=await page(360,3);await parent(D);const legacyWrites=writes;await D.evaluate(()=>{kidsCloudSession={id:'synthetic-legacy',expires:Date.now()+600000,token:'synthetic'};kidsCloudStatus('이전 서버 연결')});assert(await D.locator('#kids-pair-entry153').isVisible());assert(await D.locator('#kids-pair-scan151').isHidden());assert.match(await D.locator('#kids-pair-parent-hint153').innerText(),/이전 이메일 서버/);assert(await D.locator('#kids-pair-parent-login153').isHidden());await D.locator('#kids-pair-entry153').click();assert.equal(await D.evaluate(()=>kidsCloudSession.id),'synthetic-legacy');assert.equal(writes,legacyWrites);assert.deepEqual(errors,[]);console.log('FIREBASE_RUNTIME148_BROWSER',JSON.stringify({pc:800,mobile:360,parentQrEntry:true,legacyGuide:true,childRoleGuide:true,googleSynthetic:true,firstBackup:true,conflictHold:true,restore:true,automaticReload:true,unchangedWrites:0,anonymousPair:true,qr:true,photoQr:true,cameraSoftwareFallback:true,cameraStopped:true,approvedProfile:true,revocation:true,externalBlocked:external}));
 }finally{await browser.close();await new Promise(r=>server.close(r))}})().catch(e=>{console.error(e);server.close();process.exitCode=1});
