@@ -655,7 +655,7 @@ function wordPuzzleMenu119(){
  if(!playgroundAccess128('words'))return;
  stopVoice();draftReset();current=null;practiceSession=null;miniScreen=null;wordPuzzleRun119=null;
  const cases=wordPuzzleAvailable119(),done=gameProgress(state,'words'),level=wordPuzzleLevel119(state,playgroundWordGrade128('words'));
- $('app').innerHTML='<section class="word-puzzle-menu119"><button type="button" onclick="gameHub()">← 놀이터</button><h2>한글 낱말 퍼즐</h2><p>뜻을 읽고 문장 속 낱말을 생각해요. 알맞은 글자를 순서대로 골라 완성해요.</p><p class="muted">'+(cases.some(c=>c.learned)?'배운 낱말과 새로운 낱말을 함께 탐험해요.':'새로운 낱말로 탐험을 시작해요.')+' · 첫 완료 별 1개</p><div class="word-puzzle-level119"><strong>낱말 탐험 레벨 '+level.level+'</strong><span>'+level.done+'/'+wordPuzzleBank119.length+'개 낱말 완성</span><progress value="'+(level.next?level.done%4:4)+'" max="4"></progress><small>'+ (level.next?'다음 레벨까지 '+level.next+'개':'현재 낱말을 모두 완성했어요. 다시 도전도 가능해요.')+' · 현재 '+['','쉬운','교과','도전'][level.difficulty]+' 낱말까지</small></div><div class="word-puzzle-menu-grid119">'+cases.map((c,i)=>{const d=wordPuzzleDraft119(c);return '<article><small>'+miniEsc(c.learned?(c.wrong?'다시 생각 · ':'학습 연결 · ')+c.subject+' '+c.day.slice(5).replace('-','/'):c.discovery?'새로운 낱말':'다시 탐험')+'</small><h3>'+miniEsc(c.title)+'</h3><small>'+['','쉬운 낱말','교과 낱말','도전 낱말'][c.difficulty]+'</small><p>'+miniEsc(wordPuzzleClue119(c)?.meaning||'')+'</p><button type="button" onclick="openWordPuzzle119(\''+c.id+'\')">'+(d&&!d.solved&&d.selected.length?'이어 하기':done.includes(c.id)?'다시 도전':'퍼즐 시작')+'</button></article>'}).join('')+'</div></section>'
+ $('app').innerHTML='<section class="word-puzzle-menu119"><button type="button" onclick="gameHub()">← 놀이터</button><h2>한글 낱말 퍼즐</h2><p>뜻을 읽고 문장 속 낱말을 생각해요. 알맞은 글자를 순서대로 골라 완성해요.</p><p class="muted">'+(cases.some(c=>c.learned)?'배운 낱말과 새로운 낱말을 함께 탐험해요.':'새로운 낱말로 탐험을 시작해요.')+' · 첫 완료 별 1개</p><div class="word-puzzle-level119"><strong>낱말 탐험 레벨 '+level.level+'</strong><span>'+level.done+'/'+wordPuzzleBank119.length+'개 낱말 완성</span><progress value="'+(level.next?level.done%4:4)+'" max="4"></progress><small>'+ (level.next?'다음 레벨까지 '+level.next+'개':'현재 낱말을 모두 완성했어요. 다시 도전도 가능해요.')+' · 현재 '+['','쉬운','교과','도전'][level.difficulty]+' 낱말까지</small></div>'+crosswordLaunch147('ko')+'<div class="word-puzzle-menu-grid119">'+cases.map((c,i)=>{const d=wordPuzzleDraft119(c);return '<article><small>'+miniEsc(c.learned?(c.wrong?'다시 생각 · ':'학습 연결 · ')+c.subject+' '+c.day.slice(5).replace('-','/'):c.discovery?'새로운 낱말':'다시 탐험')+'</small><h3>'+miniEsc(c.title)+'</h3><small>'+['','쉬운 낱말','교과 낱말','도전 낱말'][c.difficulty]+'</small><p>'+miniEsc(wordPuzzleClue119(c)?.meaning||'')+'</p><button type="button" onclick="openWordPuzzle119(\''+c.id+'\')">'+(d&&!d.solved&&d.selected.length?'이어 하기':done.includes(c.id)?'다시 도전':'퍼즐 시작')+'</button></article>'}).join('')+'</div></section>'
 }
 function openWordPuzzle119(id){
  if(!miniAllowed()||!playgroundAccess128('words')||!wordPuzzleAvailable119().some(c=>c.id===id))return;
@@ -733,7 +733,7 @@ function englishWordPuzzleMenu121(){
  if(parentMode||holdLearning()||!englishPuzzleAccess127())return;
  stopVoice();draftReset();current=null;practiceSession=null;preschoolSession=null;miniScreen=null;englishPuzzleRun121=null;
  const rows=englishPuzzleAvailable121(),level=englishPuzzleLevel121(state,grade(today()),today()),done=new Set(gameProgress(state,'englishwords'));
- $('app').innerHTML='<section class="word-puzzle-menu119"><button onclick="'+(preschoolActive()?'preschoolGameHub()':'gameHub()')+'">← 놀이터</button><h2>🔤 영어 낱말 퍼즐</h2><p>뜻과 그림을 보고 영어 소리를 들어 보세요. 글자 카드를 순서대로 골라 단어를 완성해요.</p><div class="word-puzzle-level119"><strong>영어 탐험 레벨 '+level.level+'</strong><span>'+level.done+'/'+englishWordPuzzleBank121.length+'개 단어 완성</span><progress value="'+(level.done%4)+'" max="4"></progress><small>학습한 단어와 새 단어를 함께 만나요. 별은 게임 보상이며 학습 점수가 아니에요.</small></div><div class="game-hub-grid word-puzzle-menu-grid119">'+rows.map(c=>'<article class="game-card"><h3>'+miniEsc(c.picture)+' '+miniEsc(c.meaning)+'</h3><p>'+miniEsc(c.learned?'배운 단어':c.discovery?'새로운 단어':'다시 탐험')+' · '+c.word.length+'글자</p><button onclick="openEnglishPuzzle121(\''+c.id+'\')">'+(englishPuzzleDraft121(c)?.selected.length&&!englishPuzzleDraft121(c)?.solved?'이어하기':done.has(c.id)?'다시 풀기':'탐험하기')+'</button></article>').join('')+'</div></section>';
+ $('app').innerHTML='<section class="word-puzzle-menu119"><button onclick="'+(preschoolActive()?'preschoolGameHub()':'gameHub()')+'">← 놀이터</button><h2>🔤 영어 낱말 퍼즐</h2><p>뜻과 그림을 보고 영어 소리를 들어 보세요. 글자 카드를 순서대로 골라 단어를 완성해요.</p><div class="word-puzzle-level119"><strong>영어 탐험 레벨 '+level.level+'</strong><span>'+level.done+'/'+englishWordPuzzleBank121.length+'개 단어 완성</span><progress value="'+(level.done%4)+'" max="4"></progress><small>학습한 단어와 새 단어를 함께 만나요. 별은 게임 보상이며 학습 점수가 아니에요.</small></div>'+crosswordLaunch147('en')+'<div class="game-hub-grid word-puzzle-menu-grid119">'+rows.map(c=>'<article class="game-card"><h3>'+miniEsc(c.picture)+' '+miniEsc(c.meaning)+'</h3><p>'+miniEsc(c.learned?'배운 단어':c.discovery?'새로운 단어':'다시 탐험')+' · '+c.word.length+'글자</p><button onclick="openEnglishPuzzle121(\''+c.id+'\')">'+(englishPuzzleDraft121(c)?.selected.length&&!englishPuzzleDraft121(c)?.solved?'이어하기':done.has(c.id)?'다시 풀기':'탐험하기')+'</button></article>').join('')+'</div></section>';
  screenStart();
 }
 function openEnglishPuzzle121(id){
@@ -935,4 +935,132 @@ function sharedPlayground128(){
  const base=playgroundBasicCards128(e),advanced=unlocked.map(x=>playgroundCard128(x,e)).join('');
  const hero=compact?'<div class="preschool-playguide83">'+explorerPortrait(profileCharacter(activeProfile),profileAccessory(activeProfile),true,profileBackground(activeProfile),'idle',profilePet132(activeProfile))+'<div>'+(challengeGuide||'<p>원하는 놀이를 골라요.</p>')+guide+'</div></div>':'<div class="game-hub-hero"><div class="hero-avatar">'+explorerPortrait(profileCharacter(activeProfile),profileAccessory(activeProfile),true,profileBackground(activeProfile),'idle',profilePet132(activeProfile))+'</div><div><h3>'+explorerNames[profileCharacter(activeProfile)]+' · 탐험 레벨 '+g.level+'</h3><p>별 '+state.stars+'개 · 꾸밈 코인 '+g.coins+'개 · 다음 레벨까지 '+g.next+' XP</p><progress value="'+g.progress+'" max="60"></progress><div class="companion-chip">'+explorerPortrait(companionIndex(state))+'<span>함께하는 탐험 친구 · '+avatars[companionIndex(state)][0]+'</span></div><p class="muted">학습 성적과 게임 보상은 달라요.</p></div></div>';
  $('app').innerHTML='<section class="shared-playground128" data-playground-layout140="'+(compact?'foundation':'explore')+'"><h2>'+(compact?'그림 놀이터 🎮':'탐험 놀이터')+'</h2>'+hero+(compact?'':'<div class="playground-assessment-wrap136">'+guide+'</div>')+(compact?'':challengeGuide)+(compact?'<div class="game-hub-grid preschool-playgrid83">'+base+pianoCard85()+advanced+'</div>':playgroundFeature128(e)+'<h3 class="playground-map-title">🗺️ 탐험 지도</h3><p class="muted">원하는 놀이를 골라요. 시간 제한 없이 즐겨요.</p><div class="game-hub-grid playground-map-grid">'+advanced+pianoCard85()+'</div><details class="playground-foundation128"><summary>기초 그림 놀이</summary><div class="game-hub-grid preschool-playgrid83">'+base+'</div></details>')+summary+(!unlockSaved?'<p role="status">놀이 해금 기록을 저장하지 못했어요. 다음 방문에서 다시 저장해요.</p>':'')+'<h3>나의 탐험 공간</h3><button onclick="avatarScreen()">탐험 친구 선택</button><button onclick="collection()">탐험 도감</button><button onclick="village()">탐험 마을</button></section>';screenStart();return true
+}
+
+// Subjective crossword challenge — shared engine, immutable board IDs,
+// no learner-grade assumptions or external services. Only whole-board first
+// completion earns a star, and never changes diagnostic or daily evidence.
+const crosswordExtra147={"자연":"사람이 만들지 않은 산, 강, 하늘과 생물 등.","생태계":"생물과 주변 환경이 서로 영향을 주고받는 관계의 전체.","생태":"생물이 주변 환경에 적응하며 살아가는 모습.","환경":"생물을 둘러싸고 있는 여러 조건과 주변 세계.","환경오염":"공기나 물, 땅 따위가 해로운 물질로 더러워지는 일.","수증기":"물이 기체 상태로 변한 것.","기온":"공기의 따뜻하거나 차가운 정도.","온도계":"따뜻하고 차가운 정도를 수치로 재는 기구.","온실":"식물이 잘 자라도록 따뜻하게 만든 건물.","기후변화":"오랜 기간 지역이나 지구의 날씨 특성이 달라지는 현상.","태양":"지구에 빛과 열을 주는 가장 가까운 별.","지구":"우리가 살고 있는 태양계의 행성.","태양계":"태양과 그 주위를 도는 천체들의 모임.","지구본":"우리가 사는 행성의 모습을 둥근 모형으로 나타낸 것.","에너지":"물체가 움직이거나 일을 할 수 있게 하는 능력.","열에너지":"물질을 구성하는 입자의 운동과 관련된 에너지.","재생에너지":"햇빛, 바람처럼 이용해도 자연에서 다시 얻을 수 있는 에너지.","전기에너지":"전류의 흐름과 관련되어 기계나 전등 등을 작동시키는 에너지.","전기":"전하와 관련된 현상이나 힘을 통틀어 이르는 말.","전지":"화학적 작용 등으로 전류를 공급하는 장치.","전기회로":"전류가 흐를 수 있게 연결된 길.","회로":"전류가 흐르는 연결된 경로.","화산재":"화산이 분출할 때 나오는 아주 작은 암석 조각.","화산활동":"땅속의 마그마 또는 기체 등이 바깥으로 나오는 현상.","활화산":"지금도 분출할 가능성이 있는 화산.","과학자":"자연 현상을 관찰하고 연구하는 사람.","과학":"관찰과 실험을 통해 자연의 규칙을 탐구하는 학문.","탐구":"궁금한 것을 자세히 조사하고 알아보는 일.","식물":"대부분 햇빛을 이용해 스스로 양분을 만드는 생물.","식물원":"여러 종류의 풀과 나무를 모아 기르고 보여 주는 곳.","생물학":"살아 있는 존재의 특징과 관계를 연구하는 학문.","양분":"생물이 살아가는 데 필요한 영양 물질.","분수":"전체를 똑같이 나눈 부분의 크기를 나타내는 수.","수학":"수, 양, 모양과 관계의 규칙을 탐구하는 학문.","수학자":"수와 관계의 규칙을 연구하는 사람.","학교생활":"학교에서 공부하고 친구들과 지내는 일상.","일기예보":"앞으로의 날씨가 어떨지 미리 알려 주는 정보.","대기":"지구를 둘러싸고 있는 공기의 층.","대기오염":"공기 중에 해로운 물질이 늘어나 공기가 더러워지는 일.","오염물질":"주변 환경에 나쁜 영향을 주는 물질.","과일":"나무나 풀에 열리는 먹을 수 있는 열매."};
+const crosswordBoards147=[{"id":"ko-1-1","level":1,"words":[["수학자",2,0,"a"],["점자",1,2,"d"],["학생",2,1,"d"],["인구수",0,0,"d"]]},{"id":"ko-1-2","level":1,"words":[["인원",3,0,"a"],["식물원",1,1,"d"],["서식지",1,0,"a"],["전지",0,2,"d"]]},{"id":"ko-1-3","level":1,"words":[["월요일",0,0,"a"],["일기",0,2,"d"],["월말",0,0,"d"],["기온",1,2,"a"]]},{"id":"ko-1-4","level":1,"words":[["수도",1,1,"a"],["수증기",1,1,"d"],["습도",0,2,"d"],["일기예보",3,0,"a"]]},{"id":"ko-1-5","level":1,"words":[["화산재",1,1,"a"],["화산",1,1,"d"],["등산",2,0,"a"],["목재",0,3,"d"]]},{"id":"ko-1-6","level":1,"words":[["생태",0,1,"a"],["생물",0,1,"d"],["식물",1,0,"a"],["식별",1,0,"d"]]},{"id":"ko-2-1","level":2,"words":[["환경",1,2,"a"],["환경오염",0,3,"d"],["대기오염",3,0,"a"],["대기",2,1,"d"],["오염물질",2,3,"a"]]},{"id":"ko-2-2","level":2,"words":[["화산활동",4,0,"a"],["화폐",4,0,"d"],["활화산",2,1,"d"],["재활용",2,0,"a"],["재사용",0,2,"d"]]},{"id":"ko-2-3","level":2,"words":[["지구본",1,1,"a"],["지하수",1,1,"d"],["분수",3,0,"a"],["분해",3,0,"d"],["탐구",0,2,"d"]]},{"id":"ko-2-4","level":2,"words":[["자전축",4,0,"a"],["태양전지",2,1,"d"],["생태계",2,0,"a"],["온도계",0,2,"d"],["온실",0,2,"a"]]},{"id":"ko-2-5","level":2,"words":[["열에너지",0,3,"a"],["에너지",0,4,"d"],["전기에너지",2,0,"a"],["자전",1,0,"d"],["기후변화",2,1,"d"]]},{"id":"ko-2-6","level":2,"words":[["산림",0,2,"a"],["산호초",0,2,"d"],["초과",2,2,"a"],["과학자",2,3,"d"],["금속 활자",4,0,"a"]]},{"id":"ko-3-1","level":3,"words":[["생명",0,1,"a"],["생물학",0,1,"d"],["학교생활",2,1,"a"],["유물",1,0,"a"],["재생에너지",1,3,"d"],["지구",5,3,"a"]]},{"id":"ko-3-2","level":3,"words":[["수학",1,2,"a"],["과학",0,3,"d"],["과일",0,3,"a"],["수분",1,2,"d"],["영양분",2,0,"a"],["양분",2,1,"d"]]},{"id":"ko-3-3","level":3,"words":[["전력",0,2,"a"],["전기",0,2,"d"],["일기",1,1,"a"],["일식",1,1,"d"],["휴식",2,0,"a"],["휴일",2,0,"d"]]},{"id":"ko-3-4","level":3,"words":[["태양",3,0,"a"],["태양계",2,1,"d"],["태양전지",2,1,"a"],["나머지",0,4,"d"],["전기회로",2,3,"d"],["회로",4,3,"a"]]},{"id":"ko-3-5","level":3,"words":[["예금",1,2,"a"],["공예",0,2,"d"],["목공",0,1,"a"],["금속 활자",1,3,"d"],["자연",4,3,"a"],["학교생활",3,0,"a"]]},{"id":"ko-3-6","level":3,"words":[["서점",1,0,"a"],["독서",0,0,"d"],["점자",1,1,"d"],["자전축",2,1,"a"],["저축 목표",1,3,"d"],["목판",3,3,"a"]]},{"id":"en-1-1","level":1,"words":[["red",3,0,"a"],["bird",0,2,"d"],["star",0,0,"d"],["rain",2,2,"a"]]},{"id":"en-1-2","level":1,"words":[["cup",2,1,"a"],["map",0,3,"d"],["cat",2,1,"d"],["swim",0,0,"a"]]},{"id":"en-1-3","level":1,"words":[["hat",1,1,"a"],["shoe",0,1,"d"],["bed",3,0,"a"],["dog",3,2,"d"]]},{"id":"en-1-4","level":1,"words":[["milk",4,0,"a"],["ball",2,2,"d"],["bus",2,2,"a"],["fish",0,4,"d"]]},{"id":"en-1-5","level":1,"words":[["door",1,0,"a"],["box",0,1,"d"],["tree",0,3,"d"],["pen",3,2,"a"]]},{"id":"en-1-6","level":1,"words":[["jump",3,0,"a"],["help",0,3,"d"],["sun",2,1,"d"],["shoe",0,2,"a"]]},{"id":"en-2-1","level":2,"words":[["chair",1,0,"a"],["table",0,2,"d"],["green",0,4,"d"],["clean",4,0,"a"],["clock",1,0,"d"]]},{"id":"en-2-2","level":2,"words":[["water",2,1,"a"],["bread",1,5,"d"],["plant",0,2,"d"],["under",5,3,"a"],["happy",0,0,"a"]]},{"id":"en-2-3","level":2,"words":[["bag",0,6,"a"],["book",0,6,"d"],["milk",3,3,"a"],["small",2,3,"d"],["apple",6,0,"a"]]},{"id":"en-2-4","level":2,"words":[["table",3,0,"a"],["cat",1,0,"d"],["clean",1,0,"a"],["apple",3,1,"d"],["under",0,4,"d"]]},{"id":"en-2-5","level":2,"words":[["plant",2,3,"a"],["hat",1,5,"d"],["happy",0,3,"d"],["water",0,7,"d"],["fish",0,0,"a"]]},{"id":"en-2-6","level":2,"words":[["green",4,0,"a"],["pen",3,2,"d"],["sun",2,4,"d"],["small",2,4,"a"],["chair",0,6,"d"]]},{"id":"en-3-1","level":3,"words":[["before",4,0,"a"],["garden",0,5,"d"],["flower",0,1,"d"],["library",1,1,"a"],["yellow",1,7,"d"],["compare",3,3,"d"]]},{"id":"en-3-2","level":3,"words":[["listen",8,0,"a"],["friend",4,5,"d"],["question",6,0,"a"],["pencil",4,7,"d"],["because",0,2,"d"],["school",2,1,"a"]]},{"id":"en-3-3","level":3,"words":[["school",4,0,"a"],["window",0,4,"d"],["flower",0,1,"a"],["rain",0,6,"d"],["pencil",2,2,"a"],["listen",2,0,"d"]]},{"id":"en-3-4","level":3,"words":[["clock",3,3,"a"],["book",2,5,"d"],["because",1,3,"d"],["yellow",7,2,"a"],["tree",2,0,"a"],["garden",0,1,"d"]]},{"id":"en-3-5","level":3,"words":[["red",5,5,"a"],["dog",5,7,"d"],["bread",4,5,"d"],["before",6,0,"a"],["friend",8,0,"a"],["compare",0,1,"d"]]},{"id":"en-3-6","level":3,"words":[["door",4,5,"a"],["bird",1,5,"d"],["window",0,7,"d"],["question",2,0,"a"],["jump",1,1,"d"],["swim",2,3,"d"]]}];
+const crosswordGame147=lang=>'crossword-'+lang;
+for(const lang of ['ko','en'])gameCatalog.push({id:crosswordGame147(lang),name:lang==='ko'?'한글 가로세로 낱말퍼즐':'영어 가로세로 낱말퍼즐',grouped:true,missions:crosswordBoards147.filter(b=>b.id.startsWith(lang+'-')).map(b=>b.id)});
+const crosswordLang147=b=>b.id.split('-')[0];
+function crosswordNormalize147(v,lang){const text=String(v??'').normalize('NFC').trim().replace(/\s+/g,'').replace(/[.!?。]+$/,'');return lang==='en'?text.toLowerCase():text}
+const crosswordKey147=b=>'crossword147:'+b.id;
+const crosswordClueOverrides147={'습도':'공기가 얼마나 축축한지 나타내는 정도.','화산재':'땅속의 뜨거운 물질이 분출할 때 함께 나오는 아주 작은 암석 조각.','생태':'살아 있는 존재가 주변 조건에 적응하며 살아가는 모습.','생물':'살아 있는 존재를 통틀어 이르는 말.','식물':'대부분 햇빛을 이용해 스스로 양분을 만드는 살아 있는 존재.','오염물질':'공기나 물, 땅에 나쁜 영향을 주는 물질.','열에너지':'물질을 구성하는 입자의 운동과 관련된 일을 할 수 있는 능력.','전기에너지':'전류가 흐르며 기계나 전등을 작동시킬 수 있는 능력.','전력':'전류가 흐를 때 단위 시간당 하는 일의 양.','태양계':'지구에 빛과 열을 주는 별과 그 주위를 도는 천체들의 모임.'};
+function crosswordDefinition147(lang,word){
+ if(lang==='ko'&&crosswordClueOverrides147[word])return crosswordClueOverrides147[word];
+ const entry=lang==='ko'?glossaryEntries110().find(r=>r.word===word):englishWordPuzzleBank121.find(r=>r.word===word);
+ return entry?.meaning||crosswordExtra147[word]||'';
+}
+function crosswordLayout147(b){
+ const lang=crosswordLang147(b),cells=new Map(),words=b.words.map(([word,r,c,d],i)=>{
+  const letters=Array.from(crosswordNormalize147(word,lang)),coords=letters.map((_,j)=>[r+(d==='d'?j:0),c+(d==='a'?j:0)]);
+  coords.forEach(([y,x],j)=>{const key=y+','+x,cell=cells.get(key)||{letter:letters[j],owners:[]};cell.owners.push(i);cells.set(key,cell)});
+  return {word,r,c,d,letters,coords,clue:crosswordDefinition147(lang,word)}
+ });
+ const starts=[...new Set(words.map(w=>w.r+','+w.c))].sort((a,b)=>{const [ar,ac]=a.split(',').map(Number),[br,bc]=b.split(',').map(Number);return ar-br||ac-bc});
+ words.forEach(w=>w.number=starts.indexOf(w.r+','+w.c)+1);
+ return {words,cells,width:Math.max(...words.flatMap(w=>w.coords.map(p=>p[1])))+1,height:Math.max(...words.flatMap(w=>w.coords.map(p=>p[0])))+1,starts}
+}
+function crosswordReady147(p,lang,day=today(),e=null){
+ if(!['ko','en'].includes(lang))return false;
+ const saved=p.games?.[crosswordGame147(lang)];
+ if(Array.isArray(saved)&&(saved.includes('access')||gameProgress(p,crosswordGame147(lang)).length))return true;
+ const evidence=e||playgroundEvidence128(p,day);
+ return (lang==='ko'?evidence.reading.stage:playgroundSkill135(evidence,'englishwords').stage)>=3;
+}
+function crosswordLaunch147(lang){
+ return '<aside class="crossword-launch147"><strong>가로세로 낱말퍼즐 · 고레벨</strong><p>뜻을 읽고 답을 직접 써요. 가로와 세로 글자가 서로 만나요.</p>'+(crosswordReady147(state,lang)?'<button type="button" onclick="crosswordMenu147(\''+lang+'\')">가로세로 낱말퍼즐 시작</button>':'<small>독립 '+(lang==='ko'?'문해력':'영어 읽기')+' 확장 단계부터 열려요.</small>')+'</aside>';
+}
+function crosswordRead147(b,profile=activeProfile){
+ const d=readDraft(profile,crosswordKey147(b)); if(!d)return {answers:{},selected:0,input:''};
+ try{
+  const {words}=crosswordLayout147(b),a=JSON.parse(d['cw-solved']||'{}'),answers={};
+  if(!a||typeof a!=='object'||Array.isArray(a))return {answers:{},selected:0,input:''};
+  for(const [i,v] of Object.entries(a))if(/^\d+$/.test(i)&&words[Number(i)]&&typeof v==='string'&&crosswordNormalize147(v,crosswordLang147(b))===crosswordNormalize147(words[Number(i)].word,crosswordLang147(b)))answers[Number(i)]=v;
+  const selected=Number(d['cw-selected']);return {answers,selected:Number.isInteger(selected)&&words[selected]?selected:0,input:typeof d['cw-answer']==='string'?d['cw-answer'].slice(0,40):''}
+ }catch{return {answers:{},selected:0,input:''}}
+}
+function crosswordLevel147(p,lang){return Math.min(3,1+Math.floor(gameProgress(p,crosswordGame147(lang)).length/3))}
+function crosswordMenuBoards147(p,lang,day=today()){
+ const level=crosswordLevel147(p,lang),done=new Set(gameProgress(p,crosswordGame147(lang))),learned=new Set(lang==='ko'?wordPuzzleLearned119(p,day).map(x=>x.word):englishPuzzleLearned121(p,day).map(x=>englishPuzzleCase121(x.id)?.word));
+ const score=b=>b.words.filter(w=>learned.has(w[0])).length;
+ // In-progress first, then new boards at current level; prioritize learned +
+ // discovery mix, never repeat a completed board before available new boards.
+ const all=crosswordBoards147.filter(b=>crosswordLang147(b)===lang&&b.level<=level);
+ return all.sort((a,b)=>Number(done.has(a.id))-Number(done.has(b.id))||b.level-a.level||Number(score(b)>0&&score(b)<b.words.length)-Number(score(a)>0&&score(a)<a.words.length)||score(b)-score(a)||a.id.localeCompare(b.id))
+}
+let crosswordRun147=null;
+function crosswordParentMenu147(lang){return lang==='ko'?wordPuzzleMenu119():englishWordPuzzleMenu121()}
+function crosswordMenu147(lang){
+ if(!miniAllowed()||!crosswordReady147(state,lang)||!flushDrafts79())return false;
+ const id=crosswordGame147(lang),old=state.games;
+ if(!Array.isArray(old?.[id])||!old[id].length){
+  state.games={...(old||{}),[id]:['access']};
+  if(!save(true)){if(old===undefined)delete state.games;else state.games=old;studySaveRetrySafe();draftWarn('놀이 해금을 저장하지 못했어요. 다시 시도해 주세요.');return false}
+ }
+ stopVoice();draftReset();current=null;practiceSession=null;miniScreen=null;preschoolSession=null;crosswordRun147=null;
+ const done=new Set(gameProgress(state,id)),level=crosswordLevel147(state,lang),available=crosswordMenuBoards147(state,lang);
+ const learned=new Set(lang==='ko'?wordPuzzleLearned119(state,today()).map(x=>x.word):englishPuzzleLearned121(state,today()).map(x=>englishPuzzleCase121(x.id)?.word));
+ const rows=available.map(b=>({b,d:crosswordRead147(b),count:b.words.filter(w=>learned.has(w[0])).length})).sort((a,b)=>Number(Object.keys(b.d.answers).length>0&&!done.has(b.b.id))-Number(Object.keys(a.d.answers).length>0&&!done.has(a.b.id)));
+ $('app').innerHTML='<section class="crossword-menu147"><button type="button" onclick="crosswordParentMenu147(\''+lang+'\')">← 낱말 퍼즐</button><h2>'+(lang==='ko'?'한글':'영어')+' 가로세로 낱말퍼즐</h2><p>고레벨 놀이터 · 주관식 · 탐험 레벨 '+level+'</p><progress value="'+done.size+'" max="18" aria-label="완성 퍼즐"></progress><p class="muted">완성 '+done.size+'/18 · 퍼즐 3개를 완성하면 다음 난이도가 열려요. 첫 완료에만 별 1개, 학습 점수와 코인은 그대로예요.</p><div class="crossword-menu-grid147">'+rows.map(({b,d,count})=>'<article class="game-card"><strong>'+['','도전','확장','심화'][b.level]+' '+b.id.split('-')[2]+'</strong><p>'+b.words.length+'낱말 · '+(count?'학습 연결 '+count+'개':'새 어휘 탐험')+'</p><button type="button" data-crossword147="'+b.id+'" onclick="openCrossword147(\''+b.id+'\')">'+(done.has(b.id)?'다시 도전':Object.keys(d.answers).length||d.input?'이어 하기':'시작')+'</button></article>').join('')+'</div></section>';screenStart();return true
+}
+function openCrossword147(id){
+ const b=crosswordBoards147.find(x=>x.id===id);if(!b||!miniAllowed()||!crosswordReady147(state,crosswordLang147(b))||!flushDrafts79()||b.level>crosswordLevel147(state,crosswordLang147(b)))return false;
+ const existing=crosswordRead147(b),done=gameProgress(state,crosswordGame147(crosswordLang147(b))).includes(id);
+ if(done&&Object.keys(existing.answers).length===b.words.length&&!removeDraft(activeProfile,crosswordKey147(b)))return false;
+ stopVoice();draftReset();current=null;practiceSession=null;miniScreen=null;preschoolSession=null;
+ crosswordRun147={b,profile:activeProfile,...(done&&Object.keys(existing.answers).length===b.words.length?{answers:{},selected:0,input:''}:existing)};
+ renderCrossword147('',true);return true
+}
+function crosswordActive147(){return crosswordRun147&&crosswordRun147.profile===activeProfile&&!parentMode&&!!$('crossword-board147')}
+function crosswordFeedback147(m){if($('cw-feedback'))$('cw-feedback').textContent=m}
+function crosswordPersist147(next){
+ const s=crosswordRun147;
+ if(!writeDraft(activeProfile,crosswordKey147(s.b),{'cw-solved':JSON.stringify(next.answers),'cw-selected':String(next.selected),'cw-answer':next.input||''})){crosswordFeedback147('임시 저장 실패 · 다시 시도해 주세요.');return false}
+ Object.assign(s,next);return true
+}
+function crosswordSelect147(i){
+ if(!crosswordActive147()||holdLearning()||!flushDrafts79())return;
+ const s=crosswordRun147;if(!Number.isInteger(i)||!s.b.words[i]||Object.hasOwn(s.answers,i))return;
+ stopRecognition();if(crosswordPersist147({answers:s.answers,selected:i,input:''})){renderCrossword147();$('cw-answer')?.focus({preventScroll:true})}
+}
+function crosswordSubmit147(){
+ if(!crosswordActive147()||holdLearning()||!flushDrafts79())return;
+ const s=crosswordRun147,lang=crosswordLang147(s.b),w=s.b.words[s.selected]?.[0],answer=$('cw-answer')?.value||'';
+ if(Object.keys(s.answers).length===s.b.words.length){crosswordFinish147();return}
+ if(!w||Object.hasOwn(s.answers,s.selected))return;
+ if(crosswordNormalize147(answer,lang)!==crosswordNormalize147(w,lang)){crosswordFeedback147('뜻과 교차 글자를 다시 확인해 보세요.');return}
+ const answers={...s.answers,[s.selected]:answer},next=s.b.words.findIndex((_,i)=>!Object.hasOwn(answers,i));
+ if(!crosswordPersist147({answers,selected:next<0?s.selected:next,input:''}))return;
+ stopRecognition();if(next<0)crosswordFinish147();else renderCrossword147('맞았어요! 연결된 글자가 채워졌어요.');
+}
+function crosswordFinish147(){
+ const s=crosswordRun147;if(!crosswordActive147()||Object.keys(s.answers).length!==s.b.words.length)return;
+ const r=saveGameReward81(crosswordGame147(crosswordLang147(s.b)),s.b.id);
+ if(!r.ok){renderCrossword147(rewardRetryMessage81(r.retry));return}
+ renderCrossword147(r.earned?'퍼즐 완성! 별 1개를 받았어요.':'퍼즐 완성! 이미 받은 보상은 그대로예요.');
+}
+function crosswordVoice147(){
+ if(!crosswordActive147()||Object.hasOwn(crosswordRun147.answers,crosswordRun147.selected))return;
+ stopRecognition();stopSpeechPlayback();const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!R){crosswordFeedback147('이 기기는 음성 입력을 지원하지 않아요. 자판으로 써 주세요.');return}
+ const r=new R(),s=crosswordRun147,index=s.selected;activeRecognition=r;r.lang=crosswordLang147(s.b)==='ko'?'ko-KR':'en-US';
+ r.onresult=e=>{if(activeRecognition!==r||!crosswordActive147()||crosswordRun147!==s||s.selected!==index||!$('cw-answer'))return;$('cw-answer').value=e.results[0][0].transcript.slice(0,40);if(draftSaveId('cw-answer'))crosswordFeedback147('인식한 답을 확인하고 제출해 주세요.')};
+ r.onerror=()=>{if(activeRecognition===r&&crosswordActive147())crosswordFeedback147('음성 입력에 실패했어요. 자판으로 입력할 수 있어요.')};
+ r.onend=()=>{if(activeRecognition===r)activeRecognition=null};
+ try{r.start()}catch{if(activeRecognition===r)activeRecognition=null;crosswordFeedback147('마이크를 사용할 수 없어요. 자판으로 입력해 주세요.')}
+}
+function renderCrossword147(message='',first=false){
+ const s=crosswordRun147;if(!s||s.profile!==activeProfile)return;
+ const b=s.b,lang=crosswordLang147(b),{words,cells,width,height,starts}=crosswordLayout147(b),completed=Object.keys(s.answers).length===words.length,awarded=gameProgress(state,crosswordGame147(lang)).includes(b.id);
+ const board=Array.from({length:width*height},(_,i)=>{const key=Math.floor(i/width)+','+i%width,cell=cells.get(key);if(!cell)return '<span class="cw-empty147" aria-hidden="true"></span>';
+  const filled=cell.owners.some(x=>Object.hasOwn(s.answers,x)),focus=cell.owners.includes(s.selected),n=starts.indexOf(key)+1;return '<span class="cw-cell147'+(focus?' cw-focus147':'')+'">'+(n?'<small>'+n+'</small>':'')+'<b>'+(filled?miniEsc(lang==='en'?cell.letter.toUpperCase():cell.letter):'')+'</b></span>'}).join('');
+ const clue=w=>'<button type="button" class="cw-clue147" data-cw-index="'+words.indexOf(w)+'" aria-pressed="'+(words.indexOf(w)===s.selected)+'" '+(Object.hasOwn(s.answers,words.indexOf(w))?'disabled':'')+' onclick="crosswordSelect147('+words.indexOf(w)+')"><span>'+w.number+'. '+miniEsc(w.clue)+'</span><small>'+(Object.hasOwn(s.answers,words.indexOf(w))?'완성':w.letters.length+'글자')+'</small></button>';
+ const cur=words[s.selected],dir=cur.d==='a'?'가로':'세로';
+ $('app').innerHTML='<section id="crossword-board147" class="crossword-board147"><button type="button" onclick="crosswordMenu147(\''+lang+'\')">← 퍼즐 목록</button><h2>가로세로 낱말퍼즐</h2><p>'+Object.keys(s.answers).length+'/'+words.length+'개 완성</p><div class="cw-grid147" style="--cw-cols:'+width+'" role="img" aria-label="가로세로 퍼즐, 가로 '+width+'칸 세로 '+height+'칸">'+board+'</div>'+
+ (!completed?'<div class="cw-answer147"><strong>'+dir+' '+cur.number+'번 · '+miniEsc(cur.clue)+'</strong><p class="muted">'+cur.letters.length+'글자 · 겹친 글자를 단서로 답을 써요.</p><form onsubmit="crosswordSubmit147();return false"><label for="cw-answer">내 답</label><input id="cw-answer" type="text" maxlength="40" autocomplete="off" autocapitalize="off" lang="'+lang+'" spellcheck="false"><input type="hidden" id="cw-solved"><input type="hidden" id="cw-selected"><div class="cw-actions147"><button type="button" onclick="crosswordVoice147()">🎙 말로 답하기</button><button type="submit">확인</button></div></form></div>':'<div class="cw-answer147">'+(awarded?'<strong>모든 낱말을 완성했어요!</strong>':'<button type="button" onclick="crosswordSubmit147()">완료 저장 다시 시도</button>')+'</div>')+'<p id="cw-feedback" role="status">'+miniEsc(message)+'</p><div class="cw-clues147"><div><h3>가로 열쇠</h3>'+words.filter(w=>w.d==='a').sort((a,b)=>a.number-b.number).map(clue).join('')+'</div><div><h3>세로 열쇠</h3>'+words.filter(w=>w.d==='d').sort((a,b)=>a.number-b.number).map(clue).join('')+'</div></div>'+(completed&&awarded?'<button type="button" onclick="crosswordMenu147(\''+lang+'\')">다른 퍼즐 도전</button>':'')+'</section>';
+ draftReset();if(!completed){draftBind({key:crosswordKey147(b),ids:['cw-solved','cw-selected','cw-answer']});$('cw-solved').value=JSON.stringify(s.answers);$('cw-selected').value=String(s.selected);$('cw-answer').value=s.input||'';draftGroups[0].baseline=JSON.stringify(draftValues(draftGroups[0]))}
+ if(first)screenStart()
 }

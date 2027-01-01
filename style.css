@@ -1544,3 +1544,14 @@ main:has(#child-home[aria-current="page"]):has(#app>.daily-overview,#app>.home-p
  #app>.piano-screen85 .piano-sheet144 svg{max-height:58px}
  #app>.piano-screen85:has(.piano-sheet144:not([hidden])) .piano-scroll96{min-height:120px}
 }
+
+/* Crossword challenge: one responsive board, wide clue controls for touch. */
+.crossword-launch147{padding:14px;margin:14px 0;background:#f2edff;border:1px solid #d7c6ec;border-radius:16px;color:#443064}
+.crossword-launch147 p{margin:.3rem 0 .6rem}.crossword-launch147 button{min-height:44px;width:100%}
+.crossword-menu-grid147{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.crossword-menu-grid147 article{padding:12px;min-width:0}.crossword-menu-grid147 button{width:100%;min-height:44px}
+.crossword-board147 .cw-grid147{display:grid;grid-template-columns:repeat(var(--cw-cols),minmax(0,1fr));gap:2px;width:min(100%,420px);margin:12px auto;background:#e7e0d1;padding:3px;border-radius:8px;box-sizing:border-box}
+.cw-cell147,.cw-empty147{position:relative;aspect-ratio:1;border-radius:3px;min-width:0;display:grid;place-items:center}
+.cw-cell147{background:#fff;border:1px solid #b5a8a0;color:#29475f;box-sizing:border-box}.cw-cell147 b{font-size:clamp(12px,3.9vw,24px);line-height:1}.cw-cell147 small{position:absolute;top:0;left:2px;font-size:9px;line-height:1;color:#594c42}.cw-empty147{background:#c9c2b3}
+.cw-focus147{background:#f8e6a3;border-color:#9d7533}.cw-answer147{padding:12px;background:#fff8e2;border:1px solid #e5d5a2;border-radius:14px}.cw-answer147 input{width:100%;box-sizing:border-box;font-size:20px;min-height:44px}
+.cw-actions147{display:flex;gap:8px}.cw-actions147 button{flex:1;min-height:44px;margin:6px 0}.cw-clues147{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}.cw-clue147{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;width:100%;text-align:left;white-space:normal;background:white;color:#29475f}.cw-clue147[aria-pressed="true"]{background:#f8e6a3;border-color:#9d7533}.cw-clue147 small{flex-shrink:0}.cw-clue147:disabled{opacity:.7}
