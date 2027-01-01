@@ -5,3 +5,6 @@
 - QR library qrcode-generator 1.4.4 (MIT, Kazuhiko Arase), local asset. QR camera support is optional; manual code works without camera access. Physical Family Link devices still need testing.
 - Production prerequisites (separate approval): enable Firebase anonymous sign-in, render and verify pinned rules, confirm synthetic tests before application deployment; do not migrate any real records without explicit permission.
 
+
+## v0.151 QR recognition
+- Larger high-contrast QR, native detector + local jsQR 1.4.0 (Apache-2.0, included license), QR photo import and clear scan/cancel status. No QR image upload or auto approval.
