@@ -36,6 +36,8 @@ try{
   const points=await p.evaluate(()=>[0,4,24].map((i,id)=>{const b=document.querySelector('[data-piano-key="'+i+'"]').getBoundingClientRect();return {x:Math.round(b.x+b.width/2),y:Math.round(b.bottom-20),id:id+1}})),cdp=await c.newCDPSession(p);
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:points});await p.waitForFunction(()=>pianoHeld86.size===3);
   assert.equal(await p.locator('.piano-pressed85').count(),3);
+  assert.equal(await p.locator('#piano-instrument149 option').count(),10);
+  await p.locator('#piano-instrument149').selectOption('organ');assert.equal(await p.evaluate(()=>pianoHeld86.size),0);assert.equal(await p.locator('.piano-pressed85').count(),0);
   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForFunction(()=>pianoHeld86.size===0);
   // Octave switch retains actual screen, stops held notes and preserves learning data.
   await p.setViewportSize({width:390,height:844});
@@ -66,12 +68,21 @@ try{
   await p.setViewportSize({width:640,height:360});
   await p.getByRole('button',{name:'1옥타브',exact:true}).click();
   await p.locator('#piano-song144').selectOption('4');
+  for(const instrument of ['piano','electric','organ','guitar','xylophone','marimba','bells','flute','synth','strings']){
+   await p.locator('#piano-instrument149').selectOption(instrument);await p.locator('[data-piano-key="1"]').tap();
+   assert.equal(await p.evaluate(()=>pianoInstrument149),instrument);
+   assert(await p.evaluate(()=>pianoWaves149.has(pianoInstrument149)));
+   assert.equal(await p.evaluate(()=>pianoStep85),0);
+  }
+  assert.equal(await p.evaluate(()=>pianoWaves149.size),10);
   assert.equal(await p.locator('#piano-sheet144 ellipse').count(),8);
   assert.equal(await p.locator('.piano-next144').getAttribute('data-piano-key'),'0');
   const sheetGeo=await p.evaluate(()=>({sheet:document.querySelector('#piano-sheet144').getBoundingClientRect().bottom,keyboard:document.querySelector('#piano-scroll96').getBoundingClientRect().height,controls:document.querySelector('.piano-controls96').getBoundingClientRect().bottom,viewport:innerHeight}));
   assert(sheetGeo.sheet<sheetGeo.controls&&sheetGeo.controls<=sheetGeo.viewport+2&&sheetGeo.keyboard>=120,JSON.stringify(sheetGeo));
   await p.locator('[data-piano-key="1"]').tap();assert.equal(await p.evaluate(()=>pianoStep85),0);
-  for(const i of [0,2,4,2,0,4,2,0])await p.locator('[data-piano-key="'+i+'"]').tap();
+  await p.locator('[data-piano-key="0"]').tap();assert.equal(await p.evaluate(()=>pianoStep85),1);
+  await p.locator('#piano-instrument149').selectOption('electric');assert.equal(await p.evaluate(()=>pianoStep85),1);assert.equal(await p.locator('.piano-next144').getAttribute('data-piano-key'),'2');
+  for(const i of [2,4,2,0,4,2,0])await p.locator('[data-piano-key="'+i+'"]').tap();
   assert.match(await p.locator('#piano-feedback85').innerText(),/잘했어요/);
   assert.equal(await p.locator('.piano-done144').count(),8);
   await p.getByRole('button',{name:'다시 듣기',exact:true}).click();assert.equal(await p.evaluate(()=>pianoStep85),0);
