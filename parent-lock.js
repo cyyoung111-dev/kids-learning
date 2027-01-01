@@ -63,7 +63,7 @@ function openParentGate(){if(parentMode)return;showGate('login')}
 function checkLockWait(record){if(record.blockedUntil>Date.now()){parentGateStatus('여러 번 틀렸어요. 잠시 기다린 뒤 다시 시도해 주세요.');parentGateDetail('약 '+Math.max(1,Math.ceil((record.blockedUntil-Date.now())/1000))+'초 후 다시 입력할 수 있어요. 정상 PIN도 대기 시간에는 열리지 않습니다.');return false}return true}
 function finishParentUnlock(n){
  if(gateGrant!==n||!gateCurrent(n))return false;
- invalidateParentGate();parentMode=true;renderRole();navigate(parentDashboard);return true
+ invalidateParentGate();parentMode=true;renderRole();if(typeof kidsFirebaseResumePending154==='function'&&kidsFirebaseResumePending154())return true;navigate(parentDashboard);return true
 }
 function showRecoveryCode(code,n){
  if(!gateCurrent(n))return;
@@ -110,10 +110,11 @@ function parentSecurity(){
 }
 function lockOnHide(resume=false){
  if(!parentMode&&!gateVisible)return;
+ if(typeof kidsFirebaseNoteParentHide154==='function')kidsFirebaseNoteParentHide154();
  if(typeof clearCloudParentReport==='function')clearCloudParentReport();
  const next=resume&&!parentMode&&['login','setup','recover'].includes(gateMode)?gateMode:null;
  invalidateParentGate();gateResumeMode=next;parentMode=false;renderRole();stopVoice();current=null;practiceSession=null;draftReset();
- $('app').innerHTML='<section><h2>부모 모드가 잠겼어요</h2><p>아이 화면으로 돌아가거나 부모 PIN으로 다시 열어 주세요.</p><button onclick="navigate(home)">아이 화면</button><button type="button" onclick="openParentGate();screenStart()">부모 PIN 다시 입력</button></section>'
+ $('app').innerHTML='<section><h2>부모 모드가 잠겼어요</h2><p id="parent-lock-return154">아이 화면으로 돌아가거나 부모 PIN으로 다시 열어 주세요.</p><button onclick="navigate(home)">아이 화면</button><button type="button" onclick="openParentGate();screenStart()">부모 PIN 다시 입력</button></section>'
 }
 function resumeLockedGate(){
  if(!gateResumeMode||document.hidden||parentMode)return;
