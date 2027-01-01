@@ -13,18 +13,19 @@ function kidsPairStatus150(msg){const e=$('kids-pair-status150');if(e)e.textCont
 function kidsPairParentReady153(){return kidsCloudActive148(kidsCloudSession)&&kidsCloudSession.provider==='firebase'&&!kidsCloudSession.familyUid}
 function kidsPairEntry153(){
  if(!parentOnly()||kidsCloudBusy)return;
+ if(typeof kidsFirebaseResumePending154==='function'&&kidsFirebaseResumePending154())return;
  const parent=kidsPairParentReady153(),active=kidsCloudActive148(kidsCloudSession),stored=typeof kidsAutoDevice==='function'?kidsAutoDevice():null;
  const id=parent?'kids-pair-scan151':active||stored&&stored.project!==kidsFirebaseProject148?'kids-pair-parent-guide153':kidsFirebasePreparation148?'kids-cloud-google148':'kids-cloud-google-prepare148';
- const target=$(id);if(target){target.scrollIntoView({behavior:'smooth',block:'center'});if(target.matches('button'))target.focus({preventScroll:true})}
+ const target=$(id);if(target){target.scrollIntoView?.({behavior:'smooth',block:'center'});if(target.matches?.('button'))target.focus?.({preventScroll:true})}
 }
 function kidsPairRefresh150(){
- const connected=kidsCloudActive148(kidsCloudSession),parent=kidsPairParentReady153(),stored=typeof kidsAutoDevice==='function'?kidsAutoDevice():null;
+ const connected=kidsCloudActive148(kidsCloudSession),parent=kidsPairParentReady153(),pending=typeof kidsFirebasePendingReady154==='function'&&kidsFirebasePendingReady154(),stored=typeof kidsAutoDevice==='function'?kidsAutoDevice():null;
  const child=$('kids-pair-child150'),admin=$('kids-pair-parent150'),label=$('kids-backup-label150'),guide=$('kids-pair-parent-guide153'),hint=$('kids-pair-parent-hint153'),jump=$('kids-pair-parent-login153');
- if(child)child.hidden=connected;if(admin)admin.hidden=!parent;if(label)label.hidden=!parent;if(guide)guide.hidden=parent;
+ if(child)child.hidden=connected||pending;if(admin)admin.hidden=!parent;if(label)label.hidden=!parent;if(guide)guide.hidden=parent;
  const legacy=kidsCloudSession&&!kidsCloudIsFirebase148(kidsCloudSession)||stored&&stored.project!==kidsFirebaseProject148;
- if(hint)hint.textContent=legacy?'현재 이전 이메일 서버에 연결되어 있어 QR 승인 메뉴를 사용할 수 없어요. 기존 기록을 먼저 백업하고 직접 로그아웃한 뒤 부모 Google 계정으로 로그인하세요.':connected?'이 기기는 승인된 아이 학습 기기입니다. QR 승인은 부모 Google 계정으로 로그인한 휴대폰에서 해 주세요.':'부모 모드 PIN과 Google 계정은 다릅니다. 부모 휴대폰에서 Google 로그인하면 QR 읽기·사진 읽기·연결코드 입력이 나타납니다.';
- if(jump)jump.hidden=!!(legacy||connected);
- const entry=$('kids-pair-entry153');if(entry)entry.textContent=parent?'QR 읽기 메뉴로 이동':legacy||connected?'QR 연결 안내 보기':'부모 Google 로그인 후 QR 읽기';
+ if(hint)hint.textContent=legacy?'현재 이전 이메일 서버에 연결되어 있어 QR 승인 메뉴를 사용할 수 없어요. 기존 기록을 먼저 백업하고 직접 로그아웃한 뒤 부모 Google 계정으로 로그인하세요.':connected?'이 기기는 승인된 아이 학습 기기입니다. QR 승인은 부모 Google 계정으로 로그인한 휴대폰에서 해 주세요.':pending?'Google 로그인 완료 · 아래 버튼으로 QR 읽기를 계속하세요.':'부모 모드 PIN과 Google 계정은 다릅니다. 부모 휴대폰에서 Google 로그인하면 QR 읽기·사진 읽기·연결코드 입력이 나타납니다.';
+ if(jump){jump.hidden=!!(legacy||connected);jump.textContent=pending?'로그인 완료 · QR 읽기 계속':'부모 Google 로그인으로 이동'}
+ const entry=$('kids-pair-entry153');if(entry)entry.textContent=parent?'QR 읽기 메뉴로 이동':legacy||connected?'QR 연결 안내 보기':pending?'로그인 완료 · QR 읽기 계속':'부모 Google 로그인 후 QR 읽기';
  if(!parent&&kidsPairScanJob151)kidsPairStop151(false)
 }
 function kidsPairRef150(r,uid){return r.dbSdk.doc(r.db,'devicePairs',uid)}
