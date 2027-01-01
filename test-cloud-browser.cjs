@@ -5,23 +5,44 @@ const live=process.env.KIDS_CLOUD_LIVE==='1',emailA=live?process.env.KIDS_TEST_E
 if(live&&![emailA,emailB,pwA,pwB].every(Boolean))throw Error('synthetic-only credentials required');
 (async()=>{
  await new Promise(r=>server.listen(0,r));const url='http://localhost:'+server.address().port+'/',b=await chromium.launch({headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});
+ let readOnlyPage=null,readOnlyWrites=0,readOnlyAux=0;
  const logoutScopes=[],db=new Map(),ids={'a@example.invalid':'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','b@example.invalid':'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'};
  const mock=async r=>{const request=r.request(),p=new URL(request.url()),headers=request.headers(),cors={'access-control-allow-origin':'*','access-control-allow-headers':'apikey,authorization,content-type','access-control-allow-methods':'GET,POST,OPTIONS'};if(request.method()==='OPTIONS')return r.fulfill({status:204,headers:cors});const body=request.postDataJSON(),ok=x=>r.fulfill({status:200,headers:cors,contentType:'application/json',body:JSON.stringify(x)}),no=()=>r.fulfill({status:401,headers:cors,contentType:'application/json',body:'{}'});
  if(p.pathname==='/auth/v1/token'){if(!ids[body.email])return no();return ok({access_token:ids[body.email],refresh_token:'fixture-refresh-'+ids[body.email],expires_in:3600,user:{id:ids[body.email]}})}
  const id=headers.authorization?.replace('Bearer ','');if(!Object.values(ids).includes(id))return no();if(!db.has(id))db.set(id,{head:null,blocks:new Map()});const d=db.get(id);
  if(p.pathname==='/auth/v1/logout'){logoutScopes.push(p.searchParams.get('scope'));return ok({})}
  if(p.pathname.endsWith('/kids_family_heads'))return ok(d.head?[d.head]:[]);
- if(p.pathname.endsWith('/kids_family_blocks')){const v=d.blocks.get(JSON.stringify([p.searchParams.get('segment_key').slice(3),p.searchParams.get('sha').slice(3)]));return ok(v?[{raw:v}]:[])}
- if(p.pathname.endsWith('/kids_stage_blocks')){for(const e of body.p_blocks)d.blocks.set(JSON.stringify([e.key,e.sha]),e.raw);return ok(body.p_blocks.length)}
- if(p.pathname.endsWith('/kids_commit_family')){if(body.p_expected_revision!==(d.head?.revision??0))return r.fulfill({status:409,headers:cors,body:'{}'});if(JSON.stringify(body.p_manifest)===JSON.stringify(d.head?.manifest))return ok(d.head.revision);d.head={revision:body.p_expected_revision+1,manifest:body.p_manifest,previous_manifest:d.head?.manifest??null,updated_at:new Date().toISOString()};return ok(d.head.revision)}
+ if(p.pathname.endsWith('/kids_family_blocks')){if(readOnlyPage&&request.frame().page()===readOnlyPage&&p.searchParams.get('segment_key')?.includes('aux/'))readOnlyAux++;const v=d.blocks.get(JSON.stringify([p.searchParams.get('segment_key').slice(3),p.searchParams.get('sha').slice(3)]));return ok(v?[{raw:v}]:[])}
+ if(p.pathname.endsWith('/kids_stage_blocks')){if(readOnlyPage&&request.frame().page()===readOnlyPage)readOnlyWrites++;for(const e of body.p_blocks)d.blocks.set(JSON.stringify([e.key,e.sha]),e.raw);return ok(body.p_blocks.length)}
+ if(p.pathname.endsWith('/kids_commit_family')){if(readOnlyPage&&request.frame().page()===readOnlyPage)readOnlyWrites++;if(body.p_expected_revision!==(d.head?.revision??0))return r.fulfill({status:409,headers:cors,body:'{}'});if(JSON.stringify(body.p_manifest)===JSON.stringify(d.head?.manifest))return ok(d.head.revision);d.head={revision:body.p_expected_revision+1,manifest:body.p_manifest,previous_manifest:d.head?.manifest??null,updated_at:new Date().toISOString()};return ok(d.head.revision)}
  return no()};
  const contexts=[];
  try{
  const page=async(width,initialStars)=>{const c=await b.newContext({viewport:{width,height:900}});contexts.push(c);if(!live)await c.route('https://qrsutzjipwadytsfvaaa.supabase.co/**',mock);if(initialStars!==undefined)await c.addInitScript(stars=>{if(!localStorage.getItem('learning-v1'))localStorage.setItem('learning-v1',JSON.stringify({records:{},config:{weekday:25,weekend:20},stars}));},initialStars);const p=await c.newPage();p.on('dialog',d=>d.accept());await p.goto(url);await p.locator('#open-parent').click();if(await p.locator('#pin-new').count()){await p.locator('#pin-new').fill('482619');await p.locator('#pin-repeat').fill('482619');await p.getByRole('button',{name:'PIN 설정',exact:true}).click();await p.getByRole('button',{name:'코드를 보관했어요 · 부모 모드 열기'}).click()}else{await p.locator('#pin-login').fill('482619');await p.getByRole('button',{name:'잠금 해제',exact:true}).click()}await p.getByRole('button',{name:'부모 설정',exact:true}).click();await p.locator('[data-settings-tab130=sync]').click();return p};
- const login=async(p,email,password)=>{await p.locator('#kids-cloud-email').fill(email);await p.locator('#kids-cloud-password').fill(password);await p.locator('#kids-cloud-login').click();await p.locator('#kids-cloud-sync').waitFor({state:'visible',timeout:25000});assert.equal(await p.locator('#kids-cloud-password').inputValue(),'')};
+ const login=async(p,email,password)=>{if(!await p.locator('#kids-cloud-email').isVisible())await p.getByText('기존 이메일 계정으로 연결 (이전 서버)',{exact:true}).click();await p.locator('#kids-cloud-email').fill(email);await p.locator('#kids-cloud-password').fill(password);await p.locator('#kids-cloud-login').click();await p.locator('#kids-cloud-sync').waitFor({state:'visible',timeout:25000});assert.equal(await p.locator('#kids-cloud-password').inputValue(),'')};
  const status=async(p,re)=>{await p.waitForFunction(re=>new RegExp(re).test(document.getElementById('kids-cloud-status')?.textContent||''),re,{timeout:40000})};
  const A=await page(800,7);await login(A,emailA,pwA);await A.locator('#kids-cloud-sync').click();await status(A,'저장·재조회 검증 완료');
- const A2=await page(390,1);await login(A2,emailA,pwA);await A2.locator('#kids-cloud-sync').click();await status(A2,'자동 덮어쓰지 않습니다');assert.equal(await A2.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).stars),1);
+ const A2=await page(390,1);await login(A2,emailA,pwA);
+ // v146: parent viewer link reads the verified head and profile segments
+ // without establishing a baseline, replacing records or enabling auto.
+ if(!live){
+  readOnlyPage=A2;const priorHead=JSON.stringify(db.get(ids[emailA]).head),priorBlockCount=db.get(ids[emailA]).blocks.size;
+  const raw=await A2.evaluate(()=>JSON.stringify({family:partitionFamily(familyBackupLatest()),pin:localStorage.getItem(parentLockKey)}));
+  await A2.locator('#kids-cloud-view146').click();await A2.locator('#cloud-parent-report').waitFor();
+  await A2.waitForFunction(()=>document.getElementById('cloud-report-status')?.textContent.includes('서버 마지막 저장'),{},{timeout:40000});
+  assert(await A2.locator('#cloud-report-primary').isVisible());await A2.locator('#cloud-report-secondary').click();
+  assert.match(await A2.locator('#cloud-report-body').innerText(),/둘째/);
+  const range=await A2.evaluate(()=>periodStart(today(),7)+' ~ '+today());assert.match(await A2.locator('#cloud-report-body .report-range146').innerText(),/집계 기간/);assert((await A2.locator('#cloud-report-body .report-range146').innerText()).includes(range));assert.match(await A2.locator('#cloud-report-status').innerText(),/가족 서버 마지막 저장: .+ KST · 조회 확인:/);
+  assert.equal(await A2.evaluate(()=>JSON.stringify({family:partitionFamily(familyBackupLatest()),pin:localStorage.getItem(parentLockKey)})),raw);
+  assert.equal(await A2.evaluate(()=>kidsCloudReadBaseline(kidsCloudSession.id)),null);
+  assert.equal(await A2.evaluate(()=>kidsAutoDevice()),null);
+  assert.equal(JSON.stringify(db.get(ids[emailA]).head),priorHead);assert.equal(db.get(ids[emailA]).blocks.size,priorBlockCount);assert.equal(readOnlyWrites,0);assert.equal(readOnlyAux,0);readOnlyPage=null;
+  await A2.getByRole('button',{name:'가족 기기 연결 설정',exact:true}).click();await A2.locator('#kids-cloud-sync').waitFor();
+ }
+ await A2.locator('#kids-cloud-sync').click();await status(A2,'자동 덮어쓰지 않습니다');assert.equal(await A2.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).stars),1);
+ assert.match(await A2.locator('#kids-cloud-conflict-title146').innerText(),/처음 비교하는 기기/);
+ assert.match(await A2.locator('#kids-cloud-conflict-help146').innerText(),/공통 기준이 없어/);
+ console.log('v146 first-device read-only report without baseline/write/restore/auto; initial comparison differentiated.');
  await Promise.all([A2.waitForNavigation({waitUntil:'domcontentloaded'}),A2.locator('#kids-cloud-restore').click()]);await A2.waitForFunction(()=>JSON.parse(localStorage.getItem('learning-v1')).stars===7);assert.equal(await A2.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).stars),7);assert(await A2.evaluate(()=>!!localStorage.getItem('learning-family-recovery-v2')));
  const B=await page(390,3);await login(B,emailB,pwB);await B.locator('#kids-cloud-export').click();await status(B,'서버 백업을 확인하지 못했습니다');assert.equal(await B.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).stars),3);
  await B.locator('#kids-cloud-sync').click();await status(B,'저장·재조회 검증 완료');
@@ -31,7 +52,7 @@ if(live&&![emailA,emailB,pwA,pwB].every(Boolean))throw Error('synthetic-only cre
   const settingsAgain=async p=>{await p.bringToFront();if(!await p.evaluate(()=>parentMode)){await p.locator('#open-parent').click();await p.locator('#pin-login').fill('482619');await p.getByRole('button',{name:'잠금 해제',exact:true}).click();await p.locator('#parent-nav').waitFor({state:'visible'})}await p.getByRole('button',{name:'부모 설정',exact:true}).click();await p.locator('[data-settings-tab130=sync]').click();if(await p.locator('#kids-cloud-sync').isHidden())await login(p,emailA,pwA);await p.waitForFunction(()=>kidsAutoPresence)};
   await settingsAgain(A);await A.evaluate(()=>{state.stars=10;if(!save())throw Error('fixture save')});await A.locator('#kids-cloud-sync').click();await status(A,'저장·재조회 검증 완료');
   await settingsAgain(A2);await A2.evaluate(()=>{state.stars=11;if(!save())throw Error('fixture save');writeDraft('primary','fixture-conflict',{answer:'고유 기기 임시 입력'})});await A2.locator('#kids-cloud-sync').click();await status(A2,'자동 덮어쓰지 않습니다');
-  assert(await A2.locator('#kids-cloud-conflict').isVisible());const revBefore=db.get(ids[emailA]).head.revision;
+  assert(await A2.locator('#kids-cloud-conflict').isVisible());assert.match(await A2.locator('#kids-cloud-conflict-title146').innerText(),/모두 변경/);const revBefore=db.get(ids[emailA]).head.revision;
   await A2.evaluate(()=>{window.fixtureConfirm=window.confirm;window.confirm=()=>false});await A2.locator('#kids-cloud-choose-local').click();await status(A2,'충돌 해결 취소');assert.equal(db.get(ids[emailA]).head.revision,revBefore);
   await A2.evaluate(()=>{window.confirm=window.fixtureConfirm;window.fixtureConflictWrite=writeCloudConflictCopies;writeCloudConflictCopies=async()=>{throw Error('fixture quota')}});await A2.locator('#kids-cloud-choose-local').click();await status(A2,'충돌 해결을 중단했습니다');assert.equal(db.get(ids[emailA]).head.revision,revBefore);assert.equal(await A2.evaluate(()=>committedProfile('primary').stars),11);
   await A2.evaluate(()=>{writeCloudConflictCopies=window.fixtureConflictWrite});await A2.locator('#kids-cloud-choose-local').click();await status(A2,'서버 저장 및 재조회 검증 완료');assert.equal(db.get(ids[emailA]).head.revision,revBefore+1);

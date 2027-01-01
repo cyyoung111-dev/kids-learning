@@ -206,7 +206,7 @@ function readingSchedule12(s,g,level,day,bank=readingBank12,eligibleGrade=Math.m
  for(const [skill,ok] of rows.slice(-30)){const t=tallies.get(skill)||{n:0,correct:0};t.n++;t.correct+=Number(ok);tallies.set(skill,t)}
  let focus=[...tallies.entries()].filter(([,t])=>t.n>=3&&t.correct/t.n<.6).sort((a,b)=>a[1].correct/a[1].n-b[1].correct/b[1].n||a[0].localeCompare(b[0]))[0]?.[0]||null;
  if(!focus&&usable&&dx.version>=2){
-  focus=Object.entries(s.diagnostic.readingSkills).filter(([k,t])=>(tallies.get(k)?.n||0)<3&&t.total>=2&&t.correct/t.total<.6).sort((a,b)=>a[1].correct/a[1].total-b[1].correct/b[1].total)[0]?.[0]||null
+  focus=Object.keys(s.diagnostic.readingSkills).map(k=>[k,diagnosticIndependentSkill146(s.diagnostic,'문해력',k)]).filter(([k,t])=>(tallies.get(k)?.n||0)<3&&t.total>=2&&t.correct/t.total<.6).sort((a,b)=>a[1].correct/a[1].total-b[1].correct/b[1].total)[0]?.[0]||null
  }
  const order=pool.slice().sort((a,b)=>(last.get(a.id)||'').localeCompare(last.get(b.id)||'')||hash(day+a.id)-hash(day+b.id)).map(r=>r.id);
  return {order,focus,distinctSeen:pool.filter(r=>last.has(r.id)).length,tallies:Object.fromEntries(tallies)}
