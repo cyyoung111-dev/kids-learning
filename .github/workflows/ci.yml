@@ -43,6 +43,9 @@ jobs:
           node test-word-puzzle119.cjs
           node test-crossword147.cjs
           node test-cloud-auth147.cjs
+          node firebase/test-firebase-candidate.cjs
+          node firebase/test-firebase-sdk-port.cjs
+          node firebase/test-firebase-runtime148.cjs
           node test-preschool-ladder120.cjs
           node test-preschool-readiness122.cjs
           node test-language133.cjs
@@ -198,6 +201,7 @@ jobs:
           if CHROME_BIN="$CHROME_BIN" node test-language121-browser.cjs; then echo "BROWSER_SUITE_PASS test-language121-browser.cjs"; else echo "BROWSER_SUITE_FAIL test-language121-browser.cjs"; status=1; fi
           if CHROME_BIN="$CHROME_BIN" node test-adaptive120-browser.cjs; then echo "BROWSER_SUITE_PASS test-adaptive120-browser.cjs"; else echo "BROWSER_SUITE_FAIL test-adaptive120-browser.cjs"; status=1; fi
           if CHROME_BIN="$CHROME_BIN" node test-word-puzzle119-browser.cjs; then echo "BROWSER_SUITE_PASS test-word-puzzle119-browser.cjs"; else echo "BROWSER_SUITE_FAIL test-word-puzzle119-browser.cjs"; status=1; fi
+          if CHROME_BIN="$CHROME_BIN" node test-firebase-runtime148-browser.cjs; then echo "BROWSER_SUITE_PASS test-firebase-runtime148-browser.cjs"; else echo "BROWSER_SUITE_FAIL test-firebase-runtime148-browser.cjs"; status=1; fi
           if CHROME_BIN="$CHROME_BIN" node test-crossword147-browser.cjs; then echo "BROWSER_SUITE_PASS test-crossword147-browser.cjs"; else echo "BROWSER_SUITE_FAIL test-crossword147-browser.cjs"; status=1; fi
           if CHROME_BIN="$CHROME_BIN" node test-study-word118-browser.cjs; then echo "BROWSER_SUITE_PASS test-study-word118-browser.cjs"; else echo "BROWSER_SUITE_FAIL test-study-word118-browser.cjs"; status=1; fi
           if CHROME_BIN="$CHROME_BIN" node test-glossary110-browser.cjs; then echo "BROWSER_SUITE_PASS test-glossary110-browser.cjs"; else echo "BROWSER_SUITE_FAIL test-glossary110-browser.cjs"; status=1; fi
