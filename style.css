@@ -1561,3 +1561,12 @@ main:has(#child-home[aria-current="page"]):has(#app>.daily-overview,#app>.home-p
 .piano-song-row144 select{width:100%;min-width:0;max-width:none}
 @media(orientation:portrait){.piano-octave-row139 .piano-song-row144{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);flex:1 1 100%}.piano-octave-row139{flex-wrap:wrap}.piano-song-row144 select{font-size:13px}}
 @media(orientation:landscape) and (max-height:470px){.piano-octave-row139 .piano-song-row144{flex:0 1 340px;gap:3px;font-size:12px}.piano-song-row144 select{font-size:12px;min-height:30px}}
+
+/* v0.151: high-contrast, large QR and bounded mobile camera preview */
+#kids-pair-qr150 svg{display:block;width:min(100%,292px);height:auto;margin:12px auto;background:#fff;image-rendering:pixelated}
+.kids-pair-scan-actions151{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.kids-pair-photo151{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.kids-pair-photo151 input{box-sizing:border-box;max-width:100%}
+#kids-pair-camera151{border:1px solid #d5d5ce;border-radius:12px;padding:10px;margin:10px 0}
+#kids-pair-camera151[hidden]{display:none !important}
+#kids-pair-video150{display:block;width:100%;max-width:520px;max-height:320px;aspect-ratio:4/3;object-fit:contain;background:#171717;border-radius:10px;margin:0 auto 8px}
