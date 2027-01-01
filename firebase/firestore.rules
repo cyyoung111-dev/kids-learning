@@ -1,7 +1,48 @@
 rules_version = '2';
 service cloud.firestore {
  match /databases/{database}/documents {
-  function owner(uid) { return request.auth != null && request.auth.uid == uid; }
+  function signed() { return request.auth != null; }
+  function anon() { return signed() && request.auth.token.firebase.sign_in_provider == 'anonymous'; }
+  // Local emulator owner gate; production renderer pins exact verified parent.
+  function parentAdmin() { return signed() && request.auth.token.firebase.sign_in_provider == 'google.com' && request.auth.token.email_verified == true; }
+  function owner(uid) { return signed() && !anon() && request.auth.uid == uid; }
+  function member(uid) {
+   return owner(uid) || (anon() && exists(/databases/$(database)/documents/families/$(uid)/devices/$(request.auth.uid))
+     && get(/databases/$(database)/documents/families/$(uid)/devices/$(request.auth.uid)).data.active == true);
+  }
+  function pair(uid) { return /databases/$(database)/documents/devicePairs/$(uid); }
+  function device(uid,deviceId) { return /databases/$(database)/documents/families/$(uid)/devices/$(deviceId); }
+  function requestShape(d) {
+   return d.keys().hasOnly(['hash','createdAt','status']) && hex(d.hash)
+    && d.createdAt == request.time && d.status == 'pending';
+  }
+  function validPending(d) { return d.status == 'pending' && d.createdAt is timestamp && request.time < d.createdAt + duration.value(10,'m'); }
+  match /devicePairs/{id} {
+   allow get: if (anon() && request.auth.uid == id) || parentAdmin();
+   allow create: if anon() && request.auth.uid == id && requestShape(request.resource.data);
+   allow update: if (anon() && request.auth.uid == id && requestShape(request.resource.data)
+    && (!validPending(resource.data)) && (resource.data.status != 'approved' || !exists(device(resource.data.familyUid,id))))
+    || (parentAdmin() && validPending(resource.data)
+    && request.resource.data.keys().hasOnly(['hash','createdAt','status','familyUid','profile','approvedAt'])
+    && request.resource.data.hash == resource.data.hash && request.resource.data.createdAt == resource.data.createdAt
+    && request.resource.data.status == 'approved' && request.resource.data.familyUid == request.auth.uid
+    && request.resource.data.profile in ['primary','secondary'] && request.resource.data.approvedAt == request.time
+    && getAfter(device(request.auth.uid,id)).data.active == true
+    && getAfter(device(request.auth.uid,id)).data.profile == request.resource.data.profile);
+   allow list, delete: if false;
+  }
+  match /families/{uid}/devices/{id} {
+   allow get: if (parentAdmin() && owner(uid)) || (anon() && request.auth.uid == id);
+   allow list: if parentAdmin() && owner(uid);
+   allow create: if parentAdmin() && owner(uid) && exists(pair(id)) && validPending(get(pair(id)).data)
+    && request.resource.data.keys().hasOnly(['active','profile','approvedAt'])
+    && request.resource.data.active == true && request.resource.data.profile in ['primary','secondary']
+    && request.resource.data.approvedAt == request.time
+    && getAfter(pair(id)).data.status == 'approved' && getAfter(pair(id)).data.familyUid == uid
+    && getAfter(pair(id)).data.profile == request.resource.data.profile;
+   allow delete: if parentAdmin() && owner(uid);
+   allow update: if false;
+  }
   function hex(v) { return v is string && v.matches('^[a-f0-9]{64}$'); }
   function pointer(p) { return p is map && p.keys().hasOnly(['id','sha']) && hex(p.id) && hex(p.sha); }
   function manifest(uid,p) {
@@ -26,18 +67,18 @@ service cloud.firestore {
        && d.raw is string && d.raw.size() <= 640000));
   }
   match /families/{uid}/sync/head {
-   allow get: if owner(uid);
+   allow get: if member(uid);
    allow create: if owner(uid) && headShape(uid,request.resource.data)
       && request.resource.data.revision == 1 && request.resource.data.previous == null;
-   allow update: if owner(uid) && headShape(uid,request.resource.data)
+   allow update: if member(uid) && headShape(uid,request.resource.data)
       && request.resource.data.revision == resource.data.revision + 1
       && request.resource.data.previous == resource.data.current
       && request.resource.data.current != resource.data.current;
    allow list, delete: if false;
   }
   match /families/{uid}/objects/{id} {
-   allow get: if owner(uid);
-   allow create: if owner(uid) && contentObject(id,request.resource.data);
+   allow get: if member(uid);
+   allow create: if member(uid) && contentObject(id,request.resource.data);
    allow list, update, delete: if false;
   }
   match /{document=**} { allow read, write: if false; }

@@ -163,9 +163,15 @@ jobs:
         with:
           ref: fafcc5fb8c981c331e9e8461fead3a21c1680372
           path: baseline-v145
+      - name: Checkout current PR base for public proof
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: baseline-public
       - name: Previous release public verification
         if: github.event_name == 'pull_request'
-        run: node test-public-release.cjs baseline-v145
+        run: node test-public-release.cjs baseline-public
       - name: Korean screenshot font
         continue-on-error: true
         run: |

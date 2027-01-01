@@ -1,0 +1,25 @@
+name: family device pairing rules
+on:
+  pull_request:
+    paths:
+      - 'firebase/**'
+      - 'cloud-family.js'
+      - 'cloud-auto.js'
+      - '.github/workflows/device-pairing150.yml'
+permissions:
+  contents: read
+jobs:
+  emulator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm install --no-save --no-package-lock --ignore-scripts firebase-tools@13.35.1 firebase@13.5.0 @firebase/rules-unit-testing
+      - run: npx --no-install firebase emulators:exec --only firestore --project demo-kids-learning-150 --config firebase/emulator.json 'node firebase/test-device-pairing150.cjs'
