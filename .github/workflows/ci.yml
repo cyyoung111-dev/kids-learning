@@ -46,6 +46,7 @@ jobs:
           node firebase/test-firebase-candidate.cjs
           node firebase/test-firebase-sdk-port.cjs
           node firebase/test-firebase-runtime148.cjs
+          node test-family-choice156.cjs
           node test-preschool-ladder120.cjs
           node test-preschool-readiness122.cjs
           node test-language133.cjs

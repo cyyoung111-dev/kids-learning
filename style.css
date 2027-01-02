@@ -1620,3 +1620,11 @@ body:has(#parent-nav:not([hidden])) .role-bar{background:var(--ui-soft);border:1
 #app .kids-link-summary155{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;background:#eef3ed;border-radius:9px;padding:10px;color:#294f43}
 #app #kids-link-import155 label{display:block;margin:9px 0}
 #app #kids-link-import155 input{max-width:100%;min-width:0}
+
+#app #kids-link-choices156 fieldset{min-width:0;border:1px solid var(--ui-border);border-radius:10px;padding:9px;margin:12px 0}
+#app #kids-link-choices156 legend{font-weight:700;color:var(--ui-forest)}
+#app .kids-link-source156{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 8px;align-items:start;border-radius:8px;background:#eef3ed;padding:8px;margin:6px 0;cursor:pointer}
+#app .kids-link-source156 input{width:auto;min-width:20px;height:20px;margin:0;grid-row:span 2}
+#app .kids-link-source156 strong,#app .kids-link-source156 small{overflow-wrap:anywhere;line-height:1.45}
+#app #kids-link-ack156{width:auto;min-width:20px;height:20px}
+#app #kids-link-ack-label156[hidden],#app #kids-link-choices156[hidden]{display:none!important}

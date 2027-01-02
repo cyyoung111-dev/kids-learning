@@ -72,8 +72,8 @@ async function kidsCloudEnableAfterVerified130(want,session,revision,manifest,sc
   assert();const local=familyBackupLatest(),finger=kidsCloudFingerprint(local),m=cloudManifest((await prepareSegmented(local)).entries),remote=await kidsCloudTransport(session).head(),baseline=kidsCloudReadBaseline(session.id);
   assert();if(!baseline||baseline.revision!==revision||remote?.revision!==revision||!cloudSameManifest(m,manifest)||!cloudSameManifest(baseline.manifest,m)||!cloudSameManifest(remote.manifest,m)||kidsCloudFingerprint(familyBackupLatest())!==finger)throw Error('source changed');
   if(!confirm(kidsCloudIsFirebase148(session)?'기록 일치 확인 완료. 이 가족 전용 기기에서 Google 로그인을 유지하고 자동 동기화를 켤까요? Google 로그인 상태는 브라우저에 보관되며 PIN으로 암호화되지 않아요.':'기록 일치 확인 완료. 이 가족 전용 기기에서 자동 동기화를 켤까요? 비밀번호는 저장하지 않지만 갱신 토큰은 브라우저에 평문으로 보관됩니다. PIN으로 암호화되지 않습니다.'))return false;
-  assert();if(kidsCloudFingerprint(familyBackupLatest())!==finger)throw Error('source changed');await kidsAutoStore(session);kidsAutoStatus('자동 동기화 켜짐 · 기록 일치 확인');kidsCloudGuide130();kidsAutoSchedule();return true;
- }catch{kidsAutoStatus('자동 동기화는 시작하지 못했습니다. 기록 비교 후 다시 연결해 주세요.');return false}
+  assert();if(kidsCloudFingerprint(familyBackupLatest())!==finger)throw Error('source changed');await kidsAutoStore(session);kidsAutoStatus('자동 동기화 켜짐 · 기록 일치 확인','ready');kidsCloudGuide130();kidsAutoSchedule();return true;
+ }catch{kidsAutoStatus('자동 동기화는 시작하지 못했습니다. 기록 비교 후 다시 연결해 주세요.','error');return false}
 }
 function kidsCloudCard(){
  const connected=kidsCloudActive148(kidsCloudSession);
@@ -98,7 +98,7 @@ async function kidsCloudLogin(signup){
  const email=e.value.trim(),password=p.value;
  if(signup&&!confirm('배움탐험 전용 부모 계정을 만드시겠어요? 인증 이메일을 받을 수 있습니다. 자녀의 이메일은 필요하지 않습니다.'))return;
  p.value='';kidsCloudBusy=true;kidsCloudStatus('연결 확인 중');
- try{const s=await kidsCloudAuth(email,password,signup);if(!parentMode||$('kids-cloud-email')!==e)return;if(s&&typeof kidsAutoDevice==='function'&&kidsAutoDevice()&&kidsAutoDevice().session.id!==s.id)await kidsAutoForget();kidsCloudSession=s;showCloudConflict(false);if(s&&typeof kidsAutoDevice==='function'&&kidsAutoDevice()?.session.id===s.id&&s.refresh){await kidsAutoStore(s);kidsAutoStatus('자동 동기화 연결 확인 중');kidsAutoSchedule(500)}kidsCloudStatus(s?'부모 계정 로그인 완료. 리포트 보기 또는 학습 기기 연결을 선택하세요.':'계정 확인 이메일을 완료한 뒤 로그인해 주세요.')}
+ try{const s=await kidsCloudAuth(email,password,signup);if(!parentMode||$('kids-cloud-email')!==e)return;if(s&&typeof kidsAutoDevice==='function'&&kidsAutoDevice()&&kidsAutoDevice().session.id!==s.id)await kidsAutoForget();kidsCloudSession=s;showCloudConflict(false);if(s&&typeof kidsAutoDevice==='function'&&kidsAutoDevice()?.session.id===s.id&&s.refresh){await kidsAutoStore(s);kidsAutoStatus('자동 동기화 연결 확인 중','checking');kidsAutoSchedule(500)}kidsCloudStatus(s?'부모 계정 로그인 완료. 리포트 보기 또는 학습 기기 연결을 선택하세요.':'계정 확인 이메일을 완료한 뒤 로그인해 주세요.')}
  catch(e){kidsCloudStatus(kidsAuthMessage147(e,signup))}
  finally{kidsCloudBusy=false;kidsCloudStatus(kidsCloudMessage)}
 }
@@ -236,7 +236,7 @@ async function kidsCloudResolveConflict(side){
    // including the small-data path, before any local transaction.
    if(typeof replaceFamilyPrepared==='function')await replaceFamilyPrepared(copy.data,exact);else{await exact();replaceFamily(copy.data)}
    if(!cloudSameManifest(cloudManifest((await prepareSegmented(familyBackupLatest())).entries),copy.manifest))throw Error('restore readback mismatch');
-   kidsCloudSetBaseline(session.id,copy.revision,copy.manifest);if(session.familyUid)localStorage.setItem('learning-active-profile',session.profile);if(typeof kidsAutoStatus==='function')kidsAutoStatus('☁️ 서버 기록 적용 및 재조회 검증 완료');if(wantAuto&&!await kidsCloudEnableAfterVerified130(wantAuto,session,copy.revision,copy.manifest,screen))alert('기록 복원 후 자동 연결은 켜지지 않았습니다. 다시 로그인해 연결할 수 있어요.');location.reload()
+   kidsCloudSetBaseline(session.id,copy.revision,copy.manifest);if(session.familyUid)localStorage.setItem('learning-active-profile',session.profile);if(typeof kidsAutoStatus==='function')kidsAutoStatus('☁️ 서버 기록 적용 및 재조회 검증 완료','verified');if(wantAuto&&!await kidsCloudEnableAfterVerified130(wantAuto,session,copy.revision,copy.manifest,screen))alert('기록 복원 후 자동 연결은 켜지지 않았습니다. 다시 로그인해 연결할 수 있어요.');location.reload()
   }
  }catch(e){kidsCloudStatus(archive?'충돌 적용 결과 미확인 · 양쪽 검증 복구본을 보존했습니다. 기록 비교 후 다시 확인하세요.':e?.message==='other tabs'?'다른 앱 탭을 모두 닫고 다시 비교해 주세요. 기록은 변경하지 않았습니다.':'충돌 해결을 중단했습니다. 원본 또는 복구본 확인이 필요합니다.');if(archive)await refreshCloudConflictCopies()}
  finally{kidsCloudBusy=false;kidsCloudStatus(kidsCloudMessage)}
