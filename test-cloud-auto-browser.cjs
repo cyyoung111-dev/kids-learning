@@ -17,6 +17,7 @@ if(live&&![emailA,emailB,pwA,pwB].every(Boolean))throw Error('synthetic-only cre
  return no()};
  const contexts=[];
  try{
+ const fixtureDay=new Date(Date.now()+9*3600000-2*86400000).toISOString().slice(0,10);
  const page=async(width,initialStars,useClock=false)=>{const c=await b.newContext({viewport:{width,height:900}});contexts.push(c);if(!live)await c.route('https://qrsutzjipwadytsfvaaa.supabase.co/**',mock);if(initialStars!==undefined)await c.addInitScript(stars=>{if(!localStorage.getItem('learning-v1'))localStorage.setItem('learning-v1',JSON.stringify({records:{},config:{weekday:25,weekend:20},stars}));},initialStars);const p=await c.newPage();p.on('dialog',d=>d.accept());if(useClock)await p.clock.install({time:new Date()});await p.goto(url);await p.locator('#open-parent').click();if(await p.locator('#pin-new').count()){await p.locator('#pin-new').fill('482619');await p.locator('#pin-repeat').fill('482619');await p.getByRole('button',{name:'PIN 설정',exact:true}).click();await p.getByRole('button',{name:'코드를 보관했어요 · 부모 모드 열기'}).click()}else{await p.locator('#pin-login').fill('482619');await p.getByRole('button',{name:'잠금 해제',exact:true}).click()}await p.getByRole('button',{name:'부모 설정',exact:true}).click();await p.locator('[data-settings-tab130=sync]').click();return p};
  const login=async(p,email,password)=>{if(!await p.locator('#kids-cloud-email').isVisible())await p.getByText('기존 이메일 계정으로 연결 (이전 서버)',{exact:true}).click();await p.locator('#kids-cloud-email').fill(email);await p.locator('#kids-cloud-password').fill(password);await p.locator('#kids-cloud-login').click();await p.locator('#kids-cloud-sync').waitFor({state:'visible',timeout:25000});assert.equal(await p.locator('#kids-cloud-password').inputValue(),'')};
  const status=async(p,re)=>{await p.waitForFunction(re=>new RegExp(re).test(document.getElementById('kids-cloud-status')?.textContent||''),re,{timeout:40000})};
@@ -81,8 +82,8 @@ if(live&&![emailA,emailB,pwA,pwB].every(Boolean))throw Error('synthetic-only cre
  await D.locator('#open-parent').click();await D.locator('#pin-login').fill('482619');await D.getByRole('button',{name:'잠금 해제',exact:true}).click();await D.getByRole('button',{name:'부모 설정',exact:true}).click();await D.locator('[data-settings-tab130=sync]').click();assert(await D.locator('#kids-cloud-auth').isHidden());assert.match(await D.locator('#kids-cloud-guide130').innerText(),/자동 동기화 연결됨/);
  console.log('SYNC130 guided first device upload and second device explicit conflict resolution, retained consented connection after reload, PIN unchanged, no second login.');
  await D.locator('#exit-parent').click();await D.waitForFunction(()=>!!document.getElementById('kids-cloud-idle-home'));await D.evaluate(()=>kidsAutoCancelTimer());
- await D.evaluate(()=>{const sibling=loadProfile('secondary');sibling.stars=17;sibling.preschoolDays=['2026-12-26'];persistProfile('secondary',sibling);writeDraft('secondary','merge-fixture',{answer:'saved draft'});clearTimeout(kidsAutoTimer)});
- await C.evaluate(async()=>{state.stars=21;state.records['2026-12-26']={targets:[1,0,0],answers:{'문해력:0':{first:true,last:true}}};save();clearTimeout(kidsAutoTimer);await kidsAutoTick()});
+ await D.evaluate(fixtureDay=>{const sibling=loadProfile('secondary');sibling.stars=17;sibling.preschoolDays=[fixtureDay];persistProfile('secondary',sibling);writeDraft('secondary','merge-fixture',{answer:'saved draft'});clearTimeout(kidsAutoTimer)},fixtureDay);
+ await C.evaluate(async fixtureDay=>{state.stars=21;state.records[fixtureDay]={targets:[1,0,0],answers:{'문해력:0':{first:true,last:true}}};save();clearTimeout(kidsAutoTimer);await kidsAutoTick()},fixtureDay);
  const other=await D.context().newPage();await other.goto(url);await other.waitForFunction(()=>kidsAutoPresence);await other.evaluate(()=>clearTimeout(kidsAutoTimer));await D.bringToFront();await D.waitForFunction(async()=>!document.hidden&&!(await navigator.locks.query()).held.some(x=>x.name==='kids-learning-cloud-device-sync-v1'));
  await D.evaluate(async()=>{clearTimeout(kidsAutoTimer);await kidsAutoTick()});
  assert.equal(await D.evaluate(()=>JSON.parse(localStorage.getItem('learning-v1')).stars),1);
@@ -90,11 +91,11 @@ if(live&&![emailA,emailB,pwA,pwB].every(Boolean))throw Error('synthetic-only cre
  await other.close();
  await Promise.all([D.waitForNavigation({waitUntil:'domcontentloaded'}),D.evaluate(()=>{clearTimeout(kidsAutoTimer);kidsAutoTick()})]);
  await D.waitForFunction(()=>!kidsAutoBusy);
- const d=await D.evaluate(()=>({primary:JSON.parse(localStorage.getItem('learning-v1')).stars,secondary:JSON.parse(localStorage.getItem('learning-v1-secondary')).stars,draft:readDraft('secondary','merge-fixture')?.answer,answer:JSON.parse(localStorage.getItem('learning-v1')).records['2026-12-26']?.answers['문해력:0']?.first,play:JSON.parse(localStorage.getItem('learning-v1-secondary')).preschoolDays?.[0]}));
- assert.deepEqual(d,{primary:21,secondary:17,draft:'saved draft',answer:true,play:'2026-12-26'});
+ const d=await D.evaluate(fixtureDay=>({primary:JSON.parse(localStorage.getItem('learning-v1')).stars,secondary:JSON.parse(localStorage.getItem('learning-v1-secondary')).stars,draft:readDraft('secondary','merge-fixture')?.answer,answer:JSON.parse(localStorage.getItem('learning-v1')).records[fixtureDay]?.answers['문해력:0']?.first,play:JSON.parse(localStorage.getItem('learning-v1-secondary')).preschoolDays?.[0]}),fixtureDay);
+ assert.deepEqual(d,{primary:21,secondary:17,draft:'saved draft',answer:true,play:fixtureDay});
  await D.evaluate(async()=>{clearTimeout(kidsAutoTimer);await kidsAutoTick()});
- const all=await C.evaluate(async()=>{const x=await cloudDownload(kidsCloudTransport(kidsCloudSession));return {primary:x.data.profiles.primary.stars,secondary:x.data.profiles.secondary.stars,draft:x.data.auxiliary.some(e=>e[0].includes('merge-fixture')),answer:x.data.profiles.primary.records['2026-12-26']?.answers['문해력:0']?.first,play:x.data.profiles.secondary.preschoolDays?.[0]}});
- assert.deepEqual(all,{primary:21,secondary:17,draft:true,answer:true,play:'2026-12-26'});
+ const all=await C.evaluate(async fixtureDay=>{const x=await cloudDownload(kidsCloudTransport(kidsCloudSession));return {primary:x.data.profiles.primary.stars,secondary:x.data.profiles.secondary.stars,draft:x.data.auxiliary.some(e=>e[0].includes('merge-fixture')),answer:x.data.profiles.primary.records[fixtureDay]?.answers['문해력:0']?.first,play:x.data.profiles.secondary.preschoolDays?.[0]}},fixtureDay);
+ assert.deepEqual(all,{primary:21,secondary:17,draft:true,answer:true,play:fixtureDay});
  console.log('Auto Chrome: opt-in, upload, safe-home restore, same-child collision protection, refresh, two-sibling concurrent whole-profile merge and draft preservation validated.');
  
  // Third, parent-only phone views the same authenticated family without restore
